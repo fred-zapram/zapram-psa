@@ -5,6 +5,8 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [1.0.0] - 2026-12-02
+
 ### Ajouté
 - Première publication en logiciel libre (AGPL-3.0) : CRM et pipeline commercial, devis et
   bons de commande, facturation via Pennylane, support (tickets, portail client, base de
@@ -29,3 +31,6 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Lien vers le code source sur la page de connexion et le portail client (`PSA_SOURCE_URL`), pour
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
+
+[Non publié]: https://github.com/fred-zapram/zapram-psa/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/fred-zapram/zapram-psa/releases/tag/v1.0.0
