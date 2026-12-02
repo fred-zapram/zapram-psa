@@ -1,0 +1,21 @@
+{% load espace %}{# Une relance : a = Activite, suivant = adresse de retour, contexte = masquer le rattachement #}
+<div class="action{% if a.fait %} faite{% endif %}">
+  <form class="coche" method="post" action="{% url 'action_basculer' a.pk %}">{% csrf_token %}
+    <input type="hidden" name="suivant" value="{{ suivant|default:request.get_full_path }}">
+    <button class="bouton-coche" title="{% if a.fait %}Remettre à faire{% else %}Marquer comme fait{% endif %}" aria-label="{% if a.fait %}Remettre à faire{% else %}Marquer comme fait{% endif %} : {{ a.objet }}">{% icone 'coche' 14 %}</button>
+  </form>
+  <div class="corps">
+    <a class="titre" href="{% url 'action_modifier' a.pk %}?suivant={{ suivant|default:request.get_full_path|urlencode }}" style="color:inherit">{{ a.objet }}</a>
+    <div class="meta">
+      {% icone a.type 14 %} {{ a.get_type_display }}
+      {% if not contexte %}
+        {% if a.opportunite %}· <a href="{% url 'affaire' a.opportunite.pk %}">{{ a.opportunite }}</a>{% elif a.piste %}· <a href="{% url 'piste' a.piste.pk %}">{{ a.piste }}</a>{% endif %}
+        {% if a.client %}· <a href="{% url 'client' a.client.pk %}" class="lien-discret">{{ a.client }}</a>{% endif %}
+      {% endif %}
+      {% if a.fait and a.resultat %}· {{ a.resultat|truncatechars:90 }}{% endif %}
+    </div>
+  </div>
+  <div class="petit {% if a.fait %}discret{% elif a.en_retard %}echeance--retard{% elif a.echeance == aujourdhui %}echeance--jour{% else %}discret{% endif %}" style="white-space:nowrap">
+    {% if a.fait %}fait {{ a.fait_le|relatif }}{% else %}{{ a.echeance|relatif }}{% endif %}
+  </div>
+</div>

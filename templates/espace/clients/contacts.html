@@ -1,0 +1,50 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Contacts · {{ client.nom }}{% endblock %}
+{% block contenu %}
+{% include "espace/clients/_entete.html" with onglet="contacts" %}
+
+<section class="panneau" data-contacts>
+  <div class="contacts-outils">
+    <input type="search" class="contacts-recherche" placeholder="Rechercher un contact (nom, rôle, e-mail, téléphone)" aria-label="Rechercher un contact" data-contacts-recherche>
+    <div class="filtre-puces" role="group" aria-label="Filtrer les contacts">
+      <button type="button" class="filtre-puce" aria-pressed="true" data-filtre="">Tous <span class="n">{{ nb_contacts }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="cle">{% icone 'etoile' 13 %} Clés <span class="n">{{ nb_roles.cle }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="contrat">Contrat <span class="n">{{ nb_roles.contrat }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="facturation">Facturation <span class="n">{{ nb_roles.facturation }}</span></button>
+      {% if 'support' in modules %}
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="portail">Sur le portail <span class="n">{{ sur_portail }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="manager">Managers <span class="n">{{ compte.manager }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="invite">Invités <span class="n">{{ compte.invite }}</span></button>
+      <button type="button" class="filtre-puce" aria-pressed="false" data-filtre="aucun">Sans accès <span class="n">{{ compte.aucun }}</span></button>
+      {% if compte.coupe %}<button type="button" class="filtre-puce" aria-pressed="false" data-filtre="coupe">Coupés <span class="n">{{ compte.coupe }}</span></button>{% endif %}
+      {% endif %}
+    </div>
+    <div class="contacts-boutons">
+      {% if portail_actif %}<button class="bouton bouton--petit" form="contacts-invitation" data-contacts-inviter disabled>{% icone 'mail' 15 %} Inviter la sélection<span data-contacts-nb></span></button>{% endif %}
+      <a class="bouton bouton--petit bouton--principal" href="{% url 'contact_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">{% icone 'plus' 15 %} Ajouter</a>
+    </div>
+  </div>
+  {% if portail_actif %}<form id="contacts-invitation" method="post" action="{% url 'client_contacts_inviter' client.pk %}">{% csrf_token %}</form>{% endif %}
+
+  {% if contacts %}<div class="tableau-cadre"><table class="tableau tableau--contacts">
+    <thead><tr>
+      {% if portail_actif %}<th class="col-case"><input type="checkbox" class="case" aria-label="Tout sélectionner" data-contacts-tout></th>{% endif %}
+      <th class="col-cle"><span class="visuellement-cache">Contact clé</span></th>
+      <th>Contact</th><th>Relation</th><th>Téléphone</th><th>E-mail</th>{% if 'support' in modules %}<th>Portail support</th>{% endif %}
+    </tr></thead>
+    <tbody>{% for p in contacts %}
+    <tr data-contact data-etat="{{ p.etat_portail }}" data-roles="{% for r in p.roles %}{{ r }} {% endfor %}" data-texte="{{ p|lower }} {{ p.role|lower }} {{ p.email|lower }} {{ p.mobile|cut:' ' }} {{ p.telephone|cut:' ' }}">
+      {% if portail_actif %}<td class="col-case">{% if p.etat_portail == "aucun" or p.etat_portail == "invite" %}{% if p.email %}<input type="checkbox" class="case" name="contact" value="{{ p.pk }}" form="contacts-invitation" aria-label="Sélectionner {{ p }}">{% endif %}{% endif %}</td>{% endif %}
+      <td class="col-cle"><form method="post" action="{% url 'client_contact_role' client.pk p.pk 'cle' %}">{% csrf_token %}
+        <button class="etoile{% if p.est_cle %} etoile--active{% endif %}" aria-pressed="{% if p.est_cle %}true{% else %}false{% endif %}" title="{% if p.est_cle %}Retirer des contacts clés{% else %}Afficher sur la vue d'ensemble{% endif %}" aria-label="Contact clé : {{ p }}">{% icone 'etoile' 17 %}</button></form></td>
+      <td><div class="contact-nom"><span class="avatar">{{ p|initiales }}</span><div><a class="lien-ligne" href="{% url 'contact_modifier' p.pk %}?suivant={{ request.path|urlencode }}">{{ p }}</a><div class="sous-ligne">{{ p.role|default:"—" }}</div></div></div></td>
+      <td class="col-relation">{% for role, libelle in roles_relation %}<form method="post" action="{% url 'client_contact_role' client.pk p.pk role %}">{% csrf_token %}<button class="role-contact{% if role in p.roles %} role-contact--actif{% endif %}" aria-pressed="{% if role in p.roles %}true{% else %}false{% endif %}" title="{% if role in p.roles %}Ne plus désigner {{ p }} comme contact {{ libelle|lower }}{% else %}Désigner {{ p }} comme contact {{ libelle|lower }}{% endif %}">{{ libelle }}</button></form>{% endfor %}</td>
+      <td class="chiffre">{% with tel=p.mobile|default:p.telephone %}{% if tel %}<a href="tel:{{ tel|cut:' ' }}">{{ tel }}</a>{% else %}<span class="discret">—</span>{% endif %}{% endwith %}</td>
+      <td class="col-email">{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+      {% if 'support' in modules %}<td class="col-portail">{% include "espace/clients/_cellule_portail.html" %}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="vide" hidden data-contacts-aucun>Aucun contact ne correspond.</div>
+  {% else %}<div class="vide">Aucun contact rattaché. <a href="{% url 'contact_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">Ajouter le premier</a></div>{% endif %}
+</section>
+{% endblock %}

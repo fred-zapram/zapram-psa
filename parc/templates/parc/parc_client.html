@@ -1,0 +1,50 @@
+{% extends "espace/base.html" %}{% load espace parc static %}
+{% block titre %}Parc · {{ client.nom }}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/parc.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'clients' %}">Clients</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
+    <h1>Parc</h1>
+    <div class="sous">Les appareils du client, une seule fois chacun même s'il remonte de plusieurs outils.</div>
+  </div>
+  <div class="boutons">
+    <form method="post" action="{% url 'parc_actualiser' client.pk %}" style="margin:0">{% csrf_token %}
+      <button class="bouton bouton--discret" title="Relire ce que Mosyle, Jamf, Datto RMM et Intune ont remonté">{% icone 'actualiser' 16 %} Relire les outils</button></form>
+    <a class="bouton bouton--principal" href="{% url 'parc_ajouter' client.pk %}">{% icone 'plus' 17 %} Ajouter un appareil</a>
+  </div>
+</div>
+
+{% if non_couverts %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="status">{% icone 'alerte' 18 %}<span><b>{{ non_couverts }} appareil{{ non_couverts|pluriel }} hors de tout contrat</b> alors que le client a un contrat MSP en cours.</span>{% if 'commercial' in modules %}<a class="bouton bouton--petit" href="{% url 'contrat_perimetre' contrats_msp.0.pk %}">Voir le périmètre</a>{% endif %}</div>{% endif %}
+
+{% if par_type %}<div class="parc-types parc-types--grand">{% for libelle, n in par_type %}<span><b class="chiffre">{{ n }}</b> {{ libelle|lower }}{{ n|pluriel }}</span>{% endfor %}</div>{% endif %}
+
+<div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Appareil</th><th>Utilisateur</th><th class="masque-mobile">Source</th><th class="masque-mobile">Contrat</th><th class="masque-mobile">Dernier contact</th></tr></thead>
+    <tbody>
+    {% for a in appareils %}
+      <tr>
+        <td><div class="parc-appareil"><span class="parc-icone" aria-hidden="true">{% icone a.type|icone_appareil 16 %}</span><div>
+          <a class="lien-ligne" href="{% url 'parc_appareil' client.pk a.pk %}">{{ a }}</a>
+          <div class="sous-ligne">{{ a.get_type_display }}{% if a.modele %} · {{ a.modele }}{% endif %}{% if a.numero_serie %} · <span class="chiffre">{{ a.numero_serie }}</span>{% endif %}</div>
+        </div></div></td>
+        <td>{% if a.contact %}<a href="{% url 'contact_modifier' a.contact.pk %}">{{ a.contact }}</a>
+          {% elif a.utilisateur or a.utilisateur_email %}<span>{{ a.utilisateur|default:a.utilisateur_email }}</span>
+            <form method="post" action="{% url 'parc_creer_contact' client.pk a.pk %}" class="parc-relier">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+              <button class="bouton bouton--petit bouton--discret" title="Crée le contact {{ a.utilisateur_email|default:a.utilisateur }} sur la fiche du client">{% icone 'plus' 14 %} Créer le contact</button></form>
+          {% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile">{% for s in a.libelles_sources %}<span class="pastille pastille--neutre">{{ s }}</span> {% empty %}<span class="discret">Saisi à la main</span>{% endfor %}</td>
+        <td class="masque-mobile">{% if a.contrat %}{% if 'commercial' in modules %}<a href="{% url 'contrat_perimetre' a.contrat.pk %}">{{ a.contrat.intitule|default:a.contrat.get_type_display }}</a>{% else %}{{ a.contrat.intitule|default:a.contrat.get_type_display }}{% endif %}
+          {% elif a.exclu %}<span class="pastille pastille--neutre" title="Jamais rattaché automatiquement">Hors contrat</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile">{% if a.retire_le %}retiré {{ a.retire_le|relatif }}{% elif a.dernier_contact %}{% if a.silencieux %}<span class="pastille pastille--attention" title="Aucun contact depuis plus de 30 jours">{{ a.dernier_contact|relatif }}</span>{% else %}{{ a.dernier_contact|relatif }}{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="vide">{% if vue == 'retires' %}Aucun appareil retiré.{% elif vue == 'a_relier' %}Tous les utilisateurs sont reliés à un contact.{% else %}Aucun appareil. Reliez le client à Mosyle, Jamf, Datto RMM ou Intune depuis sa fiche, ou ajoutez un appareil à la main.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if vue == 'a_relier' and appareils %}<p class="petit discret">L'utilisateur est relié automatiquement au contact qui a la même adresse e-mail. « Créer le contact » l'ajoute à la fiche du client avec le nom et l'e-mail venus de l'outil.</p>{% endif %}
+{% endblock %}

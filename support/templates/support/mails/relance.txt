@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
+
+Nous attendons votre retour sur la demande {{ ticket.reference }} « {{ ticket.sujet }} ».
+Sans nouvelles de votre part, nous la considérerons comme résolue dans quelques jours.
+
+Répondez simplement à ce mail, ou sur {{ portail }}/tickets/{{ ticket.numero }}/
+{% include "support/mails/_signature.txt" %}{% endautoescape %}

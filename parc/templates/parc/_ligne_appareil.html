@@ -1,0 +1,9 @@
+{% load espace parc %}<tr>
+  <td class="parc-case"><input type="checkbox" class="case" name="appareil" value="{{ a.pk }}" id="ap{{ a.pk }}" aria-label="Sélectionner {{ a }}"></td>
+  <td><label for="ap{{ a.pk }}" class="parc-appareil"><span class="parc-icone" aria-hidden="true">{% icone a.type|icone_appareil 16 %}</span><span>
+    <b>{{ a }}</b>
+    <span class="sous-ligne">{{ a.get_type_display }}{% if a.modele %} · {{ a.modele }}{% endif %}{% if a.numero_serie %} · <span class="chiffre">{{ a.numero_serie }}</span>{% endif %}</span></span></label></td>
+  <td>{% if a.contact %}{{ a.contact }}{% elif a.utilisateur or a.utilisateur_email %}<span title="Pas relié à un contact du client">{{ a.utilisateur|default:a.utilisateur_email }}</span> <span class="pastille pastille--neutre">non relié</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+  <td class="masque-mobile">{% for s in a.libelles_sources %}<span class="pastille pastille--neutre">{{ s }}</span> {% empty %}<span class="discret">À la main</span>{% endfor %}</td>
+  <td class="masque-mobile">{% if a.dernier_contact %}{% if a.silencieux %}<span class="pastille pastille--attention" title="Aucun contact depuis plus de 30 jours">{{ a.dernier_contact|relatif }}</span>{% else %}{{ a.dernier_contact|relatif }}{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
+</tr>

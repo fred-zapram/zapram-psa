@@ -1,0 +1,29 @@
+/* Bons de commande : cartes « suites » (rendez-vous, approvisionnement) et lignes. */
+.suites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.suite { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon);
+  box-shadow: var(--ombre); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.suite-tete { display: flex; align-items: center; gap: 10px; }
+.suite-tete h2 { margin: 0; font-size: 15px; }
+.suite-tete .pastille { margin-left: auto; }
+.suite-pictogramme { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--accent-fond); color: var(--accent); flex: none; }
+.suite p { margin: 0; color: var(--texte-2); font-size: 13.5px; }
+.suite .boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.suite--faite .suite-pictogramme { background: var(--ok-fond); color: var(--ok); }
+.suite--vide { border-style: dashed; box-shadow: none; }
+.suite--vide .suite-pictogramme { background: var(--survol); color: var(--texte-3); }
+.lien-rdv { display: flex; gap: 8px; align-items: center; }
+.lien-rdv input { flex: 1; min-width: 0; font-size: 12.5px; color: var(--texte-2); }
+.rdv-date { font: 650 18px/1.2 Montserrat, sans-serif; letter-spacing: -.01em; color: var(--texte); }
+.tableau-bc td { vertical-align: top; }
+.tableau-bc .appro { white-space: nowrap; }
+.tableau-bc-saisie .champ { min-width: 0; }
+.tableau-bc-saisie td { padding: 8px 6px; vertical-align: top; }
+.tableau-bc-saisie .champ--nombre { width: 92px; text-align: right; }
+.tableau-bc-saisie .sous-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+@media (max-width: 860px) {
+  .suites { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .suites, .boutons { display: none; }
+}

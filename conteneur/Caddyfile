@@ -1,0 +1,12 @@
+# HTTPS automatique devant Zapram PSA (profil « https » de compose.yaml).
+# Caddy obtient et renouvelle les certificats Let's Encrypt et redirige HTTP vers HTTPS.
+{$PSA_DOMAINE} {$PSA_DOMAINE_PORTAIL} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+	reverse_proxy psa:8000
+}

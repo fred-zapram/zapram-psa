@@ -1,0 +1,16 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}Demande envoyée{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<div class="panneau" style="max-width:600px"><div class="panneau-corps" style="padding:24px">
+  <div class="etape-suivante">
+    <span class="icone-rond">{% icone 'coche' 22 %}</span>
+    <div>
+      <h1 style="font-size:22px;margin-bottom:8px">Demande {{ envoi.reference }} enregistrée</h1>
+      <p>Un accusé de réception part à <b>{{ envoi.email }}</b>. Nous vous répondrons à cette adresse : pour nous écrire, répondez simplement à nos mails.</p>
+      <p class="discret">Pas de mail d'ici quelques minutes ? Regardez dans les indésirables, ou appelez-nous si c'est urgent.</p>
+      {% if inscription %}<p style="margin-top:16px"><a class="bouton" href="{% url 'portail_inscription' %}">Créer mon compte pour suivre mes demandes</a></p>{% endif %}
+    </div>
+  </div>
+</div></div>
+{% endblock %}

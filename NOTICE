@@ -1,0 +1,24 @@
+Zapram PSA
+Copyright (C) 2026 Zapram et les contributeurs de Zapram PSA
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les
+termes de la GNU Affero General Public License publiée par la Free Software Foundation, version 3
+de la licence ou (à votre choix) toute version ultérieure. Texte complet : fichier LICENSE.
+
+Si vous proposez ce programme modifié à des utilisateurs à travers un réseau, la licence vous
+oblige à leur donner accès au code source de votre version (article 13 de l'AGPL).
+
+Nom
+---
+Le nom « Zapram » identifie la société Zapram et la version d'origine du logiciel. La licence du
+code ne concède aucun droit sur lui (article 7 de l'AGPL) : une version modifiée et redistribuée
+doit se présenter sous un autre nom ou indiquer clairement qu'elle n'est pas la version d'origine.
+
+Composants tiers distribués avec le programme
+---------------------------------------------
+- Polices Inter (annexes/latex/polices/Inter-*.ttf, static/zapram/polices/inter-*) :
+  SIL Open Font License 1.1, voir licences/OFL-Inter.txt.
+- Polices Montserrat (annexes/latex/polices/Montserrat-*.ttf, static/zapram/polices/montserrat-*) :
+  SIL Open Font License 1.1, voir licences/OFL-Montserrat.txt.
+- Dépendances Python (requirements.txt) : installées depuis PyPI sous leurs propres licences
+  (BSD, MIT, Apache-2.0, MPL-2.0, LGPL-3.0), toutes compatibles avec l'AGPL-3.0.

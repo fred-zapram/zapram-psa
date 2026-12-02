@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre">{% for nom, url in fil %}<a href="{{ url }}">{{ nom }}</a> <span>›</span>{% endfor %}</div>
+  <h1>{{ titre }}</h1>
+</div></div>
+
+<section class="panneau formulaire annuaire" data-annuaire="{% url 'client_annuaire' %}" style="margin-bottom:18px">
+  <div class="form-section" style="padding-bottom:16px">
+    <div class="zone">
+      <label for="annuaire-q">Rechercher dans l'annuaire officiel des entreprises</label>
+      <div class="cherche" style="max-width:none">{% icone 'recherche' 17 %}
+        <input id="annuaire-q" type="search" autocomplete="off" placeholder="Nom de l'entreprise ou SIREN" autofocus>
+      </div>
+      <div class="aide">Remplit la raison sociale, le SIREN, le secteur, l'effectif et l'adresse du siège. Pour un particulier, saisir directement ci-dessous.</div>
+    </div>
+    <div class="annuaire-etat discret petit" data-etat hidden></div>
+    <ul class="liste annuaire-resultats" data-resultats hidden></ul>
+  </div>
+</section>
+
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

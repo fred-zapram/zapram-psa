@@ -1,0 +1,56 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Déplacements{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Déplacements</h1><div class="sous">Distance aller-retour par la route depuis {{ depart }}. HT pour un professionnel, TTC pour un particulier.</div></div>
+  {% if user.is_superuser %}<div class="boutons"><a class="bouton" href="/admin/clients/tranchedeplacement/">{% icone 'crayon' 16 %} Modifier la grille</a></div>{% endif %}
+</div>
+<div class="grille grille--2" style="align-items:start">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Grille</h2></div>
+    <div class="panneau-corps--plein tableau-cadre">
+      <table class="tableau">
+        <thead><tr><th>Distance aller-retour</th><th class="nombre">Prix</th></tr></thead>
+        <tbody>
+        {% for t in tranches %}<tr>
+          <td>{% if t.jusqu_a_km %}{% if t.depuis %}De {{ t.depuis }} à {{ t.jusqu_a_km }} km{% else %}Moins de {{ t.jusqu_a_km }} km{% endif %}{% else %}Plus de {{ t.depuis }} km{% endif %}</td>
+          <td class="nombre">{% if t.prix is None %}<span class="pastille pastille--attention">Sur devis</span>{% elif t.prix == 0 %}<span class="pastille pastille--ok">Gratuit</span>{% else %}<b>{{ t.prix|euros }}</b>{% endif %}</td>
+        </tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="panneau-corps discret petit" style="border-top:1px solid var(--trait)">Puis, dans cet ordre : +{{ majoration_montagne }} % si la commune est en montagne, + le péage réel aller-retour.</div>
+  </section>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Calculer un déplacement</h2></div>
+    <form method="get" novalidate>
+      {% include "espace/_formulaire.html" %}
+      <div class="form-pied"><button class="bouton bouton--principal">Calculer</button>
+        {% if resultat %}<div class="a-droite" style="text-align:right">
+          {% if resultat.prix is None %}<span class="prix-grand" style="font-size:22px">Sur devis</span>
+          {% else %}<span class="prix-grand">{{ resultat.prix|euros:2 }}</span> <span class="discret">{% if resultat.ttc %}TTC{% else %}HT{% endif %}</span>{% endif %}
+        </div>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="panneau" style="margin-top:18px">
+  <div class="panneau-tete"><h2>Sites clients <span class="compteur">{{ sites|length }}</span></h2></div>
+  <div class="panneau-corps--plein tableau-cadre">
+    <table class="tableau">
+      <thead><tr><th>Site</th><th class="masque-mobile">Commune</th><th class="nombre">Aller-retour</th><th class="nombre masque-mobile">Péage</th><th class="nombre">Déplacement</th></tr></thead>
+      <tbody>
+      {% for s in sites %}<tr>
+        <td><a class="lien-ligne" href="{% url 'client' s.client.pk %}">{{ s.client }}</a><div class="sous-ligne">{{ s.nom }}{% if s.montagne %} · montagne{% endif %}</div></td>
+        <td class="masque-mobile">{{ s.commune|default:"—" }}</td>
+        <td class="nombre">{{ s.distance_ar_km|nombre }} km</td>
+        <td class="nombre masque-mobile">{% if s.peage_ar %}{{ s.peage_ar|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if s.prix is None %}<span class="pastille pastille--attention">Sur devis</span>{% elif s.prix == 0 %}<span class="pastille pastille--ok">Gratuit</span>{% else %}<b>{{ s.prix|euros:2 }}</b> <span class="discret petit">{% if s.client.est_particulier %}TTC{% else %}HT{% endif %}</span>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="5" class="vide">Aucun site avec une distance renseignée.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

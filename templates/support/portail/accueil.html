@@ -1,0 +1,68 @@
+{% extends "support/portail/base.html" %}{% load espace support %}
+{% block titre %}Mes demandes{% endblock %}
+{% block intro %}<section class="portail-intro"><div class="dedans">
+  <h1>Bonjour {{ request.acces.contact.prenom|default:request.acces.contact }}</h1>
+  <p>Comment pouvons-nous vous aider ?</p>
+  <form class="cherche-aide" action="{% url 'portail_aide' %}" role="search">
+    <input class="champ" type="search" name="q" placeholder="Rechercher dans l'aide : mot de passe, imprimante, sauvegarde…" aria-label="Rechercher dans l'aide">
+    <button class="bouton bouton--principal" style="height:46px;background:var(--ciel);border-color:var(--ciel);color:#0C0F1C">Chercher</button>
+  </form>
+</div></section>{% endblock %}
+{% block contenu %}
+<nav class="tuiles" aria-label="Que voulez-vous faire ?">
+  <a class="tuile tuile--principale" href="{% url 'portail_nouveau' %}">
+    <span class="icone-rond">{% icone 'alerte' 22 %}</span>
+    <b>Signaler un incident</b>
+    <span>Quelque chose ne marche pas ou plus : panne, message d'erreur, lenteur.</span>
+  </a>
+  <a class="tuile" href="{% url 'portail_demandes' %}">
+    <span class="icone-rond">{% icone 'plus' 22 %}</span>
+    <b>Autre demande</b>
+    <span>{% if request.acces.manager %}Arrivée ou départ d'un collaborateur, application, rendez-vous.{% else %}Une application à installer, un rendez-vous.{% endif %}</span>
+  </a>
+  {% if request.acces.manager %}<a class="tuile" href="{% url 'portail_documents' %}">
+    <span class="icone-rond">{% icone 'proposition' 22 %}</span>
+    <b>Devis et factures</b>
+    <span>Vos devis à signer et vos factures, en PDF.</span>
+  </a>{% endif %}
+  <a class="tuile" href="{% url 'portail_aide' %}">
+    <span class="icone-rond">{% icone 'documentation' 22 %}</span>
+    <b>Aide</b>
+    <span>Nos guides pour vous dépanner tout de suite.</span>
+  </a>
+</nav>
+{% if attente %}<div class="bandeau bandeau--attention">{% icone 'alerte' %} {{ attente }} demande{{ attente|pluriel }} attend{{ attente|pluriel:"ent" }} votre réponse.</div>{% endif %}
+<div class="tableau-de-bord{% if forfaits %} tableau-de-bord--forfait{% endif %}">
+  <section class="panneau" aria-labelledby="titre-demandes">
+    <div class="panneau-tete">
+      <h2 id="titre-demandes">{% if request.acces.manager %}Demandes de l'entreprise{% else %}Mes demandes{% endif %}</h2>
+      <div class="onglets">
+        <a href="?filtre=en_cours" {% if filtre == 'en_cours' %}aria-current="true"{% endif %}>En cours</a>
+        <a href="?filtre=termines" {% if filtre == 'termines' %}aria-current="true"{% endif %}>Terminées</a>
+        <a href="?filtre=toutes" {% if filtre == 'toutes' %}aria-current="true"{% endif %}>Toutes</a>
+      </div>
+    </div>
+    <div class="tableau-cadre">
+      <table class="tableau">
+        <thead><tr><th>Demande</th><th>État</th><th class="masque-mobile">Mise à jour</th></tr></thead>
+        <tbody>
+        {% for t in tickets %}<tr>
+          <td><div class="ref">{{ t.reference }}</div><a class="lien-ligne" href="{% url 'portail_ticket' t.numero %}">{{ t.sujet }}</a>{% if request.acces.manager %}<div class="sous-ligne">{% if t.demandeur_id and t.demandeur_id != request.acces.contact_id %}{{ t.demandeur }}{% else %}Vous{% endif %}{% if t.client %} · {{ t.client.nom }}{% endif %}</div>{% endif %}</td>
+          <td>{% statut t portail=True %}</td>
+          <td class="masque-mobile discret">{{ t.modifie_le|relatif }}</td>
+        </tr>{% empty %}<tr><td colspan="3" class="vide">{% if filtre == 'en_cours' %}Aucune demande en cours.{% else %}Aucune demande.{% endif %} <a href="{% url 'portail_nouveau' %}">Signaler un incident</a></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if forfaits %}<aside class="colonne-forfaits">{% for x in forfaits %}
+  <section class="panneau forfait" aria-label="Forfait d'assistance{% if forfaits|length > 1 %} {{ x.client.nom }}{% endif %}">
+    <div class="panneau-tete"><h2>Forfait d'assistance</h2>{% if forfaits|length > 1 %}<span class="compteur">{{ x.client.nom }}</span>{% endif %}</div>
+    <div class="panneau-corps">
+      <div><span class="chiffre-grand">{{ x.solde }}</span> <span class="discret">restantes sur {{ x.f.heures_incluses|nombre }} h</span></div>
+      <div class="jauge-forfait{% if x.bas %} jauge-forfait--bas{% endif %}" role="img" aria-label="{{ x.pct }} % consommé"><i style="width:{{ x.pct }}%"></i></div>
+      <div class="discret petit">{{ x.conso }} consommées · valable jusqu'au {{ x.f.fin|date:"j F Y" }}</div>
+    </div>
+  </section>{% endfor %}</aside>{% endif %}
+</div>
+{% endblock %}

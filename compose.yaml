@@ -1,0 +1,88 @@
+# Zapram PSA avec Docker Compose : PSA + tâches planifiées + PostgreSQL (+ Caddy pour HTTPS).
+# Guide complet : docs/installation/docker-compose.md
+#
+# Production : secrets chiffrés sur le disque (outils/psa-secrets) et compose lancé par le service
+# systemd/zapram-psa-compose.service, qui les déchiffre en mémoire. Voir docs/secrets.md.
+#
+# Essai rapide, sans chiffrement (évaluation seulement) :
+#   cp .env.exemple .env          # commenter PSA_SECRETS_HOTE et COMPOSE_PROFILES
+#   mkdir -m 700 secrets          # un fichier par secret, au nom de la variable :
+#   openssl rand -base64 48 | tr -d '\n' > secrets/DJANGO_SECRET_KEY.txt
+#   openssl rand -base64 32 | tr -d '\n' > secrets/POSTGRES_PASSWORD.txt
+#   sudo chown -R 10001:10001 secrets && sudo chmod 600 secrets/*   # 10001 = compte du PSA
+#   docker compose up -d
+
+x-psa: &psa
+  image: ${PSA_IMAGE:-ghcr.io/fred-zapram/zapram-psa:latest}
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_DB: psa
+    POSTGRES_USER: psa
+    PSA_SECRETS_DOSSIER: /run/secrets/psa
+    DJANGO_MEDIA_ROOT: /app/media
+  volumes:
+    - ${PSA_SECRETS_HOTE:-./secrets}:/run/secrets/psa:ro
+    - media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+  logging: &journaux
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+
+services:
+  psa:
+    <<: *psa
+    ports:
+      - "${PSA_PORT:-127.0.0.1:8000}:8000"
+
+  # Relève des mails du support, intégrations, automatismes, droits (commande psa_planificateur).
+  taches:
+    <<: *psa
+    command: ["python", "manage.py", "psa_planificateur"]
+    healthcheck:
+      disable: true
+    depends_on:
+      psa:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: psa
+      POSTGRES_USER: psa
+      POSTGRES_PASSWORD_FILE: /run/secrets/psa/POSTGRES_PASSWORD.txt
+    volumes:
+      - ${PSA_SECRETS_HOTE:-./secrets}/POSTGRES_PASSWORD.txt:/run/secrets/psa/POSTGRES_PASSWORD.txt:ro
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U psa -d psa"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *journaux
+
+  # HTTPS automatique (Let's Encrypt) pour l'application et le portail client :
+  # docker compose --profile https up -d   (PSA_DOMAINE et PSA_DOMAINE_PORTAIL dans .env)
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      PSA_DOMAINE: ${PSA_DOMAINE:-}
+      PSA_DOMAINE_PORTAIL: ${PSA_DOMAINE_PORTAIL:-}
+    volumes:
+      - ./conteneur/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [psa]
+    logging: *journaux
+
+volumes:
+  db:
+  media:
+  caddy:

@@ -1,0 +1,8 @@
+{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.client|default:"client à qualifier" }}
+{% if auteur %}{{ auteur.get_full_name|default:auteur.get_username }} vous a transmis ce ticket au niveau 2.{% else %}Ce ticket vous est transmis au niveau 2.{% endif %}
+
+Motif : {{ motif }}
+
+{{ ticket.sujet }}
+
+{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}

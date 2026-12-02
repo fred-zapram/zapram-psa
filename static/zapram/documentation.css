@@ -1,0 +1,73 @@
+/* Documentation clients : compléments de crm.css (plan, éditeur, secrets, aperçu papier). */
+
+.doc-grille { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.doc-grille--generer { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+
+/* Avancement */
+.doc-avancement { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texte-2); white-space: nowrap; }
+.doc-jauge { width: 110px; height: 7px; border-radius: 4px; background: var(--trait); overflow: hidden; display: inline-block; }
+.doc-jauge i { display: block; height: 100%; background: var(--accent); }
+
+/* Plan */
+.doc-plan { padding: 8px 6px 10px; position: sticky; top: 12px; max-height: calc(100vh - 100px); overflow: auto; }
+.doc-partie { font: 700 12.5px/1.3 Montserrat, Inter, sans-serif; color: var(--accent); padding: 12px 10px 4px; }
+.doc-chapitre { font-size: 12.5px; font-weight: 600; color: var(--texte-3); padding: 6px 10px 2px; }
+.doc-plan a { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px; color: var(--texte); font-size: 13.5px; }
+.doc-plan a.doc-sous { padding-left: 18px; }
+.doc-plan a:hover { background: var(--survol); text-decoration: none; }
+.doc-plan a[aria-current="page"] { background: var(--accent-fond); color: var(--accent); font-weight: 600; }
+.doc-point { width: 8px; height: 8px; border-radius: 50%; flex: none; border: 1.5px solid var(--texte-3); }
+.doc-point--redigee { background: var(--ok); border-color: var(--ok); }
+.doc-point--a_completer { background: #E0A800; border-color: #E0A800; }
+.doc-ajout-site { display: flex; gap: 6px; padding: 12px 6px 0; margin-top: 8px; border-top: 1px solid var(--trait); }
+.doc-ajout-site .champ { min-height: 32px; height: 32px; padding: 4px 9px; }
+
+/* Éditeur */
+.doc-outils { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--trait); background: var(--surface-2); }
+.doc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.doc-texte { border: 0; border-right: 1px solid var(--trait); border-radius: 0; min-height: 520px; padding: 16px;
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: none !important; }
+.doc-apercu { padding: 16px 20px; overflow-wrap: break-word; min-width: 0; }
+.doc-apercu h3, .doc-papier h3 { font-size: 15.5px; margin: 16px 0 6px; }
+.doc-apercu h4, .doc-papier h4 { font-size: 14px; margin: 12px 0 4px; }
+.doc-apercu p { margin: 0 0 10px; }
+.doc-apercu ul, .doc-apercu ol, .doc-papier ul, .doc-papier ol { margin: 0 0 10px; padding-left: 22px; }
+.doc-apercu pre, .doc-papier pre { background: var(--surface-2); border: 1px solid var(--trait); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 12.5px; }
+.doc-apercu code, .doc-ref { font: 12.5px ui-monospace, Menlo, monospace; background: var(--survol); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.doc-apercu .tableau-cadre, .doc-papier .tableau-cadre { margin-bottom: 12px; border: 1px solid var(--trait); border-radius: 8px; }
+mark.a-completer { background: #FFF27A; color: #141A33; padding: 0 3px; border-radius: 3px; }
+
+/* Secrets : une pastille par référence, la valeur n'apparaît qu'à la demande */
+.secret-ref { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%;
+  border: 1px solid var(--accent); background: var(--accent-fond); color: var(--accent); border-radius: 6px;
+  padding: 0 6px; font: 12.5px ui-monospace, Menlo, monospace; vertical-align: baseline; }
+.secret-ref::before { content: ""; width: 9px; height: 10px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='5' width='8' height='6' rx='1.2'/%3E%3Cpath d='M4 5V3.6a2 2 0 0 1 4 0V5' stroke='black' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='5' width='8' height='6' rx='1.2'/%3E%3Cpath d='M4 5V3.6a2 2 0 0 1 4 0V5' stroke='black' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") center/contain no-repeat; }
+.secret-ref--absent { border-color: var(--alerte); background: var(--alerte-fond); color: var(--alerte); }
+.secret-ref--ligne { border-color: var(--trait-fort); background: none; color: var(--texte); }
+.secret-ref--ligne::before { display: none; }
+.secret-valeur { overflow-wrap: anywhere; letter-spacing: .5px; }
+.secret-ref button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: 600 11.5px Inter, sans-serif; text-decoration: underline; }
+
+/* Génération */
+.doc-case { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.doc-controles li { display: block; }
+.doc-etapes { margin: 0 0 8px; padding-left: 18px; } .doc-etapes li { margin-bottom: 6px; }
+.doc-papier { background: #fff; color: #141A33; padding: 28px 32px; border-radius: 0 0 var(--rayon) var(--rayon); max-height: 78vh; overflow: auto; }
+.doc-papier .tableau th, .doc-papier .tableau td { color: #141A33; border-color: #E3E6EF; }
+.doc-papier-titre { font: 700 22px/1.2 Montserrat, Inter, sans-serif; color: var(--klein); margin-bottom: 8px; }
+.doc-papier-titre small { display: block; font: 500 14px Inter, sans-serif; color: #4A5170; margin-top: 4px; }
+.doc-papier-partie { font-size: 19px; color: var(--klein); border-bottom: 2px solid var(--klein); padding-bottom: 4px; margin: 28px 0 8px; }
+.caviarde { background: #000; color: #fff; font: 700 11.5px Inter, sans-serif; padding: 1px 6px; }
+
+@media (max-width: 1100px) {
+  .doc-split { grid-template-columns: 1fr; }
+  .doc-texte { border-right: 0; border-bottom: 1px solid var(--trait); min-height: 320px; }
+  .doc-grille--generer { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .doc-grille { grid-template-columns: 1fr; }
+  .doc-plan { position: static; max-height: 280px; }
+  .doc-papier { padding: 18px; }
+}

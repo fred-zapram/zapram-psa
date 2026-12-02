@@ -1,0 +1,12 @@
+{% load espace %}<div class="entete">
+  <div>
+    <div class="surtitre">Grossiste · Ingram Micro</div>
+    <h1>{{ titre }}</h1>
+    <div class="sous">{{ sous }}</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton{% if onglet == 'catalogue' %} bouton--principal{% endif %}" href="{% url 'ingram_catalogue' %}"{% if onglet == 'catalogue' %} aria-current="page"{% endif %}>{% icone 'recherche' 16 %} Catalogue</a>
+    <a class="bouton{% if onglet == 'commandes' %} bouton--principal{% endif %}" href="{% url 'ingram_commandes' %}"{% if onglet == 'commandes' %} aria-current="page"{% endif %}>{% icone 'colis' 16 %} Commandes</a>
+    {% if user.is_superuser %}<a class="bouton" href="{% url 'integration' 'ingram' %}" title="Réglages du connecteur">{% icone 'reglages' 16 %}</a>{% endif %}
+  </div>
+</div>

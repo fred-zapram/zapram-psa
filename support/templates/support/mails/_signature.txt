@@ -1,0 +1,4 @@
+
+--
+Support {{ societe }} · {{ portail }}
+Pour nous répondre, répondez simplement à ce mail en gardant [{{ ticket.reference }}] dans l'objet.

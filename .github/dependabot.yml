@@ -1,0 +1,16 @@
+# Mises à jour automatiques proposées en demandes de fusion, chaque semaine.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: weekly, day: monday}
+    open-pull-requests-limit: 5
+    groups:
+      correctifs:
+        update-types: [patch, minor]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: monday}
+  - package-ecosystem: docker
+    directory: /
+    schedule: {interval: weekly, day: monday}

@@ -1,0 +1,51 @@
+%% =====================================================================
+%% zapram-identite.tex : identité NEUTRE de la société (thème par défaut)
+%% ---------------------------------------------------------------------
+%% Utilisée quand le thème actif n'a pas son propre fichier
+%% themes/<nom>/latex/zapram-identite.tex. Le PSA définit avant
+%% \documentclass le nom de la société (PSA_SOCIETE_NOM) et les couleurs
+%% du thème : \psasocietenom, \psacouleurprincipale, \psacouleurnuit,
+%% \psacouleurpale (codes hexadécimaux sans #).
+%%
+%% Pour une identité complète (mentions légales, présentation...) :
+%% copier ce fichier dans le dossier latex/ de votre thème et le remplir.
+%% =====================================================================
+
+\providecommand{\psasocietenom}{Mon entreprise}
+\providecommand{\psacouleurprincipale}{1F5F6B}
+\providecommand{\psacouleurnuit}{16343B}
+\providecommand{\psacouleurpale}{E4F1F3}
+
+\newcommand{\societeNom}{\psasocietenom}
+\newcommand{\societeFormeJuridique}{\acompleter{Forme juridique}}
+\newcommand{\societeCapital}{\acompleter{Capital}}
+\newcommand{\societeAdresse}{\acompleter{Adresse du siège social}}
+\newcommand{\societeSIRET}{\acompleter{SIRET}}
+\newcommand{\societeRCS}{\acompleter{RCS}}
+\newcommand{\societeMentionsLegales}{%
+	\societeFormeJuridique{} au capital de \societeCapital{} -- RCS \societeRCS{} -- SIRET~\societeSIRET%
+}
+
+\newcommand{\societeTelephone}{\acompleter{Téléphone}}
+\newcommand{\societeEmail}{\acompleter{contact@example.com}}
+\newcommand{\societeSiteWeb}{\acompleter{www.example.com}}
+
+\newcommand{\societeRepresentant}{\psasocietenom}
+\newcommand{\societeRepresentantQualite}{\acompleter{Qualité}}
+\newcommand{\societeTribunal}{\acompleter{Tribunal}}
+\newcommand{\societeVilleSignature}{\acompleter{Ville}}
+
+\definecolor{MainCompanyColor}{HTML}{\psacouleurprincipale}
+\definecolor{SecondaryCompanyColor}{HTML}{\psacouleurnuit}
+\definecolor{CompanyPaleColor}{HTML}{\psacouleurpale}
+
+\newcommand{\societePresentation}{%
+\psasocietenom{} accompagne ses clients dans la gestion et l'évolution de leur informatique.\\
+}
+\newcommand{\societeClientele}{%
+\acompleter{Présentez ici votre clientèle et votre zone d'intervention.}\\
+}
+\newcommand{\societeCompetences}{%
+\acompleter{Présentez ici vos domaines de compétence.}
+}
+\newcommand{\societeLogosPartenaires}{}

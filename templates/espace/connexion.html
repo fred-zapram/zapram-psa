@@ -1,0 +1,44 @@
+{% load static espace %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connexion · Zapram PSA</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zapram PSA">
+<link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
+{% include "commun/theme.html" %}
+</head>
+<body>
+<div class="connexion">
+  <div class="connexion-visuel">
+    {% if theme.en_ligne.logo_blanc_anime %}<div class="connexion-logo" role="img" aria-label="{{ societe }}">{{ theme.en_ligne.logo_blanc_anime }}</div>{% elif theme.logo_blanc %}<img src="{{ theme.logo_blanc }}" alt="{{ societe }}">{% else %}<div class="connexion-societe">{{ societe }}</div>{% endif %}
+    <div>
+      <h1>Le suivi commercial et client de {{ societe }}.</h1>
+      <p>Zapram PSA réunit pistes, affaires, devis, relances, fiches clients et tickets de support.</p>
+    </div>
+  </div>
+  <div class="connexion-form">
+    <div class="boite">
+      <h2>Connexion</h2>
+      <p class="discret" style="margin-bottom:22px">Réservé à l'équipe {{ societe }}.</p>
+      {% if request.GET.refus %}<div class="form-erreurs" role="alert" style="margin:0 0 16px">Ce compte n'a pas accès à Zapram PSA. Il doit faire partie du groupe « {{ groupe_utilisateurs }} ».</div>{% endif %}
+      {% if oidc_active %}
+      <a class="bouton bouton--principal bouton--large" href="{% url 'oidc_authentication_init' %}?next={{ next|default:'/'|urlencode }}">Se connecter avec {{ societe }}</a>
+      <div class="separateur">ou compte de secours</div>
+      {% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.errors %}<div class="form-erreurs" role="alert" style="margin:0 0 14px">Identifiant ou mot de passe incorrect.</div>{% endif %}
+        <div class="zone" style="margin-bottom:12px"><label for="id_username">Identifiant</label>
+          <input class="champ" id="id_username" name="username" autocomplete="username" autocapitalize="none" required {% if not oidc_active %}autofocus{% endif %}></div>
+        <div class="zone" style="margin-bottom:18px"><label for="id_password">Mot de passe</label>
+          <input class="champ" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="bouton bouton--large {% if not oidc_active %}bouton--principal{% endif %}">Se connecter</button>
+      </form>
+      <p class="connexion-source"><a href="{{ source_url }}" rel="noopener">Zapram PSA</a>, logiciel libre sous licence AGPL.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

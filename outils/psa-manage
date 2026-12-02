@@ -1,0 +1,16 @@
+#!/bin/sh
+# Zapram PSA sans conteneur : lance « manage.py » comme le service lui-même, sous le compte psa,
+# avec ses réglages (/etc/zapram-psa/psa.env) et ses secrets déchiffrés en mémoire par systemd.
+#   sudo psa-manage migrate
+#   sudo psa-manage createsuperuser
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "psa-manage : à lancer avec sudo." >&2; exit 1; }
+if [ -t 0 ]; then mode=--pty; else mode=--pipe; fi
+exec systemd-run --quiet --collect --wait "$mode" \
+  --property=User=psa --property=Group=psa \
+  --property=WorkingDirectory=/opt/zapram-psa \
+  --property=EnvironmentFile=/etc/zapram-psa/psa.env \
+  --property='ImportCredential=psa.*' \
+  --property=CacheDirectory=zapram-psa \
+  --property=Environment=XDG_CACHE_HOME=/var/cache/zapram-psa \
+  /opt/zapram-psa/.venv/bin/python manage.py "$@"

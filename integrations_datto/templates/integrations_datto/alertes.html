@@ -1,0 +1,28 @@
+{% extends "espace/base.html" %}{% load espace support %}
+{% block titre %}Datto RMM · alertes{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">Datto RMM</div><h1>Alertes</h1>
+    <div class="sous">Relues toutes les 5 minutes. Une alerte assez grave d'un site rattaché ouvre un ticket ; quand elle disparaît de Datto, le ticket le note.</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'datto_sites' %}">{% icone 'clients' 16 %} Sites et clients</a></div>
+</div>
+<div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Alerte</th><th class="masque-mobile">Client</th><th>Priorité</th><th>Ticket</th></tr></thead>
+    <tbody>
+    {% for a in alertes %}
+      <tr>
+        <td><b>{{ a.nom_appareil|default:"Appareil inconnu" }}</b> · {{ a.resume }}
+          <div class="sous-ligne">{{ a.libelle_nature }}{% if a.ouverte_le %} · ouverte {{ a.ouverte_le|relatif }}{% endif %}{% if a.resolue_le %} · résolue {{ a.resolue_le|relatif }}{% endif %}</div></td>
+        <td class="masque-mobile">{% if a.site.client %}<a href="{% url 'client' a.site.client.pk %}">{{ a.site.client.nom }}</a>{% elif a.site %}<span class="discret">{{ a.site.libelle }}</span> <a class="petit" href="{% url 'datto_sites' %}?vue=a_rattacher">rattacher</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td><span class="pastille pastille--{{ a.ton }}">{{ a.get_priorite_display }}</span></td>
+        <td>{% if a.ticket %}<a href="{% url 'ticket' a.ticket.numero %}">{{ a.ticket.reference }}</a> {% statut a.ticket %}{% else %}<span class="discret">—</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="vide">{% if vue == "resolues" %}Aucune alerte résolue pour l'instant.{% else %}Aucune alerte en cours. Tout va bien.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

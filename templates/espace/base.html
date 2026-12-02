@@ -1,0 +1,173 @@
+{% load static espace %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titre %}Tableau de bord{% endblock %} · Zapram PSA</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zapram PSA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="csrf" content="{{ csrf_token }}">
+<link rel="preload" href="{% static 'zapram/polices/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
+{% include "commun/theme.html" %}
+{% block tete %}{% endblock %}
+<script>try{var d=document.documentElement,t=localStorage.getItem("zapram-theme");if(t)d.dataset.theme=t;if(localStorage.getItem("zapram-barre")==="courte")d.dataset.barre="courte"}catch(e){}</script>
+</head>
+<body>
+{% with r=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="barre" aria-label="Menu">
+    <a class="marque" href="{% url 'accueil' %}" aria-label="Zapram PSA, tableau de bord">
+      {% if theme.en_ligne.symbole_anime %}{{ theme.en_ligne.symbole_anime }}{% elif theme.symbole_blanc %}<img src="{{ theme.symbole_blanc }}" alt="">{% endif %}
+      <span class="libelle"><b>{{ theme.sigle }}</b><small>PSA</small></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale" data-menu-ordre="{% url 'menu_ordre' %}" data-menu-replis="{% url 'menu_replis' %}">
+      <div class="nav-groupe">
+        <a href="{% url 'accueil' %}" data-libelle="Tableau de bord" {% if r == 'accueil' %}aria-current="page"{% endif %}>{% icone 'accueil' %}<span class="libelle">Tableau de bord</span></a>
+      </div>
+      {% if 'commercial' in modules or 'commandes' in modules %}
+      <div class="nav-groupe{% if 'commercial' in menu_replis %} nav-groupe--replie{% endif %}" data-module="commercial" style="order:{{ ordre_menu.commercial }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'commercial' in menu_replis %}false{% else %}true{% endif %}" aria-label="Commerce : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Commerce</span>{% icone 'poignee' 14 'poignee' %}</div>
+        {% if 'commercial' in modules %}
+        <a href="{% url 'pipeline' %}" data-libelle="Pipeline" {% if r == 'pipeline' or 'affaire' in r %}aria-current="page"{% endif %}>{% icone 'pipeline' %}<span class="libelle">Pipeline</span></a>
+        <a href="{% url 'pistes' %}" data-libelle="Pistes" {% if 'piste' in r %}aria-current="page"{% endif %}>{% icone 'pistes' %}<span class="libelle">Pistes</span>{% if nav_pistes %}<span class="compte">{{ nav_pistes }}</span>{% endif %}</a>
+        <a href="{% url 'propositions' %}" data-libelle="Devis" {% if 'proposition' in r %}aria-current="page"{% endif %}>{% icone 'propositions' %}<span class="libelle">Devis</span></a>
+        {% endif %}{% if 'commandes' in modules %}
+        <a href="{% url 'bons_commande' %}" data-libelle="Bons de commande" {% if 'bon_commande' in r or r == 'bons_commande' %}aria-current="page"{% endif %}>{% icone 'bon_commande' %}<span class="libelle">Bons de commande</span>{% if nav_bc_rdv %}<span class="compte">{{ nav_bc_rdv }}</span>{% endif %}</a>
+        {% endif %}{% if 'commercial' in modules %}
+        <a href="{% url 'facturation' %}" data-libelle="Facturation" {% if r == 'facturation' or 'facture' in r or 'echeancier' in r %}aria-current="page"{% endif %}>{% icone 'facture' %}<span class="libelle">Facturation</span>{% if nav_factures %}<span class="compte">{{ nav_factures }}</span>{% endif %}</a>
+        <a href="{% url 'contrats' %}" data-libelle="Contrats" {% if 'contrat' in r %}aria-current="page"{% endif %}>{% icone 'contrats' %}<span class="libelle">Contrats</span></a>
+        <a href="{% url 'relances' %}" data-libelle="Relances" {% if r == 'relances' or 'action' in r %}aria-current="page"{% endif %}>{% icone 'relances' %}<span class="libelle">Relances</span>{% if nav_relances %}<span class="compte compte--alerte">{{ nav_relances }}</span>{% endif %}</a>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if 'relation_client' in modules or 'documentation' in modules %}
+      <div class="nav-groupe{% if 'relation_client' in menu_replis %} nav-groupe--replie{% endif %}" data-module="relation_client" style="order:{{ ordre_menu.relation_client }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'relation_client' in menu_replis %}false{% else %}true{% endif %}" aria-label="Relation client : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Relation client</span>{% icone 'poignee' 14 'poignee' %}</div>
+        {% if 'relation_client' in modules %}
+        <a href="{% url 'clients' %}" data-libelle="Clients" {% if 'client' in r or 'site' in r %}aria-current="page"{% endif %}>{% icone 'clients' %}<span class="libelle">Clients</span></a>
+        <a href="{% url 'contacts' %}" data-libelle="Contacts" {% if 'contact' in r and 'client' not in r %}aria-current="page"{% endif %}>{% icone 'contacts' %}<span class="libelle">Contacts</span></a>
+        {% endif %}{% if 'documentation' in modules %}
+        <a href="{% url 'doc_liste' %}" data-libelle="Documentation clients" {% if r|slice:':4' == 'doc_' %}aria-current="page"{% endif %}>{% icone 'documentation' %}<span class="libelle">Documentation clients</span></a>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if 'support' in modules %}
+      <div class="nav-groupe{% if 'support' in menu_replis %} nav-groupe--replie{% endif %}" data-module="support" style="order:{{ ordre_menu.support }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'support' in menu_replis %}false{% else %}true{% endif %}" aria-label="Support : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Support</span>{% icone 'poignee' 14 'poignee' %}</div>
+        <a href="{% url 'tickets' %}" data-libelle="Tickets" {% if r == 'tickets' or 'ticket' in r %}aria-current="page"{% endif %}>{% icone 'support' %}<span class="libelle">Tickets</span>{% if nav_tickets %}<span class="compte{% if nav_tickets_retard %} compte--alerte{% endif %}">{{ nav_tickets }}</span>{% endif %}</a>
+        <a href="{% url 'problemes' %}" data-libelle="Problèmes" {% if 'probleme' in r %}aria-current="page"{% endif %}>{% icone 'probleme' %}<span class="libelle">Problèmes</span>{% if nav_problemes %}<span class="compte">{{ nav_problemes }}</span>{% endif %}</a>
+        <a href="{% url 'articles' %}" data-libelle="Base de connaissances" {% if 'article' in r %}aria-current="page"{% endif %}>{% icone 'aide' %}<span class="libelle">Base de connaissances</span></a>
+        <a href="{% url 'rapports_support' %}" data-libelle="Rapports" {% if r == 'rapports_support' %}aria-current="page"{% endif %}>{% icone 'rapports' %}<span class="libelle">Rapports</span></a>
+      </div>
+      {% endif %}
+      {% if 'projet' in modules %}
+      <div class="nav-groupe{% if 'projet' in menu_replis %} nav-groupe--replie{% endif %}" data-module="projet" style="order:{{ ordre_menu.projet }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'projet' in menu_replis %}false{% else %}true{% endif %}" aria-label="Projet : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Projet</span>{% icone 'poignee' 14 'poignee' %}</div>
+        <a href="{% url 'projets' %}" data-libelle="Projets" {% if r == 'projets' or r == 'projet' or r|slice:':7' == 'projet_' %}aria-current="page"{% endif %}>{% icone 'projet' %}<span class="libelle">Projets</span></a>
+        <a href="{% url 'projets_mes_taches' %}" data-libelle="Mes tâches" {% if r == 'projets_mes_taches' %}aria-current="page"{% endif %}>{% icone 'tache' %}<span class="libelle">Mes tâches</span>{% if nav_mes_taches %}<span class="compte{% if nav_mes_taches_retard %} compte--alerte{% endif %}">{{ nav_mes_taches }}</span>{% endif %}</a>
+        <a href="{% url 'projets_modeles' %}" data-libelle="Modèles de tâches" {% if r|slice:':15' == 'projets_modele' %}aria-current="page"{% endif %}>{% icone 'modele' %}<span class="libelle">Modèles de tâches</span></a>
+      </div>
+      {% endif %}
+      {% if 'produits' in modules %}
+      <div class="nav-groupe{% if 'produits' in menu_replis %} nav-groupe--replie{% endif %}" data-module="produits" style="order:{{ ordre_menu.produits }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'produits' in menu_replis %}false{% else %}true{% endif %}" aria-label="Produits et services : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Produits et services</span>{% icone 'poignee' 14 'poignee' %}</div>
+        <a href="{% url 'produits' %}" data-libelle="Catalogue" {% if r == 'produits' %}aria-current="page"{% endif %}>{% icone 'produits' %}<span class="libelle">Catalogue</span></a>
+        <a href="{% url 'deplacements' %}" data-libelle="Déplacements" {% if r == 'deplacements' %}aria-current="page"{% endif %}>{% icone 'deplacements' %}<span class="libelle">Déplacements</span></a>
+      </div>
+      {% endif %}
+      {% if user.is_superuser %}
+      <div class="nav-groupe nav-groupe--fin{% if 'reglages' in menu_replis %} nav-groupe--replie{% endif %}" data-repli-code="reglages">
+        <div class="nav-titre" data-repli tabindex="0" role="button" aria-expanded="{% if 'reglages' in menu_replis %}false{% else %}true{% endif %}" aria-label="Réglages : Entrée pour replier ou déplier">{% icone 'chevron' 12 'chevron' %}<span class="libelle">Réglages</span></div>
+        <a href="{% url 'droits' %}" data-libelle="Droits d'accès" {% if r == 'droits' %}aria-current="page"{% endif %}>{% icone 'droits' %}<span class="libelle">Droits d'accès</span></a>
+        <a href="{% url 'integrations' %}" data-libelle="Intégrations" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">Intégrations</span></a>
+        <a href="{% url 'importation' %}" data-libelle="Importation" {% if r|slice:':11' == 'importation' %}aria-current="page"{% endif %}>{% icone 'importer' %}<span class="libelle">Importation</span></a>
+        <a href="/admin/" data-libelle="Administration">{% icone 'reglages' %}<span class="libelle">Administration</span></a>
+      </div>
+      {% endif %}
+      <p class="visuel-masque" aria-live="polite" data-menu-annonce></p>
+    </nav>
+    <button type="button" class="barre-bascule" data-barre-bascule aria-expanded="true" data-libelle="Déplier le menu" title="Réduire ou déplier le menu ( [ )">
+      <span class="si-longue">{% icone 'replier' %}<span class="libelle">Réduire le menu</span></span>
+      <span class="si-courte">{% icone 'deplier' %}<span class="visuel-masque">Déplier le menu</span></span>
+    </button>
+    <div class="barre-pied">
+      <span class="avatar" title="{{ user|personne }}">{{ user|personne|initiales }}</span>
+      <span class="qui libelle"><b>{{ user|personne }}</b>
+        <form method="post" action="{% url 'deconnexion' %}" style="display:inline">{% csrf_token %}<button>Se déconnecter</button></form>
+      </span>
+      <form class="si-courte" method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button title="Se déconnecter" aria-label="Se déconnecter">{% icone 'sortie' 17 %}</button></form>
+      <button type="button" data-theme-bascule title="Thème clair ou sombre" aria-label="Changer de thème">{% icone 'lune' 17 %}</button>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="haut">
+      <a class="marque-mobile" href="{% url 'accueil' %}" aria-label="Tableau de bord">{% if theme.en_ligne.symbole_anime %}{{ theme.en_ligne.symbole_anime }}{% else %}<img src="{{ theme.icone }}" alt="">{% endif %}</a>
+      <form class="cherche" action="{% url 'recherche' %}" role="search">
+        {% icone 'recherche' 17 %}
+        <input type="search" name="q" value="{{ q_global|default:'' }}" placeholder="Rechercher un client, un contact, une affaire…" aria-label="Rechercher">
+      </form>
+      <div class="actions-haut">
+        {% if mes_chronos %}{% with c=mes_chronos.0 %}<details class="menu menu--chrono">
+          <summary class="chrono-pastille{% if c.en_marche %} chrono-pastille--marche{% endif %}" data-chrono data-secondes="{{ c.secondes }}" data-marche="{{ c.en_marche|yesno:'1,' }}" title="{% if c.en_marche %}Chrono en marche{% else %}Chrono en pause{% endif %} : {{ c.libelle }}" aria-label="Chronos{% if mes_chronos|length > 1 %} ({{ mes_chronos|length }}){% endif %}">{% if c.en_marche %}{% icone 'chrono' 16 %}{% else %}{% icone 'pause' 14 %}{% endif %}<span data-chrono-temps>{{ c.duree_texte }}</span>{% if mes_chronos|length > 1 %}<span class="compte">{{ mes_chronos|length }}</span>{% endif %}</summary>
+          <div class="menu-liste">
+            {% for x in mes_chronos %}<a href="{{ x.url }}" class="chrono-lien"><span class="chrono-lien-etat">{% if x.en_marche %}{% icone 'chrono' 15 %}{% else %}{% icone 'pause' 13 %}{% endif %}</span><span class="chrono-lien-texte">{{ x.libelle|truncatechars:48 }}</span><span class="chrono-lien-temps" data-chrono data-secondes="{{ x.secondes }}" data-marche="{{ x.en_marche|yesno:'1,' }}"><span data-chrono-temps>{{ x.duree_texte }}</span></span></a>{% endfor %}
+          </div>
+        </details>{% endwith %}{% endif %}
+        {% if 'support' in modules or 'commercial' in modules or 'relation_client' in modules %}<details class="menu">
+          <summary class="bouton bouton--principal">{% icone 'plus' 17 %}<span class="masque-mobile">Nouveau</span></summary>
+          <div class="menu-liste">
+            {% if 'support' in modules %}<a href="{% url 'ticket_nouveau' %}">{% icone 'support' %} Ticket</a>{% endif %}
+            {% if 'commercial' in modules %}<a href="{% url 'piste_nouvelle' %}">{% icone 'pistes' %} Piste</a>
+            <a href="{% url 'affaire_nouvelle' %}">{% icone 'affaire' %} Affaire</a>
+            <a href="{% url 'action_nouvelle' %}">{% icone 'relances' %} Relance</a>
+            <a href="{% url 'contrat_nouveau' %}">{% icone 'contrats' %} Contrat</a>{% endif %}
+            {% if 'relation_client' in modules %}<a href="{% url 'client_nouveau' %}">{% icone 'clients' %} Client</a>
+            <a href="{% url 'contact_nouveau' %}">{% icone 'contacts' %} Contact</a>{% endif %}
+          </div>
+        </details>{% endif %}
+      </div>
+    </header>
+    <main class="contenu">
+      {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{% if 'error' in m.tags %}{% icone 'alerte' %}{% else %}{% icone 'coche' %}{% endif %}{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<nav class="onglets-mobile" aria-label="Navigation">
+  <a href="{% url 'accueil' %}" {% if r == 'accueil' %}aria-current="page"{% endif %}>{% icone 'accueil' 22 %}Accueil</a>
+  {% if 'commercial' in modules %}<a href="{% url 'pipeline' %}" {% if r == 'pipeline' or 'affaire' in r %}aria-current="page"{% endif %}>{% icone 'pipeline' 22 %}Pipeline</a>
+  <a href="{% url 'relances' %}" {% if r == 'relances' %}aria-current="page"{% endif %}>{% icone 'relances' 22 %}Relances{% if nav_relances %}<span class="compte">{{ nav_relances }}</span>{% endif %}</a>
+  {% elif 'support' in modules %}<a href="{% url 'tickets' %}" {% if 'ticket' in r %}aria-current="page"{% endif %}>{% icone 'support' 22 %}Tickets</a>{% endif %}
+  {% if 'relation_client' in modules %}<a href="{% url 'clients' %}" {% if 'client' in r %}aria-current="page"{% endif %}>{% icone 'clients' 22 %}Clients</a>{% endif %}
+  <details>
+    <summary>{% icone 'menu' 22 %}Plus</summary>
+    <div class="feuille">
+      {% if 'support' in modules and 'commercial' in modules %}<a href="{% url 'tickets' %}">{% icone 'support' 20 %}Tickets</a>{% endif %}
+      {% if 'commercial' in modules %}<a href="{% url 'pistes' %}">{% icone 'pistes' 20 %}Pistes</a>
+      <a href="{% url 'propositions' %}">{% icone 'propositions' 20 %}Devis</a>{% endif %}
+      {% if 'commandes' in modules %}<a href="{% url 'bons_commande' %}">{% icone 'bon_commande' 20 %}Bons de commande</a>{% endif %}
+      {% if 'commercial' in modules %}<a href="{% url 'facturation' %}">{% icone 'facture' 20 %}Facturation</a>
+      <a href="{% url 'contrats' %}">{% icone 'contrats' 20 %}Contrats</a>{% endif %}
+      {% if 'support' in modules %}<a href="{% url 'articles' %}">{% icone 'aide' 20 %}Base de connaissances</a>{% endif %}
+      {% if 'relation_client' in modules %}<a href="{% url 'contacts' %}">{% icone 'contacts' 20 %}Contacts</a>{% endif %}
+      {% if 'documentation' in modules %}<a href="{% url 'doc_liste' %}">{% icone 'documentation' 20 %}Documentation</a>{% endif %}
+      {% if 'projet' in modules %}<a href="{% url 'projets' %}">{% icone 'projet' 20 %}Projets</a>{% endif %}
+      {% if 'produits' in modules %}<a href="{% url 'produits' %}">{% icone 'produits' 20 %}Produits et services</a>
+      <a href="{% url 'deplacements' %}">{% icone 'deplacements' 20 %}Déplacements</a>{% endif %}
+      {% if user.is_superuser %}<a href="{% url 'droits' %}">{% icone 'droits' 20 %}Droits d'accès</a>
+      <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}Intégrations</a>
+      <a href="{% url 'importation' %}">{% icone 'importer' 20 %}Importation</a>
+      <a href="/admin/">{% icone 'reglages' 20 %}Administration</a>{% endif %}
+    </div>
+  </details>
+</nav>
+{% endwith %}
+<script src="{% static 'zapram/crm.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

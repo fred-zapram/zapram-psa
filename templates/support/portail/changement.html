@@ -1,0 +1,22 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}{{ form.titre }}{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<div class="entete" style="margin-top:0"><div>
+  <div class="surtitre"><a href="{% url 'portail_demandes' %}">Nouvelle demande</a> <span>›</span></div>
+  <h1>{{ form.titre }}</h1><div class="sous">{{ form.intro }}</div>
+</div></div>
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-section">
+    {% for rang in form.blocs %}{% if rang|length == 1 and rang.0.is_hidden %}{{ rang.0 }}{% else %}
+    <div class="rang">{% for c in rang %}<div class="zone{% if c.errors %} erreur{% endif %}">
+      {% if c.field.widget.input_type == 'checkbox' and not c.field.choices %}<label class="case-ligne">{{ c }} {{ c.label }}</label>
+      {% elif c.field.widget.input_type == 'checkbox' or c.field.widget.input_type == 'radio' %}<span class="etiquette">{{ c.label }}</span><div class="choix-liste">{% for o in c %}<label>{{ o.tag }} {{ o.choice_label }}</label>{% endfor %}</div>
+      {% else %}<label for="{{ c.id_for_label }}">{{ c.label }}{% if not c.field.required %} <span class="discret" style="font-weight:400">(facultatif)</span>{% endif %}</label>{{ c }}{% endif %}
+      {% for e in c.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+    </div>{% endfor %}</div>{% endif %}{% endfor %}
+  </div>
+  <div class="form-pied"><button class="bouton bouton--principal">Envoyer la demande</button><a class="bouton bouton--discret" href="{% url 'portail_demandes' %}">Annuler</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% load espace %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Devis {{ prop.numero }} v{{ prop.version }}</title>
+<meta name="author" content="{{ emetteur.nom }}">
+<style>
+/* Polices statiques (instances fixes d'Inter et Montserrat) : les polices variables s'affichent mal
+   dans certains lecteurs PDF, dont celui de Sign (pdfium). Noms à part pour ne jamais prendre une police du système. */
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-400.ttf"); font-weight: 400; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-500.ttf"); font-weight: 500; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfInter"; src: url("polices/pdf/inter-700.ttf"); font-weight: 700; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-600.ttf"); font-weight: 600; }
+@font-face { font-family: "PdfMontserrat"; src: url("polices/pdf/montserrat-700.ttf"); font-weight: 700; }
+@page {
+  size: A4; margin: 18mm 17mm 22mm;
+  @bottom-left { content: "{{ emetteur.nom }} · Devis {{ prop.numero }} v{{ prop.version }}"; font: 400 7.5pt PdfInter; color: #6E7593; }
+  @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 400 7.5pt PdfInter; color: #6E7593; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 9.5pt/1.45 PdfInter, sans-serif; color: #141A33; }
+h1, h2 { font-family: PdfMontserrat, PdfInter, sans-serif; margin: 0; letter-spacing: -.01em; }
+.entete { display: flex; justify-content: space-between; align-items: flex-start; }
+.logo { width: 46mm; }
+.logo-texte { font: 700 16pt/1.1 PdfMontserrat, PdfInter, sans-serif; color: {{ couleurs.principale }}; max-width: 80mm; }
+.titre { text-align: right; }
+.titre h1 { font-size: 22pt; font-weight: 700; color: {{ couleurs.principale }}; line-height: 1; }
+.titre .numero { margin-top: 2.5mm; font-weight: 600; font-size: 10.5pt; }
+.titre .version { color: #6E7593; font-weight: 500; }
+.parties { display: flex; gap: 8mm; margin-top: 11mm; }
+.partie { flex: 1; }
+.partie .etiquette, .meta .etiquette { font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6E7593; margin-bottom: 1.2mm; }
+.partie .nom { font-family: PdfMontserrat, PdfInter, sans-serif; font-weight: 700; font-size: 11pt; }
+.partie.client { background: #F5F6FA; border-radius: 3mm; padding: 4mm 5mm; }
+.meta { display: flex; gap: 0; margin-top: 7mm; border-top: .3mm solid #E3E6EF; border-bottom: .3mm solid #E3E6EF; }
+.meta > div { flex: 1; padding: 3mm 0; }
+.meta > div + div { padding-left: 4mm; border-left: .3mm solid #E3E6EF; }
+.meta .valeur { font-weight: 600; }
+.objet { margin: 7mm 0 4mm; }
+.objet h2 { font-size: 12pt; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; }
+thead th { font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #fff;
+  background: {{ couleurs.principale }}; padding: 2.4mm 2.5mm; text-align: left; }
+thead th:first-child { border-radius: 2mm 0 0 2mm; }
+thead th:last-child { border-radius: 0 2mm 2mm 0; }
+tbody td { padding: 2.6mm 2.5mm; border-bottom: .3mm solid #E3E6EF; vertical-align: top; }
+tbody tr { page-break-inside: avoid; }
+.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mensuel { display: inline-block; font-size: 7pt; font-weight: 600; color: {{ couleurs.principale }}; background: {{ couleurs.pale }}; border-radius: 1.5mm; padding: .2mm 1.5mm; margin-left: 1.5mm; }
+.discret { color: #6E7593; }
+.totaux { display: flex; justify-content: flex-end; margin-top: 5mm; page-break-inside: avoid; }
+.totaux table { width: 82mm; }
+.totaux td { padding: 1.5mm 2.5mm; border: 0; }
+.totaux tr.fort td { font-weight: 700; font-size: 10.5pt; color: {{ couleurs.principale }}; border-top: .5mm solid {{ couleurs.principale }}; padding-top: 2.5mm; }
+.totaux tr.groupe td { font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6E7593; padding-top: 3.5mm; }
+.conditions { margin-top: 7mm; white-space: pre-line; page-break-inside: avoid; }
+.conditions h2, .accord h2 { font-size: 10pt; font-weight: 700; margin-bottom: 2mm; }
+.accord { margin-top: 9mm; page-break-inside: avoid; border: .4mm solid #CDD2E0; border-radius: 3mm; padding: 5mm 6mm; }
+.accord p { margin: 0 0 3mm; }
+.cases { display: flex; gap: 6mm; }
+.cases > div { flex: 1; }
+.cases label { display: block; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6E7593; margin-bottom: 1.2mm; }
+.champ { display: block; width: 100%; height: 9mm; border: 0; border-bottom: .3mm solid #CDD2E0; background: transparent; font: 400 9.5pt PdfInter; }
+.champ.signature { height: 26mm; border: .3mm dashed {{ couleurs.ciel }}; border-radius: 2mm; background: #F9FAFD; }
+.mentions { margin-top: 8mm; font-size: 7.5pt; color: #6E7593; }
+</style>
+</head>
+<body>
+<div class="entete">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ emetteur.nom }}">{% else %}<div class="logo-texte">{{ emetteur.nom }}</div>{% endif %}
+  <div class="titre">
+    <h1>Devis</h1>
+    <div class="numero">N° {{ prop.numero }} <span class="version">· version {{ prop.version }}</span></div>
+  </div>
+</div>
+
+<div class="parties">
+  <div class="partie">
+    <div class="etiquette">Émis par</div>
+    <div class="nom">{{ emetteur.nom }}</div>
+    {% for l in emetteur.lignes %}<div>{{ l }}</div>{% endfor %}
+  </div>
+  <div class="partie client">
+    <div class="etiquette">Client · {{ client.code_client }}</div>
+    <div class="nom">{{ client.nom }}</div>
+    {% if site %}{% if site.adresse %}<div>{{ site.adresse }}</div>{% endif %}{% if site.code_postal or site.commune %}<div>{{ site.code_postal }} {{ site.commune }}</div>{% endif %}{% endif %}
+    {% if client.siren %}<div class="discret">SIREN {{ client.siren }}</div>{% endif %}
+    {% if contact %}<div style="margin-top:2mm">À l'attention de {{ contact.prenom }} {{ contact.nom }}{% if contact.role %}, {{ contact.role }}{% endif %}</div>{% endif %}
+  </div>
+</div>
+
+<div class="meta">
+  <div><div class="etiquette">Date</div><div class="valeur">{{ date|date:"j F Y" }}</div></div>
+  <div><div class="etiquette">Valable jusqu'au</div><div class="valeur">{{ prop.validite|date:"j F Y" }}</div></div>
+  <div><div class="etiquette">Affaire</div><div class="valeur">{{ o.intitule|truncatechars:40 }}</div></div>
+</div>
+
+{% if prop.objet %}<div class="objet"><h2>{{ prop.objet }}</h2></div>{% else %}<div class="objet"></div>{% endif %}
+
+<table>
+  <thead><tr><th>Désignation</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire HT</th>{% if remises %}<th class="nombre">Remise</th>{% endif %}<th class="nombre">Total HT</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}<tr>
+    <td>{{ l.libelle }}{% if l.recurrent %}<span class="mensuel">mensuel</span>{% endif %}</td>
+    <td class="nombre">{{ l.quantite|nombre }}</td>
+    <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>
+    {% if remises %}<td class="nombre">{% if l.remise %}− {{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}
+    <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">/ mois</span>{% endif %}</td>
+  </tr>{% endfor %}
+  </tbody>
+</table>
+
+<div class="totaux"><table>
+  {% if t.ponctuel_ht or not t.mensuel_ht %}
+  {% if t.mensuel_ht %}<tr class="groupe"><td colspan="2">Prestations ponctuelles</td></tr>{% endif %}
+  <tr><td>Total HT</td><td class="nombre">{{ t.ponctuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>TVA {{ t.taux|nombre }} %</td><td class="nombre">{{ t.ponctuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>Total TTC</td><td class="nombre">{{ t.ponctuel_ttc|euros:2 }}</td></tr>{% endif %}
+  {% endif %}
+  {% if t.mensuel_ht %}
+  <tr class="groupe"><td colspan="2">Abonnement mensuel</td></tr>
+  <tr><td>Total HT / mois</td><td class="nombre">{{ t.mensuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>TVA {{ t.taux|nombre }} %</td><td class="nombre">{{ t.mensuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>Total TTC / mois</td><td class="nombre">{{ t.mensuel_ttc|euros:2 }}</td></tr>{% endif %}
+  {% endif %}
+</table></div>
+{% if not t.taux %}<p class="discret" style="text-align:right">TVA non applicable, article 293 B du CGI.</p>{% endif %}
+
+{% if prop.conditions %}<div class="conditions"><h2>Conditions et remarques</h2>{{ prop.conditions }}</div>{% endif %}
+
+<div class="accord">
+  <h2>Bon pour accord</h2>
+  <p>Je soussigné(e) accepte le présent devis n° {{ prop.numero }} (version {{ prop.version }}) et ses éventuelles annexes, et en approuve les conditions.</p>
+  <div class="cases">
+    <div>
+      <label>Nom et qualité du signataire</label>
+      {% if pour_signature %}<input class="champ" type="text" name="{{ champs.nom }}" title="{{ champs.nom }}">{% else %}<span class="champ"></span>{% endif %}
+      <label style="margin-top:4mm">Date</label>
+      {% if pour_signature %}<input class="champ" type="text" name="{{ champs.date }}" title="{{ champs.date }}">{% else %}<span class="champ"></span>{% endif %}
+    </div>
+    <div>
+      <label>Signature</label>
+      {% if pour_signature %}<input class="champ signature" type="text" name="{{ champs.signature }}" title="{{ champs.signature }}">{% else %}<span class="champ signature"></span>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if mentions %}<div class="mentions">{% for m in mentions %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+</body>
+</html>

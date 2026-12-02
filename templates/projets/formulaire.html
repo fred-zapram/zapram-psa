@@ -1,0 +1,32 @@
+{% extends "espace/base.html" %}{% load static espace %}
+{% block titre %}{% if projet %}Modifier {{ projet.numero }}{% else %}Nouveau projet{% endif %}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'projets' %}">Projets</a>{% if projet %} <span>›</span> <a href="{% url 'projet' projet.pk %}">{{ projet.numero }}</a>{% elif bc %} <span>›</span> depuis <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a>{% endif %}</div>
+  <h1>{% if projet %}Modifier le projet{% else %}Nouveau projet{% endif %}</h1>
+  {% if bc %}<div class="sous"><span>{{ bc.client }}</span><span>bon de commande {{ bc.numero }}{% if bc.objet %} · {{ bc.objet }}{% endif %}</span></div>{% endif %}
+</div></div>
+<form method="post" class="panneau" novalidate style="max-width:900px">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  {% if form.modeles %}
+  <div class="form-section">
+    <h2>Tâches de départ</h2>
+    <div class="zone zone--case"><label>{{ form.importer_lignes }} {{ form.importer_lignes.label }}</label>
+      <div class="aide">Sans effet si le projet n'est pas relié à un bon de commande.</div></div>
+    {% if form.modeles.field.queryset.exists %}
+    <fieldset class="modeles-choix">
+      <legend>{{ form.modeles.label }}</legend>
+      {% for case in form.modeles %}<label class="modele-choix">{{ case.tag }} <span>{{ case.choice_label }}</span></label>{% endfor %}
+    </fieldset>
+    {% else %}
+    <p class="discret petit">Aucun modèle de tâches pour l'instant. <a href="{% url 'projets_modele_nouveau' %}">En créer un</a> : il servira à tous les projets suivants.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% if projet %}Enregistrer{% else %}Créer le projet{% endif %}</button>
+    <a class="bouton bouton--discret" href="{% if projet %}{% url 'projet' projet.pk %}{% elif bc %}{% url 'bon_commande' bc.pk %}{% else %}{% url 'projets' %}{% endif %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

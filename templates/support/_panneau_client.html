@@ -1,0 +1,10 @@
+{% load espace support %}<section class="panneau">
+  <div class="panneau-tete"><h2>Support {% if ouverts %}<span class="compteur">{{ ouverts }} ouvert{{ ouverts|pluriel }}</span>{% endif %}</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'ticket_nouveau' %}?client={{ client.pk }}">{% icone 'plus' 15 %} Ticket</a></div>
+  {% if forfait %}<div class="panneau-corps" style="padding-bottom:4px"><div class="meta discret petit">Forfait « {{ forfait.intitule|default:forfait.get_type_display }} » jusqu'au {{ forfait.fin|date:"d/m/Y" }}</div>
+    <div><span class="chiffre-grand">{{ solde }}</span> <span class="discret">restantes sur {{ forfait.heures_incluses|nombre }} h</span></div></div>{% endif %}
+  {% if tickets %}<ul class="liste">
+    {% for t in tickets %}<li><div class="corps"><a class="titre" href="{% url 'ticket' t.numero %}">{{ t.sujet }}</a>
+      <div class="meta">{{ t.reference }} · {{ t.cree_le|relatif }}</div></div><div class="droite">{% statut t %}</div></li>{% endfor %}
+  </ul>{% else %}<div class="vide">Aucun ticket.</div>{% endif %}
+</section>

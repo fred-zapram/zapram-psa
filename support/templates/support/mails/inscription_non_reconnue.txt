@@ -1,0 +1,12 @@
+{% autoescape off %}Bonjour{% if prenom %} {{ prenom }}{% endif %},
+
+Vous avez demandé à créer votre compte sur l'espace support {{ societe }} avec l'adresse {{ email }}, mais nous ne la reconnaissons pas encore.
+
+Pas d'inquiétude : répondez simplement à ce mail en nous indiquant le nom de votre entreprise, et nous ouvrons votre accès. En cas d'urgence, vous pouvez aussi nous signaler un incident sans compte :
+{{ portail }}/demande-sans-compte/
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
+--
+Support {{ societe }} · {{ portail }}
+{% endautoescape %}

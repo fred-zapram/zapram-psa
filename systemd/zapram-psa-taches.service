@@ -1,0 +1,46 @@
+# Zapram PSA sans conteneur : les tâches planifiées (docs/installation/vm-sans-conteneur.md).
+[Unit]
+Description=Zapram PSA (tâches planifiées)
+After=network-online.target postgresql.service zapram-psa.service
+Wants=network-online.target
+
+[Service]
+User=psa
+Group=psa
+WorkingDirectory=/opt/zapram-psa
+EnvironmentFile=/etc/zapram-psa/psa.env
+# Secrets chiffrés sur le disque, déchiffrés en mémoire pour ce seul service (psa-secrets).
+ImportCredential=psa.*
+Environment=XDG_CACHE_HOME=/var/cache/zapram-psa
+CacheDirectory=zapram-psa
+ExecStart=/opt/zapram-psa/.venv/bin/python manage.py psa_planificateur
+Restart=on-failure
+# Durcissement
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/zapram-psa
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RemoveIPC=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Produits et services{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">Produits et services</div><h1>Catalogue</h1>
+    <div class="sous">Les produits et services que vous vendez, avec leurs prix d'achat et de vente.</div></div>
+  {% if user.is_superuser %}<div class="boutons">
+    <a class="bouton" href="{% url 'importation' %}?type=articles">{% icone 'importer' 16 %} Importer un CSV</a>
+    <a class="bouton bouton--principal" href="/admin/catalogue/article/add/">{% icone 'plus' 17 %} Nouvel article</a>
+  </div>{% endif %}
+</div>
+<form class="filtres" method="get">
+  {% with reste="&q="|add:q %}{% include "espace/_onglets.html" with param="type" actif=type %}{% endwith %}
+  <input type="hidden" name="type" value="{{ type }}">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Libellé, référence, marque, EAN…" aria-label="Filtrer le catalogue">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Article</th><th class="masque-mobile">Marque, fournisseur</th><th>Type</th><th class="nombre masque-mobile">Achat HT</th><th class="nombre">Vente HT</th><th class="masque-mobile">Unité</th></tr></thead>
+    <tbody>
+    {% for a in page %}
+      <tr>
+        <td><b>{{ a.libelle }}</b><div class="sous-ligne"><span class="code-client">{{ a.reference }}</span>{% if a.reference_fabricant %} · {{ a.reference_fabricant }}{% endif %}{% if not a.actif %} · inactif{% endif %}</div></td>
+        <td class="masque-mobile">{{ a.marque|default:"—" }}{% if a.fournisseur %}<div class="sous-ligne">{{ a.fournisseur }}</div>{% endif %}</td>
+        <td>{% if a.type == 'service' %}<span class="pastille pastille--ciel">Service</span>{% else %}<span class="pastille pastille--marque">Produit</span>{% endif %}</td>
+        <td class="nombre masque-mobile">{{ a.prix_achat_ht|euros:2 }}</td>
+        <td class="nombre">{{ a.prix_vente_ht|euros:2 }}</td>
+        <td class="masque-mobile discret">{{ a.get_unite_display }}{% if a.recurrent %} · récurrent{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vide">{% if q or type %}Aucun article ne correspond à ces filtres.{% elif not total %}Le catalogue est vide.{% if user.is_superuser %} <a href="{% url 'importation' %}?type=articles">Importer un fichier CSV</a> pour le remplir.{% endif %}{% else %}Aucun article actif.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&q="|add:q|add:"&type="|add:type %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+{% endblock %}

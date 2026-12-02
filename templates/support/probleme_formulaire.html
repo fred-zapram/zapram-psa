@@ -1,0 +1,25 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Nouveau problème{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'problemes' %}">Problèmes</a> <span>›</span></div>
+    <h1>Nouveau problème</h1>
+    <div class="sous">Décrivez ce que voient les utilisateurs. La cause et le contournement se renseignent ensuite sur la fiche.</div>
+  </div>
+</div>
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  <input type="hidden" name="candidats" value="{{ candidats }}">
+  {% include "espace/_formulaire.html" %}
+  {% if form.tickets.field.queryset.exists %}<div class="form-section">
+    <h2>Incidents à rattacher</h2>
+    <ul class="cases-incidents">{% for c in form.tickets %}<li><label>{{ c.tag }} {{ c.choice_label }}</label></li>{% endfor %}</ul>
+    <div class="aide">Décochez un incident qui n'a rien à voir. Vous pourrez en rattacher d'autres depuis la fiche.</div>
+  </div>{% endif %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Créer le problème</button>
+    <a class="bouton bouton--discret" href="{% url 'problemes' %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load espace %}<div class="entete">
+  <div style="display:flex;gap:16px;align-items:center;min-width:0">
+    <span class="avatar avatar--grand{% if client.est_particulier %} avatar--part{% endif %}">{{ client.nom|initiales }}</span>
+    <div style="min-width:0">
+      <div class="surtitre"><a href="{% url 'clients' %}">Clients</a> <span>›</span> <span class="code-client" title="Code client">{{ client.code_client }}</span></div>
+      <h1>{{ client.nom }} {% pastille client.statut client.get_statut_display %}</h1>
+      <div class="sous">
+        <span>{{ client.get_categorie_display|default:client.get_type_display }}{% if client.secteur %} · {{ client.secteur }}{% endif %}</span>
+        {% if client.telephone %}<span>{% icone 'telephone' 15 %}<a href="tel:{{ client.telephone|cut:' ' }}">{{ client.telephone }}</a></span>{% endif %}
+        {% if client.email %}<span>{% icone 'mail' 15 %}<a href="mailto:{{ client.email }}">{{ client.email }}</a></span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="boutons">
+    {% if client.siren %}<form method="post" action="{% url 'client_actualiser' client.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" title="Secteur, effectif et siège depuis l'annuaire officiel des entreprises">{% icone 'actualiser' 16 %} Mettre à jour</button></form>{% endif %}
+    {% if 'documentation' in modules %}<a class="bouton" href="{% url 'doc_edition' client.pk %}">{% icone 'documentation' 16 %} Documentation</a>{% endif %}
+    <a class="bouton" href="{% url 'client_modifier' client.pk %}">{% icone 'crayon' 16 %} Modifier</a>
+    {% if 'commercial' in modules %}<a class="bouton bouton--principal" href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">{% icone 'plus' 17 %} Affaire</a>{% endif %}
+  </div>
+</div>
+<nav class="onglets fiche-onglets" aria-label="Sections de la fiche">
+  <a href="{% url 'client' client.pk %}"{% if onglet == "ensemble" %} aria-current="true"{% endif %}>Vue d'ensemble</a>
+  <a href="{% url 'client_contacts' client.pk %}"{% if onglet == "contacts" %} aria-current="true"{% endif %}>{% icone 'contacts' 15 %} Contacts <span class="n">{{ nb_contacts }}</span></a>
+</nav>
+

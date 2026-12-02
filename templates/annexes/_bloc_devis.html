@@ -1,0 +1,90 @@
+{% load espace static %}<link rel="stylesheet" href="{% static 'zapram/annexes.css' %}">{# Annexes d'un devis. À inclure avec : {% include "annexes/_bloc_devis.html" with devis=prop %} #}
+{% with pc=devis.proposition_commerciale %}
+<section class="panneau annexes" id="annexes">
+  <div class="panneau-tete">
+    <h2>Annexes</h2>
+    <span class="discret petit">Les PDF cochés « signature » partent avec le devis.</span>
+  </div>
+
+  <div class="annexe-pc">
+    <span class="annexe-icone">{% icone 'proposition' 18 %}</span>
+    <div class="corps">
+      {% if pc %}
+        <div class="titre">Proposition commerciale <span class="discret" style="font-weight:500">· {{ pc.titre }}</span></div>
+        <div class="meta">
+          {% if pc.a_jour %}<span class="pastille pastille--ok">PDF à jour</span>{% if not pc.finale %} <span class="pastille pastille--attention">avec filigrane</span>{% endif %}
+          {% elif pc.pdf %}<span class="pastille pastille--attention">Texte modifié depuis le PDF</span>
+          {% else %}<span class="pastille pastille--neutre">PDF pas encore généré</span>{% endif %}
+          {% if pc.generee_le %}<span>générée {{ pc.generee_le|date:"j F à H:i" }}</span>{% endif %}
+          {% if pc.joindre_signature %}<span>jointe à la signature</span>{% else %}<span>non jointe à la signature</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="titre">Proposition commerciale</div>
+        <div class="meta">Facultative : le SI existant du client, la teneur du projet et le résumé des coûts, aux couleurs de votre société.</div>
+      {% endif %}
+    </div>
+    <div class="boutons pas-imprimer">
+      {% if pc.pdf %}<a class="bouton bouton--petit" href="{% url 'annexes_fichier' pc.pdf.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 15 %} PDF</a>{% endif %}
+      {% if pc %}<a class="bouton bouton--petit" href="{% url 'annexes_proposition' devis.pk %}">{% if devis.statut == 'brouillon' %}{% icone 'crayon' 15 %} Rédiger{% else %}Voir{% endif %}</a>
+      {% elif devis.statut == 'brouillon' %}<a class="bouton bouton--petit bouton--principal" href="{% url 'annexes_proposition' devis.pk %}">{% icone 'plus' 15 %} Rédiger</a>{% endif %}
+    </div>
+  </div>
+
+  <ul class="liste annexes-liste">
+  {% for pj in devis.pieces_jointes.all %}{% if pj.origine != 'proposition' %}
+    <li>
+      <span class="annexe-icone{% if pj.origine == 'unifi' %} annexe-icone--unifi{% endif %}">{% if pj.fichier %}{{ pj.extension|default:"?"|slice:":4" }}{% else %}{% icone 'fleche' 15 %}{% endif %}</span>
+      <div class="corps">
+        <div class="titre">{% if pj.fichier %}<a href="{% url 'annexes_fichier' pj.pk %}" target="_blank" rel="noopener">{{ pj.nom }}</a>{% else %}<a href="{{ pj.lien }}" target="_blank" rel="noopener noreferrer">{{ pj.nom|truncatechars:70 }}</a>{% endif %}</div>
+        <div class="meta">{{ pj.get_origine_display }}{% if pj.taille %} · {{ pj.taille|filesizeformat }}{% endif %}{% if pj.lien and pj.fichier %} · <a href="{{ pj.lien }}" target="_blank" rel="noopener noreferrer">projet en ligne</a>{% endif %}</div>
+      </div>
+      <div class="droite annexe-actions pas-imprimer">
+        {% if devis.statut == 'brouillon' %}
+        {% if pj.est_pdf %}<form method="post" action="{% url 'annexes_modifier' pj.pk %}">{% csrf_token %}
+          <input type="hidden" name="valeur" value="{% if pj.joindre_signature %}0{% else %}1{% endif %}">
+          <button class="annexe-bascule{% if pj.joindre_signature %} annexe-bascule--oui{% endif %}" name="action" value="joindre_signature" title="Envoyer avec le devis en signature" aria-pressed="{{ pj.joindre_signature|yesno:'true,false' }}">{% if pj.joindre_signature %}{% icone 'coche' 14 %}{% endif %} Signature</button>
+        </form>{% endif %}
+        {% if pj.est_image %}<form method="post" action="{% url 'annexes_modifier' pj.pk %}">{% csrf_token %}
+          <input type="hidden" name="valeur" value="{% if pj.dans_proposition %}0{% else %}1{% endif %}">
+          <button class="annexe-bascule{% if pj.dans_proposition %} annexe-bascule--oui{% endif %}" name="action" value="dans_proposition" title="Insérer en figure dans la proposition commerciale" aria-pressed="{{ pj.dans_proposition|yesno:'true,false' }}">{% if pj.dans_proposition %}{% icone 'coche' 14 %}{% endif %} Dans la proposition</button>
+        </form>{% endif %}
+        <form method="post" action="{% url 'annexes_modifier' pj.pk %}" class="annexe-ordre">{% csrf_token %}
+          <button class="bouton bouton--discret bouton--petit" name="action" value="monter" aria-label="Monter" title="Monter">↑</button>
+          <button class="bouton bouton--discret bouton--petit" name="action" value="descendre" aria-label="Descendre" title="Descendre">↓</button>
+          <button class="bouton bouton--discret bouton--petit" name="action" value="supprimer" aria-label="Retirer {{ pj.nom }}" title="Retirer">{% icone 'perdue' 15 %}</button>
+        </form>
+        {% else %}
+          {% if pj.est_pdf and pj.joindre_signature %}<span class="pastille pastille--info">Signature</span>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% endif %}{% empty %}{% endfor %}
+  </ul>
+
+  {% if devis.statut == 'brouillon' %}
+  <form class="annexes-ajout pas-imprimer" method="post" enctype="multipart/form-data" action="{% url 'annexes_ajouter' devis.pk %}">{% csrf_token %}
+    <div class="annexes-ajout-rang">
+      <select class="champ" name="origine" aria-label="Type de pièce" data-annexes-origine>
+        <option value="fichier">Document</option>
+        <option value="unifi">UniFi Design Center</option>
+      </select>
+      <input class="champ" type="file" name="fichiers" multiple aria-label="Fichiers"
+             accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx,.docx,.pptx,.zip,.txt">
+      <button class="bouton">{% icone 'plus' 15 %} Joindre</button>
+    </div>
+    <div class="annexes-ajout-unifi" data-annexes-unifi hidden>
+      <input class="champ" type="url" name="lien" placeholder="https://design.ui.com/…" aria-label="Lien de partage du projet UniFi">
+      <p class="aide">Design Center n'a pas d'API publique : exportez le plan en PDF ou en image depuis design.ui.com, déposez-le ici, et collez si besoin le lien de partage du projet. Une image peut être insérée en figure dans la proposition commerciale.</p>
+    </div>
+    <p class="aide">PDF, images, tableurs… 25 Mo au plus. Rangés dans Nextcloud, dossier du client › Projets › {{ devis.numero }}.</p>
+  </form>
+  {% endif %}
+</section>
+<script>
+document.querySelectorAll("[data-annexes-origine]").forEach(function (s) {
+  var bloc = s.form.querySelector("[data-annexes-unifi]");
+  function maj() { bloc.hidden = s.value !== "unifi"; }
+  s.addEventListener("change", maj); maj();
+});
+</script>
+{% endwith %}

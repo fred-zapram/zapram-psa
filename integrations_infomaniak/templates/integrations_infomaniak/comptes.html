@@ -1,0 +1,31 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Comptes Infomaniak{% endblock %}
+{% block contenu %}
+{% include "integrations_infomaniak/_entete.html" with titre="Comptes" sous="Organisations Infomaniak qui portent les produits. Rattachez-les à un client du PSA pour voir ses produits sur sa fiche." actif="comptes" %}
+<div class="filtres">
+  <div class="onglets" role="tablist">
+    <a href="?filtre=" {% if not filtre %}aria-current="true"{% endif %}>Tous</a>
+    <a href="?filtre=a_rattacher" {% if filtre == 'a_rattacher' %}aria-current="true"{% endif %}>À rattacher</a>
+  </div>
+</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Compte Infomaniak</th><th>Client du PSA</th></tr></thead>
+    <tbody>
+    {% for l in page %}<tr>
+      <td><b>{{ l.libelle }}</b><div class="sous-ligne">n° {{ l.id_externe }} · {{ l.nombre_produits }} produit{{ l.nombre_produits|pluralize }}</div></td>
+      <td><form method="post" action="{% url 'infomaniak_rattacher' l.pk %}" class="ligne-saisie">{% csrf_token %}
+        <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+        <select class="champ grandit" name="client" aria-label="Client du PSA pour {{ l.libelle }}">
+          <option value="">— Non rattaché —</option>
+          {% for c in clients %}<option value="{{ c.pk }}" {% if c.pk == l.client_id %}selected{% endif %}>{{ c.nom }} ({{ c.code_client }})</option>{% endfor %}
+        </select>
+        <button class="bouton bouton--petit" type="submit">Enregistrer</button>
+      </form></td>
+    </tr>{% empty %}<tr><td colspan="2" class="vide">{% if filtre %}Tous les comptes sont rattachés.{% else %}Aucun compte pour l'instant. La synchronisation « Produits » passe une fois par jour.{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&filtre="|add:filtre %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+<p class="discret">Votre propre compte Infomaniak se rattache à la fiche client de votre propre société. Astuce : un compte dont le nom contient le code client (CUAAMM-XXXX) se rattache tout seul.</p>
+{% endblock %}

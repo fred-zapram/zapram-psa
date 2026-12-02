@@ -1,0 +1,31 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Mon profil support{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'tickets' %}">Support</a> <span>›</span></div>
+    <h1>Mon profil support</h1>
+    <div class="sous">Le bouton « Proposer un créneau de 15 min » des tickets ajoute à votre réponse un lien vers cette page de réservation. Le client choisit un moment libre dans votre agenda. Votre niveau décide qui est proposé en premier quand un ticket est escaladé.</div>
+  </div>
+</div>
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ suivant }}">
+  <div class="form-section">
+    <div class="rang"><div class="zone{% if form.page_rdv_support.errors %} erreur{% endif %}">
+      <label for="id_page_rdv_support">{{ form.page_rdv_support.label|capfirst }}</label>
+      <div style="display:flex;align-items:center;gap:6px"><span class="discret">{{ base }}/</span>{{ form.page_rdv_support }}</div>
+      {% for e in form.page_rdv_support.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+      <div class="aide">{{ form.page_rdv_support.help_text }} Créez d'abord ce type de rendez-vous (15 min) dans votre outil de prise de rendez-vous (cal.diy). Laisser vide masque le bouton.</div>
+    </div></div>
+    <div class="rang"><div class="zone">
+      <label for="id_niveau">{{ form.niveau.label|capfirst }}</label>
+      {{ form.niveau }}
+      <div class="aide">{{ form.niveau.help_text }}</div>
+    </div></div>
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{{ suivant|default:'/support/' }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

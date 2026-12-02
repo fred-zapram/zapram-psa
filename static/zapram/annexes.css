@@ -1,0 +1,45 @@
+/* Annexes d'un devis : pièces jointes et proposition commerciale. S'appuie sur crm.css. */
+.annexes { max-width: 920px; margin-top: 18px; }
+.annexe-pc { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--trait);
+  background: var(--surface-2); }
+.annexe-pc .corps { flex: 1; min-width: 0; }
+.annexe-pc .titre, .annexes-liste .titre { font-weight: 600; }
+.annexe-pc .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--texte-3);
+  font-size: 12.5px; margin-top: 4px; }
+.annexe-icone { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent-fond); color: var(--accent); font: 700 10.5px/1 Inter, sans-serif; letter-spacing: .04em; }
+.annexe-icone--unifi { background: var(--survol); color: var(--texte-2); }
+.annexes-liste { border-top: 1px solid var(--trait); }
+.annexes-liste:empty { display: none; }
+.annexes-liste > li { align-items: center; }
+.annexes-liste .titre a { color: var(--texte); overflow-wrap: anywhere; }
+.annexe-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.annexe-actions form { margin: 0; display: flex; gap: 2px; }
+.annexe-bascule { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px dashed var(--trait-fort); background: transparent; color: var(--texte-3); font: 500 12.5px Inter, sans-serif; cursor: pointer; }
+.annexe-bascule:hover { border-color: var(--accent); color: var(--accent); }
+.annexe-bascule--oui { border-style: solid; border-color: transparent; background: var(--accent-fond); color: var(--accent); }
+.annexe-bascule:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.annexes-ajout { padding: 14px 18px 4px; border-top: 1px solid var(--trait); }
+.annexes-ajout-rang { display: flex; gap: 8px; flex-wrap: wrap; }
+.annexes-ajout-rang select.champ { width: auto; flex: none; }
+.annexes-ajout-rang input[type="file"].champ { flex: 1; min-width: 200px; padding-top: 6px; }
+.annexes-ajout-unifi { margin-top: 8px; }
+.annexes-ajout .aide { margin: 6px 0 10px; font-size: 12.5px; color: var(--texte-3); }
+/* Page de rédaction */
+.pc-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pc-grille textarea.champ { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+.pc-pied { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pc-pied .zone--case { margin: 0 6px 0 auto; }
+.pc-papier h2.pc-section { font: 600 17px/1.3 Montserrat, Inter, sans-serif; color: var(--klein); margin: 22px 0 8px; }
+.pc-papier mark.a-completer { background: #FFF06A; color: #141A33; padding: 0 2px; }
+.pc-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+.pc-figures img { width: 100%; height: 90px; object-fit: contain; background: #fff; border: 1px solid #E3E6EF; border-radius: 6px; }
+@media (max-width: 980px) { .pc-grille { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .annexes-liste > li { flex-wrap: wrap; }
+  .annexe-actions { width: 100%; justify-content: flex-start; padding-left: 48px; }
+  .annexe-pc { flex-wrap: wrap; }
+  .annexe-pc .corps { flex-basis: calc(100% - 48px); }
+  .annexe-pc .boutons { width: 100%; padding-left: 48px; }
+}

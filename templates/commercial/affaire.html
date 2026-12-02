@@ -1,0 +1,85 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ o.intitule }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'pipeline' %}">Pipeline</a> <span>›</span> <a href="{% url 'client' o.client.pk %}">{{ o.client }}</a></div>
+    <h1>{{ o.intitule }}</h1>
+    <div class="sous">
+      <span><b class="montant" style="color:var(--texte)">{{ o.valeur|euros }}</b> sur 12 mois</span>
+      <span>{{ o.proba }} % · {{ o.valeur_ponderee|euros }} pondéré</span>
+      {% if o.cloture_prevue %}<span>{% icone 'rdv' 15 %} clôture prévue le {{ o.cloture_prevue|date:"j F Y" }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'affaire_modifier' o.pk %}">{% icone 'crayon' 16 %} Modifier</a>
+    <a class="bouton bouton--principal" href="{% url 'proposition_nouvelle' o.pk %}">{% icone 'plus' 17 %} Devis</a>
+  </div>
+</div>
+
+{% if o.etape.nature == 'gagnee' and not a_contrat %}
+<div class="bandeau">{% icone 'gagnee' 20 %} Affaire gagnée : {{ o.client }} est client. Il reste à créer le contrat.
+  <a class="bouton" href="{% url 'contrat_nouveau' %}?opportunite={{ o.pk }}&suivant={{ request.path|urlencode }}">Créer le contrat pré-rempli</a></div>
+{% elif o.etape.nature == 'perdue' %}
+<div class="bandeau bandeau--attention">{% icone 'perdue' 20 %} Affaire perdue{% if o.motif_perte %} : {{ o.motif_perte }}{% endif %}</div>
+{% endif %}
+
+{% include "commandes/_bandeau_affaire.html" %}
+<div class="etapes pas-imprimer" style="margin-bottom:18px" aria-label="Étape de l'affaire">
+  {% for e in etapes %}
+  <form method="post" action="{% url 'affaire_etape' o.pk %}" class="{{ e.nature }}{% if e.pk == o.etape_id %} actuelle{% elif e.ordre < o.etape.ordre and not e.est_close %} passee{% endif %}">{% csrf_token %}
+    <input type="hidden" name="etape" value="{{ e.pk }}">
+    <button {% if e.pk == o.etape_id %}aria-current="step"{% endif %}>{{ e.nom }}</button>
+  </form>
+  {% endfor %}
+</div>
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>L'affaire</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>Client</dt><dd><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> {% pastille o.client.statut o.client.get_statut_display %}</dd>
+        <dt>Contact</dt><dd>{% if o.contact %}{{ o.contact }}{% if o.contact.mobile or o.contact.telephone %}<br><a href="tel:{{ o.contact.mobile|default:o.contact.telephone|cut:' ' }}">{{ o.contact.mobile|default:o.contact.telephone }}</a>{% endif %}{% if o.contact.email %}<br><a href="mailto:{{ o.contact.email }}">{{ o.contact.email }}</a>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>Ponctuel</dt><dd class="montant">{{ o.montant_ht|euros }} HT</dd>
+        <dt>Récurrent</dt><dd class="montant">{{ o.montant_mensuel|euros }} HT / mois</dd>
+        <dt>Chiffrage</dt><dd>{% if ref %}D'après le devis <a href="{% url 'proposition' ref.pk %}">{{ ref.numero }}</a> <span class="discret">v{{ ref.version }}</span>{% else %}Saisi à la main{% endif %}</dd>
+        <dt>Concurrents</dt><dd>{{ o.concurrents|default:"—" }}</dd>
+        <dt>Commercial</dt><dd><form method="post" action="{% url 'affaire_commercial' o.pk %}" class="ligne-saisie">{% csrf_token %}
+          <select class="champ" name="responsable" data-auto aria-label="Commercial de l'affaire" style="width:100%;max-width:100%">
+            <option value="">À choisir</option>
+            {% for u in commerciaux %}<option value="{{ u.pk }}" {% if u.pk == o.responsable_id %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}
+          </select><noscript><button class="bouton bouton--petit">OK</button></noscript></form>
+          {% if not o.responsable %}<div class="petit" style="color:var(--attention);margin-top:4px">Personne ne suit cette affaire.</div>{% endif %}</dd>
+        {% for tk in o.tickets.all %}<dt>{% if forloop.first %}Demande{% endif %}</dt><dd>{% if 'support' in modules %}<a href="{% url 'ticket' tk.numero %}">{{ tk.reference }}</a>{% else %}{{ tk.reference }}{% endif %} <span class="discret">· {{ tk.sujet }}</span></dd>{% endfor %}
+        {% if o.piste %}<dt>Origine</dt><dd><a href="{% url 'piste' o.piste.pk %}">Piste{% if o.piste.source %} · {{ o.piste.get_source_display }}{% endif %}</a></dd>{% endif %}
+        <dt>Ouverte le</dt><dd>{{ o.cree_le|date:"j F Y" }}</dd>
+      </dl>
+      {% if o.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ o.notes }}</p>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Relances <span class="compteur">{{ actions|length }}</span></h2>{% if o.est_endormie %}<span class="pastille pastille--attention">Endormie : rien de prévu</span>{% endif %}</div>
+      <div class="panneau-corps--plein">
+        {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">Aucune relance prévue. Planifiez la prochaine étape.</div>{% endfor %}
+        {% if faites %}<div class="groupe-titre">Fait</div>{% for a in faites %}{% include "espace/_action.html" with contexte=1 %}{% endfor %}{% endif %}
+      </div>
+      {% include "espace/_ajout_action.html" with cle="opportunite" valeur=o.pk %}
+    </section>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Devis <span class="compteur">{{ propositions|length }}</span></h2>
+        <a class="bouton bouton--petit bouton--discret" href="{% url 'proposition_nouvelle' o.pk %}">{% icone 'plus' 15 %} Nouveau</a></div>
+      {% if propositions %}<div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for p in propositions %}<tr><td><a class="lien-ligne" href="{% url 'proposition' p.pk %}">{{ p.numero }}</a> <span class="discret">v{{ p.version }}</span>
+          <div class="sous-ligne">{% if p.envoyee_le %}envoyée le {{ p.envoyee_le|date:"d/m/Y" }}{% else %}créée {{ p.cree_le|relatif }}{% endif %} · valable jusqu'au {{ p.validite|date:"d/m/Y" }}</div></td>
+          <td>{% pastille p.statut p.get_statut_display %}{% if p.pk == ref.pk %}<div class="sous-ligne">fait le montant</div>{% endif %}</td>
+          <td class="nombre">{{ p.total_ponctuel|euros }}{% if p.total_mensuel %}<div class="sous-ligne">+ {{ p.total_mensuel|euros }} / mois</div>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="vide">Aucun devis. Chiffrez l'affaire à partir du catalogue.</div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

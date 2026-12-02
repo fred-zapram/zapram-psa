@@ -1,0 +1,26 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Jeton de l'annuaire{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span></div>
+  <h1>Jeton de l'annuaire</h1>
+  <div class="sous">{{ source.get_type_display }}</div>
+</div></div>
+<section class="panneau"><div class="panneau-corps annuaire-pied" style="border-top:0">
+  <div class="annuaire-erreur">{% icone 'alerte' 16 %}<span><b>Affiché une seule fois.</b> Copiez-le maintenant : le PSA n'en garde qu'une empreinte et ne pourra plus l'afficher. L'ancien jeton ne fonctionne plus.</span></div>
+  <div><div class="etiquette">Adresse SCIM (« Tenant URL »)</div><div class="annuaire-valeur"><code>{{ url_scim }}</code></div></div>
+  <div><div class="etiquette">Jeton (« Secret Token »)</div><div class="annuaire-valeur"><code id="jeton">{{ jeton }}</code>
+    <button type="button" class="bouton bouton--petit" onclick="navigator.clipboard.writeText(document.getElementById('jeton').textContent).then(()=>{this.textContent='Copié'})">Copier</button></div></div>
+  {% if source.type == 'ad' %}<ol class="annuaire-etapes">
+    <li>Dans Datto RMM, créer un composant « Script PowerShell » avec <a href="{% url 'annuaires_script_ad' %}">le script pour Datto RMM</a>.</li>
+    <li>Ajouter la variable <b>ZapramJeton</b> de type sécurisé avec ce jeton (et au besoin ZapramGroupe, ZapramBaseOU, ZapramEssai=1 pour un essai à blanc).</li>
+    <li>Le planifier toutes les heures sur un contrôleur de domaine du client (ou un poste avec RSAT).</li>
+  </ol>{% else %}<ol class="annuaire-etapes">
+    <li>Dans l'IDP du client, créer une application de provisionnement SCIM 2.0 (Entra : « Application non issue de la galerie » › Provisionnement automatique).</li>
+    <li>Coller l'adresse et le jeton ci-dessus, n'envoyer que les utilisateurs (pas les groupes).</li>
+    <li>Correspondance : userName, externalId, active, name.givenName, name.familyName, emails[type eq "work"].value, title, phoneNumbers.</li>
+  </ol>{% endif %}
+  <p class="petit discret" style="margin:0">Conservez ce jeton dans le coffre 1Password du client (« Client {{ client.code_client }} »), pas dans un fichier.</p>
+  <div><a class="bouton bouton--principal" href="{% url 'client' client.pk %}#annuaire">Revenir à la fiche</a></div>
+</div></section>
+{% endblock %}

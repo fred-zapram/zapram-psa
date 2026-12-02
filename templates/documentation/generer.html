@@ -1,0 +1,71 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Générer · {{ client.nom }}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documentation/_entete.html" with onglet="generer" %}
+<div class="doc-grille doc-grille--generer">
+  <div class="pile">
+    <section class="panneau"><div class="panneau-tete"><h2>Fichiers</h2></div>
+      <form class="panneau-corps" method="get">
+        {% for champ in form %}<label class="doc-case">{{ champ }} {{ champ.label }}</label>{% endfor %}
+        <div class="boutons" style="margin-top:12px;flex-wrap:wrap">
+          <button class="bouton" name="maj" value="1">{% icone 'actualiser' 15 %} Aperçu</button>
+          <button class="bouton bouton--principal" name="fichier" value="tex">{% icone 'proposition' 15 %} .tex</button>
+          <button class="bouton" name="fichier" value="script">{% icone 'copie' 15 %} Script du Mac</button>
+        </div>
+      </form>
+      {% if nextcloud %}<form class="panneau-corps" method="post" action="{% url 'doc_deposer' client.pk %}" style="padding-top:0">{% csrf_token %}
+        <input type="hidden" name="finale" value="{% if options.finale %}1{% endif %}">
+        <button class="bouton bouton--large">{% icone 'dossier' 15 %} Déposer le .tex dans Nextcloud</button></form>{% endif %}
+    </section>
+    <section class="panneau"><div class="panneau-tete"><h2>Avant envoi</h2></div>
+      <ul class="liste doc-controles">
+        <li>{% if avancement.vides %}<span class="pastille pastille--attention">{{ avancement.vides }} section{{ avancement.vides|pluralize }} vide{{ avancement.vides|pluralize }}</span>{% else %}<span class="pastille pastille--ok">Toutes les sections rédigées</span>{% endif %}</li>
+        <li>{% if avancement.a_completer %}<span class="pastille pastille--attention">{{ avancement.a_completer }} avec zones à compléter</span>{% else %}<span class="pastille pastille--ok">Aucune zone à compléter</span>{% endif %}</li>
+        <li>{% if manquants is None %}<span class="pastille pastille--neutre">{{ cites|length }} secret{{ cites|length|pluralize }} cité{{ cites|length|pluralize }}{% if not connect_actif %}, coffre non vérifié{% endif %}</span>{% elif manquants %}<span class="pastille pastille--alerte">{{ manquants|length }} absent{{ manquants|length|pluralize }} de 1Password</span> <span class="petit">{{ manquants|join:", " }}</span>{% else %}<span class="pastille pastille--ok">{{ cites|length }} secret{{ cites|length|pluralize }}, tous dans 1Password</span>{% endif %}</li>
+      </ul>
+    </section>
+    <section class="panneau"><div class="panneau-tete"><h2>PDF avec les secrets</h2></div>
+      {% if serveur.0 %}
+      <form class="panneau-corps" method="post" action="{% url 'doc_pdf' client.pk %}">{% csrf_token %}
+        <input type="hidden" name="finale" value="{% if options.finale %}1{% endif %}">
+        <input type="hidden" name="garder_vides" value="{% if options.garder_vides %}1{% endif %}">
+        <p class="petit">Compilé sur le serveur depuis n'importe quel appareil (PC, iPad, Mac). Les secrets du coffre « {{ doc.coffre }} » sont lus dans 1Password le temps de la compilation, puis effacés.</p>
+        <div class="boutons" style="margin-top:12px;flex-wrap:wrap">
+          <button class="bouton" name="copie" value="interne">{% icone 'proposition' 15 %} PDF interne</button>
+          <button class="bouton bouton--principal" name="copie" value="client">{% icone 'cadenas' 15 %} Copie client chiffrée</button>
+        </div>
+        {% if nextcloud %}<label class="doc-case" style="margin-top:10px"><input type="checkbox" name="deposer" value="1" checked> Déposer aussi la copie chiffrée dans Nextcloud</label>{% endif %}
+        <p class="discret">Copie client : PDF chiffré AES-256, ouvert avec le mot de passe de l'élément « {{ noms_mot_de_passe.0 }} » (à défaut « {{ noms_mot_de_passe.1 }} ») du coffre. Le PDF interne n'est jamais enregistré. Chaque génération est inscrite au journal (qui et quand).</p>
+      </form>
+      {% else %}
+      <div class="panneau-corps petit"><p><span class="pastille pastille--attention">Indisponible</span> {{ serveur.1 }}</p>
+        <p class="discret">En attendant, compilez sur le Mac (ci-dessous).</p></div>
+      {% endif %}
+    </section>
+    <details class="panneau"><summary class="panneau-tete"><h2>Secours : compiler sur le Mac</h2></summary>
+      <div class="panneau-corps petit">
+        <ol class="doc-etapes">
+          <li>Téléchargez le <b>.tex</b> et le <b>script du Mac</b> dans le dossier de la documentation.</li>
+          <li>Lancez <code>zsh documentation-{{ doc.volume }}.sh "Documentation permanente.tex"</code>.</li>
+          <li>Touch ID : le script monte <code>{{ doc.volume }}.dmg</code> (Nextcloud), y recopie les secrets du coffre « {{ doc.coffre }} », compile, puis éjecte l'image.</li>
+        </ol>
+        <p class="discret">Le .tex ne contient aucun secret : sans l'image montée, ils s'impriment « REDACTED ».</p>
+      </div>
+    </details>
+  </div>
+  <section class="panneau doc-papier-cadre">
+    <div class="panneau-tete"><h2>Aperçu expurgé</h2><span class="pastille pastille--tlp-{% if doc.tlp == 'amberstrict' %}amber{% else %}{{ doc.tlp }}{% endif %}">{{ doc.get_tlp_display }}</span></div>
+    <div class="doc-papier">
+      <div class="doc-papier-titre">Documentation permanente<small>{{ client.nom }}{% if not options.finale %} · document intermédiaire{% endif %}</small></div>
+      {% regroup apercu by 0.partie as parties %}
+      {% for p in parties %}<h2 class="doc-papier-partie">{{ p.grouper }}</h2>
+        {% for s, html in p.list %}{% ifchanged s.chapitre %}<h3>{{ s.chapitre }}</h3>{% endifchanged %}
+          {% if s.titre %}<h4>{{ s.titre }}</h4>{% endif %}
+          {% if s.contenu %}{{ html }}{% else %}<p><mark class="a-completer">Section à rédiger</mark></p>{% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

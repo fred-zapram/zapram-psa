@@ -1,0 +1,21 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">{% for nom, url in fil %}<a href="{{ url }}">{{ nom }}</a> <span>›</span>{% endfor %}</div>
+    <h1>{{ titre }}</h1>
+    {% if sous_titre %}<div class="sous">{{ sous_titre }}</div>{% endif %}
+  </div>
+</div>
+<form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ retour }}">
+  {% include "espace/_formulaire.html" %}
+  {% if aide %}<div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'autre' %}<span>{{ aide }}</span></div></div>{% endif %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
+    {% if supprimable %}<button class="bouton bouton--discret bouton--danger a-droite" name="supprimer" value="1" formnovalidate data-confirmer="Supprimer définitivement ?">Supprimer</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

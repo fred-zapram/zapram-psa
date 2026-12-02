@@ -1,0 +1,7 @@
+{# Un champ : libellé, saisie, erreurs, aide. Paramètre : champ. #}
+<div class="zone{% if champ.errors %} erreur{% endif %}">
+  <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">(facultatif)</span>{% endif %}</label>
+  {{ champ }}
+  {% for e in champ.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+  {% if champ.help_text %}<div class="aide">{{ champ.help_text }}</div>{% endif %}
+</div>

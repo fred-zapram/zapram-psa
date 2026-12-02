@@ -1,0 +1,26 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}Créer mon compte{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<div class="entete" style="margin-top:0"><div><h1>Créer mon compte</h1><div class="sous">Pour suivre vos demandes en ligne. Il suffit d'une adresse de votre entreprise.</div></div></div>
+{% if ouverte %}
+<form method="post" class="panneau formulaire" novalidate style="max-width:600px">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "support/portail/_anti_spam.html" %}
+  <div class="form-section">
+    <div class="rang">{% include "support/portail/_champ.html" with champ=form.email %}</div>
+    <div class="rang">{% include "support/portail/_champ.html" with champ=form.prenom %}{% include "support/portail/_champ.html" with champ=form.nom %}</div>
+    <ol class="discret petit" style="margin:4px 0 14px;padding-left:18px;line-height:1.6">
+      <li>Nous vous envoyons un lien pour vérifier votre adresse.</li>
+      <li>Vous choisissez votre mot de passe.</li>
+      <li>Vous activez la double authentification, avec votre téléphone.</li>
+    </ol>
+  </div>
+  <div class="form-pied"><button class="bouton bouton--principal">Recevoir le lien</button><a class="bouton bouton--discret" href="{% url 'portail_connexion' %}">Annuler</a></div>
+</form>
+{% else %}
+<div class="panneau" style="max-width:600px"><div class="panneau-corps" style="padding:24px">
+  <p>La création de compte n'est pas encore ouverte. Vous pouvez dès maintenant <a href="{% url 'portail_sans_compte' %}">signaler un incident sans compte</a>.</p>
+</div></div>
+{% endif %}
+{% endblock %}

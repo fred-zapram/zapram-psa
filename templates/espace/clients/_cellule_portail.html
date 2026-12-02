@@ -1,0 +1,14 @@
+{% with a=p.acces_portail.all.0 %}{% if a %}<form method="post" action="{% url 'contact_portail' p.pk %}" class="cellule-portail">{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ request.path }}">
+  {% if not a.actif %}<span class="pastille pastille--alerte">Accès coupé</span><button class="lien" name="action" value="rouvrir">Rouvrir</button>
+  {% elif a.manager %}<span class="pastille pastille--info" title="Voit les demandes de ses collègues, les devis et les factures">Manager</span><button class="lien" name="action" value="utilisateur">Passer utilisateur</button><button class="lien" name="action" value="couper">Couper</button>
+  {% else %}<span class="pastille pastille--ok" title="Voit ses demandes">Utilisateur</span><button class="lien" name="action" value="manager">Passer manager</button><button class="lien" name="action" value="couper">Couper</button>{% endif %}
+</form>
+{% elif not p.email %}<span class="discret">Pas d'adresse mail</span>
+{% elif portail_actif %}<form method="post" action="{% url 'contact_inviter' p.pk %}" class="cellule-portail">{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ request.path }}">
+  {% if p.invitation_portail %}<span class="pastille pastille--attention" title="Pas encore connecté">Invité le {{ p.invitation_portail.envoyee_le|date:"d/m" }}</span><button class="lien">Renvoyer</button>
+  {% else %}<button class="bouton bouton--petit">Inviter</button>{% endif %}
+</form>
+{% elif p.invitation_portail %}<span class="pastille pastille--attention">Invité le {{ p.invitation_portail.envoyee_le|date:"d/m" }}</span>
+{% else %}<span class="discret">—</span>{% endif %}{% endwith %}

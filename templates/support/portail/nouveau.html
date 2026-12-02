@@ -1,0 +1,38 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}Signaler un incident{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<div class="entete" style="margin-top:0"><div><h1>Signaler un incident</h1><div class="sous">Quelque chose ne marche pas ou plus. Plus vous êtes précis, plus vite nous le réglons.</div></div></div>
+<form method="post" enctype="multipart/form-data" class="panneau formulaire" novalidate data-suggestions="{% url 'portail_suggestions' %}">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-section">
+    {% if form.client.field.widget.input_type == 'hidden' %}{{ form.client }}{% else %}
+    <div class="rang"><div class="zone{% if form.client.errors %} erreur{% endif %}"><label for="id_client">{{ form.client.label }}</label>{{ form.client }}{% for e in form.client.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>{% endif %}
+    {% include "support/portail/_incident_champs.html" with suggestions=True %}
+  </div>
+  <div class="form-pied"><button class="bouton bouton--principal">Envoyer la demande</button><a class="bouton bouton--discret" href="{% url 'portail_accueil' %}">Annuler</a></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var f = document.querySelector("[data-suggestions]"), sujet = document.getElementById("id_sujet");
+  var boite = f.querySelector(".suggestions"), liste = boite.querySelector("ul"), minuteur;
+  sujet.addEventListener("input", function () {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(function () {
+      if (sujet.value.trim().length < 5) { boite.hidden = true; return; }
+      fetch(f.dataset.suggestions + "?q=" + encodeURIComponent(sujet.value), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          liste.textContent = "";
+          d.articles.forEach(function (a) {
+            var li = document.createElement("li"), lien = document.createElement("a");
+            lien.href = a.url; lien.target = "_blank"; lien.rel = "noopener"; lien.textContent = a.titre;
+            li.appendChild(lien); liste.appendChild(li);
+          });
+          boite.hidden = !d.articles.length;
+        }).catch(function () {});
+    }, 350);
+  });
+})();
+</script>{% endblock %}

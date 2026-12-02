@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'tickets' %}">Tickets</a> <span>›</span>{% if ticket %} <a href="{% url 'ticket' ticket.numero %}">{{ ticket.reference }}</a> <span>›</span>{% endif %}</div>
+    <h1>{{ titre }}</h1>
+    {% if not ticket %}<div class="sous">Pour une demande reçue par téléphone ou sur place. Les mails et le portail créent leurs tickets tout seuls.</div>{% endif %}
+  </div>
+</div>
+<form method="post" class="panneau formulaire" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% if ticket %}Enregistrer{% else %}Créer le ticket{% endif %}</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+/* Choisir un client recharge la liste de ses contacts et de ses sites. */
+(function () {
+  var c = document.getElementById("id_client");
+  if (!c) return;
+  c.addEventListener("change", function () {
+    var u = new URL(location.href);
+    u.searchParams.set("client", c.value);
+    if (!document.querySelector("form [name=sujet]").value) location.href = u.toString();
+  });
+})();
+</script>{% endblock %}

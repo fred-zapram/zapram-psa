@@ -1,0 +1,10 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'nuage' 16 %} Infomaniak <span class="compteur">{{ produits|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'infomaniak_produits' %}?q={{ client.nom|urlencode }}">Tout voir</a></div>
+  {% if produits %}<ul class="liste">
+    {% for p in produits %}<li><div class="corps">
+      <span class="titre">{{ p }}</span>
+      <div class="meta">{{ p.service_affiche }}{% if p.expire_le %} · échéance {{ p.expire_le|date:"d/m/Y" }}{% endif %}</div>
+    </div>{% if p.etat %}<div class="droite"><span class="pastille pastille--{{ p.etat.0 }}">{{ p.etat.1 }}</span></div>{% endif %}</li>{% endfor %}
+  </ul>{% else %}<div class="vide">Aucun produit chez Infomaniak.</div>{% endif %}
+</section>

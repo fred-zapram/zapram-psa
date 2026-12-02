@@ -1,0 +1,31 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}Connexion{% endblock %}
+{% block intro %}<section class="portail-intro"><div class="dedans">
+  <h1>Votre espace d'assistance {{ societe }}</h1>
+  <p>Signalez un incident, suivez vos demandes et retrouvez nos guides, à toute heure.</p>
+</div></section>{% endblock %}
+{% block contenu %}
+{% if refus %}<div class="form-erreurs" role="alert" style="margin-bottom:14px">Ce compte n'a pas encore accès au portail. Écrivez-nous ou appelez-nous, nous l'ouvrirons.</div>{% endif %}
+<div class="accueil-public">
+  <section class="tuile tuile--principale">
+    <span class="icone-rond">{% icone 'alerte' 22 %}</span>
+    <b>Signaler un incident</b>
+    <p style="color:rgba(255,255,255,.82)">Sans mot de passe : votre adresse mail suffit. Nous vous répondons par mail.</p>
+    <a class="bouton" href="{% url 'portail_sans_compte' %}">Signaler un incident</a>
+  </section>
+  <section class="tuile">
+    <span class="icone-rond">{% icone 'cadenas' 22 %}</span>
+    <b>J'ai un compte</b>
+    {% if oidc %}<p>Pour suivre toutes vos demandes, vos devis et vos factures.</p>
+    <a class="bouton bouton--principal" href="{% url 'oidc_authentication_init' %}?next={{ next|urlencode }}">Se connecter</a>
+    {% else %}<p>La connexion au portail n'est pas encore ouverte. Écrivez à l'adresse du support : vos messages deviennent des demandes suivies.</p>{% endif %}
+  </section>
+  {% if inscription %}<section class="tuile">
+    <span class="icone-rond">{% icone 'contacts' 22 %}</span>
+    <b>Pas encore de compte ?</b>
+    <p>Créez-le en deux minutes avec l'adresse mail de votre entreprise.</p>
+    <a class="bouton" href="{% url 'portail_inscription' %}">Créer mon compte</a>
+  </section>{% endif %}
+</div>
+{% if oidc and inscription %}<p class="discret petit" style="margin-top:14px">Mot de passe oublié ? <a href="{% url 'portail_inscription' %}">Recevez un lien</a> pour en choisir un nouveau.</p>{% endif %}
+{% endblock %}

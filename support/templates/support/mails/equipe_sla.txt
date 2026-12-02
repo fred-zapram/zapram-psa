@@ -1,0 +1,6 @@
+{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
+Client : {{ ticket.client|default:"à qualifier" }} · Priorité {{ ticket.get_priorite_display }}
+{% if not ticket.premiere_reponse_le and ticket.premiere_reponse_due %}Première réponse attendue : {{ ticket.premiere_reponse_due|date:"l j F H\hi" }}
+{% endif %}Résolution attendue : {{ ticket.resolution_due|date:"l j F H\hi" }}
+
+{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}

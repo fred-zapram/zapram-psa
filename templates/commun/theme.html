@@ -1,0 +1,13 @@
+{% load static %}<link rel="icon" href="{{ theme.icone|default:'' }}">
+<link rel="apple-touch-icon" href="{{ theme.icone|default:'' }}">
+<meta name="theme-color" content="{{ theme.couleurs.nuit }}">
+{% if theme.en_ligne %}<script src="{% static 'zapram/logo-anime.js' %}" defer></script>
+{% endif %}<style>
+  :root { --klein: {{ theme.couleurs.principale }}; --nuit: {{ theme.couleurs.nuit }};
+    --ciel: {{ theme.couleurs.ciel }}; --pale: {{ theme.couleurs.pale }}; --info-fond: {{ theme.couleurs.pale }}; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --accent: {{ theme.couleurs.accent_sombre }}; --accent-fond: {{ theme.couleurs.accent_fond_sombre }};
+    --info-fond: {{ theme.couleurs.accent_fond_sombre }}; } }
+  :root[data-theme="dark"] { --accent: {{ theme.couleurs.accent_sombre }};
+    --accent-fond: {{ theme.couleurs.accent_fond_sombre }}; --info-fond: {{ theme.couleurs.accent_fond_sombre }}; }
+</style>

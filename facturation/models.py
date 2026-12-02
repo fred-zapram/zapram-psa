@@ -1,0 +1,304 @@
+"""Facturation d'un devis accepté : acomptes, mensualités, solde (ou facture totale) et avoirs.
+
+Le PSA prépare, Pennylane émet. Chaque devis accepté reçoit un Échéancier qui dit comment le facturer
+(pourcentage d'acompte, début et fin des mensualités, terme à échoir ou échu). Les Factures en découlent :
+le PSA calcule leurs lignes, puis les crée dans Pennylane, qui leur donne leur numéro (numérotation
+continue et unique), les finalise avec les mentions légales réglées chez lui et les envoie au client.
+
+Une facture ne se modifie plus une fois émise : on la corrige par un avoir. Le PSA ne fabrique jamais de
+numéro de facture ; sa « référence » (ex. P2027-004-AC1) sert seulement à retrouver la facture chez
+Pennylane (external_reference) et à éviter les doublons.
+"""
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+from clients.models import Client
+from commercial.models import Proposition
+
+CENTIME = Decimal("0.01")
+
+# Code de taux Pennylane → (taux, libellé)
+TAUX_TVA = {
+    "FR_200": (Decimal("0.20"), "20 %"),
+    "FR_100": (Decimal("0.10"), "10 %"),
+    "FR_55": (Decimal("0.055"), "5,5 %"),
+    "exempt": (Decimal("0"), "Exonéré"),
+}
+CHOIX_TVA = [(code, libelle) for code, (_, libelle) in TAUX_TVA.items()]
+
+
+def arrondi(valeur):
+    return Decimal(valeur).quantize(CENTIME, rounding=ROUND_HALF_UP)
+
+
+def ajouter_mois(d, n=1):
+    """Même jour n mois plus tard (ramené au dernier jour du mois si besoin : 31/01 + 1 → 28/02)."""
+    mois = d.month - 1 + n
+    annee, mois = d.year + mois // 12, mois % 12 + 1
+    for jour in (d.day, 30, 29, 28):
+        try:
+            return d.replace(year=annee, month=mois, day=jour)
+        except ValueError:
+            continue
+    raise ValueError(d)
+
+
+class Echeancier(models.Model):
+    """Plan de facturation d'un devis accepté (un seul par devis)."""
+
+    class Terme(models.TextChoices):
+        ECHOIR = "echoir", "À échoir (début de mois)"
+        ECHU = "echu", "Échu (mois passé)"
+
+    proposition = models.OneToOneField(Proposition, on_delete=models.PROTECT, related_name="echeancier",
+                                       verbose_name="devis")
+    client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="echeanciers")
+    acompte_pourcentage = models.DecimalField(
+        "acompte à la commande (%)", max_digits=5, decimal_places=2, default=Decimal("30"),
+        help_text="Part du montant ponctuel HT facturée en acompte. 0 : pas d'acompte.")
+    mensuel_debut = models.DateField(
+        "début des mensualités", null=True, blank=True,
+        help_text="Premier jour facturé des lignes mensuelles. Vide : pas encore commencé.")
+    mensuel_fin = models.DateField("fin des mensualités", null=True, blank=True,
+                                   help_text="Vide : jusqu'à résiliation.")
+    terme = models.CharField(max_length=6, choices=Terme.choices, default=Terme.ECHOIR)
+    delai_paiement = models.PositiveSmallIntegerField(
+        "délai de paiement (jours)", default=30,
+        help_text="Échéance des factures. La loi plafonne à 60 jours (ou 45 jours fin de mois) entre pros.")
+    taux_tva = models.CharField("taux de TVA", max_length=8, choices=CHOIX_TVA, default="FR_200")
+    finaliser_mensualites = models.BooleanField(
+        "émettre les mensualités sans relecture", default=False,
+        help_text="Coché : chaque mensualité est créée finalisée dans Pennylane. Sinon, elle arrive en "
+                  "brouillon à relire.")
+    actif = models.BooleanField("mensualités en cours", default=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "échéancier de facturation"
+        verbose_name_plural = "échéanciers de facturation"
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"Facturation du devis {self.proposition.numero}"
+
+    # --- Montants du devis ----------------------------------------------------------------------
+    @property
+    def lignes_ponctuelles(self):
+        return [l for l in self.proposition.lignes.all() if not l.recurrent]
+
+    @property
+    def lignes_mensuelles(self):
+        return [l for l in self.proposition.lignes.all() if l.recurrent]
+
+    @property
+    def total_ponctuel(self):
+        return self.proposition.total_ponctuel
+
+    @property
+    def total_mensuel(self):
+        return self.proposition.total_mensuel
+
+    def factures_valides(self):
+        return self.factures.exclude(statut=Facture.Statut.ANNULEE)
+
+    @property
+    def acomptes(self):
+        return self.factures_valides().filter(genre=Facture.Genre.ACOMPTE)
+
+    @property
+    def facture_finale(self):
+        """Facture de solde ou facture totale, si elle existe."""
+        return self.factures_valides().filter(genre__in=(Facture.Genre.SOLDE, Facture.Genre.TOTALE)).first()
+
+    @property
+    def pourcentage_acomptes(self):
+        return sum((f.pourcentage or 0 for f in self.acomptes), Decimal("0"))
+
+    @property
+    def deja_facture_ponctuel(self):
+        """HT du ponctuel déjà facturé (acomptes, puis solde qui les déduit), avoirs retranchés."""
+        valides = self.factures_valides()
+        total = Decimal("0")
+        for f in valides:
+            if f.genre in (Facture.Genre.ACOMPTE, Facture.Genre.SOLDE, Facture.Genre.TOTALE):
+                total += f.total_ht
+            elif f.genre == Facture.Genre.AVOIR and f.facture_origine and \
+                    f.facture_origine.genre != Facture.Genre.MENSUELLE:
+                total += f.total_ht  # négatif
+        return total
+
+    @property
+    def reste_ponctuel(self):
+        return self.total_ponctuel - self.deja_facture_ponctuel
+
+    # --- Mensualités ----------------------------------------------------------------------------
+    def periodes(self, jusquau=None):
+        """Périodes mensuelles (début, fin) dues à la date donnée, dans l'ordre."""
+        if not (self.mensuel_debut and self.lignes_mensuelles):
+            return []
+        jusquau = jusquau or timezone.localdate()
+        resultat, debut, n = [], self.mensuel_debut, 0
+        while True:
+            fin = ajouter_mois(self.mensuel_debut, n + 1) - timedelta(days=1)
+            if self.mensuel_fin and debut > self.mensuel_fin:
+                break
+            if self.mensuel_fin and fin > self.mensuel_fin:
+                fin = self.mensuel_fin
+            due = debut <= jusquau if self.terme == self.Terme.ECHOIR else fin < jusquau
+            if not due:
+                break
+            resultat.append((debut, fin))
+            n += 1
+            debut = ajouter_mois(self.mensuel_debut, n)
+            if n > 600:  # garde-fou : 50 ans
+                break
+        return resultat
+
+    def periodes_a_facturer(self, jusquau=None):
+        faites = set(self.factures.filter(genre=Facture.Genre.MENSUELLE)
+                     .exclude(statut=Facture.Statut.ANNULEE).values_list("periode_debut", flat=True))
+        return [p for p in self.periodes(jusquau) if p[0] not in faites]
+
+
+class Facture(models.Model):
+    """Facture (ou avoir) préparée par le PSA, émise et numérotée par Pennylane."""
+
+    class Genre(models.TextChoices):
+        ACOMPTE = "acompte", "Facture d'acompte"
+        SOLDE = "solde", "Facture de solde"
+        TOTALE = "totale", "Facture"
+        MENSUELLE = "mensuelle", "Mensualité"
+        TICKETS = "tickets", "Facture d'interventions"
+        AVOIR = "avoir", "Avoir"
+
+    class Statut(models.TextChoices):
+        A_EMETTRE = "a_emettre", "À émettre"
+        BROUILLON = "brouillon", "Brouillon Pennylane"
+        EMISE = "emise", "Émise"
+        ERREUR = "erreur", "Erreur d'envoi"
+        ANNULEE = "annulee", "Annulée"
+
+    echeancier = models.ForeignKey(Echeancier, on_delete=models.PROTECT, related_name="factures", null=True,
+                                   blank=True, help_text="Vide pour une facture d'interventions (tickets du mois).")
+    client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="factures_psa")
+    genre = models.CharField(max_length=10, choices=Genre.choices)
+    statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.A_EMETTRE)
+    reference = models.CharField(
+        "référence PSA", max_length=60, unique=True,
+        help_text="Référence externe chez Pennylane. Ce n'est pas le numéro de facture.")
+    objet = models.CharField(max_length=250, blank=True)
+    date = models.DateField("date de facture", default=timezone.localdate)
+    pourcentage = models.DecimalField("pourcentage d'acompte", max_digits=5, decimal_places=2,
+                                      null=True, blank=True)
+    periode_debut = models.DateField("période du", null=True, blank=True)
+    periode_fin = models.DateField("période au", null=True, blank=True)
+    facture_origine = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True,
+                                        related_name="avoirs", verbose_name="facture corrigée")
+    mentions = models.TextField("texte libre du PDF", blank=True,
+                                help_text="Références des acomptes, de la facture corrigée, du devis.")
+    # Retour de Pennylane
+    numero = models.CharField("numéro", max_length=60, blank=True)
+    pennylane_id = models.PositiveBigIntegerField("identifiant Pennylane", null=True, blank=True, unique=True)
+    statut_pennylane = models.CharField(max_length=30, blank=True)
+    payee = models.BooleanField("payée", default=False)
+    erreur = models.TextField("dernière erreur", blank=True)
+    emise_le = models.DateTimeField("envoyée à Pennylane le", null=True, blank=True)
+    cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="+")
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date", "-pk"]
+        verbose_name = "facture"
+
+    def __str__(self):
+        return f"{self.get_genre_display()} {self.numero or self.reference}"
+
+    @property
+    def est_avoir(self):
+        return self.genre == self.Genre.AVOIR
+
+    @property
+    def proposition(self):
+        """Devis d'origine ; None pour une facture d'interventions (ou son avoir)."""
+        return self.echeancier.proposition if self.echeancier_id else None
+
+    @property
+    def est_interventions(self):
+        origine = self.facture_origine if self.est_avoir else self
+        return origine is not None and origine.genre == self.Genre.TICKETS
+
+    @property
+    def modifiable(self):
+        """Lignes et dates modifiables tant que rien n'est parti chez Pennylane."""
+        return self.statut in (self.Statut.A_EMETTRE, self.Statut.ERREUR)
+
+    @property
+    def envoyable(self):
+        return self.statut in (self.Statut.A_EMETTRE, self.Statut.ERREUR)
+
+    @property
+    def finalisable(self):
+        return self.statut == self.Statut.BROUILLON and self.pennylane_id
+
+    @property
+    def total_ht(self):
+        return sum((l.total for l in self.lignes.all()), Decimal("0"))
+
+    @property
+    def total_tva(self):
+        par_taux = {}
+        for l in self.lignes.all():
+            par_taux[l.taux_tva] = par_taux.get(l.taux_tva, Decimal("0")) + l.total
+        return sum((arrondi(base * TAUX_TVA.get(code, (Decimal("0"),))[0]) for code, base in par_taux.items()),
+                   Decimal("0"))
+
+    @property
+    def total_ttc(self):
+        return self.total_ht + self.total_tva
+
+    @property
+    def echeance(self):
+        delai = self.echeancier.delai_paiement if self.echeancier_id else \
+            getattr(settings, "FACTURATION_DELAI_PAIEMENT", 30)
+        return self.date + timedelta(days=delai)
+
+    @property
+    def ton(self):
+        if self.statut == self.Statut.EMISE:
+            return "ok" if self.payee or self.est_avoir else "info"
+        return {"a_emettre": "attention", "brouillon": "neutre", "erreur": "alerte"}.get(self.statut, "neutre")
+
+    @property
+    def statut_lisible(self):
+        if self.statut == self.Statut.EMISE and self.payee and not self.est_avoir:
+            return "Payée"
+        return self.get_statut_display()
+
+
+class LigneFacture(models.Model):
+    facture = models.ForeignKey(Facture, on_delete=models.CASCADE, related_name="lignes")
+    libelle = models.CharField("libellé", max_length=250)
+    quantite = models.DecimalField("quantité", max_digits=10, decimal_places=2, default=1)
+    prix_unitaire = models.DecimalField("prix unitaire HT", max_digits=12, decimal_places=2,
+                                        help_text="Négatif pour une déduction ou un avoir.")
+    unite = models.CharField("unité", max_length=30, blank=True)
+    taux_tva = models.CharField("TVA", max_length=8, choices=CHOIX_TVA, default="FR_200")
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        verbose_name = "ligne de facture"
+
+    def __str__(self):
+        return self.libelle
+
+    @property
+    def total(self):
+        return arrondi(self.quantite * self.prix_unitaire)

@@ -1,0 +1,40 @@
+{% extends "espace/base.html" %}{% load static espace %}
+{% block titre %}{% if modele.pk %}{{ modele.nom }}{% else %}Nouveau modèle de tâches{% endif %}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'projets' %}">Projets</a> <span>›</span> <a href="{% url 'projets_modeles' %}">Modèles de tâches</a></div>
+  <h1>{% if modele.pk %}{{ modele.nom }}{% else %}Nouveau modèle de tâches{% endif %}</h1>
+</div></div>
+<form method="post" class="panneau" novalidate style="max-width:1080px">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">Tâches</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">L'échéance se calcule depuis la date de début du projet. L'ordre range les tâches (1, 2, 3…).</p>
+    {{ taches.management_form }}
+    {% if taches.non_form_errors %}<div class="form-erreurs">{{ taches.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre">
+    <table class="tableau tableau-modele">
+      <thead><tr><th>Tâche</th><th>Étape</th><th>Estimation (min)</th><th>Échéance (J+)</th><th>Ordre</th><th>Retirer</th></tr></thead>
+      <tbody>{% for f in taches %}
+        <tr>
+          <td style="min-width:240px">{{ f.id }}{{ f.titre }}{% for e in f.titre.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="min-width:150px">{{ f.etape }}</td>
+          <td>{{ f.estimation_min }}</td>
+          <td>{{ f.decalage_jours }}</td>
+          <td>{{ f.ordre }}</td>
+          <td style="text-align:center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <datalist id="etapes">{% for e in etapes_connues %}<option value="{{ e }}">{% endfor %}</datalist>
+    <p class="discret petit" style="padding:8px 22px 0;margin:0">Les lignes vides sont ignorées. Pour en avoir d'autres : « Enregistrer et continuer ».</p>
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <button class="bouton" name="continuer" value="1">Enregistrer et continuer</button>
+    <a class="bouton bouton--discret" href="{% url 'projets_modeles' %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Pistes{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Pistes</h1><div class="sous">Les demandes entrantes, à trier avant d'y passer du temps. Une piste qualifiée se convertit en affaire.</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'piste_nouvelle' %}">{% icone 'plus' 17 %} Nouvelle piste</a></div>
+</div>
+<div class="filtres">{% include "espace/_onglets.html" with param="statut" actif=statut %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Piste</th><th class="masque-mobile">Contact</th><th class="masque-mobile">Source</th><th>Statut</th><th>Score</th><th class="masque-mobile">Reçue</th></tr></thead>
+    <tbody>
+    {% for p in pistes %}
+      <tr>
+        <td><a class="lien-ligne" href="{% url 'piste' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.nom_societe|default:"Société inconnue" }}</div></td>
+        <td class="masque-mobile">{{ p.contact_nom|default:"—" }}<div class="sous-ligne">{{ p.telephone|default:p.email }}</div></td>
+        <td class="masque-mobile">{{ p.get_source_display|default:"—" }}</td>
+        <td>{% if p.opportunites.all %}<span class="pastille pastille--ok">Convertie</span>{% else %}{% pastille p.statut p.get_statut_display %}{% endif %}</td>
+        <td><span class="score"><span class="piste-barre masque-mobile"><i style="width:{{ p.score }}%"></i></span>{{ p.score }}</span></td>
+        <td class="masque-mobile discret">{{ p.cree_le|relatif }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vide">Aucune piste dans cette vue.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

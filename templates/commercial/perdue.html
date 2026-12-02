@@ -1,0 +1,16 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Affaire perdue{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'pipeline' %}">Pipeline</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a></div>
+  <h1>Pourquoi cette affaire est-elle perdue ?</h1>
+  <div class="sous">Le motif sert ensuite à comprendre ce qui fait perdre des affaires.</div>
+</div></div>
+<form method="post" class="panneau formulaire">{% csrf_token %}
+  <div class="form-section"><div class="zone"><label for="motif">Motif de perte</label>
+    <input class="champ" id="motif" name="motif_perte" list="motifs" required autofocus placeholder="Prix, concurrent retenu, projet abandonné…">
+    <datalist id="motifs"><option>Prix trop élevé</option><option>Concurrent retenu</option><option>Projet abandonné ou reporté</option><option>Sans réponse</option><option>Besoin hors périmètre</option></datalist>
+  </div></div>
+  <div class="form-pied"><button class="bouton bouton--principal">Classer perdue</button><a class="bouton bouton--discret" href="{% url 'affaire' o.pk %}">Annuler</a></div>
+</form>
+{% endblock %}

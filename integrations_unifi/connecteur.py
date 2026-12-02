@@ -1,0 +1,123 @@
+"""Connecteur UniFi : sites et équipements réseau des clients, lus dans l'API Site Manager (api.ui.com)."""
+from django.db import transaction
+from django.utils import timezone
+
+from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
+from integrations.models import LienExterne
+from integrations.registre import enregistrer
+
+from . import api
+
+GENRE = "site"
+
+
+@enregistrer
+class UniFi(Connecteur):
+    code = "unifi"
+    nom = "UniFi"
+    editeur = "Ubiquiti"
+    categorie = "Réseau"
+    description = ("Sites et équipements réseau des clients (passerelles, commutateurs, bornes Wi-Fi) "
+                   "avec leur état en ligne, sur la fiche client.")
+    icone = "reseau"
+    site = "https://unifi.ui.com"
+    aide = ("Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le compte UI qui administre "
+            "les consoles des clients : elle voit toutes les consoles dont ce compte est propriétaire ou "
+            "super-administrateur, en lecture seule. Pour rattacher un site tout seul, écrivez le code client "
+            "(CUAAMM-XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites UniFi ».")
+    module = "support"
+    champs = (Champ("url_api", "Adresse de l'API", type="url", obligatoire=True, defaut="https://api.ui.com",
+                    aide="API Site Manager d'Ubiquiti. Ne changer que pour un essai."),)
+    secrets = (Secret("cle", "Clé d'API", aide="Envoyée dans l'en-tête X-API-Key."),)
+    synchros = (Synchro("sites", "Sites et équipements", sens="entrant", intervalle=15,
+                        description="Relit les sites, leurs compteurs et l'état des équipements."),)
+    urls = "integrations_unifi.urls"
+    menu = (("Sites UniFi", "unifi_sites"),)
+    panneau_client = "integrations_unifi/panneau.html"
+
+    # --- API ----------------------------------------------------------------------------------
+    def _lire(self, chemin, params=None):
+        url = str(self.reglage("url_api")).rstrip("/") + chemin
+        return self.requete("GET", url, entetes={"X-API-Key": self.secret("cle")}, params=params)
+
+    def _liste(self, chemin):
+        return api.liste(lambda url, params: self._lire(url, params), chemin)
+
+    def lire_sites(self):
+        return api.assembler(self._liste("/v1/sites"), self._liste("/v1/devices"))
+
+    # --- Contrat du socle -----------------------------------------------------------------------
+    def tester_connexion(self):
+        consoles = self._liste("/v1/hosts")
+        sites = self._liste("/v1/sites")
+        if not consoles:
+            raise ErreurConnecteur("Clé acceptée, mais aucune console UniFi n'est visible avec ce compte.")
+        pluriel = lambda n, mot: f"{n} {mot}{'s' if n > 1 else ''}"  # noqa: E731
+        return f"Connecté à UniFi : {pluriel(len(consoles), 'console')}, {pluriel(len(sites), 'site')}."
+
+    def synchroniser(self, action, journal):
+        if action != "sites":
+            raise ErreurConnecteur("Synchronisation inconnue.")
+        from clients.models import Client
+
+        sites = self.lire_sites()
+        maintenant = timezone.now()
+        par_code = {}
+        codes = {c for c in (api.code_client(s) for s in sites) if c}
+        if codes:
+            par_code = {c.code_client.upper(): c for c in Client.objects.filter(code_client__in=codes)}
+        vus = set()
+        with transaction.atomic():
+            for s in sites:
+                cle = api.cle(s)
+                if not s["site_id"] or not s["host_id"]:
+                    journal.erreur(f"Site « {s['nom']} » sans identifiant, ignoré.")
+                    continue
+                vus.add(cle)
+                lien, cree = LienExterne.objects.get_or_create(
+                    integration=self.code, genre=GENRE, id_externe=cle,
+                    defaults={"libelle": s["nom"][:255]})
+                lien.libelle, lien.donnees, lien.vu_le = s["nom"][:255], s, maintenant
+                code = api.code_client(s)
+                if lien.client_id is None and code:
+                    if code in par_code:
+                        lien.client = par_code[code]
+                        journal.note(f"« {s['nom']} » rattaché à {lien.client} (code {code}).")
+                    else:
+                        journal.note(f"« {s['nom']} » cite le code {code}, inconnu dans le PSA.")
+                lien.save()
+                if cree:
+                    journal.cree()
+                else:
+                    journal.maj()
+            disparus = (LienExterne.objects.filter(integration=self.code, genre=GENRE)
+                        .exclude(id_externe__in=vus))
+            for lien in disparus:
+                journal.ignore()
+                journal.note(f"« {lien.libelle} » n'apparaît plus dans UniFi"
+                             f"{' (vu le ' + timezone.localtime(lien.vu_le).strftime('%d/%m/%Y') + ')' if lien.vu_le else ''}.")
+        a_rattacher = LienExterne.objects.filter(integration=self.code, genre=GENRE, client__isnull=True,
+                                                 id_externe__in=vus).count()
+        if a_rattacher:
+            journal.note(f"{a_rattacher} site{'s' if a_rattacher > 1 else ''} à rattacher à un client.")
+
+    def contexte_client(self, client, request):
+        liens = list(LienExterne.objects.filter(integration=self.code, genre=GENRE, client=client)
+                     .order_by("libelle"))
+        if not liens:
+            return None
+        return {"sites": [presenter(lien) for lien in liens]}
+
+
+def presenter(lien):
+    """Ce qu'affichent le panneau et la liste des sites pour un lien."""
+    s = dict(lien.donnees or {})
+    ton, texte = api.etat(s) if s else ("neutre", "Jamais lu")
+    perime = bool(lien.vu_le and (timezone.now() - lien.vu_le).total_seconds() > 24 * 3600)
+    if perime:
+        ton, texte = "neutre", "Plus vu dans UniFi"
+    return {
+        "lien": lien, "site": s, "ton": ton, "etat": texte, "perime": perime,
+        "en_ligne": max(0, s.get("equipements", 0) - s.get("hors_ligne", 0)),
+        "adresse": api.lien_console(s) if s.get("host_id") else "",
+    }

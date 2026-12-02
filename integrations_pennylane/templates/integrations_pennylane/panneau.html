@@ -1,0 +1,18 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>Facturation</h2>
+    <form method="post" action="{% url 'pennylane_envoyer_client' client.pk %}" style="margin:0">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.path }}">
+      <button class="bouton bouton--petit bouton--discret" title="{% if lien %}Mettre à jour nom, adresse, SIREN, e-mail et téléphone dans Pennylane{% else %}Créer ce client dans Pennylane avec son code client{% endif %}">{% icone 'envoyer' 15 %} {% if lien %}Mettre à jour{% else %}Envoyer{% endif %}</button></form></div>
+  <div class="panneau-corps" style="padding-bottom:4px">
+    {% if lien %}<div><span class="chiffre-grand">{{ reste|euros:2 }}</span> <span class="discret">reste à payer TTC</span>{% if retards %} <span class="pastille pastille--alerte">{{ retards }} en retard</span>{% endif %}</div>
+    <div class="meta discret petit">Dans Pennylane : {{ lien.libelle }}</div>
+    {% else %}<div class="meta discret">Pas encore dans Pennylane. Le code client {{ client.code_client }} servira de référence.</div>{% endif %}
+  </div>
+  {% if factures or devis %}<ul class="liste">
+    {% for d in factures %}<li><div class="corps"><a class="titre" href="{% url 'pennylane_pdf' d.pk %}?suivant={{ request.path|urlencode }}" target="_blank" rel="noopener">Facture {{ d.numero|default:"sans numéro" }}</a>
+      <div class="meta">{{ d.date|date:"d/m/Y" }}{% if d.echeance and not d.payee %} · échéance {{ d.echeance|date:"d/m/Y" }}{% endif %} · {{ d.montant_ttc|euros:2 }} TTC</div></div>
+      <div class="droite"><span class="pastille pastille--{{ d.statut_ton }}">{{ d.statut_lisible }}</span></div></li>{% endfor %}
+    {% for d in devis %}<li><div class="corps"><a class="titre" href="{% url 'pennylane_pdf' d.pk %}?suivant={{ request.path|urlencode }}" target="_blank" rel="noopener">Devis {{ d.numero|default:"sans numéro" }}</a>
+      <div class="meta">{{ d.date|date:"d/m/Y" }} · {{ d.montant_ht|euros:2 }} HT{% if d.proposition %} · {{ d.proposition.numero }}{% endif %}</div></div>
+      <div class="droite"><span class="pastille pastille--{{ d.statut_ton }}">{{ d.statut_lisible }}</span></div></li>{% endfor %}
+  </ul>{% elif lien %}<div class="vide">Aucun devis ni facture.</div>{% endif %}
+</section>

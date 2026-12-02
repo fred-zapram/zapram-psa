@@ -1,0 +1,48 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Intégrations{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">Réglages</div>
+    <h1>Intégrations</h1>
+    <div class="sous">Les logiciels branchés à Zapram PSA. Un interrupteur suffit pour activer ou couper un connecteur ; ses clés restent dans le coffre et dans les secrets du serveur, jamais ici.</div>
+  </div>
+  {% if nb %}<div class="boutons"><span class="petit discret">{{ nb_actifs }} activé{{ nb_actifs|pluriel }} sur {{ nb }}</span></div>{% endif %}
+</div>
+
+{% if nb %}
+<div class="filtres integ-filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}
+  <form method="get" class="cherche-liste" role="search"><input type="hidden" name="vue" value="{{ vue }}">
+    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="Chercher un logiciel, un éditeur…" aria-label="Chercher une intégration"></form></div>
+{% for theme, connecteurs, actifs in groupes %}
+<section class="integ-theme" aria-labelledby="theme-{{ theme.code }}">
+  <div class="integ-theme-tete">
+    <h2 id="theme-{{ theme.code }}">{{ theme.titre }} <span class="compteur">{{ connecteurs|length }}</span></h2>
+    <p class="petit discret">{{ theme.description }}{% if actifs %} · {{ actifs }} activé{{ actifs|pluriel }}{% endif %}</p>
+  </div>
+<ul class="integ-grille">
+  {% for c in connecteurs %}<li class="integ-carte{% if c.integration.active %} integ-carte--active{% endif %}">
+    <div class="integ-carte-tete">
+      {% include "integrations/_logo.html" %}
+      <div class="integ-carte-nom">
+        <a class="titre" href="{% url 'integration' c.code %}">{{ c.nom }}</a>
+        <span class="meta">{{ c.categorie }}{% if c.editeur and c.editeur != c.nom %} · {{ c.editeur }}{% endif %}</span>
+      </div>
+      <span class="pastille pastille--{{ c.etat.0 }}">{{ c.etat.1 }}</span>
+    </div>
+    <p class="integ-carte-texte">{{ c.description }}</p>
+    {% if c.integration.active and c.integration.synchro_le %}<div class="integ-carte-synchro petit discret">Dernière synchro le {{ c.integration.synchro_le|date:"d/m à H:i" }}</div>{% endif %}
+    <div class="integ-carte-pied">
+      {% include "integrations/_interrupteur.html" with suite="liste" %}
+      <a class="bouton bouton--petit bouton--discret" href="{% url 'integration' c.code %}">{% icone 'reglages' 15 %} Configurer</a>
+    </div>
+  </li>{% endfor %}
+</ul>
+</section>
+{% empty %}
+<div class="panneau"><div class="vide">{% if q %}Aucune intégration ne correspond à « {{ q }} ».{% else %}Aucun connecteur activé pour l'instant. L'onglet « Tous » les montre tous.{% endif %}</div></div>
+{% endfor %}
+{% else %}
+<div class="panneau"><div class="vide">Aucun connecteur installé pour l'instant. Chaque connecteur arrive avec une mise à jour du PSA, puis s'active ici.</div></div>
+{% endif %}
+{% endblock %}

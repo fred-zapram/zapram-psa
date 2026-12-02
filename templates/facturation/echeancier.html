@@ -1,0 +1,59 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Facturation du devis {{ prop.numero }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a> <span>›</span> <a href="{% url 'client' e.client.pk %}">{{ e.client }}</a></div>
+    <h1>Devis <a href="{% url 'proposition' prop.pk %}">{{ prop.numero }}</a></h1>
+    <div class="sous"><span>{{ prop.objet|default:o.intitule }}</span></div>
+  </div>
+</div>
+<div class="indicateurs">
+  <div class="indicateur"><div class="libelle">Ponctuel du devis</div><div class="valeur">{{ e.total_ponctuel|euros }}</div><div class="detail">HT</div></div>
+  <div class="indicateur"><div class="libelle">Facturé ou préparé</div><div class="valeur">{{ e.deja_facture_ponctuel|euros }}</div><div class="detail">{% if e.pourcentage_acomptes %}dont {{ e.pourcentage_acomptes|floatformat:"-2" }} % en acompte{% else %}HT, avoirs déduits{% endif %}</div></div>
+  <div class="indicateur"><div class="libelle">Reste à facturer</div><div class="valeur">{{ e.reste_ponctuel|euros }}</div><div class="detail">HT pas encore préparé</div></div>
+  <div class="indicateur"><div class="libelle">Mensuel</div><div class="valeur">{{ e.total_mensuel|euros }}</div><div class="detail">{% if not e.lignes_mensuelles %}aucune ligne mensuelle{% elif periodes %}{{ periodes|length }} mensualité{{ periodes|length|pluralize }} due{{ periodes|length|pluralize }}{% elif e.mensuel_debut %}à jour{% else %}date de début à fixer{% endif %}</div></div>
+</div>
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Préparer une facture</h2></div>
+      <div class="panneau-corps" style="display:flex;flex-direction:column;gap:14px">
+        {% if acompte_possible %}
+        <form method="post" action="{% url 'echeancier_preparer' e.pk %}" style="display:flex;gap:8px;align-items:end;margin:0">{% csrf_token %}
+          <input type="hidden" name="quoi" value="acompte">
+          <div class="zone" style="flex:1;margin:0"><label for="pct">Acompte (%)</label><input id="pct" class="champ" name="pourcentage" inputmode="decimal" value="{{ pourcentage_propose|floatformat:'-2' }}"></div>
+          <button class="bouton">Facture d'acompte</button>
+        </form>{% endif %}
+        {% if solde_possible %}
+        <form method="post" action="{% url 'echeancier_preparer' e.pk %}" style="margin:0">{% csrf_token %}
+          <input type="hidden" name="quoi" value="solde">
+          <button class="bouton bouton--principal" style="width:100%"{% if acomptes_non_emis %} disabled title="Émettre d'abord les acomptes : le solde cite leur numéro"{% endif %}>{% if e.acomptes.exists %}Facture de solde{% else %}Facture totale{% endif %}</button>
+          {% if acomptes_non_emis %}<div class="aide" style="margin-top:6px">Le solde cite le numéro de chaque acompte : émettre d'abord les acomptes dans Pennylane.</div>{% endif %}
+        </form>{% elif e.facture_finale %}<div class="discret petit">{% icone 'coche' 15 %} Facture {% if e.facture_finale.genre == 'solde' %}de solde{% else %}totale{% endif %} préparée : le ponctuel est entièrement facturé.</div>{% endif %}
+        {% if periodes %}
+        <form method="post" action="{% url 'echeancier_preparer' e.pk %}" style="margin:0">{% csrf_token %}
+          <input type="hidden" name="quoi" value="mensualites">
+          <button class="bouton" style="width:100%">Préparer {{ periodes|length }} mensualité{{ periodes|length|pluralize }}</button>
+          <div class="aide" style="margin-top:6px">Du {{ periodes.0.0|date:"d/m/Y" }}{% with d=periodes|last %} au {{ d.1|date:"d/m/Y" }}{% endwith %}. Elles se préparent aussi toutes seules si Pennylane est activé.</div>
+        </form>{% endif %}
+      </div>
+    </section>
+    <form class="panneau" method="post" novalidate>{% csrf_token %}
+      <div class="panneau-tete"><h2>Réglages de l'échéancier</h2></div>
+      {% include "espace/_formulaire.html" %}
+      <div class="form-pied"><button class="bouton bouton--principal">Enregistrer</button></div>
+    </form>
+  </div>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Factures <span class="compteur">{{ factures|length }}</span></h2></div>
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>Facture</th><th>Statut</th><th class="masque-mobile">Date</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
+      <tbody>{% for f in factures %}{% include "facturation/_ligne_facture.html" %}
+      {% empty %}<tr><td colspan="5" class="vide">Aucune facture pour ce devis.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

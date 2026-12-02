@@ -1,0 +1,26 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Sites Jamf Pro{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Sites Jamf Pro</h1><div class="sous">Un site Jamf par client.{% if integration.synchro_le %} Relu {{ integration.synchro_le|relatif }}.{% endif %}</div></div>
+  <div class="boutons"><form method="post" action="{% url 'jamf_actualiser' %}">{% csrf_token %}
+    <button class="bouton" type="submit">{% icone 'actualiser' 17 %} Synchroniser maintenant</button></form></div>
+</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Site</th><th class="nombre masque-mobile">Appareils</th><th>Client</th></tr></thead>
+    <tbody>
+    {% for l in liens %}<tr>
+      <td><b>{{ l.libelle }}</b></td>
+      <td class="nombre masque-mobile">{{ l.nb }}</td>
+      <td><form method="post" action="{% url 'jamf_rattacher' l.pk %}" class="ligne-saisie">{% csrf_token %}
+        <select class="champ" name="client" aria-label="Client du site {{ l.libelle }}" onchange="this.form.requestSubmit()">
+          <option value="">À rattacher…</option>
+          {% for c in clients %}<option value="{{ c.pk }}"{% if c.pk == l.client_id %} selected{% endif %}>{{ c.nom }}{% if c.code_client %} ({{ c.code_client }}){% endif %}</option>{% endfor %}
+        </select><noscript><button class="bouton bouton--petit">Enregistrer</button></noscript></form></td>
+    </tr>{% empty %}<tr><td colspan="3" class="vide">Aucun site lu pour l'instant. « Synchroniser maintenant » interroge Jamf Pro.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="discret">Astuce : écrivez le code client (CUAAMM-XXXX) dans le nom du site Jamf, il se rattache tout seul à la synchronisation suivante.</p>
+{% endblock %}

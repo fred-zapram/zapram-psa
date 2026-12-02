@@ -1,0 +1,17 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}{{ a.titre }}{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<article class="panneau"><div class="panneau-corps" style="padding:28px">
+  <div class="surtitre discret petit" style="margin-bottom:8px"><a href="{% url 'portail_aide' %}">Aide</a>{% if a.rubrique %} › {{ a.rubrique }}{% endif %}</div>
+  <h1 style="margin-bottom:16px">{{ a.titre }}</h1>
+  <div class="article-texte">{{ a.contenu|linebreaks }}</div>
+  <div class="discret petit" style="margin-top:20px">Mis à jour le {{ a.modifie_le|date:"j F Y" }}</div>
+</div>
+<form method="post" class="form-pied" style="flex-wrap:wrap">{% csrf_token %}
+  <span>Ce guide vous a-t-il aidé ?</span>
+  <button class="bouton bouton--petit" name="utile" value="oui">Oui</button>
+  <button class="bouton bouton--petit" name="utile" value="non">Non</button>
+  <a class="bouton bouton--petit bouton--discret a-droite" href="{% url 'portail_nouveau' %}">Toujours bloqué ? Écrivez-nous</a>
+</form></article>
+{% endblock %}

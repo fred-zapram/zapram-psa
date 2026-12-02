@@ -1,0 +1,24 @@
+{# Affiche form.blocs() : sections, rangs, champs. #}
+{% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for titre, rangs in form.blocs %}
+<div class="form-section">
+  {% if titre %}<h2>{{ titre }}</h2>{% endif %}
+  {% for rang in rangs %}
+  <div class="rang">
+    {% for champ in rang %}
+    {% if champ.field.widget.input_type == 'checkbox' %}
+    <div class="zone zone--case{% if champ.errors %} erreur{% endif %}">
+      <label>{{ champ }} {{ champ.label|capfirst }}</label>
+    {% else %}
+    <div class="zone{% if champ.errors %} erreur{% endif %}">
+      <label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">(facultatif)</span>{% endif %}</label>
+      {{ champ }}
+    {% endif %}
+      {% for e in champ.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+      {% if champ.help_text %}<div class="aide">{{ champ.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}

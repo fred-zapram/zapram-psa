@@ -1,0 +1,13 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'ordinateur' 16 %} Intune <span class="compteur">{{ appareils|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'intune_locataires' %}">Locataires</a></div>
+  {% for l in liens %}{% if l.donnees.erreur %}<div class="panneau-corps"><div class="reserve">{% icone 'alerte' %}<span><b>Dernière synchronisation en échec.</b> {{ l.donnees.erreur }}</span></div></div>{% endif %}{% endfor %}
+  {% if appareils %}<ul class="liste">
+    {% for a in appareils %}<li><div class="corps">
+      <span class="titre">{{ a.nom }}</span>
+      <div class="meta">{{ a.systeme }} {{ a.version_systeme }}{% if a.modele %} · {{ a.fabricant }} {{ a.modele }}{% endif %}{% if a.numero_serie %} · {{ a.numero_serie }}{% endif %}</div>
+      <div class="meta">{% if a.utilisateur %}{{ a.utilisateur }} · {% endif %}{% if a.dernier_contact %}vu {{ a.dernier_contact|relatif }}{% else %}jamais vu{% endif %}{% if not a.chiffre %} · non chiffré{% endif %}</div>
+    </div><div class="droite">{% if a.silencieux %}<span class="pastille pastille--attention" title="Pas de synchro Intune depuis plus de 30 jours">Silencieux</span>{% else %}<span class="pastille pastille--{{ a.conformite_affichee.0 }}">{{ a.conformite_affichee.1 }}</span>{% endif %}</div></li>{% endfor %}
+  </ul>{% else %}<div class="vide">Aucun appareil lu dans Intune pour l'instant.</div>{% endif %}
+  {% if non_conformes or silencieux %}<div class="panneau-corps petit discret">{% if non_conformes %}{{ non_conformes }} non conforme{{ non_conformes|pluriel }}{% endif %}{% if non_conformes and silencieux %} · {% endif %}{% if silencieux %}{{ silencieux }} silencieux{% endif %}</div>{% endif %}
+</section>

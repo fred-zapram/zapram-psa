@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Contacts{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Contacts</h1><div class="sous">Les personnes, rattachées à un ou plusieurs clients.</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contact_nouveau' %}">{% icone 'plus' 17 %} Nouveau contact</a></div>
+</div>
+<form class="filtres" method="get">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Nom, client, rôle, téléphone…" aria-label="Filtrer les contacts">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Contact</th><th>Client</th><th class="masque-mobile">Téléphone</th><th class="masque-mobile">E-mail</th></tr></thead>
+    <tbody>
+    {% for p in page %}
+      <tr>
+        <td><div class="cellule-nom"><span class="avatar">{{ p|initiales }}</span>
+          <div><a class="lien-ligne" href="{% url 'contact_modifier' p.pk %}">{{ p }}</a><div class="sous-ligne">{{ p.role }}</div></div></div></td>
+        <td>{% for c in p.clients.all %}<a href="{% url 'client' c.pk %}">{{ c }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="discret">—</span>{% endfor %}</td>
+        <td class="masque-mobile chiffre">{% if p.mobile %}<a href="tel:{{ p.mobile|cut:' ' }}">{{ p.mobile }}</a>{% elif p.telephone %}<a href="tel:{{ p.telephone|cut:' ' }}">{{ p.telephone }}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile">{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="vide">{% if q %}Aucun contact ne correspond.{% else %}Pas encore de contact.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&q="|add:q %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+{% endblock %}

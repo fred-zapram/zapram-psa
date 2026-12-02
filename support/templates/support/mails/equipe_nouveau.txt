@@ -1,0 +1,9 @@
+{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.get_canal_display }}
+Client : {{ ticket.client|default:"à qualifier" }}
+Demandeur : {{ ticket.demandeur|default:ticket.demandeur_email }}
+
+{{ ticket.sujet }}
+
+{{ ticket.description }}
+
+{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}

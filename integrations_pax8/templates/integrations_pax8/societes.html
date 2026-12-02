@@ -1,0 +1,31 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Sociétés Pax8{% endblock %}
+{% block contenu %}
+{% include "integrations_pax8/_entete.html" with titre="Sociétés" sous="Clients finaux déclarés chez Pax8. Rattachez-les à un client du PSA pour voir leurs abonnements sur sa fiche." actif="societes" %}
+<div class="filtres">
+  <div class="onglets" role="tablist">
+    <a href="?filtre=" {% if not filtre %}aria-current="true"{% endif %}>Toutes</a>
+    <a href="?filtre=a_rattacher" {% if filtre == 'a_rattacher' %}aria-current="true"{% endif %}>À rattacher</a>
+  </div>
+</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Société Pax8</th><th>Client du PSA</th></tr></thead>
+    <tbody>
+    {% for l in page %}<tr>
+      <td><b>{{ l.libelle }}</b><div class="sous-ligne">{% if l.donnees.ville %}{{ l.donnees.ville }}{% endif %}{% if l.donnees.reference %} · réf. {{ l.donnees.reference }}{% endif %}{% if l.donnees.statut and l.donnees.statut != 'Active' %} · {{ l.donnees.statut }}{% endif %}</div></td>
+      <td><form method="post" action="{% url 'pax8_rattacher' l.pk %}" class="ligne-saisie">{% csrf_token %}
+        <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+        <select class="champ grandit" name="client" aria-label="Client du PSA pour {{ l.libelle }}">
+          <option value="">— Non rattachée —</option>
+          {% for c in clients %}<option value="{{ c.pk }}" {% if c.pk == l.client_id %}selected{% endif %}>{{ c.nom }} ({{ c.code_client }})</option>{% endfor %}
+        </select>
+        <button class="bouton bouton--petit" type="submit">Enregistrer</button>
+      </form></td>
+    </tr>{% empty %}<tr><td colspan="2" class="vide">{% if filtre %}Toutes les sociétés sont rattachées.{% else %}Aucune société pour l'instant. La synchronisation « Sociétés » passe une fois par jour.{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&filtre="|add:filtre %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+<p class="discret">Astuce : mettez le code client (CUAAMM-XXXX) dans le champ « External ID » de la société chez Pax8, elle se rattache toute seule.</p>
+{% endblock %}

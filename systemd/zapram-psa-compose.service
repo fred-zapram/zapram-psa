@@ -1,0 +1,26 @@
+# Zapram PSA avec Docker Compose et secrets chiffrés (docs/installation/docker-compose.md).
+# systemd déchiffre les secrets de /etc/credstore.encrypted/psa.* en mémoire, psa-secrets les
+# dépose dans /run/zapram-psa/secrets (mémoire vive, effacé à l'arrêt), puis le compose démarre.
+[Unit]
+Description=Zapram PSA (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/zapram-psa
+ImportCredential=psa.*
+Environment=PSA_SECRETS_HOTE=/run/zapram-psa/secrets
+RuntimeDirectory=zapram-psa
+ExecStartPre=/usr/local/sbin/psa-secrets deployer /run/zapram-psa/secrets 10001
+# --force-recreate : les conteneurs repartent toujours avec les secrets fraîchement déchiffrés.
+ExecStart=/usr/bin/docker compose up --detach --force-recreate --remove-orphans --wait
+ExecStop=/usr/bin/docker compose stop
+# À l'arrêt, plus aucun secret déchiffré ne reste en mémoire.
+ExecStopPost=/usr/bin/rm -rf /run/zapram-psa/secrets
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

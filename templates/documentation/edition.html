@@ -1,0 +1,43 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ section.intitule }} · {{ client.nom }}{% endblock %}
+{% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
+{% block contenu %}
+{% include "documentation/_entete.html" with onglet="edition" %}
+<div class="doc-grille">
+  <nav class="panneau doc-plan" aria-label="Plan de la documentation">
+    {% for p in arbre %}<div class="doc-partie">{{ p.partie }}</div>
+      {% for c in p.chapitres %}
+        {% if c.sections|length > 1 or c.sections.0.titre %}<div class="doc-chapitre">{{ c.nom }}</div>{% endif %}
+        {% for s in c.sections %}<a href="?section={{ s.pk }}" class="{% if s.titre %}doc-sous{% endif %}" {% if s.pk == section.pk %}aria-current="page"{% endif %}><span class="doc-point doc-point--{{ s.etat }}"></span>{{ s.intitule }}</a>{% endfor %}
+      {% endfor %}
+    {% endfor %}
+    <form method="post" action="{% url 'doc_ajouter_site' client.pk %}" class="doc-ajout-site">{% csrf_token %}
+      <input class="champ" name="nom" list="sites-client" placeholder="Autre site…" aria-label="Nom du site" required>
+      <datalist id="sites-client">{% for s in sites %}<option value="{{ s.nom }}">{% endfor %}</datalist>
+      <button class="bouton bouton--petit">{% icone 'plus' 14 %} Site</button>
+    </form>
+  </nav>
+
+  <section class="panneau">
+    <div class="panneau-tete"><div><div class="petit discret">{{ section.partie }} › {{ section.chapitre }}</div><h2>{{ section.intitule }}</h2></div>
+      <span class="petit discret">{% if section.contenu %}Modifiée {{ section.modifie_le|relatif }}{% if section.modifie_par %} par {{ section.modifie_par|personne }}{% endif %}{% else %}Section vide{% endif %}</span></div>
+    <form method="post" id="doc-form">{% csrf_token %}
+      <input type="hidden" name="section" value="{{ section.pk }}">
+      <div class="doc-outils">
+        <button type="button" class="bouton bouton--petit" data-inserer="**texte**">Gras</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="`code`">Code</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="&#10;| Élément | Valeur |&#10;|---|---|&#10;|  |  |&#10;">Tableau</button>
+        <button type="button" class="bouton bouton--petit" data-inserer="[[à compléter]]">À compléter</button>
+        <button type="button" class="bouton bouton--petit" data-secret-nouveau title="Insère {% templatetag openvariable %}secret:cle}} : la clé est le titre de l'élément dans 1Password">Secret 1Password</button>
+        {% if trame %}<button type="button" class="bouton bouton--petit" data-trame>Insérer la trame</button>{{ trame|json_script:"doc-trame" }}{% endif %}
+        {% if section.cle == 'infos' %}<button class="bouton bouton--petit" name="action" value="fiche" formnovalidate data-confirmer="Remplacer le contenu par les données de la fiche ?">Remplir depuis la fiche</button>{% endif %}
+      </div>
+      <div class="doc-split">
+        <textarea class="champ doc-texte" name="contenu" id="doc-contenu" spellcheck="true" placeholder="Rédigez en Markdown : ## titre, - liste, | tableau |. Secret : {% templatetag openvariable %}secret:nom_cle}}. À compléter : [[texte]].">{{ section.contenu }}</textarea>
+        <div class="doc-apercu">{% if section.contenu %}{{ apercu }}{% else %}<div class="vide">Section vide.{% if trame %} « Insérer la trame » pour partir du modèle.{% endif %}</div>{% endif %}</div>
+      </div>
+      <div class="form-pied"><button class="bouton bouton--principal">Enregistrer</button><span class="petit discret">L'aperçu se met à jour à l'enregistrement (⌘S).</span></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% autoescape off %}{{ ticket.client }} · demande de changement {{ ticket.reference }}
+{% if auteur %}{{ auteur.get_full_name|default:auteur.get_username }} vous confie cette demande, qui n'est couverte par aucun contrat.{% else %}Cette demande, qui n'est couverte par aucun contrat, vous est confiée.{% endif %}
+
+{{ ticket.sujet }}
+{% if ticket.description %}
+{{ ticket.description }}
+{% endif %}
+Demandeur : {{ ticket.demandeur|default:ticket.demandeur_email|default:"—" }}
+
+L'affaire est dans le pipeline, avec un appel à passer aujourd'hui :
+{{ crm }}/affaires/{{ affaire.pk }}/
+
+Le ticket : {{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}

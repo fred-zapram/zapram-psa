@@ -1,0 +1,34 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'reseau' 16 %} Réseau UniFi <span class="compteur">{{ sites|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'unifi_sites' %}">Tous les sites</a></div>
+  <ul class="liste">
+    {% for r in sites %}<li><div class="corps">
+      <span class="titre">{{ r.site.nom|default:r.lien.libelle }}</span>
+      <div class="meta">
+        {% if r.site.equipements %}{{ r.en_ligne }} sur {{ r.site.equipements }} équipement{{ r.site.equipements|pluralize }} en ligne{% else %}Aucun équipement{% endif %}
+        {% if r.site.clients_wifi or r.site.clients_filaires %} · {{ r.site.clients_wifi|add:r.site.clients_filaires }} appareil{{ r.site.clients_wifi|add:r.site.clients_filaires|pluralize }} connecté{{ r.site.clients_wifi|add:r.site.clients_filaires|pluralize }}{% endif %}
+        {% if r.site.fai %} · {{ r.site.fai }}{% endif %}
+        {% if r.site.disponibilite_wan is not None and r.site.disponibilite_wan < 100 %} · Internet {{ r.site.disponibilite_wan|floatformat:1 }} %{% endif %}
+      </div>
+      {% if r.site.detail %}<details class="unifi-detail">
+        <summary>{{ r.site.detail|length }} équipement{{ r.site.detail|pluralize }}</summary>
+        <ul>{% for e in r.site.detail %}<li>
+          <span class="unifi-point unifi-point--{% if e.en_ligne %}ok{% else %}alerte{% endif %}" aria-hidden="true"></span>
+          <span class="unifi-nom">{{ e.nom }}</span>
+          <span class="discret">{{ e.modele }}{% if e.ip %} · {{ e.ip }}{% endif %}{% if not e.en_ligne %} · hors ligne{% elif e.maj %} · mise à jour disponible{% endif %}</span>
+        </li>{% endfor %}</ul>
+      </details>{% endif %}
+      <div class="meta">Lu {{ r.lien.vu_le|relatif }}{% if r.adresse %} · <a href="{{ r.adresse }}" target="_blank" rel="noopener">Ouvrir dans UniFi</a>{% endif %}</div>
+    </div><div class="droite"><span class="pastille pastille--{{ r.ton }}">{{ r.etat }}</span></div></li>{% endfor %}
+  </ul>
+</section>
+<style>
+.unifi-detail { margin-top: 6px; font-size: 13px; }
+.unifi-detail summary { cursor: pointer; color: var(--texte-2); width: fit-content; }
+.unifi-detail ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.unifi-detail li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.unifi-nom { font-weight: 500; overflow-wrap: anywhere; }
+.unifi-point { width: 8px; height: 8px; border-radius: 50%; flex: none; align-self: center; }
+.unifi-point--ok { background: var(--ok); }
+.unifi-point--alerte { background: var(--alerte); }
+</style>

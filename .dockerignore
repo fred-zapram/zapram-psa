@@ -1,0 +1,12 @@
+.git
+.github
+.env
+*.sqlite3
+__pycache__
+staticfiles
+media
+.venv
+deploiement
+secrets
+compose*.yaml
+docs/images/

@@ -1,0 +1,252 @@
+{% extends "espace/base.html" %}{% load espace support chrono %}
+{% block titre %}{{ t.reference }} · {{ t.sujet }}{% endblock %}
+{% block tete %}{% include "support/_tete.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div style="min-width:0">
+    <div class="surtitre"><a href="{% url 'tickets' %}">Tickets</a> <span>›</span> {{ t.reference }}</div>
+    <h1>{{ t.sujet }} {% statut t %}</h1>
+    <div class="sous">
+      <span>{% priorite t %}</span>
+      <span>{{ t.get_type_display }} · {{ t.get_canal_display }}</span>
+      {% if t.niveau == 2 %}<span><span class="pastille pastille--marque" title="Escaladé le {{ t.escalade_le|date:'d/m/Y H:i' }}">Niveau 2</span></span>{% endif %}
+      <span>ouvert {{ t.cree_le|relatif }}</span>
+      {% if t.probleme %}<span>{% icone 'probleme' 15 %}<a href="{% url 'probleme' t.probleme.numero %}">{{ t.probleme.reference }}</a></span>{% endif %}
+      {% if t.fusionne_dans %}<span>{% icone 'lien' 15 %}Fusionné dans <a href="{% url 'ticket' t.fusionne_dans.numero %}">{{ t.fusionne_dans.reference }}</a></span>{% endif %}
+    </div>
+  </div>
+  <div class="boutons"><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} Modifier</a></div>
+</div>
+
+<div class="grille grille--ticket">
+  <div class="pile">
+    {% chrono_panneau t %}
+    <ol class="fil">
+      {% for m in fil %}
+      {% if m.type == 'systeme' %}
+      <li class="bulle bulle--systeme">{% icone 'horloge' 15 %}<span>{{ m.texte }} <span class="discret">· {{ m.cree_le|date:"j M H:i" }}{% if m.auteur %} · {{ m.auteur|personne }}{% endif %}</span></span></li>
+      {% else %}
+      <li class="bulle bulle--{{ m.type }}">
+        <div class="bulle-tete">
+          <span class="avatar" style="width:28px;height:28px;font-size:10.5px;border-radius:8px">{{ m.nom_auteur|initiales }}</span>
+          <span class="qui">{{ m.nom_auteur }}</span>
+          <span class="etiquette-type">{% if m.type == 'note' %}Note interne{% elif m.type == 'reponse' %}Réponse{% else %}Client{% endif %}</span>
+          <span class="quand" title="{{ m.cree_le|date:'d/m/Y H:i' }}">{{ m.cree_le|date:"j M Y, H:i" }}</span>
+        </div>
+        <div class="bulle-corps">{{ m.texte }}</div>
+        {% if m.pieces_jointes.all %}<div class="pj">{% for pj in m.pieces_jointes.all %}<a href="{% url 'piece_jointe' pj.pk %}">{% icone 'trombone' 14 %}<span>{{ pj.nom }}</span> <span class="taille">{{ pj.taille|filesizeformat }}</span></a>{% endfor %}</div>{% endif %}
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ol>
+
+    {% if t.est_ouvert or t.statut == 'resolu' %}
+    <form class="bulle reponse" method="post" enctype="multipart/form-data" data-reponse>{% csrf_token %}
+      <div class="bascule" role="radiogroup" aria-label="Type de message">
+        <label><input type="radio" name="interne" value="" checked><span>Répondre au client</span></label>
+        <label><input type="radio" name="interne" value="1"><span>Note interne</span></label>
+        {% if proposition_rdv %}<button type="button" class="bouton bouton--discret bouton--petit" data-rdv="{{ proposition_rdv }}" title="Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda" style="margin-left:auto">{% icone 'horloge' 14 %} Proposer un créneau de 15 min</button>
+        {% else %}<a class="discret petit" href="{% url 'mon_agenda' %}?suivant={{ request.path|urlencode }}" style="margin-left:auto;align-self:center">Régler mon créneau de support</a>{% endif %}
+        {% if reponses_types %}<select class="champ" data-reponse-type aria-label="Insérer une réponse type" style="width:auto;min-height:30px;height:30px;padding-top:2px;padding-bottom:2px;font-size:13px">
+          <option value="">Réponse type…</option>
+          {% for titre, texte in reponses_types %}<option value="{{ forloop.counter0 }}" data-texte="{{ texte }}">{{ titre }}</option>{% endfor %}
+        </select>{% endif %}
+      </div>
+      <div class="bulle-zone">
+        <textarea class="champ" name="texte" rows="6" placeholder="{% if t.email_contact %}Votre réponse partira par mail à {{ t.email_contact }}{% else %}Pas d'adresse mail : la réponse restera visible sur le portail{% endif %}" aria-label="Message">{{ form.texte.value|default:'' }}</textarea>
+        {% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="outils">
+        <label class="discret petit" for="id_statut">Puis</label>
+        {{ form.statut }}
+        {% if chrono %}<span style="display:inline-flex;gap:6px;align-items:center"><label class="case-chrono" title="Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure (1 h minimum sur place). Décoché : le chrono continue."><input type="checkbox" name="chrono" value="1" data-arret-chrono> {% icone 'chrono' 16 %} Arrêter le chrono et compter</label> {{ form.mode }}</span>
+        {% else %}<span title="Temps passé, arrondi au quart d'heure (1 h minimum sur place)" style="display:inline-flex;gap:6px;align-items:center">{% icone 'horloge' 16 %}<input class="champ temps" type="number" name="temps_min" min="0" max="1440" placeholder="min" inputmode="numeric" aria-label="Temps passé en minutes"> {{ form.mode }}</span>{% endif %}
+        <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" title="Joindre des fichiers">{% icone 'trombone' 16 %}<input type="file" name="fichiers" multiple></label>
+        <button class="bouton bouton--principal envoyer" data-libelle-note="Ajouter la note">{% icone 'envoyer' 16 %} <span>Envoyer</span></button>
+      </div>
+    </form>
+    {% else %}
+    <div class="reserve">{% icone 'autre' %}<span>Ticket fermé. Si le client écrit à nouveau, un nouveau ticket lié sera ouvert.</span></div>
+    {% endif %}
+  </div>
+
+  <div class="pile">
+    {% if probleme or repetitions %}{% include "support/_panneau_probleme.html" %}{% endif %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Échéances</h2>{% if t.sla %}<span class="discret petit">{{ t.sla.nom }}</span>{% endif %}</div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>1re réponse</dt><dd>{% if t.premiere_reponse_le %}faite le {{ t.premiere_reponse_le|date:"d/m H:i" }}{% if t.premiere_reponse_due and t.premiere_reponse_le > t.premiere_reponse_due %} <span class="sla sla--depasse">hors délai</span>{% endif %}{% elif t.premiere_reponse_due %}{{ t.premiere_reponse_due|date:"D d/m H:i" }}{% else %}—{% endif %}</dd>
+        <dt>Résolution</dt><dd>{% if t.resolu_le %}le {{ t.resolu_le|date:"d/m H:i" }}{% if t.resolution_due and t.resolu_le > t.resolution_due %} <span class="sla sla--depasse">hors délai</span>{% endif %}{% elif t.resolution_due %}{{ t.resolution_due|date:"D d/m H:i" }} · {% echeance t etat %}{% else %}Pas de SLA{% endif %}</dd>
+        {% if t.satisfaction %}<dt>Avis client</dt><dd>{{ t.get_satisfaction_display }}{% if t.satisfaction_commentaire %}<div class="discret petit">« {{ t.satisfaction_commentaire }} »</div>{% endif %}</dd>{% endif %}
+      </dl></div>
+    </section>
+
+    <section class="panneau equipe">
+      <div class="panneau-tete"><h2>Équipe</h2>{% if t.niveau == 2 %}<span class="pastille pastille--marque">Niveau 2</span>{% else %}<span class="pastille pastille--neutre">Niveau 1</span>{% endif %}</div>
+      <form class="panneau-corps ligne-saisie" method="post" action="{% url 'ticket_intervenants' t.numero %}">{% csrf_token %}
+        <input type="hidden" name="action" value="assigner">
+        <span class="grandit"><label class="discret petit" for="id_assigne">Assigné à</label>{{ assignation_form.assigne }}</span>
+        <button class="bouton bouton--petit">Changer</button>
+      </form>
+      {% if intervenants %}<ul class="liste">{% for u in intervenants %}<li><span class="avatar" style="width:26px;height:26px;font-size:10px;border-radius:7px">{{ u|personne|initiales }}</span><div class="corps"><span class="titre">{{ u|personne }}</span><div class="meta">intervenant · peut répondre</div></div>
+        <form method="post" action="{% url 'ticket_intervenants' t.numero %}" class="droite">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" name="retirer" value="{{ u.pk }}" aria-label="Retirer {{ u|personne }} du ticket" title="Retirer du ticket">×</button></form></li>{% endfor %}</ul>{% endif %}
+      {% if intervenant_form.fields.intervenant.queryset.exists %}<details class="panneau-corps"><summary class="petit lien-action">Ajouter un intervenant</summary>
+        <form method="post" action="{% url 'ticket_intervenants' t.numero %}" class="ligne-saisie" style="margin-top:8px">{% csrf_token %}
+          <span class="grandit">{{ intervenant_form.intervenant }}</span>
+          <button class="bouton bouton--petit">Ajouter</button>
+        </form>
+        <div class="discret petit" style="margin-top:6px">Cette personne pourra répondre au client et recevra une alerte à chaque message.</div>
+      </details>{% endif %}
+      {% if not t.est_ouvert %}{% elif t.niveau == 1 %}
+      {% if escalade_form.fields.vers.queryset.exists %}<details class="panneau-corps escalade"><summary class="petit lien-action">{% icone 'monter' 14 %} Escalader au niveau 2</summary>
+        <form method="post" action="{% url 'ticket_escalader' t.numero %}" style="margin-top:10px" class="pile-serree">{% csrf_token %}
+          <label class="discret petit" for="id_vers">{{ escalade_form.vers.label }}</label>{{ escalade_form.vers }}
+          <label class="discret petit" for="id_motif">{{ escalade_form.motif.label }}</label>{{ escalade_form.motif }}
+          <div class="discret petit">Le motif reste en note interne. La personne choisie reprend le ticket et reçoit un mail ; vous restez intervenant.</div>
+          <button class="bouton bouton--petit bouton--principal">Escalader</button>
+        </form>
+      </details>{% endif %}
+      {% else %}
+      <details class="panneau-corps"><summary class="petit lien-action">Rendre au niveau 1</summary>
+        <form method="post" action="{% url 'ticket_niveau1' t.numero %}" class="ligne-saisie" style="margin-top:8px">{% csrf_token %}
+          <span class="grandit">{{ retour_form.vers }}</span>
+          <button class="bouton bouton--petit">Rendre</button>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+
+    {% if t.type == 'changement' and t.est_ouvert or t.affaire %}<section class="panneau commercial">
+      <div class="panneau-tete"><h2>Suite commerciale</h2>{% if t.affaire %}<span class="pastille pastille--marque-doux">{{ t.affaire.etape }}</span>{% endif %}</div>
+      {% if t.affaire %}<div class="panneau-corps"><dl class="donnees">
+        <dt>Affaire</dt><dd><a href="{% url 'affaire' t.affaire.pk %}">{{ t.affaire.intitule }}</a></dd>
+        <dt>Commercial</dt><dd>{% if t.affaire.responsable %}{{ t.affaire.responsable|personne }}{% else %}<span style="color:var(--attention)">À choisir sur l'affaire</span>{% endif %}</dd>
+      </dl></div>
+      {% elif not t.client %}<div class="panneau-corps"><div class="reserve" style="padding:8px 10px">{% icone 'alerte' 15 %}<span>Choisissez d'abord le client pour ouvrir une affaire.</span></div></div>
+      {% elif t.contrat %}<details class="panneau-corps"><summary class="petit lien-action">Rattachée au contrat « {{ t.contrat.intitule|default:t.contrat.get_type_display }} ». Hors contrat ?</summary>
+        <div style="margin-top:8px"><form class="pile-serree" method="post" action="{% url 'ticket_commercial' t.numero %}">{% csrf_token %}
+        <div class="discret petit">Hors contrat, cette demande se chiffre. Elle part dans le pipeline{% if t.client.responsable %}, chez <b>{{ t.client.responsable|personne }}</b>, commercial du client{% else %}, sans commercial pour l'instant (la fiche client n'en a pas) : il sera à choisir sur l'affaire{% endif %}.</div>
+        <label class="discret petit" for="id_note">{{ commercial_form.note.label }} <span style="font-weight:400">(facultatif)</span></label>{{ commercial_form.note }}
+        <div class="discret petit">Le client reçoit un message disant que sa demande passe au commercial, puis le ticket est fermé.</div>
+        <button class="bouton bouton--petit bouton--principal" data-confirmer="Ouvrir l'affaire, prévenir le client et fermer le ticket ?">{% icone 'pipeline' 14 %} Passer au commercial</button>
+      </form></div></details>
+      {% else %}<form class="panneau-corps pile-serree" method="post" action="{% url 'ticket_commercial' t.numero %}">{% csrf_token %}
+        <div class="discret petit">Hors contrat, cette demande se chiffre. Elle part dans le pipeline{% if t.client.responsable %}, chez <b>{{ t.client.responsable|personne }}</b>, commercial du client{% else %}, sans commercial pour l'instant (la fiche client n'en a pas) : il sera à choisir sur l'affaire{% endif %}.</div>
+        <label class="discret petit" for="id_note">{{ commercial_form.note.label }} <span style="font-weight:400">(facultatif)</span></label>{{ commercial_form.note }}
+        <div class="discret petit">Le client reçoit un message disant que sa demande passe au commercial, puis le ticket est fermé.</div>
+        <button class="bouton bouton--petit bouton--principal" data-confirmer="Ouvrir l'affaire, prévenir le client et fermer le ticket ?">{% icone 'pipeline' 14 %} Passer au commercial</button>
+      </form>{% endif %}
+    </section>{% endif %}
+
+    <form class="panneau proprietes" method="post" action="{% url 'ticket_proprietes' t.numero %}">{% csrf_token %}
+      <div class="panneau-tete"><h2>Propriétés</h2><button class="bouton bouton--petit">Enregistrer</button></div>
+      {% include "espace/_formulaire.html" with form=proprietes %}
+    </form>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Demandeur</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>Client</dt><dd>{% if t.client %}<a href="{% url 'client' t.client.pk %}">{{ t.client.nom }}</a> <span class="discret petit">{{ t.client.get_type_display }}</span>{% else %}<span style="color:var(--attention)">À qualifier</span> · <a href="{% url 'ticket_modifier' t.numero %}">choisir</a>{% endif %}</dd>
+        <dt>Contact</dt><dd>{{ t.demandeur|default:"—" }}{% if t.email_contact %}<div class="petit"><a href="mailto:{{ t.email_contact }}">{{ t.email_contact }}</a></div>{% endif %}{% if t.demandeur.mobile or t.demandeur.telephone %}<div class="petit"><a href="tel:{{ t.demandeur.mobile|default:t.demandeur.telephone|cut:' ' }}">{{ t.demandeur.mobile|default:t.demandeur.telephone }}</a></div>{% endif %}</dd>
+        {% if t.devis %}<dt>Devis</dt><dd><a href="{% url 'proposition' t.devis.pk %}">{{ t.devis.numero }}</a>{% if t.devis.objet %} <span class="discret petit">{{ t.devis.objet }}</span>{% endif %} <span class="discret petit">· {{ t.devis.get_statut_display|lower }}</span></dd>{% endif %}
+        {% if t.site %}<dt>Site</dt><dd>{{ t.site.nom }}{% if t.site.commune %} · {{ t.site.commune }}{% endif %}</dd>{% endif %}
+      </dl></div>
+    </section>
+
+    {% for p in panneaux_integrations %}{% if p.erreur %}<section class="panneau">
+      <div class="panneau-tete"><h2>{% icone p.connecteur.icone 16 %} {{ p.connecteur.nom }}</h2></div>
+      <div class="panneau-corps"><div class="reserve">{% icone 'alerte' %}<span>Ce panneau n'a pas pu s'afficher. Voir l'état du connecteur dans les réglages.</span></div></div>
+    </section>{% else %}{{ p.html }}{% endif %}{% endfor %}
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Temps passé <span class="compteur">{{ temps_total }}</span></h2></div>
+      <div class="panneau-corps" style="padding-bottom:6px">
+        <div class="discret petit">{% if t.contrat %}{{ t.contrat.get_type_display }}{% if t.contrat.intitule %} · {{ t.contrat.intitule }}{% endif %}{% else %}{{ t.mode_facturation_texte }}{% endif %}</div>
+        {% if forfait %}<span class="chiffre-grand">{{ forfait_solde }}</span> <span class="discret">restantes{% if forfait.fin %} jusqu'au {{ forfait.fin|date:"d/m/Y" }}{% endif %}</span>
+        {% elif t.mode_facturation == "contrat" %}<div class="petit">Temps inclus au contrat, déplacements facturés en plus.</div>
+        {% elif t.mode_facturation == "mensuel" %}<div class="petit">Facturé en fin de mois{% if t.contrat.taux_horaire_ht %}, {{ t.contrat.taux_horaire_ht|euros:2 }} HT de l'heure{% endif %}.</div>
+        {% elif t.mode_facturation == "non_facture" %}<div class="petit">Ni le temps ni les déplacements ne sont facturés.</div>{% endif %}
+        {% if t.mode_facturation == "forfait" and not forfait_reste %}<div class="reserve" style="padding:8px 10px;margin-top:6px">{% icone 'alerte' 15 %}<span>Forfait épuisé : {% if t.facturable %}le dépassement passe au cumul mensuel.{% else %}le dépassement n'est pas facturé.{% endif %}</span></div>{% endif %}
+      </div>
+      {% if saisies %}<ul class="liste">{% for s in saisies %}<li><div class="corps"><span class="titre">{{ s.duree_texte }}</span> <span class="discret petit">{{ s.get_mode_display|lower }}{% if s.duree_reelle_min != s.duree_facturee_min %} · réel {{ s.duree_reelle_min }} min{% endif %}</span>
+        <div class="meta">{{ s.date|date:"d/m/Y" }} · {{ s.intervenant|personne }}{% with e=s.etat_facturation %} · {% if e.0 == "facture" %}<a href="{% url 'facture' s.facture_id %}">facturé</a>{% else %}{{ e.1 }}{% endif %}{% endwith %}{% if s.frais_deplacement %} · déplacement {{ s.frais_deplacement|euros:2 }}{% endif %}</div></div>
+        <form method="post" action="{% url 'temps_supprimer' s.pk %}" class="droite">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--icone" data-confirmer="Supprimer cette saisie ?" aria-label="Supprimer">×</button></form></li>{% endfor %}</ul>{% endif %}
+      <details class="panneau-corps"><summary class="petit" style="cursor:pointer;color:var(--accent);font-weight:550">Ajouter du temps</summary>
+        <form method="post" action="{% url 'ticket_temps' t.numero %}" style="margin-top:10px" class="proprietes">{% csrf_token %}
+          {% include "espace/_formulaire.html" with form=temps_form %}
+          <button class="bouton bouton--petit bouton--principal">Ajouter</button>
+        </form></details>
+    </section>
+
+    {% if not probleme and not repetitions %}{% include "support/_panneau_probleme.html" %}{% endif %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Tickets liés</h2></div>
+      {% if lies %}<ul class="liste">{% for l in lies %}<li><div class="corps"><a class="titre" href="{% url 'ticket' l.numero %}">{{ l.sujet }}</a><div class="meta">{{ l.reference }}</div></div><div class="droite">{% statut l %}</div></li>{% endfor %}</ul>{% endif %}
+      <form class="panneau-corps ligne-saisie" method="post" action="{% url 'ticket_lier' t.numero %}">{% csrf_token %}
+        <span class="grandit"><input class="champ" name="reference" placeholder="ASK-0042" aria-label="Référence du ticket" required></span>
+        <button class="bouton bouton--petit" name="action" value="lier">Lier</button>
+        <button class="bouton bouton--petit bouton--discret" name="action" value="fusionner" data-confirmer="Fusionner ces deux tickets ? Le plus récent sera fermé et sa conversation rejoindra le plus ancien.">Fusionner</button>
+      </form>
+    </section>
+
+    {% if autres %}<section class="panneau">
+      <div class="panneau-tete"><h2>Autres tickets du client</h2></div>
+      <ul class="liste">{% for a in autres %}<li><div class="corps"><a class="titre" href="{% url 'ticket' a.numero %}">{{ a.sujet }}</a><div class="meta">{{ a.reference }} · {{ a.cree_le|relatif }}</div></div><div class="droite">{% statut a %}</div></li>{% endfor %}</ul>
+    </section>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var f = document.querySelector("[data-reponse]");
+  if (!f) return;
+  var zone = f.querySelector("textarea"), bouton = f.querySelector(".envoyer span");
+  f.querySelectorAll("input[name=interne]").forEach(function (r) {
+    r.addEventListener("change", function () {
+      var note = f.querySelector("input[name=interne]:checked").value === "1";
+      f.classList.toggle("est-note", note);
+      bouton.textContent = note ? "Ajouter la note" : "Envoyer";
+      f.querySelector("[name=statut]").value = note ? "" : "attente_client";
+    });
+  });
+  var rdv = f.querySelector("[data-rdv]");
+  if (rdv) rdv.addEventListener("click", function () {
+    if (zone.value.indexOf(rdv.dataset.rdv) === -1)
+      zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + rdv.dataset.rdv : rdv.dataset.rdv;
+    zone.focus();
+  });
+  // Chrono : « Résolu » ou « Fermé » l'arrête forcément ; le panneau du haut annonce l'arrêt à l'envoi.
+  var arret = f.querySelector("[data-arret-chrono]"), statut = f.querySelector("[name=statut]");
+  var panneau = document.querySelector("section[data-chrono]");
+  function synchro() {
+    if (!arret) return;
+    var fin = statut && (statut.value === "resolu" || statut.value === "ferme");
+    if (fin) arret.checked = true;
+    arret.disabled = fin;
+    if (panneau) panneau.classList.toggle("chrono--arret-prevu", arret.checked);
+  }
+  if (arret) {
+    arret.addEventListener("change", synchro);
+    if (statut) statut.addEventListener("change", synchro);
+    f.addEventListener("submit", function () { arret.disabled = false; });
+    synchro();
+  }
+  var rt = f.querySelector("[data-reponse-type]");
+  if (rt) rt.addEventListener("change", function () {
+    var o = rt.selectedOptions[0];
+    if (o && o.dataset.texte) {
+      zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + o.dataset.texte : o.dataset.texte;
+      zone.focus();
+    }
+    rt.value = "";
+  });
+  /* Contournement du problème rattaché : inséré dans la réponse au client. */
+  document.querySelectorAll("[data-inserer]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.dataset.inserer;
+      zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + txt : txt;
+      zone.focus();
+    });
+  });
+})();
+</script>{% endblock %}

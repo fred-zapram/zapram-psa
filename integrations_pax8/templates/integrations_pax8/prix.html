@@ -1,0 +1,21 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Prix Pax8{% endblock %}
+{% block contenu %}
+<div class="entete"><div><div class="surtitre"><a href="{{ retour }}">Catalogue Pax8</a></div><h1>{{ nom|default:"Prix du produit" }}</h1>
+  <div class="sous">Prix lus à l'instant chez Pax8, hors taxes, par unité.</div></div></div>
+{% if erreur %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{{ erreur }}</span></div>{% else %}
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Facturation</th><th class="masque-mobile">Engagement</th><th class="masque-mobile">Quantité</th><th class="nombre">Achat HT</th><th class="nombre">Vente conseillée HT</th></tr></thead>
+    <tbody>
+    {% for l in lignes %}<tr>
+      <td>{{ l.terme|default:"—" }}{% if l.unite %} <span class="discret petit">· {{ l.unite }}</span>{% endif %}</td>
+      <td class="masque-mobile">{{ l.engagement|default:"Sans" }}</td>
+      <td class="masque-mobile">{% if l.de is not None %}{{ l.de }}{% if l.a %} à {{ l.a }}{% else %} et plus{% endif %}{% else %}—{% endif %}</td>
+      <td class="nombre">{% if l.achat is not None %}{{ l.achat|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
+      <td class="nombre">{% if l.vente is not None %}<b>{{ l.vente|euros:2 }}</b>{% if l.public is None %} <span class="discret petit">calculé</span>{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="vide">Pax8 ne donne pas de prix pour ce produit.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>{% endif %}
+{% endblock %}

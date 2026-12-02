@@ -1,0 +1,79 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Droits d'accès{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">Réglages</div>
+    <h1>Droits d'accès</h1>
+    <div class="sous">Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des groupes Authentik. Les administrateurs voient tout.</div>
+  </div>
+  <div class="boutons">
+    <form method="post" action="{% url 'droits_synchroniser' %}" style="margin:0">{% csrf_token %}
+      <button class="bouton"{% if not api %} disabled title="Il manque le jeton Authentik du PSA"{% endif %}>{% icone 'actualiser' 16 %} Synchroniser avec Authentik</button>
+    </form>
+  </div>
+</div>
+
+{% if manquants %}
+<div class="reserve droits-alerte">{% icone 'alerte' %}<span>
+  <b>{% for g in manquants %}{{ g.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</b> :
+  {% if manquants|length > 1 %}ces groupes ne sont pas encore trouvés{% else %}ce groupe n'est pas encore trouvé{% endif %} dans Authentik.
+  Tant {% if manquants|length > 1 %}qu'ils n'existent{% else %}qu'il n'existe{% endif %} pas, seuls les administrateurs ouvrent les modules concernés.
+  Créez-{% if manquants|length > 1 %}les{% else %}le{% endif %} dans Authentik, ajoutez-y les personnes, puis synchronisez.
+</span></div>
+{% endif %}
+
+<form method="post" class="panneau">{% csrf_token %}
+  <div class="panneau-tete"><h2>Modules</h2><span class="petit discret">qui ouvre quoi</span></div>
+  <ul class="liste">
+    {% for m in liste_modules %}<li class="module-droits">
+      <span class="avatar">{% icone m.definition.icone 17 %}</span>
+      <div class="corps">
+        <div class="titre">{{ m.definition.nom }}</div>
+        <div class="meta">{{ m.definition.description }}</div>
+        <div class="choix-groupes" role="group" aria-label="Accès au module {{ m.definition.nom }}">
+          <label class="choix choix--tous"><input type="checkbox" name="tous_{{ m.code }}" value="1"{% if m.tous %} checked{% endif %}> Tous les utilisateurs</label>
+          {% for g in groupes %}<label class="choix choix-groupe{% if g.present is False %} choix--absent{% endif %}"{% if g.present is not True %} title="Pas trouvé dans Authentik"{% endif %}>
+            <input type="checkbox" name="groupes_{{ m.code }}" value="{{ g.pk }}"{% if g.pk in m.choisis %} checked{% endif %}> {{ g.nom }}</label>{% endfor %}
+          {% if autres %}<select class="champ choix-ajout" name="ajout_{{ m.code }}" aria-label="Ajouter un groupe Authentik au module {{ m.definition.nom }}">
+            <option value="">Ajouter un groupe Authentik…</option>
+            {% for g in autres %}<option value="{{ g.pk }}">{{ g.nom }}</option>{% endfor %}
+          </select>{% endif %}
+        </div>
+      </div>
+    </li>{% endfor %}
+  </ul>
+  <div class="form-pied"><button class="bouton bouton--principal">{% icone 'coche' 16 %} Enregistrer</button>
+    <span class="petit discret">« Tous les utilisateurs » = tout le groupe « {{ groupe_utilisateurs }} ».</span></div>
+</form>
+
+<div class="grille grille--2" style="margin-top:18px">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Groupes utilisés <span class="compteur">{{ groupes|length }}</span></h2>{% if ignores %}<span class="petit discret">{{ ignores }} autre{{ ignores|pluriel }} groupe{{ ignores|pluriel }} Authentik ignoré{{ ignores|pluriel }}</span>{% endif %}</div>
+    {% if groupes %}<div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>Groupe</th><th>État</th><th class="nombre">Comptes du PSA</th></tr></thead>
+      <tbody>{% for g in groupes %}<tr>
+        <td><b>{{ g.nom }}</b>{% if g.modules.all %}<div class="sous-ligne">{% for m in g.modules.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</td>
+        <td>{% if g.present %}<span class="pastille pastille--ok">Dans Authentik</span>{% elif g.present is False %}<span class="pastille pastille--alerte">Introuvable</span>{% else %}<span class="pastille pastille--attention">Pas encore vu</span>{% endif %}</td>
+        <td class="nombre">{{ g.membres.all|length }}</td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="vide">Aucun groupe rattaché à un module.</div>{% endif %}
+    <div class="panneau-corps petit discret">
+      {% if derniere %}Dernière synchronisation {{ derniere.le|relatif }}{% if derniere.par %} par {{ derniere.par|personne }}{% endif %} : {% if not derniere.reussie %}échec, {% endif %}{{ derniere.resume }}
+      {% elif api %}Pas encore synchronisé. En attendant, les groupes apparaissent à la connexion de chacun.
+      {% else %}Jeton Authentik absent : les groupes sont relus à chaque connexion seulement.{% endif %}
+    </div>
+  </section>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Qui voit quoi</h2><span class="petit discret">comptes connus du PSA</span></div>
+    {% if comptes %}<ul class="liste">
+      {% for c in comptes %}<li><span class="avatar">{{ c.user|personne|initiales }}</span><div class="corps">
+        <div class="titre">{{ c.user|personne }}</div>
+        <div class="meta">{% if c.user.is_superuser %}Administrateur : tous les modules{% else %}{{ c.modules|join:", "|default:"Aucun module" }}{% endif %}</div>
+        {% if c.groupes %}<div class="meta">{% for g in c.groupes %}{{ g.nom }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+      </div></li>{% endfor %}
+    </ul>{% else %}<div class="vide">Personne ne s'est encore connecté.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

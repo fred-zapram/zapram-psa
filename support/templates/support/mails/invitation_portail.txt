@@ -1,0 +1,15 @@
+{% autoescape off %}Bonjour{% if contact.prenom %} {{ contact.prenom }}{% endif %},
+
+{{ societe }} vous ouvre un accès à son espace support. Vous pourrez y déposer vos demandes d'assistance et suivre leur avancement.
+
+Pour activer votre accès, choisissez votre mot de passe en ouvrant ce lien :
+{{ lien }}
+
+Ce lien est personnel et ne sert qu'une fois. Votre identifiant est votre adresse mail : {{ contact.email }}
+Vous vous connecterez ensuite sur {{ portail }}
+
+Si le lien a expiré ou si vous n'attendiez pas ce message, répondez simplement à ce mail.
+
+--
+Support {{ societe }} · {{ portail }}
+{% endautoescape %}

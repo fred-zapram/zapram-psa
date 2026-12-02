@@ -1,0 +1,65 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Commande Ingram {{ cmd.numero }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'ingram_commandes' %}">Commandes Ingram Micro</a></div>
+    <h1>Commande {{ cmd.numero }}</h1>
+    <div class="sous">{% if cmd.date %}Passée le {{ cmd.date|date:"d/m/Y" }}{% endif %}{% if cmd.reference %} · référence {{ cmd.reference }}{% endif %}</div>
+  </div>
+  <div class="boutons"><span class="pastille pastille--{{ cmd.ton }}">{{ cmd.get_statut_display }}</span></div>
+</div>
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Commande</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>Client final</dt><dd>{{ cmd.client_final|default:"—" }}</dd>
+        <dt>Fabricant</dt><dd>{{ cmd.fabricant|default:"—" }}</dd>
+        <dt>Statut Ingram</dt><dd>{{ cmd.statut_ingram|default:"—" }}</dd>
+        <dt>Total HT</dt><dd>{% if cmd.total is not None %}{{ cmd.total|floatformat:"2g" }} {% if cmd.devise == "EUR" %}€{% else %}{{ cmd.devise }}{% endif %}{% else %}—{% endif %}</dd>
+        <dt>Mise à jour</dt><dd>{{ cmd.vu_le|date:"d/m/Y à H:i"|default:"—" }}</dd>
+      </dl></div>
+    </section>
+    <form class="panneau" method="post" action="{% url 'ingram_rattacher' cmd.numero %}">{% csrf_token %}
+      <div class="panneau-tete"><h2>Client</h2></div>
+      <div class="panneau-corps">
+        <label class="petit discret" for="client-cmd">Client du PSA{% if cmd.client_final %} (retenu pour les prochaines commandes de « {{ cmd.client_final }} »){% endif %}</label>
+        <select class="champ" id="client-cmd" name="client" style="width:100%;margin-top:6px">
+          <option value="">Aucun</option>
+          {% for c in clients %}<option value="{{ c.pk }}" {% if c.pk == cmd.client_id %}selected{% endif %}>{{ c.nom }} ({{ c.code_client }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-pied"><button class="bouton bouton--principal">{% icone 'coche' 16 %} Rattacher</button>
+        {% if cmd.client %}<a class="bouton a-droite" href="{% url 'client' cmd.client.pk %}">Voir la fiche</a>{% endif %}</div>
+    </form>
+  </div>
+
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Suivi des colis <span class="compteur">{{ cmd.suivis|length }}</span></h2></div>
+      {% if cmd.suivis %}<ul class="liste">
+        {% for s in cmd.suivis %}<li><div class="corps">
+          <div class="titre">{{ s.transporteur|default:"Transporteur" }} · {{ s.numero }}</div>
+          <div class="meta">{% if s.livre_le %}Livré le {{ s.livre_le }}{% elif s.expedie_le %}Expédié le {{ s.expedie_le }}{% else %}En préparation{% endif %}</div>
+        </div>{% if s.url %}<div class="droite"><a class="bouton bouton--petit" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">Suivre {% icone 'fleche' 15 %}</a></div>{% endif %}</li>{% endfor %}
+      </ul>{% else %}<div class="panneau-corps"><p class="discret" style="margin:0">Pas encore de numéro de suivi.</p></div>{% endif %}
+    </section>
+    <section class="panneau tableau-cadre">
+      <div class="panneau-tete"><h2>Lignes <span class="compteur">{{ cmd.lignes|length }}</span></h2></div>
+      <table class="tableau">
+        <thead><tr><th>Produit</th><th class="nombre">Qté</th><th class="nombre masque-mobile">Prix unitaire HT</th><th class="masque-mobile">Statut</th></tr></thead>
+        <tbody>
+        {% for l in cmd.lignes %}<tr>
+          <td>{{ l.description|default:l.ref_fabricant }}<div class="sous-ligne">Réf. {{ l.ref_fabricant|default:"—" }} · Ingram {{ l.reference }}</div></td>
+          <td class="nombre">{{ l.quantite }}</td>
+          <td class="nombre masque-mobile">{% if l.prix_unitaire is not None %}{{ l.prix_unitaire|floatformat:"2g" }}{% else %}—{% endif %}</td>
+          <td class="masque-mobile">{{ l.statut|default:"—" }}{% if l.livraison_prevue %}<div class="sous-ligne">prévue le {{ l.livraison_prevue }}</div>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="4" class="vide">Détail pas encore lu : il arrive à la prochaine synchronisation.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

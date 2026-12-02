@@ -1,0 +1,11 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'ordinateur' 16 %} Jamf Pro <span class="compteur">{{ appareils|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'jamf_sites' %}">Sites</a></div>
+  {% if appareils %}<ul class="liste">
+    {% for a in appareils %}<li><div class="corps">
+      <span class="titre">{{ a.nom }}</span>
+      <div class="meta">{{ a.modele|default:a.get_type_display }}{% if a.numero_serie %} · {{ a.numero_serie }}{% endif %}{% if a.systeme %} · {{ a.systeme }}{% endif %}</div>
+      <div class="meta">{% if a.utilisateur %}{{ a.utilisateur }} · {% endif %}{% if a.dernier_contact %}inventaire {{ a.dernier_contact|relatif }}{% else %}jamais inventorié{% endif %}</div>
+    </div>{% if a.silencieux %}<div class="droite"><span class="pastille pastille--attention" title="Aucun inventaire depuis plus de 30 jours">Silencieux</span></div>{% endif %}</li>{% endfor %}
+  </ul>{% else %}<div class="vide">Aucun appareil dans {% for l in liens %}« {{ l.libelle }} »{% if not forloop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
+</section>

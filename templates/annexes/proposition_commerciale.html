@@ -1,0 +1,55 @@
+{% extends "espace/base.html" %}{% load espace static %}
+{% block titre %}Proposition commerciale · {{ devis.numero }}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'zapram/documentation.css' %}"><link rel="stylesheet" href="{% static 'zapram/annexes.css' %}">{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a> <span>›</span> <a href="{% url 'proposition' devis.pk %}">Devis {{ devis.numero }}</a></div>
+    <h1>Proposition commerciale</h1>
+    <div class="sous"><span>Document explicatif joint au devis {{ devis.numero }} v{{ devis.version }}</span>
+      {% if pc.generee_le %}<span>PDF généré {{ pc.generee_le|date:"j F à H:i" }}</span>{% endif %}</div>
+  </div>
+  <div class="boutons">
+    {% if pc.pdf %}<a class="bouton" href="{% url 'annexes_fichier' pc.pdf.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 16 %} Ouvrir le PDF</a>{% endif %}
+    {% if pc %}<a class="bouton" href="{% url 'annexes_tex' devis.pk %}">{% icone 'importer' 16 %} .tex</a>{% endif %}
+  </div>
+</div>
+
+{% if not modifiable %}<div class="reserve" style="margin-bottom:16px">{% icone 'cadenas' %}<span>Ce devis n'est plus un brouillon : la proposition est en lecture seule. Créez une nouvelle version du devis pour la modifier.</span></div>{% endif %}
+{% if not compilateur %}<div class="reserve" style="margin-bottom:16px">{% icone 'alerte' %}<span>XeLaTeX n'est pas installé sur ce serveur : le PDF ne peut pas être généré ici. Le .tex reste téléchargeable et se compile sur le Mac avec la classe zapram.cls.</span></div>{% endif %}
+
+<div class="pc-grille">
+  <form method="post" class="panneau" novalidate>{% csrf_token %}
+    <fieldset {% if not modifiable %}disabled{% endif %} style="border:0;margin:0;padding:0;min-width:0">
+    {% include "espace/_formulaire.html" %}
+    <div class="form-section">
+      <p class="aide" style="margin:0 0 6px">Mise en forme : <code>## Titre</code>, listes <code>- </code> ou <code>1. </code>, <code>**gras**</code>, tableaux <code>| a | b |</code>. <code>[[à compléter]]</code> ressort surligné en jaune dans le PDF.</p>
+      {% if images %}<p class="aide" style="margin:0">Figures reprises dans la partie Proposition, depuis les annexes du devis :</p>
+      <div class="pc-figures">{% for nom, legende, pj in images %}<img src="{% url 'annexes_fichier' pj.pk %}" alt="{{ legende }}" loading="lazy">{% endfor %}</div>
+      {% else %}<p class="aide" style="margin:0">Pour insérer un plan UniFi ou un schéma, joignez l'image au devis et cochez « Dans la proposition ».</p>{% endif %}
+    </div>
+    <div class="form-pied pc-pied">
+      <button class="bouton" name="enregistrer" value="1">Enregistrer</button>
+      <label class="zone--case petit"><input class="case" type="checkbox" name="finale" value="1"> Version finale (sans filigrane)</label>
+      <button class="bouton bouton--principal" name="generer" value="1" {% if not compilateur %}disabled{% endif %}>{% icone 'proposition' 15 %} Enregistrer et générer le PDF</button>
+    </div>
+    </fieldset>
+  </form>
+
+  <section class="panneau doc-papier-cadre">
+    <div class="panneau-tete"><h2>Aperçu</h2><span class="discret petit">texte seul, mise en page dans le PDF</span></div>
+    <div class="doc-papier pc-papier">
+      <div class="doc-papier-titre">{{ form.titre.value|default:"Proposition commerciale" }}<small>{{ o.client.nom }}</small></div>
+      {% for titre, html in apercu %}{% if html %}<h2 class="pc-section">{{ titre|capfirst }}</h2>{{ html }}{% endif %}{% endfor %}
+      {% if form.inclure_couts.value %}<h2 class="pc-section">Résumé des coûts</h2>
+      <p>Repris des lignes du devis {{ devis.numero }} : {{ devis.total_ponctuel|euros:2 }} HT{% if devis.total_mensuel %} et {{ devis.total_mensuel|euros:2 }} HT par mois{% endif %}.</p>{% endif %}
+    </div>
+  </section>
+</div>
+
+{% if pc and modifiable %}
+<form method="post" action="{% url 'annexes_retirer' devis.pk %}" style="margin-top:16px">{% csrf_token %}
+  <button class="bouton bouton--discret bouton--petit" data-confirmer="Retirer la proposition commerciale de ce devis ? Le texte et le PDF seront supprimés.">Retirer la proposition commerciale du devis</button>
+</form>
+{% endif %}
+{% endblock %}

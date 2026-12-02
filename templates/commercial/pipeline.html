@@ -1,0 +1,38 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Pipeline{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Pipeline</h1>
+    <div class="resume"><span><b>{{ nombre }}</b> affaire{{ nombre|pluriel }} en cours</span><span><b>{{ total|euros }}</b> sur 12 mois</span><span><b>{{ pondere|euros }}</b> pondéré</span></div>
+  </div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'affaire_nouvelle' %}">{% icone 'plus' 17 %} Nouvelle affaire</a></div>
+</div>
+<div class="kanban" data-kanban>
+  {% for c in colonnes %}
+  <section class="colonne colonne--{{ c.etape.nature }}{% if c.etape.est_close %} colonne--close{% endif %}" data-etape="{{ c.etape.pk }}" aria-label="{{ c.etape.nom }}">
+    <div class="colonne-tete">
+      <div class="nom">{{ c.etape.nom }} <span class="n">{{ c.affaires|length }}</span></div>
+      <div class="somme">{{ c.valeur|euros }}{% if c.etape.est_close %} · ce mois-ci{% else %} · {{ c.etape.probabilite }} %{% endif %}</div>
+      {% if not c.etape.est_close %}<div class="jauge"><i style="width:{{ c.etape.probabilite }}%"></i></div>{% endif %}
+    </div>
+    <div class="colonne-corps">
+      {% for o in c.affaires %}
+      <article class="carte" draggable="true" data-id="{{ o.pk }}">
+        <a class="titre" href="{% url 'affaire' o.pk %}" draggable="false">{{ o.intitule }}</a>
+        <div class="societe">{{ o.client }}{% if o.ref %} <span class="source-montant" title="Montant repris du devis {{ o.ref.numero }} v{{ o.ref.version }} ({{ o.ref.get_statut_display|lower }})">{% icone 'proposition' 12 %}<span class="lecteur">montant d'après le devis </span>{{ o.ref.numero }}</span>{% endif %}</div>
+        <div class="bas">
+          <span class="valeur">{{ o.valeur|euros }}{% if o.montant_mensuel %} <span class="discret" style="font-weight:400">dont {{ o.montant_mensuel|euros }}/mois</span>{% endif %}</span>
+          {% if o.cloture_prevue and not c.etape.est_close %}<span class="quand{% if o.cloture_prevue < aujourdhui %} echeance--retard{% endif %}">{% icone 'rdv' 13 %}{{ o.cloture_prevue|date:"j b" }}</span>{% endif %}
+        </div>
+        {% if not c.etape.est_close %}
+          {% if o.prochaine %}<div class="prochaine{% if o.prochaine.en_retard %} echeance--retard{% endif %}">{% icone o.prochaine.type 13 %}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ o.prochaine.objet }}</span><span style="margin-left:auto;white-space:nowrap">{{ o.prochaine.echeance|relatif }}</span></div>
+          {% else %}<div class="prochaine prochaine--endormie">{% icone 'alerte' 13 %} Aucune relance prévue</div>{% endif %}
+        {% elif o.motif_perte %}<div class="prochaine">{{ o.motif_perte|truncatechars:60 }}</div>{% endif %}
+      </article>
+      {% empty %}<div class="colonne-vide">{% if c.etape.est_close %}Rien ce mois-ci{% else %}Glisser une affaire ici{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

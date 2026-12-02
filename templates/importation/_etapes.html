@@ -1,0 +1,6 @@
+<ol class="import-etapes" aria-label="Étapes de l'import">
+  <li{% if etape == 1 %} aria-current="step"{% elif etape > 1 %} class="faite"{% endif %}>Fichier</li>
+  <li{% if etape == 2 %} aria-current="step"{% elif etape > 2 %} class="faite"{% endif %}>Correspondances</li>
+  <li{% if etape == 3 %} aria-current="step"{% elif etape > 3 %} class="faite"{% endif %}>Vérification</li>
+  <li{% if etape == 4 %} aria-current="step"{% endif %}>Résultat</li>
+</ol>

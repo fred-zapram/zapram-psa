@@ -1,0 +1,253 @@
+"""Opérations du support, partagées par l'écran de travail, le portail et la relève des mails."""
+import mimetypes
+
+from django.core.files.base import ContentFile
+from django.db import transaction
+from django.utils import timezone
+
+from integrations import evenements
+
+from . import notifications
+from .models import Message, Niveau, PieceJointe, RegleAutomatique, SaisieTemps, Ticket
+
+TAILLE_MAX_PJ = 20 * 1024 * 1024
+
+
+def appliquer_regles(ticket):
+    for regle in RegleAutomatique.objects.filter(actif=True):
+        if regle.correspond(ticket):
+            regle.appliquer(ticket)
+
+
+def joindre(message, fichiers):
+    """fichiers : objets UploadedFile ou tuples (nom, octets, type_mime)."""
+    for f in fichiers:
+        if isinstance(f, tuple):
+            nom, contenu, type_mime = f
+            f = ContentFile(contenu, name=nom)
+        else:
+            nom, type_mime = f.name, getattr(f, "content_type", "")
+        if f.size > TAILLE_MAX_PJ:
+            continue
+        pj = PieceJointe(message=message, nom=nom[:255], taille=f.size,
+                         type_mime=type_mime or mimetypes.guess_type(nom)[0] or "")
+        pj.fichier.save(nom, f, save=False)
+        pj.save()
+
+
+@transaction.atomic
+def creer_ticket(*, sujet, description="", client=None, demandeur=None, demandeur_email="",
+                 canal=Ticket.Canal.TELEPHONE, auteur=None, fichiers=(), message_id="", notifier=True, **champs):
+    ticket = Ticket(sujet=sujet[:200], description=description, client=client, demandeur=demandeur,
+                    demandeur_email=demandeur_email, canal=canal, **champs)
+    if client and not ticket.site_id:
+        ticket.site = client.sites.first()
+    appliquer_regles(ticket)
+    ticket.save()
+    premier = Message.objects.create(
+        ticket=ticket, type=Message.Type.CLIENT if canal in (Ticket.Canal.MAIL, Ticket.Canal.PORTAIL)
+        else Message.Type.NOTE, texte=description or sujet, auteur=auteur, auteur_contact=demandeur,
+        auteur_email=demandeur_email or (demandeur.email if demandeur else ""), message_id=message_id)
+    joindre(premier, fichiers)
+    if notifier:
+        transaction.on_commit(lambda: _notifier_creation(ticket.pk))
+    transaction.on_commit(lambda: evenements.publier("ticket_cree", ticket=ticket))
+    return ticket
+
+
+def _notifier_creation(pk):
+    ticket = Ticket.objects.get(pk=pk)
+    if ticket.canal in (Ticket.Canal.MAIL, Ticket.Canal.PORTAIL):
+        mid = notifications.accuse_reception(ticket)
+        if mid and not ticket.messages.exclude(message_id="").exists():
+            ticket.messages.filter(pk=ticket.messages.first().pk).update(message_id=mid)
+        notifications.nouveau_ticket_equipe(ticket)
+
+
+@transaction.atomic
+def repondre(ticket, *, texte, auteur, interne=False, statut=None, fichiers=(), temps_min=0,
+             mode=SaisieTemps.Mode.DISTANCE, maintenant=None):
+    """Réponse au client (envoyée par mail) ou note interne, avec changement de statut et temps passé."""
+    maintenant = maintenant or timezone.now()
+    if not (texte or "").strip() and not fichiers:
+        # Rien à écrire : seulement le statut et le temps (ex. « Résolu » en arrêtant le chrono).
+        message, interne = None, True
+    else:
+        message = Message.objects.create(ticket=ticket, type=Message.Type.NOTE if interne else Message.Type.REPONSE,
+                                         texte=texte, auteur=auteur, cree_le=maintenant)
+        joindre(message, fichiers)
+    if not interne and not ticket.premiere_reponse_le:
+        ticket.premiere_reponse_le = maintenant
+    if not ticket.assigne_id:
+        ticket.assigne = auteur
+    elif auteur and auteur.pk != ticket.assigne_id:
+        # Un collègue qui répond rejoint le ticket : il sera prévenu de la suite.
+        ticket.intervenants.add(auteur)
+    if statut:
+        ticket.statut = statut
+    elif ticket.statut == Ticket.Statut.NOUVEAU:
+        ticket.statut = Ticket.Statut.OUVERT
+    devient_resolu = ticket.statut == Ticket.Statut.RESOLU and ticket._statut_initial != Ticket.Statut.RESOLU
+    ticket.save()
+    if temps_min:
+        SaisieTemps.objects.create(ticket=ticket, intervenant=auteur, duree_reelle_min=temps_min, mode=mode,
+                                   description=(texte or "")[:300])
+    if not interne:
+        def envoyer():
+            mid = notifications.reponse(message)
+            if mid:
+                Message.objects.filter(pk=message.pk).update(message_id=mid)
+        transaction.on_commit(envoyer)
+    if devient_resolu:
+        transaction.on_commit(lambda: notifications.resolution(ticket))
+    return message
+
+
+@transaction.atomic
+def message_client(ticket, *, texte, contact=None, email="", fichiers=(), message_id="", notifier=True):
+    """Message du client (portail ou mail) : rouvre le ticket s'il attendait ou était résolu."""
+    message = Message.objects.create(ticket=ticket, type=Message.Type.CLIENT, texte=texte, auteur_contact=contact,
+                                     auteur_email=email or (contact.email if contact else ""),
+                                     message_id=message_id)
+    joindre(message, fichiers)
+    if ticket.statut in (Ticket.Statut.ATTENTE_CLIENT, Ticket.Statut.RESOLU, Ticket.Statut.ATTENTE_TIERS):
+        ticket.statut = Ticket.Statut.OUVERT
+        ticket.save()
+    elif ticket.statut == Ticket.Statut.FERME:
+        # Un ticket fermé ne se rouvre pas : on en ouvre un nouveau, lié.
+        nouveau = creer_ticket(sujet=ticket.sujet, description=texte, client=ticket.client,
+                               demandeur=ticket.demandeur, demandeur_email=ticket.demandeur_email,
+                               canal=ticket.canal, categorie=ticket.categorie, notifier=notifier)
+        nouveau.lie_a.add(ticket)
+        message.ticket = nouveau
+        message.save(update_fields=["ticket"])
+        Message.objects.filter(ticket=nouveau).exclude(pk=message.pk).delete()
+        return message
+    else:
+        ticket.save(update_fields=["modifie_le"])
+    if notifier:
+        transaction.on_commit(lambda: notifications.message_client_equipe(message))
+    return message
+
+
+def evenement(ticket, texte, auteur=None):
+    return Message.objects.create(ticket=ticket, type=Message.Type.SYSTEME, texte=texte, auteur=auteur)
+
+
+@transaction.atomic
+def fusionner(principal, doublons, auteur=None):
+    """Regroupe les doublons dans le ticket principal (le plus ancien en général)."""
+    for t in doublons:
+        if t.pk == principal.pk:
+            continue
+        t.messages.update(ticket=principal)
+        t.saisies_temps.update(ticket=principal)
+        evenement(principal, f"{t.reference} « {t.sujet} » fusionné dans ce ticket.", auteur)
+        t.fusionne_dans = principal
+        t.statut = Ticket.Statut.FERME
+        t.save()
+        evenement(t, f"Fusionné dans {principal.reference}.", auteur)
+
+
+@transaction.atomic
+def assigner(ticket, utilisateur, auteur=None):
+    """Change le responsable ; l'ancien reste sur le ticket comme intervenant."""
+    precedent = ticket.assigne
+    if (precedent.pk if precedent else None) == (utilisateur.pk if utilisateur else None):
+        return ticket
+    ticket.assigne = utilisateur
+    ticket.save()
+    if precedent:
+        ticket.intervenants.add(precedent)
+    if utilisateur:
+        ticket.intervenants.remove(utilisateur)
+    evenement(ticket, f"Assigné à {nom(utilisateur)} (au lieu de {nom(precedent)}).", auteur)
+    return ticket
+
+
+@transaction.atomic
+def escalader(ticket, *, vers, motif, auteur=None):
+    """Passe le ticket au niveau 2 : `vers` en devient responsable, l'ancien assigné reste intervenant."""
+    precedent = ticket.assigne
+    ticket.niveau = Niveau.N2
+    ticket.escalade_le = timezone.now()
+    ticket.assigne = vers
+    if ticket.statut == Ticket.Statut.NOUVEAU:
+        ticket.statut = Ticket.Statut.OUVERT
+    ticket.save()
+    if precedent and precedent.pk != vers.pk:
+        ticket.intervenants.add(precedent)
+    ticket.intervenants.remove(vers)
+    Message.objects.create(ticket=ticket, type=Message.Type.NOTE, auteur=auteur,
+                           texte=f"Escalade au niveau 2 vers {nom(vers)} : {motif}")
+    evenement(ticket, f"Escaladé au niveau 2, assigné à {nom(vers)}.", auteur)
+    if not auteur or auteur.pk != vers.pk:
+        transaction.on_commit(lambda: notifications.escalade(ticket, motif, auteur))
+    transaction.on_commit(lambda: evenements.publier("ticket_escalade", ticket=ticket, motif=motif, auteur=auteur))
+    return ticket
+
+
+@transaction.atomic
+def rendre_niveau_1(ticket, *, vers=None, auteur=None):
+    """Retour au niveau 1, par exemple pour le suivi une fois le problème compris."""
+    ticket.niveau = Niveau.N1
+    if vers and vers.pk != ticket.assigne_id:
+        if ticket.assigne_id:
+            ticket.intervenants.add(ticket.assigne)
+        ticket.assigne = vers
+        ticket.intervenants.remove(vers)
+    ticket.save()
+    evenement(ticket, "Rendu au niveau 1" + (f", assigné à {nom(vers)}." if vers else "."), auteur)
+    return ticket
+
+
+def nom(utilisateur):
+    return (utilisateur.get_full_name() or utilisateur.get_username()) if utilisateur else "personne"
+
+
+MESSAGE_PASSAGE_COMMERCIAL = (
+    "Bonjour,\n\n"
+    "Votre demande « {sujet} » ne relève pas du support : elle demande une étude et un chiffrage. "
+    "Elle est transmise à {commercial}, qui vous recontactera pour préciser votre besoin et vous "
+    "proposer une solution.\n\n"
+    "Ce ticket est donc clos ; la suite se fera avec votre interlocuteur commercial.")
+
+
+@transaction.atomic
+def confier_au_commercial(ticket, *, note="", auteur=None):
+    """Demande de changement hors contrat : affaire dans le pipeline, puis ticket fermé.
+
+    L'affaire est confiée au commercial du client (fiche client) ; sans commercial, elle
+    attend dans le pipeline qu'on en choisisse un sur sa fiche. Elle arrive à la première
+    étape en cours avec un appel à passer. Le client reçoit un message et le ticket est fermé :
+    la qualification se fait dans le pipeline.
+    """
+    from commercial.models import Activite, Etape, Opportunite
+    if not ticket.client_id:
+        raise ValueError("Choisissez d'abord le client du ticket.")
+    if ticket.affaire_id:
+        return ticket.affaire
+    commercial = ticket.client.responsable
+    lignes = [f"Demande de changement {ticket.reference} : {ticket.sujet}"]
+    if ticket.description:
+        lignes.append(ticket.description)
+    if note:
+        lignes.append(f"Note du support : {note}")
+    affaire = Opportunite.objects.create(
+        client=ticket.client, intitule=ticket.sujet[:200], contact=ticket.demandeur, responsable=commercial,
+        etape=Etape.objects.filter(nature=Etape.Nature.EN_COURS).order_by("ordre").first(),
+        notes="\n\n".join(lignes))
+    qui = str(ticket.demandeur) if ticket.demandeur else (ticket.demandeur_email or ticket.client.nom)
+    Activite.objects.create(type=Activite.Type.APPEL, objet=f"Rappeler {qui} : {ticket.sujet}"[:200],
+                            opportunite=affaire, responsable=commercial)
+    ticket.affaire = affaire
+    ticket.save()
+    evenement(ticket, "Affaire ouverte dans le pipeline, "
+              + (f"confiée à {nom(commercial)}." if commercial else "commercial à choisir sur l'affaire."), auteur)
+    texte = MESSAGE_PASSAGE_COMMERCIAL.format(
+        sujet=ticket.sujet, commercial=(commercial.get_full_name() or "notre service commercial")
+        if commercial else "notre service commercial")
+    repondre(ticket, texte=texte, auteur=auteur, statut=Ticket.Statut.FERME)
+    if commercial and (not auteur or auteur.pk != commercial.pk):
+        transaction.on_commit(lambda: notifications.affaire_commercial(ticket, affaire, auteur))
+    return affaire

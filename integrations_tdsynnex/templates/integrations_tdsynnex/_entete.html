@@ -1,0 +1,10 @@
+{# Onglets communs aux écrans TD SYNNEX : actif = catalogue | commandes | clients #}
+<div class="entete">
+  <div><div class="surtitre">Grossiste · TD SYNNEX</div><h1>{{ titre }}</h1><div class="sous">{{ sous }}</div></div>
+  {% if request.user.is_superuser %}<div class="boutons"><a class="bouton bouton--discret" href="/reglages/integrations/tdsynnex/">{% load espace %}{% icone 'reglages' 17 %} Configuration</a></div>{% endif %}
+</div>
+<nav class="onglets" aria-label="TD SYNNEX">
+  <a href="{% url 'tdsynnex_catalogue' %}" {% if actif == 'catalogue' %}aria-current="true"{% endif %}>Catalogue</a>
+  <a href="{% url 'tdsynnex_commandes' %}" {% if actif == 'commandes' %}aria-current="true"{% endif %}>Commandes</a>
+  <a href="{% url 'tdsynnex_clients' %}" {% if actif == 'clients' %}aria-current="true"{% endif %}>Clients finaux</a>
+</nav>

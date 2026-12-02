@@ -1,0 +1,13 @@
+{% load espace %}<section class="panneau" id="parc">
+  <div class="panneau-tete"><h2>Parc{% if nb %} <span class="compteur">{{ nb }}</span>{% endif %}</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'parc_client' client.pk %}">Voir le parc</a></div>
+  {% if nb %}
+  <div class="panneau-corps">
+    <div style="display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--texte-2)">{% for libelle, n in par_type %}<span><b class="chiffre" style="color:var(--texte)">{{ n }}</b> {{ libelle|lower }}{{ n|pluriel }}</span>{% endfor %}</div>
+    {% if non_couverts or sans_contact %}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+      {% if non_couverts %}<a class="pastille pastille--attention" href="{% url 'parc_client' client.pk %}">{{ non_couverts }} hors de tout contrat</a>{% endif %}
+      {% if sans_contact %}<a class="pastille pastille--neutre" href="{% url 'parc_client' client.pk %}?vue=a_relier">{{ sans_contact }} utilisateur{{ sans_contact|pluriel }} à relier</a>{% endif %}
+    </div>{% endif %}
+  </div>
+  {% else %}<div class="vide">Aucun appareil. Ils arrivent des outils de gestion des appareils reliés au client, ou s'ajoutent à la main.</div>{% endif %}
+</section>

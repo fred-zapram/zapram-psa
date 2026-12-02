@@ -1,0 +1,10 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>Contacts clés</h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'contact_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">{% icone 'plus' 15 %} Ajouter</a></div>
+  {% if contacts_cles.contacts %}<ul class="liste liste--contacts">
+    {% for p in contacts_cles.contacts %}{% include "espace/clients/_ligne_contact.html" %}{% endfor %}
+  </ul>
+  {% if not contacts_cles.choisis and contacts|length > contacts_cles.contacts|length %}<p class="contacts-astuce">Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts.</p>{% endif %}
+  {% else %}<div class="vide">Aucun contact rattaché.</div>{% endif %}
+  {% if contacts %}<a class="contacts-tous" href="{% url 'client_contacts' client.pk %}">Tous les contacts ({{ contacts|length }}) <span>{% icone 'fleche' 14 %}</span></a>{% endif %}
+</section>

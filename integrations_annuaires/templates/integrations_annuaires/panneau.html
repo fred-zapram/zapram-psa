@@ -1,0 +1,67 @@
+{% load espace %}<section class="panneau annuaire" id="annuaire">
+  <div class="panneau-tete"><h2>Annuaire{% if source %} <span class="compteur" title="Contacts tenus à jour par l'annuaire">{{ actifs }}</span>{% endif %}</h2>
+    {% if source %}<div class="boutons pas-imprimer" style="margin:0">
+      <form method="post" action="{% url 'annuaires_tester' client.pk %}" style="margin:0">{% csrf_token %}
+        <button class="bouton bouton--petit bouton--discret" title="Vérifier l'accès à l'annuaire du client">Tester</button></form>
+      {% if not source.par_poussee %}<form method="post" action="{% url 'annuaires_synchroniser' client.pk %}" style="margin:0">{% csrf_token %}
+        <button class="bouton bouton--petit bouton--discret" title="Relire l'annuaire maintenant">{% icone 'actualiser' 15 %} Synchroniser</button></form>{% endif %}
+    </div>{% endif %}</div>
+
+  {% if source and source.en_erreur %}<div class="panneau-corps" style="padding-bottom:0"><div class="annuaire-erreur">{% icone 'alerte' 16 %}<span><b>Dernière synchronisation en échec.</b> {{ source.dernier_resultat }}</span></div></div>{% endif %}
+
+  <div class="panneau-corps annuaire-pied">
+  {% if source %}
+    <div class="petit discret">{{ source.get_type_display }}{% if not source.active %} · <b>en pause</b>{% endif %} · {{ actifs }} contact{{ actifs|pluralize }} synchronisé{{ actifs|pluralize }}{% if partis %} · {{ partis }} parti{{ partis|pluralize }}{% endif %}{% if source.derniere_synchro %} · <span title="{{ source.dernier_resultat }}">{% if source.par_poussee %}dernier envoi{% else %}relu{% endif %} {{ source.derniere_synchro|relatif }}</span>{% endif %}</div>
+
+    {% if source.type == 'entra' %}
+      {% if not entra_pret %}<p class="petit discret" style="margin:0">Votre application Entra n'est pas encore configurée (Réglages › Intégrations › Annuaires clients).</p>
+      {% elif lien_consentement %}<div class="petit"><b>Consentement de l'administrateur Microsoft 365 du client</b>
+        <p class="discret" style="margin:2px 0 6px">Une seule fois, en lecture seule (utilisateurs et groupes). Ensuite : « Tester ».</p>
+        <button type="button" class="bouton bouton--petit pas-imprimer" title="{{ lien_consentement }}" data-lien="{{ lien_consentement }}" onclick="navigator.clipboard.writeText(this.dataset.lien).then(()=>{this.textContent='Lien copié'})">Copier le lien à envoyer</button></div>{% endif %}
+    {% elif source.type == 'google' %}
+      {% if not google_pret %}<p class="petit discret" style="margin:0">Votre compte de service Google n'est pas encore configuré (Réglages › Intégrations › Annuaires clients).</p>
+      {% else %}<div class="petit"><b>À faire par l'administrateur Google du client</b>
+        <ol class="annuaire-etapes"><li>Console d'administration › Sécurité › Contrôle des accès et des données › Commandes des API › Délégation au niveau du domaine › Ajouter.</li>
+          <li>ID client : <code>{{ google_id_client|default:"(voir la clé du compte de service)" }}</code></li>
+          <li>Champs d'application : <code>https://www.googleapis.com/auth/admin.directory.user.readonly,https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></li></ol></div>{% endif %}
+    {% else %}
+      <div class="petit"><b>Adresse SCIM</b><div class="annuaire-valeur" style="margin-top:2px"><code>{{ url_scim }}</code></div></div>
+      <div class="petit discret">{% if source.jeton_empreinte %}Jeton en place (…{{ source.jeton_indice }}, créé {{ source.jeton_cree_le|relatif }}). Il n'est plus lisible : en générer un nouveau remplace l'ancien.{% else %}Aucun jeton : générez-le pour {% if source.type == 'ad' %}le script Active Directory{% else %}l'IDP du client{% endif %}.{% endif %}</div>
+      <div class="boutons pas-imprimer" style="justify-content:flex-start">
+        <form method="post" action="{% url 'annuaires_jeton' client.pk %}" style="margin:0">{% csrf_token %}
+          <button class="bouton bouton--petit{% if not source.jeton_empreinte %} bouton--principal{% endif %}"{% if source.jeton_empreinte %} data-confirmer="Le jeton actuel cessera de fonctionner. Continuer ?"{% endif %}>{% if source.jeton_empreinte %}Nouveau jeton{% else %}Générer le jeton{% endif %}</button></form>
+        {% if source.type == 'ad' %}<a class="bouton bouton--petit bouton--discret" href="{% url 'annuaires_script_ad' %}">Script pour Datto RMM</a>{% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="petit discret" style="margin:0">Pas relié. Reliez l'annuaire du client (Microsoft 365, Google Workspace, SCIM ou Active Directory) pour tenir ses contacts à jour : arrivées, changements et départs.</p>
+  {% endif %}
+
+    <details class="annuaire-reglage pas-imprimer"{% if not source %} open{% endif %}>
+      <summary>{% icone 'reglages' 14 %} {% if source %}Réglages de l'annuaire{% else %}Relier l'annuaire{% endif %}</summary>
+      <form method="post" action="{% url 'annuaires_source' client.pk %}">{% csrf_token %}
+        <fieldset class="zone"><legend class="etiquette">Où sont gérés ses comptes ?</legend>
+          {% for choix in form.type %}<label class="annuaire-choix">{{ choix.tag }} <span>{{ choix.choice_label }}</span></label>{% endfor %}
+        </fieldset>
+        <div class="zone annuaire-si-entra"><label for="{{ form.locataire.id_for_label }}">Locataire Microsoft 365</label>
+          <input class="champ" type="text" name="locataire" id="{{ form.locataire.id_for_label }}" value="{{ form.locataire.value|default:'' }}" placeholder="duval.fr ou 00000000-0000-…" maxlength="200">
+          <p class="petit discret" style="margin:4px 0 0">ID du locataire ou un domaine Microsoft 365 du client.</p></div>
+        <div class="zone annuaire-si-google"><label for="{{ form.admin_google.id_for_label }}">Administrateur Google Workspace</label>
+          <input class="champ" type="email" name="admin_google" id="{{ form.admin_google.id_for_label }}" value="{{ form.admin_google.value|default:'' }}" placeholder="admin@duval.fr" maxlength="254">
+          <p class="petit discret" style="margin:4px 0 0">Compte du client emprunté en lecture seule par votre application.</p></div>
+        <div class="zone annuaire-si-entra annuaire-si-google"><label for="{{ form.groupe.id_for_label }}">Groupe à synchroniser</label>
+          <input class="champ" type="text" name="groupe" id="{{ form.groupe.id_for_label }}" value="{{ form.groupe.value|default:'' }}" placeholder="Vide : tous les comptes actifs" maxlength="200">
+          <p class="petit discret" style="margin:4px 0 0">Entra : nom ou ID du groupe. Google : adresse du groupe. Une personne retirée du groupe est marquée partie.</p></div>
+        <div class="annuaire-cases">
+          <label>{{ form.creer_contacts }} Créer les contacts manquants</label>
+          <label>{{ form.couper_portail }} Couper l'accès au portail au départ</label>
+          <label>{{ form.active }} Synchronisation active</label>
+        </div>
+        <div class="boutons" style="justify-content:flex-start">
+          <button class="bouton bouton--petit bouton--principal">{% if source %}Enregistrer{% else %}Relier l'annuaire{% endif %}</button>
+          {% if source %}<button class="bouton bouton--petit bouton--discret" name="retirer" value="1" data-confirmer="Détacher l'annuaire ? Les contacts restent sur la fiche.">Détacher</button>{% endif %}
+        </div>
+      </form>
+    </details>
+  </div>
+</section>

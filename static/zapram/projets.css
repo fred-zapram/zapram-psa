@@ -1,0 +1,47 @@
+/* Projets : jauge d'avancement, tableau des tâches, listes à cocher, saisie de temps. */
+.avancement { display: flex; align-items: center; gap: 8px; min-width: 120px; font-size: 12.5px;
+  color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.avancement-jauge { flex: 1; height: 6px; border-radius: 6px; background: var(--trait); overflow: hidden; }
+.avancement-jauge i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.avancement--grand { margin: -4px 0 18px; }
+.avancement--grand .avancement-jauge { height: 4px; }
+
+.ajout-tache { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) 150px auto;
+  gap: 8px; padding: 10px; margin-bottom: 14px; align-items: center; }
+.barre-vue { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.barre-vue .onglets a { display: inline-flex; align-items: center; gap: 6px; }
+
+.kanban--taches { grid-auto-columns: minmax(250px, 1fr); }
+.kanban--taches .colonne--faite .carte { opacity: .78; }
+.kanban--taches .colonne--faite .carte .titre { text-decoration: line-through; text-decoration-color: var(--texte-3); }
+.carte-tache .bas .qui { color: var(--texte-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carte-tache .prochaine { display: flex; align-items: center; gap: 6px; }
+
+.liste-taches > li { align-items: center; }
+.tache-case { margin: 0; flex: none; }
+.case-tache { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--trait-fort);
+  background: var(--surface); display: grid; place-items: center; cursor: pointer; color: #fff; padding: 0; }
+.case-tache:hover { border-color: var(--ok); background: var(--ok-fond); }
+.case-tache:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.case-tache--faite { background: var(--ok); border-color: var(--ok); }
+.case-tache--faite:hover { background: var(--ok); opacity: .8; }
+.tache-ligne--faite .titre, .tache-ligne--annulee .titre { text-decoration: line-through; color: var(--texte-3); }
+.liste-taches .sous-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+.appliquer-modele { display: flex; gap: 8px; }
+.appliquer-modele select { flex: 1; min-width: 0; }
+.modeles-choix { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+.modeles-choix legend { font-weight: 600; margin-bottom: 6px; }
+.modele-choix { display: flex; align-items: center; gap: 8px; }
+
+.saisie-temps { display: grid; grid-template-columns: 150px 96px minmax(0, 1fr) auto; gap: 8px; padding: 12px 16px 4px; }
+.saisie-temps-aide { padding: 0 16px 10px; margin: 0; }
+.tableau-modele td { padding: 8px 6px; vertical-align: top; }
+.tableau-modele .champ--nombre { width: 100px; text-align: right; }
+
+@media (max-width: 860px) {
+  .ajout-tache { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ajout-tache input[name="titre"] { grid-column: 1 / -1; }
+  .saisie-temps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .saisie-temps input[name$="description"] { grid-column: 1 / -1; }
+}

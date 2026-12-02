@@ -1,0 +1,15 @@
+{% extends "support/portail/base.html" %}{% load espace %}
+{% block titre %}Vérifiez votre boîte mail{% endblock %}
+{% block corps_classe %}portail-corps--simple{% endblock %}
+{% block contenu %}
+<div class="panneau" style="max-width:600px"><div class="panneau-corps" style="padding:24px">
+  <div class="etape-suivante">
+    <span class="icone-rond">{% icone 'mail' 22 %}</span>
+    <div>
+      <h1 style="font-size:22px;margin-bottom:8px">Vérifiez votre boîte mail</h1>
+      <p>Nous venons d'écrire à <b>{{ email }}</b>. Ouvrez le lien du message pour continuer ; il reste valable 24 heures.</p>
+      <p class="discret">Rien reçu ? Regardez dans les indésirables. En cas d'urgence, <a href="{% url 'portail_sans_compte' %}">signalez l'incident sans compte</a>.</p>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

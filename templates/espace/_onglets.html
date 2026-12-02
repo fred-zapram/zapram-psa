@@ -1,0 +1,4 @@
+{# onglets = [(cle, libellé, nombre)], param = nom du paramètre, actif = valeur en cours, reste = autres paramètres #}
+<div class="onglets" role="tablist">
+  {% for cle, libelle, n in onglets %}<a href="?{{ param }}={{ cle }}{{ reste|default:'' }}" {% if cle == actif %}aria-current="true"{% endif %}>{{ libelle }} <span class="n">{{ n }}</span></a>{% endfor %}
+</div>

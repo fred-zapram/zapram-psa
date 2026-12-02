@@ -1,0 +1,9 @@
+{# Onglets communs aux écrans Infomaniak : actif = produits | comptes #}
+{% load espace %}<div class="entete">
+  <div><div class="surtitre">Hébergement · Infomaniak</div><h1>{{ titre }}</h1><div class="sous">{{ sous }}</div></div>
+  {% if request.user.is_superuser %}<div class="boutons"><a class="bouton bouton--discret" href="/reglages/integrations/infomaniak/">{% icone 'reglages' 17 %} Configuration</a></div>{% endif %}
+</div>
+<nav class="onglets" aria-label="Infomaniak">
+  <a href="{% url 'infomaniak_produits' %}" {% if actif == 'produits' %}aria-current="true"{% endif %}>Produits</a>
+  <a href="{% url 'infomaniak_comptes' %}" {% if actif == 'comptes' %}aria-current="true"{% endif %}>Comptes</a>
+</nav>

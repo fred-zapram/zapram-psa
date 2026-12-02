@@ -1,0 +1,4 @@
+{% load espace %}{% if visio %}<div class="sous-ligne">{% icone 'visio' 13 %} <a href="{{ visio.lien }}" target="_blank" rel="noopener">Visio {{ visio.get_outil_display }}</a></div>
+{% elif outils and a_venir %}<form method="post" action="{% url 'rdv_visio' r.pk %}" class="sous-ligne" style="margin:4px 0 0">{% csrf_token %}
+  {% if outils|length > 1 %}<select class="champ champ--petit" name="outil" aria-label="Outil de visio">{% for o in outils %}<option value="{{ o.code }}">{{ o.nom }}</option>{% endfor %}</select>{% endif %}
+  <button class="bouton bouton--petit bouton--discret">{% icone 'visio' 13 %} Ajouter une visio</button></form>{% endif %}

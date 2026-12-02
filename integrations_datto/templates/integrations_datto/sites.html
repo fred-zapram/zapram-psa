@@ -1,0 +1,36 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Datto RMM · sites{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">Datto RMM</div><h1>Sites et clients</h1>
+    <div class="sous">Chaque site Datto se rattache à un client : ses appareils s'affichent sur la fiche et ses alertes ouvrent des tickets.
+      Un code client (CUAAMM-XXXX) dans le nom ou la description du site suffit à le rattacher tout seul.</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'datto_alertes' %}">{% icone 'alerte' 16 %} Alertes</a></div>
+</div>
+<div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Site Datto</th><th class="nombre masque-mobile">Appareils</th><th class="nombre masque-mobile">Alertes</th><th>Client</th></tr></thead>
+    <tbody>
+    {% for s in sites %}
+      <tr>
+        <td><b>{{ s.libelle }}</b>
+          <div class="sous-ligne">{% if s.donnees.description %}{{ s.donnees.description|truncatechars:80 }} · {% endif %}{% if s.vu_le %}relu {{ s.vu_le|relatif }}{% endif %}{% if s.donnees.url_portail %} · <a href="{{ s.donnees.url_portail }}" target="_blank" rel="noopener">ouvrir dans Datto</a>{% endif %}</div></td>
+        <td class="nombre masque-mobile">{{ s.nb }}{% if s.donnees.hors_ligne %}<div class="sous-ligne">{{ s.donnees.hors_ligne }} hors ligne</div>{% endif %}</td>
+        <td class="nombre masque-mobile">{% if s.alertes %}<span class="pastille pastille--attention">{{ s.alertes }}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td><form method="post" action="{% url 'datto_rattacher' s.pk %}" style="margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">{% csrf_token %}
+          <input type="hidden" name="vue" value="{{ vue }}">
+          <select name="client" class="champ" aria-label="Client du site {{ s.libelle }}" style="flex:1 1 10rem;min-width:0;max-width:100%">
+            <option value="">À rattacher</option>
+            {% for c in clients %}<option value="{{ c.pk }}"{% if c.pk == s.client_id %} selected{% endif %}>{{ c.nom }} · {{ c.code_client }}</option>{% endfor %}
+          </select>
+          <button class="bouton bouton--petit">Enregistrer</button>
+        </form>{% if s.donnees.manuel %}<div class="sous-ligne">choisi à la main</div>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="vide">Aucun site dans cette vue. Les sites arrivent avec la synchronisation « Sites et appareils ».</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

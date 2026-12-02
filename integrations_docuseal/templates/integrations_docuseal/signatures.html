@@ -1,0 +1,29 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Signatures{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre">Sign</div><h1>Signatures des devis</h1>
+    <div class="sous"><span>Devis envoyés en signature électronique sur Sign (Docuseal).</span></div></div>
+  <div class="boutons">{% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/docuseal/">{% icone 'reglages' 16 %} Réglages</a>{% endif %}</div>
+</div>
+<div class="filtres">{% include "espace/_onglets.html" with param="statut" actif=statut %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Devis</th><th>Client</th><th>Statut</th><th class="masque-mobile">Signataire</th><th class="masque-mobile">Dernier mouvement</th></tr></thead>
+    <tbody>
+    {% for s in signatures %}
+      <tr>
+        <td><a class="lien-ligne" href="{% url 'proposition' s.proposition.pk %}">{{ s.proposition.numero }}</a> <span class="discret">v{{ s.proposition.version }}</span>
+          <div class="sous-ligne">{{ s.proposition.objet|default:s.proposition.opportunite.intitule }}</div></td>
+        <td><a href="{% url 'client' s.proposition.opportunite.client.pk %}">{{ s.proposition.opportunite.client }}</a></td>
+        <td><span class="pastille pastille--{{ s.ton }}">{{ s.get_statut_display }}</span>{% if s.erreur %} <span class="discret" title="{{ s.erreur }}">⚠</span>{% endif %}</td>
+        <td class="masque-mobile">{{ s.signataire_nom|default:"—" }}{% if s.signataire_email %}<div class="sous-ligne">{{ s.signataire_email }}</div>{% endif %}</td>
+        <td class="masque-mobile">{{ s.modifiee_le|relatif }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="vide">Aucun devis envoyé en signature. Depuis un devis, « Préparer dans Sign ».</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

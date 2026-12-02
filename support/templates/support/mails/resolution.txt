@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
+
+Votre demande {{ ticket.reference }} « {{ ticket.sujet }} » est résolue.
+
+Si quelque chose ne va pas encore, répondez à ce mail : la demande se rouvrira.
+Votre avis nous aide, il se donne en un clic : {{ portail }}/tickets/{{ ticket.numero }}/
+{% include "support/mails/_signature.txt" %}{% endautoescape %}

@@ -1,0 +1,9 @@
+{% load espace %}<section class="panneau">
+  <div class="panneau-tete"><h2>Documentation</h2><a class="bouton bouton--petit bouton--discret" href="{% url 'doc_edition' client.pk %}">{% if doc %}{% icone 'crayon' 15 %} Ouvrir{% else %}{% icone 'plus' 15 %} Commencer{% endif %}</a></div>
+  <div class="panneau-corps">{% if doc %}
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="petit">{{ avancement.redigees }}/{{ avancement.total }} sections rédigées{% if avancement.a_completer %}, {{ avancement.a_completer }} à compléter{% endif %}</span>
+    </div>
+    <div class="petit discret" style="margin-top:6px">Secrets : coffre 1Password « {{ doc.coffre }} » · <a href="{% url 'doc_secrets' client.pk %}">voir</a> · <a href="{% url 'doc_generer' client.pk %}">générer</a></div>
+  {% else %}<div class="vide" style="padding:4px 0">Pas encore de documentation permanente.</div>{% endif %}</div>
+</section>

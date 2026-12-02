@@ -1,0 +1,36 @@
+{% load static espace %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titre %}Support{% endblock %} · {{ societe }}</title>
+<meta name="apple-mobile-web-app-title" content="Support {{ societe }}">
+<meta name="robots" content="noindex">
+<link rel="preload" href="{% static 'zapram/polices/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'zapram/crm.css' %}">
+<link rel="stylesheet" href="{% static 'zapram/support.css' %}">
+{% include "commun/theme.html" %}
+</head>
+<body>
+<div class="portail">
+  <header class="portail-haut"><div class="dedans">
+    <a class="logo" href="{% url 'portail_accueil' %}" aria-label="Support {{ societe }}, accueil">{% if theme.en_ligne.logo_blanc_anime %}{{ theme.en_ligne.logo_blanc_anime }}{% elif theme.logo_blanc %}<img src="{{ theme.logo_blanc }}" alt="{{ societe }}">{% else %}<span class="logo-texte">{{ societe }}</span>{% endif %}</a>
+    {% if user.is_authenticated %}{% with r=request.resolver_match.url_name %}
+    <nav aria-label="Navigation">
+      <a href="{% url 'portail_accueil' %}" {% if r == 'portail_accueil' or r == 'portail_ticket' %}aria-current="page"{% endif %}>Mes demandes</a>
+      {% if request.acces.manager and request.acces.actif %}<a href="{% url 'portail_documents' %}" {% if r == 'portail_documents' %}aria-current="page"{% endif %}>Devis et factures</a>{% endif %}
+      <a href="{% url 'portail_aide' %}" {% if 'aide' in r or r == 'portail_article' %}aria-current="page"{% endif %}>Aide</a>
+      <a href="{% url 'portail_demandes' %}" {% if r == 'portail_nouveau' or r == 'portail_demandes' or r == 'portail_changement' %}aria-current="page"{% endif %}>Nouvelle demande</a>
+      <form method="post" action="{% url 'portail_deconnexion' %}" style="display:inline">{% csrf_token %}<button title="{{ user.email }}">Se déconnecter</button></form>
+    </nav>{% endwith %}{% endif %}
+  </div></header>
+  {% block intro %}{% endblock %}
+  <main class="portail-corps {% block corps_classe %}{% endblock %}">
+    {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{% icone 'coche' %}{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="portail-pied">{{ portail_pied|default:societe }} · <a href="{{ source_url }}" rel="noopener">Zapram PSA, logiciel libre</a></footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

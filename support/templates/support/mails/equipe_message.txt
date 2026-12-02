@@ -1,0 +1,6 @@
+{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
+{{ message.nom_auteur }} a écrit :
+
+{{ message.texte }}
+
+{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}

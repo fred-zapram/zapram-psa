@@ -1,0 +1,81 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Importation{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">Réglages</div>
+    <h1>Importation</h1>
+    <div class="sous">Reprendre des clients ou des articles depuis un fichier CSV. Rien n'est écrit avant votre validation, après un aperçu ligne à ligne.</div>
+  </div>
+</div>
+
+<div class="filtres">
+  <div class="onglets" role="tablist">
+    {% for cle, libelle, n in onglets %}<a href="?type={{ cle }}" {% if cle == type %}aria-current="true"{% endif %}>{{ libelle }}{% if n %} <span class="n">{{ n }}</span>{% endif %}</a>{% endfor %}
+  </div>
+</div>
+{% include "importation/_etapes.html" with etape=1 %}
+
+<div class="grille grille--2">
+  <form class="panneau" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <input type="hidden" name="type" value="{{ type }}">
+    <div class="panneau-tete"><h2>{% icone 'importer' 18 %} Importer des {{ definition.nom|lower }}</h2></div>
+    <div class="panneau-corps">
+      <ol class="import-pas">
+        <li><a href="{% url 'importation_modele' type %}">Téléchargez le modèle CSV</a> : une ligne d'en-têtes et deux exemples à remplacer. Votre propre export convient aussi, les colonnes se choisissent à l'étape suivante.</li>
+        <li>Enregistrez au format CSV (séparateur point-virgule ou virgule, UTF-8 de préférence).</li>
+        <li>Envoyez-le : le PSA propose les correspondances, puis montre ce qui sera créé avant d'écrire quoi que ce soit.</li>
+      </ol>
+      <label class="import-depot" data-depot>
+        {% icone 'tableur' 28 %}
+        <b>Choisir un fichier CSV</b>
+        <input type="file" name="fichier" accept=".csv,.txt,text/csv" required>
+        <span class="petit discret">{{ lignes_max }} lignes et {{ taille_max }} Mo au plus</span>
+      </label>
+      {% if type == 'clients' %}<p class="petit discret" style="margin:12px 0 0">Chaque client créé reçoit le code client suivant (CUAAMM-XXXX, mois de l'import), comme une création à la main. L'ancien numéro peut être gardé dans « Ancien numéro client ».</p>
+      {% else %}<p class="petit discret" style="margin:12px 0 0">Un article sans référence reçoit la suivante (ART-00001…). Les articles arrivent dans <a href="{% url 'produits' %}">Produits et services &gt; Catalogue</a>.</p>{% endif %}
+    </div>
+    <div class="form-pied">
+      <button class="bouton bouton--principal">{% icone 'fleche' 16 %} Envoyer et choisir les colonnes</button>
+      <a class="bouton bouton--discret a-droite" href="{% url 'importation_modele' type %}">{% icone 'importer' 16 %} Modèle CSV</a>
+    </div>
+  </form>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Champs reconnus</h2><span class="petit discret"><span class="obligatoire">*</span> obligatoire</span></div>
+    <div class="panneau-corps">
+      {% for groupe, liste in groupes.items %}
+        <div class="import-groupe">{{ groupe }}</div>
+        <ul class="import-champs">
+          {% for c in liste %}<li><span>{{ c.libelle }}{% if c.obligatoire %}<span class="obligatoire" aria-label="obligatoire">*</span>{% endif %}</span>{% if c.aide %}<span class="aide">{{ c.aide }}</span>{% endif %}</li>{% endfor %}
+        </ul>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="panneau" style="margin-top:18px">
+  <div class="panneau-tete"><h2>Derniers imports</h2></div>
+  {% if historique %}<div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>Fichier</th><th>Type</th><th class="masque-mobile">Par</th><th>État</th><th class="nombre masque-mobile">Lignes</th><th class="masque-mobile">Résultat</th></tr></thead>
+    <tbody>{% for i in historique %}<tr>
+      <td><a class="lien-ligne" href="{% if i.etat == 'terminee' %}{% url 'importation_resultat' i.pk %}{% elif i.etat == 'apercu' %}{% url 'importation_apercu' i.pk %}{% else %}{% url 'importation_mappage' i.pk %}{% endif %}">{{ i.nom_fichier }}</a>
+        <div class="sous-ligne">{{ i.cree_le|date:"d/m/Y à H:i" }}</div></td>
+      <td>{{ i.get_type_display }}</td>
+      <td class="masque-mobile">{{ i.cree_par|personne|default:"—" }}</td>
+      <td>{% if i.etat == 'terminee' %}<span class="pastille pastille--ok">Importé</span>{% else %}<span class="pastille pastille--attention">{{ i.get_etat_display }}</span>{% endif %}</td>
+      <td class="nombre masque-mobile">{{ i.nb_lignes }}</td>
+      <td class="masque-mobile discret">{% with c=i.rapport.compte %}{% if c %}{{ c.crees }} créé{{ c.crees|pluriel }}, {{ c.mis_a_jour }} mis à jour, {{ c.ignores }} ignoré{{ c.ignores|pluriel }}, {{ c.erreurs }} erreur{{ c.erreurs|pluriel }}{% else %}—{% endif %}{% endwith %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="vide">Aucun import pour l'instant.</div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("[data-depot]").forEach(function (zone) {
+  var champ = zone.querySelector("input[type=file]");
+  ["dragenter", "dragover"].forEach(function (e) { zone.addEventListener(e, function (ev) { ev.preventDefault(); zone.classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (e) { zone.addEventListener(e, function () { zone.classList.remove("survol"); }); });
+  zone.addEventListener("drop", function (ev) { ev.preventDefault(); if (ev.dataTransfer.files.length) champ.files = ev.dataTransfer.files; });
+});
+</script>{% endblock %}

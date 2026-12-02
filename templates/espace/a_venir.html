@@ -1,0 +1,8 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="entete"><div><div class="surtitre">{{ module }}</div><h1>{{ titre }}</h1><div class="sous">{{ sous }}</div></div></div>
+<section class="panneau">
+  <div class="panneau-corps"><div class="reserve">{% icone icone %}<span><b>Module en préparation.</b><br>{{ texte }}</span></div></div>
+</section>
+{% endblock %}

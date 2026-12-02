@@ -1,0 +1,27 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Produits Infomaniak{% endblock %}
+{% block contenu %}
+{% include "integrations_infomaniak/_entete.html" with titre="Produits" sous="Domaines, hébergements, messageries et kSuite gérés chez Infomaniak." actif="produits" %}
+<div class="filtres">
+  <div class="onglets" role="tablist">
+    <a href="?vue=tous" {% if vue == 'tous' %}aria-current="true"{% endif %}>Tous</a>
+    <a href="?vue=echeances" {% if vue == 'echeances' %}aria-current="true"{% endif %}>Par échéance</a>
+    <a href="?vue=a_rattacher" {% if vue == 'a_rattacher' %}aria-current="true"{% endif %}>Sans client</a>
+  </div>
+  <form method="get" class="cherche-liste"><input type="hidden" name="vue" value="{{ vue }}">
+    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="Produit, client" aria-label="Chercher un produit"></form>
+</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Produit</th><th>Client</th><th>Échéance</th></tr></thead>
+    <tbody>
+    {% for p in page %}<tr>
+      <td><b>{{ p }}</b><div class="sous-ligne">{{ p.service_affiche }}{% if p.nom_interne and p.nom_interne != p.nom %} · {{ p.nom_interne }}{% endif %}</div></td>
+      <td>{% if p.client %}<a href="{% url 'client' p.client.pk %}">{{ p.client.nom }}</a>{% else %}<a href="{% url 'infomaniak_comptes' %}?filtre=a_rattacher" style="color:var(--attention)">À rattacher</a>{% endif %}</td>
+      <td>{% if p.expire_le %}{{ p.expire_le|date:"d/m/Y" }}{% if p.etat %} <span class="pastille pastille--{{ p.etat.0 }}">{{ p.etat.1 }}</span>{% endif %}{% else %}—{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="3" class="vide">Aucun produit dans cette vue. La synchronisation passe une fois par jour.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&vue="|add:vue %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+{% endblock %}

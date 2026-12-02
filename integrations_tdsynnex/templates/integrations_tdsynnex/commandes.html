@@ -1,0 +1,32 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Commandes TD SYNNEX{% endblock %}
+{% block contenu %}
+{% include "integrations_tdsynnex/_entete.html" with titre="Commandes" sous="Commandes du compte TD SYNNEX et leur suivi, mises à jour toutes les heures." actif="commandes" %}
+<form class="filtres" method="get">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Numéro, client, note…" aria-label="Filtrer les commandes">
+  <select class="champ" name="statut" data-auto aria-label="Statut">
+    <option value="">Tous les statuts</option>
+    {% for k, v in statuts %}<option value="{{ k }}" {% if k == statut %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select>
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Commande</th><th>Client</th><th>Statut</th><th class="nombre masque-mobile">Articles</th><th class="nombre">Total HT</th><th class="masque-mobile">Passée</th></tr></thead>
+    <tbody>
+    {% for c in page %}
+      <tr>
+        <td><a class="lien-ligne" href="{% url 'tdsynnex_commande' c.pk %}">{{ c.id_externe }}</a></td>
+        <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% elif c.client_externe %}<span class="discret">Non rattaché</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td>{% pastille c.statut c.get_statut_display %}</td>
+        <td class="nombre masque-mobile">{{ c.nb_articles }}</td>
+        <td class="nombre">{% if c.total is not None %}{{ c.total|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile discret">{{ c.passee_le|relatif }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vide">{% if q or statut %}Aucune commande ne correspond à ces filtres.{% else %}Pas encore de commande recopiée. La synchronisation « Commandes et suivi » passe toutes les heures.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% with reste="&q="|add:q|add:"&statut="|add:statut %}{% include "espace/_pagination.html" %}{% endwith %}
+</div>
+{% endblock %}

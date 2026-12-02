@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Accès réservé{% endblock %}
+{% block contenu %}
+<section class="panneau refus">
+  <div class="panneau-corps">
+    <span class="avatar avatar--grand">{% icone 'cadenas' 24 %}</span>
+    <h1>{% if module %}Module {{ module.nom }} réservé{% else %}Réservé aux administrateurs{% endif %}</h1>
+    <p>{% if module %}Votre compte n'appartient à aucun groupe qui ouvre ce module. Si vous en avez besoin, demandez à un administrateur de vous ajouter au bon groupe dans Authentik.{% else %}Cette page sert aux réglages de Zapram PSA.{% endif %}</p>
+    <a class="bouton bouton--principal" href="{% url 'accueil' %}">{% icone 'accueil' 16 %} Tableau de bord</a>
+  </div>
+</section>
+{% endblock %}

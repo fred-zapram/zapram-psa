@@ -1,0 +1,42 @@
+{% load espace %}<section class="panneau mosyle" id="appareils">
+  <div class="panneau-tete"><h2>Appareils Apple{% if appareils %} <span class="compteur">{{ appareils|length }}</span>{% endif %}</h2>
+    {% if lien %}<form method="post" action="{% url 'mosyle_synchroniser' client.pk %}" style="margin:0" class="pas-imprimer">{% csrf_token %}
+      <button class="bouton bouton--petit bouton--discret" title="Relire les appareils dans Mosyle">{% icone 'actualiser' 15 %} Synchroniser</button></form>{% endif %}</div>
+
+  {% if lien and lien.en_erreur %}<div class="panneau-corps" style="padding-bottom:0"><div class="mosyle-erreur">{% icone 'alerte' 16 %}<span><b>Dernière synchronisation en échec.</b> {{ lien.dernier_resultat }}</span></div></div>{% endif %}
+
+  {% if appareils %}<ul class="liste">
+    {% for a in appareils %}<li><span class="avatar">{% icone 'ordinateur' 16 %}</span><div class="corps">
+      <span class="titre">{{ a.nom|default:a.numero_serie }}</span>
+      <div class="meta">{{ a.modele|default:"Modèle inconnu" }}{% if a.numero_serie %} · <span class="chiffre">{{ a.numero_serie }}</span>{% endif %}{% if a.numero_inventaire %} · inv. {{ a.numero_inventaire }}{% endif %}</div>
+      <div class="meta">{{ a.libelle_systeme }} {{ a.version_systeme }}{% if a.utilisateur %} · {{ a.utilisateur }}{% endif %}{% if a.disque_libre_go is not None and a.disque_total_go %} · {{ a.disque_libre_go|nombre }} Go libres sur {{ a.disque_total_go|nombre }}{% endif %}</div>
+    </div><div class="droite">
+      {% if a.silencieux %}<span class="pastille pastille--attention" title="Aucun contact avec Mosyle depuis plus de 30 jours">Silencieux</span>{% elif not a.supervise %}<span class="pastille pastille--neutre" title="Appareil non supervisé : gestion limitée">Non supervisé</span>{% endif %}
+      <div class="meta">{% if a.dernier_contact %}vu {{ a.dernier_contact|relatif }}{% else %}jamais vu{% endif %}</div>
+    </div></li>{% endfor %}
+  </ul>{% elif lien and not lien.en_erreur %}<div class="vide">Aucun appareil remonté par Mosyle{% if lien.mode == 'etiquette' %} avec l'étiquette « {{ lien.etiquette_effective }} »{% endif %}.</div>
+  {% elif not lien %}<div class="vide">Pas relié à Mosyle. Reliez le client pour voir ses Mac, iPhone et iPad gérés.</div>{% endif %}
+
+  <div class="panneau-corps mosyle-pied">
+    {% if lien and lien.derniere_synchro %}<div class="petit discret">{% if silencieux %}{{ silencieux }} silencieux · {% endif %}synchronisé {{ lien.derniere_synchro|relatif }} · {% if lien.mode == 'etiquette' %}étiquette « {{ lien.etiquette_effective }} »{% else %}compte dédié{% endif %}</div>{% endif %}
+    <details class="mosyle-reglage pas-imprimer"{% if not lien %} open{% endif %}>
+      <summary>{% icone 'reglages' 14 %} {% if lien %}Lien Mosyle{% else %}Relier à Mosyle{% endif %}</summary>
+      <form method="post" action="{% url 'mosyle_lien' client.pk %}">{% csrf_token %}
+        <fieldset class="zone"><legend class="etiquette">Où sont gérés ses appareils ?</legend>
+          {% for choix in form.mode %}<label class="mosyle-choix">{{ choix.tag }} <span>{{ choix.choice_label }}</span></label>{% endfor %}
+          {% if not compte_zapram %}<p class="petit discret mosyle-si-etiquette" style="margin:4px 0 0">Le compte Mosyle de la société n'est pas encore configuré sur le serveur.</p>{% endif %}
+        </fieldset>
+        <div class="zone mosyle-si-etiquette"><label for="{{ form.etiquette.id_for_label }}">Étiquette Mosyle</label>
+          <input class="champ" type="text" name="etiquette" id="{{ form.etiquette.id_for_label }}" value="{{ form.etiquette.value|default:'' }}" placeholder="{{ client.code_client }}" maxlength="100">
+          <p class="petit discret" style="margin:4px 0 0">Tag porté par ses appareils dans Mosyle. Vide : le code client.</p></div>
+        <div class="zone mosyle-si-dedie"><label for="{{ form.element_1password.id_for_label }}">Élément 1Password</label>
+          <input class="champ" type="text" name="element_1password" id="{{ form.element_1password.id_for_label }}" value="{{ form.element_1password.value|default:'' }}" maxlength="100">
+          <p class="petit discret" style="margin:4px 0 0">Élément de son coffre 1Password avec les champs accessToken, username et password.</p></div>
+        <div class="boutons" style="justify-content:flex-start">
+          <button class="bouton bouton--petit bouton--principal">{% if lien %}Enregistrer et synchroniser{% else %}Relier et synchroniser{% endif %}</button>
+          {% if lien %}<button class="bouton bouton--petit bouton--discret" name="retirer" value="1">Retirer le lien</button>{% endif %}
+        </div>
+      </form>
+    </details>
+  </div>
+</section>

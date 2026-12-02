@@ -1,0 +1,10 @@
+<tr data-ligne>
+  <td style="min-width:170px">{{ f.id }}{{ f.prestation }}</td>
+  <td style="min-width:200px">{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur" style="font-size:12.5px;color:var(--alerte)">{{ e }}</div>{% endfor %}</td>
+  <td style="width:104px">{{ f.quantite }}</td>
+  <td style="width:130px">{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div style="font-size:12.5px;color:var(--alerte)">{{ e }}</div>{% endfor %}</td>
+  <td style="width:104px">{{ f.remise }}{% for e in f.remise.errors %}<div style="font-size:12.5px;color:var(--alerte)">{{ e }}</div>{% endfor %}</td>
+  <td style="text-align:center">{{ f.recurrent }}</td>
+  <td class="nombre" data-total style="white-space:nowrap">—</td>
+  <td style="text-align:center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+</tr>
