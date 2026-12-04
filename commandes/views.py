@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from config.theme import societe_nom
 from commercial.models import Activite, Proposition
 from espace.views import ecran
 
@@ -163,12 +164,12 @@ def message_par_defaut(bc, lien, user):
     bonjour = f"Bonjour {contact.prenom or contact.nom}," if contact else "Bonjour,"
     lignes = "\n".join(f"  - {l.libelle}" for l in bc.lignes_sur_place) or f"  - {bc.objet}"
     devis = f"votre devis {bc.proposition.numero}" if bc.proposition else "votre commande"
-    signature = user.get_full_name() or f"L'équipe {settings.PSA_SOCIETE_NOM}"
+    signature = user.get_full_name() or f"L'équipe {societe_nom()}"
     return (f"{bonjour}\n\nMerci pour votre confiance : {devis} est validé.\n"
             f"Pour l'intervention prévue :\n{lignes}\n\n"
             f"choisissez le créneau qui vous convient ici :\n{lien}\n\n"
             f"Vous recevrez une confirmation par e-mail avec tous les détails.\n\n"
-            f"Bien cordialement,\n{signature}\n{settings.PSA_SOCIETE_NOM}")
+            f"Bien cordialement,\n{signature}\n{societe_nom()}")
 
 
 @ecran
@@ -182,7 +183,7 @@ def proposer_rdv(request, pk):
         "destinataire": bc.email_rdv, "message": message_par_defaut(bc, lien, request.user)})
     if request.method == "POST" and form.is_valid():
         mail = EmailMessage(
-            subject=f"{settings.PSA_SOCIETE_NOM} · choisissez la date de votre intervention ({bc.numero})",
+            subject=f"{societe_nom()} · choisissez la date de votre intervention ({bc.numero})",
             body=form.cleaned_data["message"], from_email=settings.DEFAULT_FROM_EMAIL,
             to=[form.cleaned_data["destinataire"]],
             reply_to=[request.user.email] if request.user.email else None)

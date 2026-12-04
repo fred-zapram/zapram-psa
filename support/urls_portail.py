@@ -2,10 +2,14 @@
 from django.conf import settings
 from django.urls import path
 
+from installation import views as installation_vues
+
 from . import portail as p
 from . import public
 
 urlpatterns = [
+    # Logo importé dans l'assistant d'installation (en-tête du portail).
+    path("installation/logo/<slug:cle>/", installation_vues.logo),
     path("", p.accueil, name="portail_accueil"),
     path("connexion/", p.connexion, name="portail_connexion"),
     path("deconnexion/", p.deconnexion, name="portail_deconnexion"),

@@ -8,6 +8,11 @@
   </div>
 </div>
 
+{% if installation_a_reprendre %}
+<div class="reserve installation-rappel">{% icone 'reglages' %}<span><b>Installation à terminer.</b> Nom, charte, identité, agenda, fichiers et options se règlent dans l'assistant.</span>
+  <a class="bouton bouton--petit a-droite" href="{% url 'installation' %}">Reprendre l'assistant</a></div>
+{% endif %}
+
 {% if 'commercial' in modules %}
 <div class="indicateurs">
   <a class="indicateur" href="{% url 'pipeline' %}">

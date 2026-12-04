@@ -412,7 +412,8 @@ class DomaineMail(models.Model):
             raise ValidationError({"domaine": f"{self.domaine} est une messagerie grand public : "
                                               "elle ne peut pas désigner un client."})
         if self.domaine == domaine_de(settings.SUPPORT_EMAIL):
-            raise ValidationError({"domaine": f"Le domaine de {settings.PSA_SOCIETE_NOM} ne peut pas désigner un client."})
+            from config.theme import societe_nom
+            raise ValidationError({"domaine": f"Le domaine de {societe_nom()} ne peut pas désigner un client."})
 
     @classmethod
     def client_pour(cls, email):

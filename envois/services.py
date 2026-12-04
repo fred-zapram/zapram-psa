@@ -20,6 +20,7 @@ from django.core.mail import EmailMessage, get_connection
 from django.db import transaction
 from django.utils import timezone
 
+from config.theme import societe_nom
 from clients.models import Note
 
 from .models import Envoi
@@ -48,7 +49,7 @@ def expediteur(user=None):
     nom = settings.ENVOIS_NOM
     if not nom:
         personne = user.get_full_name().strip() if user is not None else ""
-        societe = settings.PSA_SOCIETE_NOM
+        societe = societe_nom()
         nom = f"{personne} · {societe}" if personne else societe
     nom = nom.replace('"', "").replace("<", "").replace(">", "")
     return f'"{nom}" <{settings.ENVOIS_EMAIL}>' if "," in nom else f"{nom} <{settings.ENVOIS_EMAIL}>"
@@ -100,7 +101,7 @@ def _bonjour(nom):
 
 def _signature(user):
     nom = user.get_full_name().strip() if user is not None else ""
-    return "\n".join(x for x in (nom, settings.PSA_SOCIETE_NOM, settings.ENVOIS_EMAIL) if x)
+    return "\n".join(x for x in (nom, societe_nom(), settings.ENVOIS_EMAIL) if x)
 
 
 def _euros(montant):

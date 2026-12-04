@@ -30,11 +30,16 @@ fichier illisible arrête le démarrage avec son chemin, jamais son contenu.
 
 ## Société et apparence
 
+Ces réglages se font aussi à l'écran, dans l'assistant d'installation (*Réglages › Installation*,
+ouvert aux administrateurs au premier lancement) : nom, sigle, couleurs et logos importés y
+remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installation/assistant.md).
+
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `PSA_SOCIETE_NOM` | vide | Société qui exploite l'installation : e-mails, devis, portail, PDF. **À régler.** |
 | `PSA_THEME` | `neutre` | Thème graphique. Un thème maison se range dans `PSA_THEMES_DOSSIER/<nom>/` (`theme.json`, logo, feuille de style, identité LaTeX). |
 | `PSA_THEMES_DOSSIER` | vide | Dossier des thèmes maison, hors de l'image (monté en lecture seule). |
+| `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
 

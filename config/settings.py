@@ -84,6 +84,9 @@ PSA_SOCIETE_NOM = os.environ.get("PSA_SOCIETE_NOM", "").strip() or "Mon entrepri
 # rangé dans PSA_THEMES_DOSSIER (voir config/theme.py).
 PSA_THEME = os.environ.get("PSA_THEME", "").strip() or "neutre"
 PSA_THEMES_DOSSIER = os.environ.get("PSA_THEMES_DOSSIER", "").strip()
+# Assistant d'installation (Réglages › Installation) : ouvert aux administrateurs au premier lancement.
+# 0 pour une installation entièrement décrite par l'environnement.
+PSA_ASSISTANT = env_bool("PSA_ASSISTANT", True)
 # Ligne de bas de page du portail client (vide : le nom de la société).
 PSA_PORTAIL_PIED = os.environ.get("PSA_PORTAIL_PIED", "").strip()
 # Adresse du code source, proposée aux utilisateurs sur la page de connexion et le portail
@@ -126,6 +129,7 @@ INSTALLED_APPS = [
     "parc",
     "prise_en_main",
     "visio",
+    "installation",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).

@@ -7,6 +7,8 @@ dans l'environnement garde la priorité.
 ENV = {
     "PSA_SOCIETE_NOM": "Exemple",
     "PSA_THEME": "neutre",
+    # L'assistant de premier lancement a ses propres tests (installation/tests).
+    "PSA_ASSISTANT": "0",
     "DJANGO_ALLOWED_HOSTS": "app.exemple.fr,support.exemple.fr",
     "OIDC_AUTHENTIK_URL": "https://idp.exemple.fr/application/o/crm/",
     "PSA_GROUPES_ANCIENS": "CRM - utilisateurs,CRM - administrateurs",

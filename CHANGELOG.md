@@ -5,6 +5,15 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
+  lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
+  d'identité, proxy, prise de rendez-vous et agenda, serveur de fichiers (Nextcloud, kDrive, Dropbox,
+  NAS Synology en SMB, Google Drive, OneDrive) et options. Chaque étape peut être passée et reprise
+  plus tard. Les choix sont rangés en base ; les secrets restent dans l'environnement. Une option est
+  active si elle est cochée dans l'assistant ou déclarée dans `PSA_OPTIONS`
+  (`installation.options.option_active`). `PSA_ASSISTANT=0` coupe l'ouverture au lancement.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

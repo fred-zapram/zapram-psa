@@ -6,6 +6,8 @@ from django.conf import settings
 from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
 
+from config.theme import societe_nom
+
 log = logging.getLogger(__name__)
 
 
@@ -14,7 +16,7 @@ def _envoyer(sujet, gabarit, contexte, destinataires, en_tetes=None, pieces=()):
     if not destinataires:
         return None
     contexte = {"portail": settings.SUPPORT_PORTAIL_URL, "crm": settings.SUPPORT_CRM_URL,
-                "societe": settings.PSA_SOCIETE_NOM, **contexte}
+                "societe": societe_nom(), **contexte}
     corps = render_to_string(f"support/mails/{gabarit}.txt", contexte)
     message_id = make_msgid(domain=settings.SUPPORT_EMAIL.split("@")[-1])
     mail = EmailMessage(sujet, corps, settings.SUPPORT_FROM_EMAIL, destinataires,
@@ -111,16 +113,16 @@ def affaire_commercial(ticket, affaire, auteur=None):
 
 def invitation_portail(contact, lien):
     """Mail d'invitation : le lien d'Authentik sur lequel le client choisit son mot de passe."""
-    return _envoyer(f"Votre accès à l'espace support {settings.PSA_SOCIETE_NOM}", "invitation_portail",
+    return _envoyer(f"Votre accès à l'espace support {societe_nom()}", "invitation_portail",
                     {"contact": contact, "lien": lien}, [contact.email])
 
 
 def lien_inscription(email, prenom, lien):
     """Inscription en autonomie : le lien qui prouve que l'adresse est bien la sienne."""
-    return _envoyer(f"Créez votre compte sur l'espace support {settings.PSA_SOCIETE_NOM}", "inscription_lien",
+    return _envoyer(f"Créez votre compte sur l'espace support {societe_nom()}", "inscription_lien",
                     {"prenom": prenom, "email": email, "lien": lien}, [email])
 
 
 def inscription_non_reconnue(email, prenom):
-    return _envoyer(f"Votre demande de compte sur l'espace support {settings.PSA_SOCIETE_NOM}", "inscription_non_reconnue",
+    return _envoyer(f"Votre demande de compte sur l'espace support {societe_nom()}", "inscription_non_reconnue",
                     {"prenom": prenom, "email": email}, [email])

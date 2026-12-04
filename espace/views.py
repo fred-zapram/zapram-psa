@@ -71,6 +71,12 @@ def _mois_suivants(n=6):
 def tableau_de_bord(request):
     aujourdhui = timezone.localdate()
     contexte = {"aujourdhui": aujourdhui}
+    if request.user.is_superuser and settings.PSA_ASSISTANT:
+        from installation.models import Installation
+        installation = Installation.courante()
+        if installation is None:  # premier lancement : l'assistant d'installation
+            return redirect("installation_etape", "societe")
+        contexte["installation_a_reprendre"] = installation.termine_le is None
     if "relation_client" in request.modules:
         contexte.update({
             "nb_clients": Client.objects.filter(statut=Client.Statut.CLIENT).count(),
