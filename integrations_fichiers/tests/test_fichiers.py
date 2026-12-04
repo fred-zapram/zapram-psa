@@ -50,7 +50,7 @@ class ChoixDuServeur(SimpleTestCase):
         self.assertIsInstance(fichiers.stockage(), KDriveStorage)
         self.assertEqual(fichiers.nom_serveur(), "kDrive")
 
-    @override_settings(SERVEUR_FICHIERS="Dropbox ")
+    @override_settings(SERVEUR_FICHIERS="ftp ")
     def test_choix_inconnu(self):
         with self.assertRaises(ValueError):
             fichiers.stockage()
@@ -71,9 +71,28 @@ class ChoixDuServeur(SimpleTestCase):
     def test_pieces_jointes_suivent_le_choix(self):
         from support.stockage import stockage_pieces_jointes
         with override_settings(**KDRIVE):
-            self.assertIsInstance(stockage_pieces_jointes(), KDriveStorage)
+            self.assertIsInstance(stockage_pieces_jointes()._cible(), KDriveStorage)
         with override_settings(SERVEUR_FICHIERS="nextcloud", NEXTCLOUD_URL="https://cloud.exemple.fr"):
-            self.assertIsInstance(stockage_pieces_jointes(), NextcloudStorage)
+            self.assertIsInstance(stockage_pieces_jointes()._cible(), NextcloudStorage)
+
+    @override_settings(SERVEUR_FICHIERS="", NEXTCLOUD_URL="https://cloud.exemple.fr")
+    def test_choix_de_l_assistant(self):
+        """L'assistant d'installation (s'il est là) passe avant NEXTCLOUD_URL ; « aucun » = dossier local."""
+        with mock.patch("fichiers._choix_assistant", return_value="kdrive"):
+            self.assertEqual(fichiers.code_serveur(), "kdrive")
+        with mock.patch("fichiers._choix_assistant", return_value=""):
+            self.assertEqual(fichiers.code_serveur(), "nextcloud")
+        with override_settings(SERVEUR_FICHIERS="dropbox"), \
+                mock.patch("fichiers._choix_assistant", return_value="kdrive"):
+            self.assertEqual(fichiers.code_serveur(), "dropbox")
+
+    def test_champ_fichier_suit_le_choix_a_chaque_operation(self):
+        from support.models import PieceJointe
+        champ = PieceJointe._meta.get_field("fichier")
+        with override_settings(**KDRIVE):
+            self.assertIsInstance(champ.storage._cible(), KDriveStorage)
+        with override_settings(SERVEUR_FICHIERS="local"):
+            self.assertIsInstance(champ.storage._cible(), StockageLocal)
 
 
 @override_settings(**KDRIVE)

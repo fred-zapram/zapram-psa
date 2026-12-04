@@ -5,13 +5,19 @@ d'environnement : la carte ne garde rien en base. Elle montre quel fournisseur e
 quelles variables sont présentes, et teste la connexion. À chaque `migrate`, l'interrupteur de la
 carte du fournisseur choisi est mis sur « activé », celui des autres sur « désactivé ».
 """
-import os
-
 from django.conf import settings
 
 import fichiers
 from integrations.base import Connecteur, ErreurConnecteur, Secret
 from integrations.registre import enregistrer
+
+
+LIBELLES = {
+    "NEXTCLOUD_MOT_DE_PASSE": "Mot de passe d'application", "KDRIVE_MOT_DE_PASSE": "Mot de passe d'application",
+    "DROPBOX_SECRET_APP": "Secret de l'application", "DROPBOX_JETON_RENOUVELLEMENT": "Jeton de renouvellement",
+    "SMB_MOT_DE_PASSE": "Mot de passe du compte", "GOOGLE_DRIVE_CLE_JSON": "Clé JSON du compte de service",
+    "ONEDRIVE_SECRET_CLIENT": "Secret client",
+}
 
 
 class ServeurFichiers(Connecteur):
@@ -31,8 +37,8 @@ class ServeurFichiers(Connecteur):
     def manquants(self):
         if not self.choisi:
             return [f"le choix de {self.nom} à l'installation (SERVEUR_FICHIERS={self.fournisseur})"]
-        return [v for v in self.f.variables if not getattr(settings, v, "") and not os.environ.get(v)] \
-            + super().manquants()
+        secrets = {s.variable for s in self.secrets}
+        return [v for v in fichiers.variables_manquantes(self.f) if v not in secrets] + super().manquants()
 
     def tester_connexion(self):
         if not self.choisi:
@@ -46,7 +52,7 @@ class ServeurFichiers(Connecteur):
 
 
 def _classe(f):
-    variables = ", ".join(f.variables + f.secrets)
+    variables = ", ".join(f.variables + f.secrets + ((" ou ".join(f.un_parmi),) if f.un_parmi else ()))
     facultatives = ", ".join(f.facultatives)
     attributs = {
         "code": f"fichiers_{f.code}", "fournisseur": f.code, "nom": f.nom, "editeur": f.editeur, "site": f.site,
@@ -55,8 +61,8 @@ def _classe(f):
         "aide": (f"Option choisie à l'installation : SERVEUR_FICHIERS={f.code}, puis redémarrage. Accès : {variables}"
                  + (f" ; facultatif : {facultatives}" if facultatives else "") + f". {f.aide} L'interrupteur suit "
                  "ce choix à chaque mise à jour (migrate) : il ne change pas le serveur utilisé."),
-        "secrets": tuple(Secret(v.split("_", 1)[1].lower(), "Mot de passe d'application" if v.endswith("MOT_DE_PASSE") else v,
-                                  variable=v) for v in f.secrets),
+        "secrets": tuple(Secret(v.removeprefix(f.code.upper() + "_").lower(), LIBELLES.get(v, v), variable=v)
+                         for v in f.secrets),
         "__module__": __name__,
     }
     return enregistrer(type(f"Fichiers{f.code.capitalize()}", (ServeurFichiers,), attributs))

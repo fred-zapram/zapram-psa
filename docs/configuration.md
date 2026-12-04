@@ -166,15 +166,36 @@ inconnue ou une variable manquante.
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `SERVEUR_FICHIERS` | vide | `nextcloud`, `kdrive` ou `local`. Vide : `nextcloud` si `NEXTCLOUD_URL` est renseigné, sinon `local` (dossier `DJANGO_MEDIA_ROOT`, pour les essais). |
+| `SERVEUR_FICHIERS` | vide | `nextcloud`, `kdrive`, `dropbox`, `smb`, `google_drive`, `onedrive` ou `local`. Vide : le choix de l'assistant d'installation, sinon `nextcloud` si `NEXTCLOUD_URL` est renseigné, sinon `local` (dossier `DJANGO_MEDIA_ROOT`, pour les essais). |
 | `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs (nom historique, vaut pour tous les fournisseurs). |
 | `KDRIVE_ID` | vide | kDrive : le nombre qui suit `/drive/` dans l'adresse de kDrive. |
 | `KDRIVE_UTILISATEUR` | vide | kDrive : adresse e-mail du compte Infomaniak. |
 | `KDRIVE_MOT_DE_PASSE` | — | **Secret.** kDrive : mot de passe d'application (obligatoire avec la double authentification). |
 | `KDRIVE_DOSSIER` | vide | kDrive : dossier qui contient la racine des clients (ex. `Common documents`). Vide : racine du kDrive. |
 | `KDRIVE_URL` | `https://<KDRIVE_ID>.connect.kdrive.infomaniak.com` | kDrive : adresse WebDAV, à changer seulement si Infomaniak la change. |
+| `DROPBOX_CLE_APP` | vide | Dropbox : *App key* de l'application créée sur dropbox.com/developers. |
+| `DROPBOX_SECRET_APP` | — | **Secret.** Dropbox : *App secret*. |
+| `DROPBOX_JETON_RENOUVELLEMENT` | — | **Secret.** Dropbox : *refresh token* obtenu une fois (`token_access_type=offline`). |
+| `DROPBOX_DOSSIER` | vide | Dropbox : dossier qui contient la racine des clients. |
+| `SMB_SERVEUR` | vide | NAS : nom ou adresse (port 445 joignable depuis le PSA : réseau local, VPN, tunnel). |
+| `SMB_PARTAGE` | vide | NAS : nom du dossier partagé. |
+| `SMB_UTILISATEUR` | vide | NAS : compte dédié avec lecture/écriture sur le partage (`DOMAINE\compte` au besoin). |
+| `SMB_MOT_DE_PASSE` | — | **Secret.** NAS : mot de passe du compte. |
+| `SMB_DOSSIER` | vide | NAS : sous-dossier du partage qui contient la racine des clients. |
+| `SMB_PORT` | `445` | NAS : port SMB. |
+| `SMB_CHIFFREMENT` | `1` | NAS : exige le chiffrement SMB 3. `0` seulement sur un réseau de confiance. |
+| `GOOGLE_DRIVE_ID` | vide | Google Drive : ID du drive partagé (fin de son adresse). |
+| `GOOGLE_DRIVE_CLE_JSON` | — | **Secret.** Google Drive : contenu de la clé JSON du compte de service, membre du drive partagé (« Gestionnaire de contenu »). |
+| `GOOGLE_DRIVE_DOSSIER` | vide | Google Drive : dossier qui contient la racine des clients. |
+| `ONEDRIVE_LOCATAIRE` | vide | OneDrive : ID du locataire Entra ID. |
+| `ONEDRIVE_CLIENT_ID` | vide | OneDrive : ID de l'application (permission d'application Files.ReadWrite.All). |
+| `ONEDRIVE_SECRET_CLIENT` | — | **Secret.** OneDrive : secret client de l'application. |
+| `ONEDRIVE_UTILISATEUR` | vide | OneDrive : compte dont le OneDrive reçoit les fichiers (ex. `psa@exemple.fr`)… |
+| `ONEDRIVE_LECTEUR` | vide | …ou ID de lecteur d'une bibliothèque SharePoint (l'un des deux). |
+| `ONEDRIVE_DOSSIER` | vide | OneDrive : dossier qui contient la racine des clients. |
 
-kDrive passe par WebDAV, absent des offres kSuite Free, kSuite Standard et my kSuite. Nextcloud reste
+kDrive passe par WebDAV, absent des offres kSuite Free, kSuite Standard et my kSuite. Google Drive
+exige un drive partagé (Google Workspace) : un compte de service n'a pas d'espace à lui. Nextcloud reste
 utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que soit le serveur de fichiers.
 
 ## Nextcloud, documentation, intégrations

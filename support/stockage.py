@@ -22,4 +22,4 @@ def chemin_piece_jointe(instance, nom_fichier):
 
 def stockage_pieces_jointes():
     """Stockage des fichiers des clients (référencé par les migrations : ne pas renommer)."""
-    return fichiers.stockage()
+    return fichiers.StockageChoisi()

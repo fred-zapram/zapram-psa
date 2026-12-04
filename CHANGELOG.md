@@ -6,8 +6,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 ## [Non publié]
 
 ### Ajouté
-- Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS`) : Nextcloud ou kDrive d'Infomaniak
-  (WebDAV, variables `KDRIVE_*`), avec une carte par fournisseur dans *Réglages › Intégrations*
+- Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS` ou l'assistant d'installation) :
+  Nextcloud, kDrive d'Infomaniak (WebDAV), Dropbox, NAS Synology ou autre partage SMB
+  (`smbprotocol`), Google Drive (drive partagé) ou OneDrive / SharePoint (Microsoft Graph), avec une carte par fournisseur dans *Réglages › Intégrations*
   (thématique « Serveur de fichiers ») et une vérification au démarrage. Les installations qui
   renseignent `NEXTCLOUD_URL` sans `SERVEUR_FICHIERS` restent sur Nextcloud.
 
