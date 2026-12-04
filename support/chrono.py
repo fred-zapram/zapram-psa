@@ -46,7 +46,7 @@ def inscrire():
     from chrono import cibles
     cibles.enregistrer(Ticket, libelle=lambda t: f"{t.reference} · {t.sujet}", url=lambda t: f"/support/{t.numero}/",
                        consigner=consigner, invitation=invitation, formulaire=ArretChronoForm,
-                       designation=_("ce ticket"))
+                       designation=gettext_lazy("ce ticket"))
     cibles.enregistrer(Probleme, libelle=lambda p: f"{p.reference} · {p.titre}",
                        url=lambda p: f"/support/problemes/{p.numero}/", consigner=consigner_probleme,
-                       invitation=lambda p: False, formulaire=ArretProblemeForm, designation=_("ce problème"))
+                       invitation=lambda p: False, formulaire=ArretProblemeForm, designation=gettext_lazy("ce problème"))
