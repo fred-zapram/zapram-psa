@@ -43,6 +43,10 @@ from .models import ObjetRepris
 OPTION = "reprise_dolibarr"
 SOURCE = "dolibarr"
 PAR_PAGE = 100
+# Masque par défaut des codes clients de Dolibarr, identique à celui du PSA : ces codes sont gardés.
+CODE_CLIENT = re.compile(r"^CU\d{4}-\d{4}$")
+# Unité de durée d'un service Dolibarr (duration_unit) → unité du catalogue.
+UNITES = {"h": "heure", "d": "jour", "m": "mois", "y": "an"}
 RESSOURCES = {"produits": "products", "tiers": "thirdparties", "contacts": "contacts", "contrats": "contracts"}
 
 
@@ -248,7 +252,7 @@ def valeurs_article(produit):
             "prix_achat_ht": _decimal(produit.get("cost_price")) or _decimal(produit.get("pmp")) or None,
             "prix_vente_ht": prix,
             "taux_tva": Decimal("20.00") if tva is None else tva,
-            "unite": "heure" if service and "heure" in normaliser(_t(produit, "label")) else "piece",
+            "unite": UNITES.get(_t(produit, "duration_unit").lower(), "piece") if service else "piece",
             "actif": _entier(produit.get("status"), 1) == 1}
 
 
@@ -260,7 +264,8 @@ def valeurs_contrat(contrat, type_contrat):
     Montant HT : somme des lignes encore ouvertes (Dolibarr ne dit pas sur quelle période).
     """
     lignes = [l for l in contrat.get("lines") or [] if isinstance(l, dict)]
-    debuts = [d for l in lignes for d in [_date(l.get("date_start") or l.get("date_ouverture"))] if d]
+    debuts = [d for l in lignes for d in [_date(l.get("date_start") or l.get("date_ouverture")
+                                                 or l.get("date_ouverture_prevue"))] if d]
     fins = [_date(l.get("date_end") or l.get("date_fin_validite") or l.get("date_cloture")) for l in lignes]
     debut = min(debuts) if debuts else _date(contrat.get("date_contrat") or contrat.get("date_creation"))
     fin = max(fins) if fins and all(fins) else None
@@ -310,14 +315,27 @@ def lire_parc(contenu):
 class Rapport:
     comptes: dict = field(default_factory=dict)
     messages: list = field(default_factory=list)
+    lignes: list = field(default_factory=list)  # (ressource, identifiant Dolibarr, action, objet, message)
 
-    def compter(self, ressource, action):
+    def compter(self, ressource, action, ident="", objet="", message=""):
         self.comptes.setdefault(ressource, {"crees": 0, "completes": 0, "inchanges": 0, "ignores": 0, "erreurs": 0})
         self.comptes[ressource][action] += 1
+        self.lignes.append((ressource, str(ident), action, str(objet), message))
+        if message:
+            self.messages.append(f"{ressource} {ident} : {message}")
 
     def noter(self, ressource, ident, message, action="ignores"):
-        self.compter(ressource, action)
-        self.messages.append(f"{ressource} {ident} : {message}")
+        self.compter(ressource, action, ident, message=message)
+
+    def csv(self):
+        """Rapport détaillé, une ligne par objet, à relire dans un tableur."""
+        import csv
+        import io
+        sortie = io.StringIO()
+        ecrivain = csv.writer(sortie, delimiter=";")
+        ecrivain.writerow(["ressource", "identifiant Dolibarr", "action", "objet du PSA", "message"])
+        ecrivain.writerows(self.lignes)
+        return "\ufeff" + sortie.getvalue()
 
 
 def _repris(type_, ident):
@@ -346,8 +364,10 @@ def _affecter(obj, valeurs, mettre_a_jour):
 
 
 class Reprise:
-    def __init__(self, source, mettre_a_jour=False, type_contrat=Contrat.Type.MAINTENANCE, prospects=True):
+    def __init__(self, source, mettre_a_jour=False, type_contrat=Contrat.Type.MAINTENANCE, prospects=True,
+                 nouveaux_codes=False):
         self.source, self.maj, self.type_contrat, self.prospects = source, mettre_a_jour, type_contrat, prospects
+        self.nouveaux_codes = nouveaux_codes
         self.rapport = Rapport()
         self.clients = {}  # identifiant Dolibarr du tiers → Client
         self.codes = {}    # code client Dolibarr → Client
@@ -391,15 +411,15 @@ class Reprise:
             article = Article.objects.filter(reference=v["reference"]).first()
         if article is None:
             article = Article.objects.create(**v)
-            self.rapport.compter("produits", "crees")
+            self.rapport.compter("produits", "crees", ident, article)
         else:
             v.pop("reference")
             v.pop("actif")
             if _affecter(article, v, self.maj):
                 article.save()
-                self.rapport.compter("produits", "completes")
+                self.rapport.compter("produits", "completes", ident, article)
             else:
-                self.rapport.compter("produits", "inchanges")
+                self.rapport.compter("produits", "inchanges", ident, article)
         _noter_repris("produit", ident, article)
 
     # Tiers → clients
@@ -408,7 +428,8 @@ class Reprise:
             ident = tiers.get("id")
             nature = _entier(tiers.get("client"))
             if nature == 0 or (nature == 2 and not self.prospects):
-                self.rapport.compter("tiers", "ignores")  # fournisseur seul, ou prospect écarté
+                self.rapport.compter("tiers", "ignores", ident, _t(tiers, "name"),
+                                     "fournisseur seul" if nature == 0 else "prospect écarté")
                 continue
             client = self._une("tiers", ident, self._tiers, ident, tiers)
             if client:
@@ -435,18 +456,27 @@ class Reprise:
         client = client or self._client_existant(v)
         if client is None:
             client = Client(**v)
+            message = ""
+            code = _t(tiers, "code_client")
+            if CODE_CLIENT.match(code) and not self.nouveaux_codes:
+                if Client.objects.filter(code_client=code).exists():
+                    message = f"code {code} déjà pris dans le PSA, nouveau code attribué"
+                else:
+                    client.code_client = code  # gardé tel quel (dossiers Nextcloud, documents déjà émis)
+            elif code and not self.nouveaux_codes:
+                message = f"code {code} hors format CUAAMM-XXXX, nouveau code attribué"
             client.clean()
             client.save()
-            self.rapport.compter("tiers", "crees")
+            self.rapport.compter("tiers", "crees", ident, f"{client.code_client} {client.nom}", message)
         else:
             if v["notes"] and client.notes and v["notes"] in client.notes:
                 v.pop("notes")
             if _affecter(client, v, self.maj):
                 client.clean()
                 client.save()
-                self.rapport.compter("tiers", "completes")
+                self.rapport.compter("tiers", "completes", ident, f"{client.code_client} {client.nom}")
             else:
-                self.rapport.compter("tiers", "inchanges")
+                self.rapport.compter("tiers", "inchanges", ident, f"{client.code_client} {client.nom}")
         if site_v:
             site = client.sites.first()
             if site is None:
@@ -487,12 +517,12 @@ class Reprise:
                     break
         if existant is None:
             existant = Contact.objects.create(**v)
-            self.rapport.compter("contacts", "crees")
+            self.rapport.compter("contacts", "crees", ident, f"{existant} ({client.code_client})")
         elif _affecter(existant, v, self.maj):
             existant.save()
-            self.rapport.compter("contacts", "completes")
+            self.rapport.compter("contacts", "completes", ident, f"{existant} ({client.code_client})")
         else:
-            self.rapport.compter("contacts", "inchanges")
+            self.rapport.compter("contacts", "inchanges", ident, f"{existant} ({client.code_client})")
         existant.clients.add(client)
         if _entier(contact.get("statut"), 1) == 0 and existant.parti_le is None:
             existant.parti_le = timezone.now()  # contact désactivé dans Dolibarr
@@ -503,6 +533,9 @@ class Reprise:
     def contrats(self):
         for contrat in self.source.lister("contrats"):
             ident = contrat.get("id")
+            if _entier(contrat.get("statut"), 1) == 0:
+                self.rapport.noter("contrats", ident, "brouillon, ignoré")
+                continue
             client = self._client_de(contrat.get("socid"))
             if client is None:
                 self.rapport.noter("contrats", ident, "aucun client repris pour ce contrat, ignoré")
@@ -520,15 +553,15 @@ class Reprise:
             contrat = Contrat(client=client, **v)
             contrat.full_clean()
             contrat.save()
-            self.rapport.compter("contrats", "crees")
+            self.rapport.compter("contrats", "crees", ident, f"{contrat.intitule} ({client.code_client})")
         else:
             v.pop("type")
             if _affecter(contrat, v, self.maj):
                 contrat.full_clean()
                 contrat.save()
-                self.rapport.compter("contrats", "completes")
+                self.rapport.compter("contrats", "completes", ident, f"{contrat.intitule} ({client.code_client})")
             else:
-                self.rapport.compter("contrats", "inchanges")
+                self.rapport.compter("contrats", "inchanges", ident, f"{contrat.intitule} ({client.code_client})")
         deja = {normaliser(s.libelle) for s in contrat.services_couverts.all()}
         for libelle, quantite, notes in services:
             if normaliser(libelle) not in deja:
@@ -548,9 +581,9 @@ class Reprise:
             if not (v.get("nom") or v.get("numero_serie")):
                 self.rapport.noter("parc", f"ligne {numero}", "ni nom ni numéro de série, ignoré")
                 continue
-            self._une("parc", f"ligne {numero}", self._appareil, client, v)
+            self._une("parc", f"ligne {numero}", self._appareil, numero, client, v)
 
-    def _appareil(self, client, v):
+    def _appareil(self, numero, client, v):
         type_ = TYPES_APPAREIL.get(normaliser(v.pop("type", "")), Appareil.Type.AUTRE)
         v = {k: _coupe(Appareil, k, val) for k, val in v.items()}
         appareil = None
@@ -559,10 +592,10 @@ class Reprise:
         elif v.get("nom"):
             appareil = Appareil.objects.filter(client=client, numero_serie="", nom=v["nom"]).first()
         if appareil is None:
-            Appareil.objects.create(client=client, type=type_, saisi_a_la_main=True, **v)
-            self.rapport.compter("parc", "crees")
+            appareil = Appareil.objects.create(client=client, type=type_, saisi_a_la_main=True, **v)
+            self.rapport.compter("parc", "crees", f"ligne {numero}", f"{appareil} ({client.code_client})")
         elif _affecter(appareil, v, self.maj):
             appareil.save()
-            self.rapport.compter("parc", "completes")
+            self.rapport.compter("parc", "completes", f"ligne {numero}", f"{appareil} ({client.code_client})")
         else:
-            self.rapport.compter("parc", "inchanges")
+            self.rapport.compter("parc", "inchanges", f"ligne {numero}", f"{appareil} ({client.code_client})")

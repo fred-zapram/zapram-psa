@@ -27,17 +27,18 @@ def ts(jour):
 
 DONNEES = {
     "produits": [
-        {"id": "1", "ref": "ASSIST", "label": "Assistance à distance (heure)", "type": "1", "price": "60.00000000",
+        {"id": "1", "ref": "ASSIST", "label": "Assistance à distance", "type": "1", "price": "60.00000000",
+         "duration_value": "1", "duration_unit": "h",
          "tva_tx": "20.000", "status": "1", "barcode": None},
         {"id": "2", "ref": "MBA13", "label": "MacBook Air 13", "type": "0", "price": "1399", "cost_price": "1149",
          "tva_tx": "20", "status": "0", "barcode": "0195949000000"},
     ],
     "tiers": [
-        {"id": "10", "name": "Menuiserie Duval", "client": "1", "status": "1", "code_client": "CU2001-00010",
+        {"id": "10", "name": "Menuiserie Duval", "client": "1", "status": "1", "code_client": "CU2001-0010",
          "typent_code": "TE_SMALL", "idprof1": "", "idprof2": "123 456 789 00012", "email": "contact@duval.example",
          "phone": "04 00 00 00 00", "address": "12 rue des Artisans", "zip": "26000", "town": "Valence",
          "note_public": "<p>Client depuis 2020</p>", "note_private": "Paie à 45 jours"},
-        {"id": "11", "name": "DURAND Marie", "client": "2", "status": "1", "code_client": "CU2001-00011",
+        {"id": "11", "name": "DURAND Marie", "client": "2", "status": "1", "code_client": "CU2001-0011",
          "typent_code": "TE_PRIVATE", "email": "pas-une-adresse"},
         {"id": "12", "name": "Grossiste Exemple", "client": "0", "fournisseur": "1"},
         {"id": "13", "name": "Ancienne Boulangerie", "client": "1", "status": "0", "code_client": ""},
@@ -60,12 +61,13 @@ DONNEES = {
             {"label": "Forfait", "qty": "1", "total_ht": "100", "statut": "5",
              "date_start": ts(date(2022, 1, 1)), "date_end": ts(date(2022, 12, 31))}]},
         {"id": "52", "socid": "99", "ref": "CT-ORPHELIN", "lines": []},
+        {"id": "53", "socid": "10", "ref": "(PROV53)", "statut": "0", "lines": []},
     ],
 }
 
 PARC = ("tiers;type;nom;modèle;numéro de série;utilisateur\n"
         "10;Mac;MAC-SOPHIE;MacBook Air;C02XYZ;Sophie\n"
-        "CU2001-00010;Imprimante;Imprimante accueil;;;\n"
+        "CU2001-0010;Imprimante;Imprimante accueil;;;\n"
         "999;PC;Inconnu;;SER1;\n").encode()
 
 
@@ -102,6 +104,10 @@ class ConversionsTests(TestCase):
         clos, _ = dolibarr.valeurs_contrat(DONNEES["contrats"][1], "forfait")
         self.assertEqual((clos["fin"], clos["montant_ht"]), (date(2022, 12, 31), None))
 
+    def test_date_ouverture_prevue(self):
+        v, _ = dolibarr.valeurs_contrat({"lines": [{"date_ouverture_prevue": ts(date(2023, 5, 2))}]}, "regie")
+        self.assertEqual(v["debut"], date(2023, 5, 2))
+
     def test_dates(self):
         self.assertIsNone(dolibarr._date(""))
         self.assertEqual(dolibarr._date("2024-03-01 00:00:00"), date(2024, 3, 1))
@@ -121,10 +127,12 @@ class RepriseTests(TestCase):
 
     def test_reprise_complete(self):
         rapport = self.reprendre(parc=dolibarr.lire_parc(PARC))
-        duval = Client.objects.get(reference_externe="CU2001-00010")
+        duval = Client.objects.get(reference_externe="CU2001-0010")
         self.assertEqual((duval.statut, duval.siren, duval.note_privee), ("client", "123456789", "Paie à 45 jours"))
         self.assertEqual(duval.sites.get().commune, "Valence")
-        self.assertTrue(duval.code_client.startswith("CU"))
+        self.assertEqual(duval.code_client, "CU2001-0010")  # code Dolibarr gardé
+        self.assertEqual(duval.dossier_nextcloud, "EXEMPLE/CLIENTS/CU2001-0010/")
+        self.assertEqual(Client.objects.create(nom="Nouveau").code_client[7:], "0013")  # après 0010, 0011 gardés et 0012 attribué
         self.assertEqual(Client.objects.get(nom="DURAND Marie").type, Client.Type.PARTICULIER)
         self.assertFalse(Client.objects.filter(nom="Grossiste Exemple").exists())
         self.assertEqual(sorted(c.nom for c in duval.contacts.all()), ["Duval", "Martin"])
@@ -135,7 +143,7 @@ class RepriseTests(TestCase):
                          ("maintenance", date(2024, 1, 1), None, "CT2401-0001"))
         self.assertEqual(contrat.services_couverts.count(), 2)
         self.assertEqual(Contrat.objects.count(), 2)
-        self.assertEqual(rapport.comptes["contrats"]["ignores"], 1)
+        self.assertEqual(rapport.comptes["contrats"]["ignores"], 2)  # sans client repris, brouillon
         self.assertEqual(Article.objects.get(reference="ASSIST").type, "service")
         self.assertEqual(set(duval.parc.values_list("nom", flat=True)), {"MAC-SOPHIE", "Imprimante accueil"})
         self.assertEqual(duval.parc.get(nom="MAC-SOPHIE").type, "ordinateur")
@@ -144,7 +152,7 @@ class RepriseTests(TestCase):
     def test_relancer_ne_double_rien_et_complete(self):
         self.reprendre(parc=dolibarr.lire_parc(PARC))
         articles = Article.objects.count()
-        duval = Client.objects.get(reference_externe="CU2001-00010")
+        duval = Client.objects.get(reference_externe="CU2001-0010")
         duval.telephone = ""
         duval.email = "autre@duval.example"
         duval.save()
@@ -163,7 +171,7 @@ class RepriseTests(TestCase):
         self.reprendre()
         self.assertEqual(Client.objects.filter(siren="123456789").count(), 1)
         existant.refresh_from_db()
-        self.assertEqual((existant.nom, existant.reference_externe), ("Duval SARL", "CU2001-00010"))
+        self.assertEqual((existant.nom, existant.reference_externe), ("Duval SARL", "CU2001-0010"))
 
     def test_homonymes_restent_distincts(self):
         donnees = {"tiers": [{"id": "1", "name": "Cabinet Exemple", "client": "1"},
@@ -178,6 +186,31 @@ class RepriseTests(TestCase):
         rapport = self.reprendre(donnees)
         self.assertEqual(rapport.comptes["tiers"]["crees"], 2)
         self.assertEqual(Client.objects.get(nom="Autre").siren, "")  # SIREN écarté pour un particulier
+
+    def test_codes_clients(self):
+        Client.objects.create(nom="Déjà là", code_client="CU2001-0011")
+        donnees = {"tiers": DONNEES["tiers"] + [{"id": "14", "name": "Format libre", "client": "1",
+                                                  "code_client": "C00042"}]}
+        rapport = self.reprendre(donnees)
+        self.assertEqual(Client.objects.get(nom="Menuiserie Duval").code_client, "CU2001-0010")
+        marie = Client.objects.get(nom="DURAND Marie")
+        self.assertNotEqual(marie.code_client, "CU2001-0011")
+        self.assertEqual(marie.reference_externe, "CU2001-0011")
+        self.assertEqual(Client.objects.get(nom="Format libre").reference_externe, "C00042")
+        self.assertTrue(any("déjà pris" in m for m in rapport.messages))
+        self.assertTrue(any("hors format" in m for m in rapport.messages))
+
+    def test_nouveaux_codes(self):
+        self.reprendre(nouveaux_codes=True)
+        duval = Client.objects.get(nom="Menuiserie Duval")
+        self.assertNotEqual(duval.code_client, "CU2001-0010")
+        self.assertEqual(duval.reference_externe, "CU2001-0010")
+
+    def test_rapport_csv(self):
+        texte = self.reprendre(appliquer=False).csv()
+        self.assertTrue(texte.startswith("\ufeffressource;identifiant Dolibarr;action"))
+        self.assertIn("tiers;10;crees;CU2001-0010 Menuiserie Duval;", texte)
+        self.assertIn("tiers;12;ignores;Grossiste Exemple;fournisseur seul", texte)
 
     def test_sans_prospects(self):
         self.reprendre(prospects=False)
@@ -234,7 +267,9 @@ class CommandeTests(TestCase):
             self.assertEqual(comptes["tiers"], 4)
             Path(dossier, "parc.csv").write_bytes(PARC)
             sortie = io.StringIO()
-            call_command("dolibarr_reprendre", "--dossier", dossier, "--parc", f"{dossier}/parc.csv", stdout=sortie)
+            call_command("dolibarr_reprendre", "--dossier", dossier, "--parc", f"{dossier}/parc.csv",
+                         "--rapport", f"{dossier}/rapport.csv", stdout=sortie)
+            self.assertIn("Menuiserie Duval", Path(dossier, "rapport.csv").read_text(encoding="utf-8"))
             self.assertIn("Essai à blanc", sortie.getvalue())
             self.assertIn("tiers : 3 créés, 1 ignorés", sortie.getvalue())
             self.assertEqual(Client.objects.count(), 0)

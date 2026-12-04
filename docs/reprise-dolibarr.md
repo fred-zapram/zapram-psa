@@ -13,8 +13,12 @@ Dolibarr sans jamais y écrire.
 | Contrats | Contrats (type choisi par `--type-contrat`), chaque ligne devient un service couvert |
 | Parc (CSV à part) | Appareils du client |
 
-Le code client Dolibarr devient l'« ancien numéro client » ; le PSA attribue son propre code
-CUAAMM-XXXX. Les factures ne sont pas reprises : elles restent dans la comptabilité.
+Les codes clients Dolibarr au masque par défaut CUAAMM-XXXX, le même que celui du PSA, sont
+gardés tels quels (dossiers Nextcloud et documents déjà émis restent valables) ; les nouveaux
+clients continuent après le plus grand numéro repris. Un code d'un autre format, ou déjà pris,
+est remplacé par un nouveau code, signalé dans le rapport ; `--nouveaux-codes` renumérote tout.
+Le code Dolibarr est toujours copié dans l'« ancien numéro client ». Les contrats en brouillon
+sont ignorés. Les factures ne sont pas reprises : elles restent dans la comptabilité.
 
 ## Préparer
 
@@ -39,7 +43,8 @@ python manage.py dolibarr_reprendre --dossier /app/media/reprise-dolibarr --parc
 python manage.py dolibarr_reprendre --dossier /app/media/reprise-dolibarr --parc /app/media/parc.csv --appliquer
 ```
 
-Options : `--sans-prospects`, `--type-contrat maintenance|forfait|regie|heures`,
+Options : `--rapport rapport.csv` (une ligne par objet, à relire dans un tableur),
+`--nouveaux-codes`, `--sans-prospects`, `--type-contrat maintenance|forfait|regie|heures`,
 `--mettre-a-jour` (remplace les champs déjà remplis ; par défaut la reprise ne complète que les
 champs vides).
 

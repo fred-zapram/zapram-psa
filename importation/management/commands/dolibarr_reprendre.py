@@ -37,6 +37,9 @@ class Command(BaseCommand):
         parser.add_argument("--appliquer", action="store_true", help="Écrit vraiment ; sans lui, rien n'est enregistré.")
         parser.add_argument("--mettre-a-jour", action="store_true",
                             help="Remplace les champs déjà remplis dans le PSA (défaut : ne complète que les vides).")
+        parser.add_argument("--nouveaux-codes", action="store_true",
+                            help="Attribue de nouveaux codes clients au lieu de garder les codes Dolibarr CUAAMM-XXXX.")
+        parser.add_argument("--rapport", metavar="CSV", help="Enregistre le rapport détaillé (une ligne par objet).")
         parser.add_argument("--sans-prospects", action="store_true", help="Ne reprend que les tiers clients.")
         parser.add_argument("--type-contrat", default=Contrat.Type.MAINTENANCE, choices=Contrat.Type.values,
                             help="Type donné aux contrats repris (défaut : maintenance).")
@@ -69,10 +72,13 @@ class Command(BaseCommand):
                 except FichierIllisible as e:
                     raise CommandError(f"CSV du parc : {e}")
             reprise = dolibarr.Reprise(source, mettre_a_jour=o["mettre_a_jour"], type_contrat=o["type_contrat"],
-                                       prospects=not o["sans_prospects"])
+                                       prospects=not o["sans_prospects"], nouveaux_codes=o["nouveaux_codes"])
             rapport = reprise.lancer(appliquer=o["appliquer"], parc=parc)
         except dolibarr.ErreurDolibarr as e:
             raise CommandError(str(e))
+        if o["rapport"]:
+            Path(o["rapport"]).write_text(rapport.csv(), encoding="utf-8")
+            self.stdout.write(f"Rapport détaillé : {o['rapport']}")
         for message in rapport.messages:
             self.stdout.write(f"  {message}")
         for ressource, compte in rapport.comptes.items():
