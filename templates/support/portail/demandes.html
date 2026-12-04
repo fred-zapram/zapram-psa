@@ -1,12 +1,12 @@
-{% extends "support/portail/base.html" %}{% load espace %}
-{% block titre %}Nouvelle demande{% endblock %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Nouvelle demande" %}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
-<div class="entete" style="margin-top:0"><div><h1>Nouvelle demande</h1><div class="sous">Choisissez ce qui correspond le mieux, nous nous occupons du reste.</div></div></div>
+<div class="entete" style="margin-top:0"><div><h1>{% translate "Nouvelle demande" %}</h1><div class="sous">{% translate "Choisissez ce qui correspond le mieux, nous nous occupons du reste." %}</div></div></div>
 <div class="choix-demandes">
-  <a class="panneau carte-action" href="{% url 'portail_nouveau' %}"><span class="icone-rond">{% icone 'alerte' 22 %}</span><div><b>Signaler un incident</b><span>Quelque chose ne marche pas ou plus : panne, message d'erreur, lenteur.</span></div></a>
+  <a class="panneau carte-action" href="{% url 'portail_nouveau' %}"><span class="icone-rond">{% icone 'alerte' 22 %}</span><div><b>{% translate "Signaler un incident" %}</b><span>{% translate "Quelque chose ne marche pas ou plus : panne, message d'erreur, lenteur." %}</span></div></a>
   {% for f in formulaires %}<a class="panneau carte-action" href="{% url 'portail_changement' f.code %}"><span class="icone-rond">{% if f.code == 'arrivee' %}{% icone 'contacts' 22 %}{% elif f.code == 'depart' %}{% icone 'sortie' 22 %}{% else %}{% icone 'ordinateur' 22 %}{% endif %}</span><div><b>{{ f.titre }}</b><span>{{ f.intro }}</span></div></a>{% endfor %}
-  {% if commercial %}<a class="panneau carte-action" href="{% url 'portail_rdv_commercial' %}" target="_blank" rel="noopener"><span class="icone-rond">{% icone 'rdv' 22 %}</span><div><b>Prendre rendez-vous</b><span>Un projet, un devis, du matériel à renouveler : choisissez un créneau avec nous.</span></div></a>{% endif %}
+  {% if commercial %}<a class="panneau carte-action" href="{% url 'portail_rdv_commercial' %}" target="_blank" rel="noopener"><span class="icone-rond">{% icone 'rdv' 22 %}</span><div><b>{% translate "Prendre rendez-vous" %}</b><span>{% translate "Un projet, un devis, du matériel à renouveler : choisissez un créneau avec nous." %}</span></div></a>{% endif %}
 </div>
-{% if not request.acces.manager %}<p class="discret petit" style="margin-top:14px">L'arrivée ou le départ d'un collaborateur se demande par un responsable de votre entreprise.</p>{% endif %}
+{% if not request.acces.manager %}<p class="discret petit" style="margin-top:14px">{% translate "L'arrivée ou le départ d'un collaborateur se demande par un responsable de votre entreprise." %}</p>{% endif %}
 {% endblock %}

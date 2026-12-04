@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from . import notifications, services
 from .models import Ticket
+from django.utils.translation import gettext as _
 
 
 def relancer_clients(maintenant):
@@ -17,13 +18,13 @@ def relancer_clients(maintenant):
                             en_pause_depuis__lte=maintenant - timedelta(days=settings.SUPPORT_RELANCE_JOURS)):
         notifications.relance(t)
         Ticket.objects.filter(pk=t.pk).update(relance_le=maintenant)
-        services.evenement(t, "Client relancé automatiquement.")
+        services.evenement(t, _("Client relancé automatiquement."))
         n += 1
     limite = maintenant - timedelta(days=settings.SUPPORT_RESOLUTION_SANS_REPONSE_JOURS)
     for t in attente.filter(relance_le__lte=limite):
         t.statut = Ticket.Statut.RESOLU
         t.save()
-        services.evenement(t, "Résolu automatiquement : pas de réponse du client après relance.")
+        services.evenement(t, _("Résolu automatiquement : pas de réponse du client après relance."))
         notifications.resolution(t)
         n += 1
     return n

@@ -16,6 +16,7 @@ from django.core.files.base import File
 from django.core.files.storage import Storage, default_storage
 from django.utils.deconstruct import deconstructible
 from django.utils.text import get_valid_filename
+from django.utils.translation import gettext as _
 
 
 def chemin_piece_jointe(instance, nom_fichier):
@@ -120,7 +121,7 @@ class NextcloudStorage(Storage):
             return int(r.headers.get("Content-Length") or 0)
 
     def url(self, nom):
-        raise NotImplementedError("Les pièces jointes se téléchargent par le CRM ou le portail (accès contrôlé).")
+        raise NotImplementedError(_("Les pièces jointes se téléchargent par le CRM ou le portail (accès contrôlé)."))
 
 
 def stockage_pieces_jointes():

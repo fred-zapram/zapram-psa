@@ -7,12 +7,12 @@
     <div class="resume">
       <span>{% translate "Ponctuel facturé" %} <b>{{ e.deja_facture_ponctuel|euros:2 }}</b> {% blocktranslate with total_ponctuel_euros=e.total_ponctuel|euros:2 %}sur {{ total_ponctuel_euros }} HT{% endblocktranslate %}</span>
       <span>{% translate "Reste à facturer" %} <b>{{ e.reste_ponctuel|euros:2 }}</b></span>
-      {% if e.total_mensuel %}<span>{% translate "Mensualités" %} <b>{{ e.total_mensuel|euros:2 }}</b> {% translate "HT / mois" %}{% if e.mensuel_debut %} {% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"j F Y" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}{% translate ", début à fixer" %}{% endif %}</span>{% endif %}
+      {% if e.total_mensuel %}<span>{% translate "Mensualités" %} <b>{{ e.total_mensuel|euros:2 }}</b> {% translate "HT / mois" %}{% if e.mensuel_debut %} {% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"DATE_FORMAT" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}{% translate ", début à fixer" %}{% endif %}</span>{% endif %}
     </div>
   </div>
   {% if factures %}<ul class="liste">{% for f in factures %}
     <li><div class="corps"><a class="titre" href="{% url 'facture' f.pk %}">{{ f.get_genre_display }}{% if f.numero %} {% blocktranslate with numero=f.numero %}n° {{ numero }}{% endblocktranslate %}{% endif %}</a>
-      <div class="meta">{{ f.reference }} · {{ f.date|date:"d/m/Y" }}</div></div>
+      <div class="meta">{{ f.reference }} · {{ f.date|date:"SHORT_DATE_FORMAT" }}</div></div>
       <div class="droite"><span class="pastille pastille--{{ f.ton }}">{{ f.statut_lisible }}</span><div class="meta chiffre">{{ f.total_ht|euros:2 }} HT</div></div></li>
   {% endfor %}</ul>{% endif %}
   {% else %}

@@ -1,23 +1,23 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Documentation{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Documentation" %}{% endblock %}
 {% block tete %}{% include "documentation/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Documentation clients</h1>
-    <div class="sous">Documentation permanente par client. Les secrets restent dans 1Password ; la documentation n'en garde que les références.</div></div>
-  <div class="boutons"><a class="bouton" href="{% url 'doc_journal' %}">{% icone 'relances' 16 %} Journal des accès</a></div>
+  <div><h1>{% translate "Documentation clients" %}</h1>
+    <div class="sous">{% translate "Documentation permanente par client. Les secrets restent dans 1Password ; la documentation n'en garde que les références." %}</div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'doc_journal' %}">{% icone 'relances' 16 %} {% translate "Journal des accès" %}</a></div>
 </div>
-<form class="filtres" method="get"><input class="champ" type="search" name="q" value="{{ q }}" placeholder="Filtrer les clients" aria-label="Filtrer"></form>
+<form class="filtres" method="get"><input class="champ" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Filtrer les clients' %}" aria-label="{% translate 'Filtrer' %}"></form>
 <section class="panneau"><div class="tableau-cadre"><table class="tableau">
-  <thead><tr><th>Client</th><th>Diffusion</th><th>Avancement</th><th class="masque-mobile">Mise à jour</th></tr></thead>
+  <thead><tr><th>{% translate "Client" %}</th><th>{% translate "Diffusion" %}</th><th>{% translate "Avancement" %}</th><th class="masque-mobile">{% translate "Mise à jour" %}</th></tr></thead>
   <tbody>
   {% for l in lignes %}<tr>
     <td><a class="lien-ligne" href="{% url 'doc_edition' l.client.pk %}">{{ l.client.nom }}</a><div class="sous-ligne">{{ l.client.get_statut_display }}</div></td>
     {% if l.doc %}
     <td><span class="pastille pastille--tlp-{% if l.doc.tlp == 'amberstrict' %}amber{% else %}{{ l.doc.tlp }}{% endif %}">{{ l.doc.get_tlp_display }}</span></td>
-    <td><span class="doc-avancement"><span class="doc-jauge"><i style="width:{{ l.avancement.pourcent }}%"></i></span>{{ l.avancement.redigees }}/{{ l.avancement.total }}{% if l.avancement.a_completer %} · {{ l.avancement.a_completer }} à compléter{% endif %}</span></td>
+    <td><span class="doc-avancement"><span class="doc-jauge"><i style="width:{{ l.avancement.pourcent }}%"></i></span>{{ l.avancement.redigees }}/{{ l.avancement.total }}{% if l.avancement.a_completer %} · {% blocktranslate with a_completer=l.avancement.a_completer %}{{ a_completer }} à compléter{% endblocktranslate %}{% endif %}</span></td>
     <td class="masque-mobile">{{ l.doc.modifie_le|relatif }}</td>
-    {% else %}<td colspan="3"><span class="discret">Pas encore commencée</span></td>{% endif %}
-  </tr>{% empty %}<tr><td colspan="4"><div class="vide">Aucun client.</div></td></tr>{% endfor %}
+    {% else %}<td colspan="3"><span class="discret">{% translate "Pas encore commencée" %}</span></td>{% endif %}
+  </tr>{% empty %}<tr><td colspan="4"><div class="vide">{% translate "Aucun client." %}</div></td></tr>{% endfor %}
   </tbody></table></div></section>
 {% endblock %}

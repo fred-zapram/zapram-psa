@@ -8,7 +8,7 @@
     <div class="sous">
       <span><b class="montant" style="color:var(--texte)">{{ o.valeur|euros }}</b> {% translate "sur 12 mois" %}</span>
       <span>{% blocktranslate with proba=o.proba valeur_ponderee_euros=o.valeur_ponderee|euros %}{{ proba }} % · {{ valeur_ponderee_euros }} pondéré{% endblocktranslate %}</span>
-      {% if o.cloture_prevue %}<span>{% icone 'rdv' 15 %} {% blocktranslate with cloture_prevue_date=o.cloture_prevue|date:"j F Y" %}clôture prévue le {{ cloture_prevue_date }}{% endblocktranslate %}</span>{% endif %}
+      {% if o.cloture_prevue %}<span>{% icone 'rdv' 15 %} {% blocktranslate with cloture_prevue_date=o.cloture_prevue|date:"DATE_FORMAT" %}clôture prévue le {{ cloture_prevue_date }}{% endblocktranslate %}</span>{% endif %}
     </div>
   </div>
   <div class="boutons">
@@ -53,7 +53,7 @@
           {% if not o.responsable %}<div class="petit" style="color:var(--attention);margin-top:4px">{% translate "Personne ne suit cette affaire." %}</div>{% endif %}</dd>
         {% for tk in o.tickets.all %}<dt>{% if forloop.first %}{% translate "Demande" %}{% endif %}</dt><dd>{% if 'support' in modules %}<a href="{% url 'ticket' tk.numero %}">{{ tk.reference }}</a>{% else %}{{ tk.reference }}{% endif %} <span class="discret">· {{ tk.sujet }}</span></dd>{% endfor %}
         {% if o.piste %}<dt>{% translate "Origine" %}</dt><dd><a href="{% url 'piste' o.piste.pk %}">{% translate "Piste" %}{% if o.piste.source %} · {{ o.piste.get_source_display }}{% endif %}</a></dd>{% endif %}
-        <dt>{% translate "Ouverte le" %}</dt><dd>{{ o.cree_le|date:"j F Y" }}</dd>
+        <dt>{% translate "Ouverte le" %}</dt><dd>{{ o.cree_le|date:"DATE_FORMAT" }}</dd>
       </dl>
       {% if o.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ o.notes }}</p>{% endif %}
       </div>
@@ -75,7 +75,7 @@
         <a class="bouton bouton--petit bouton--discret" href="{% url 'proposition_nouvelle' o.pk %}">{% icone 'plus' 15 %} {% translate "Nouveau" %}</a></div>
       {% if propositions %}<div class="tableau-cadre"><table class="tableau"><tbody>
         {% for p in propositions %}<tr><td><a class="lien-ligne" href="{% url 'proposition' p.pk %}">{{ p.numero }}</a> <span class="discret">v{{ p.version }}</span>
-          <div class="sous-ligne">{% if p.envoyee_le %}{% blocktranslate with envoyee_le_date=p.envoyee_le|date:"d/m/Y" %}envoyée le {{ envoyee_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=p.cree_le|relatif %}créée {{ cree_le_relatif }}{% endblocktranslate %}{% endif %} · {% blocktranslate with validite_date=p.validite|date:"d/m/Y" %}valable jusqu'au {{ validite_date }}{% endblocktranslate %}</div></td>
+          <div class="sous-ligne">{% if p.envoyee_le %}{% blocktranslate with envoyee_le_date=p.envoyee_le|date:"SHORT_DATE_FORMAT" %}envoyée le {{ envoyee_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=p.cree_le|relatif %}créée {{ cree_le_relatif }}{% endblocktranslate %}{% endif %} · {% blocktranslate with validite_date=p.validite|date:"SHORT_DATE_FORMAT" %}valable jusqu'au {{ validite_date }}{% endblocktranslate %}</div></td>
           <td>{% pastille p.statut p.get_statut_display %}{% if p.pk == ref.pk %}<div class="sous-ligne">{% translate "fait le montant" %}</div>{% endif %}</td>
           <td class="nombre">{{ p.total_ponctuel|euros }}{% if p.total_mensuel %}<div class="sous-ligne">{% blocktranslate with total_mensuel_euros=p.total_mensuel|euros %}+ {{ total_mensuel_euros }} / mois{% endblocktranslate %}</div>{% endif %}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<div class="vide">{% translate "Aucun devis. Chiffrez l'affaire à partir du catalogue." %}</div>{% endif %}

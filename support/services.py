@@ -9,6 +9,7 @@ from integrations import evenements
 
 from . import notifications
 from .models import Message, Niveau, PieceJointe, RegleAutomatique, SaisieTemps, Ticket
+from django.utils.translation import gettext as _
 
 TAILLE_MAX_PJ = 20 * 1024 * 1024
 
@@ -142,11 +143,11 @@ def fusionner(principal, doublons, auteur=None):
             continue
         t.messages.update(ticket=principal)
         t.saisies_temps.update(ticket=principal)
-        evenement(principal, f"{t.reference} « {t.sujet} » fusionné dans ce ticket.", auteur)
+        evenement(principal, (_("%(reference)s « %(sujet)s » fusionné dans ce ticket.") % {"reference": t.reference, "sujet": t.sujet}), auteur)
         t.fusionne_dans = principal
         t.statut = Ticket.Statut.FERME
         t.save()
-        evenement(t, f"Fusionné dans {principal.reference}.", auteur)
+        evenement(t, (_("Fusionné dans %(reference)s.") % {"reference": principal.reference}), auteur)
 
 
 @transaction.atomic
@@ -161,7 +162,7 @@ def assigner(ticket, utilisateur, auteur=None):
         ticket.intervenants.add(precedent)
     if utilisateur:
         ticket.intervenants.remove(utilisateur)
-    evenement(ticket, f"Assigné à {nom(utilisateur)} (au lieu de {nom(precedent)}).", auteur)
+    evenement(ticket, (_("Assigné à %(nom)s (au lieu de %(nom2)s).") % {"nom": nom(utilisateur), "nom2": nom(precedent)}), auteur)
     return ticket
 
 
@@ -180,7 +181,7 @@ def escalader(ticket, *, vers, motif, auteur=None):
     ticket.intervenants.remove(vers)
     Message.objects.create(ticket=ticket, type=Message.Type.NOTE, auteur=auteur,
                            texte=f"Escalade au niveau 2 vers {nom(vers)} : {motif}")
-    evenement(ticket, f"Escaladé au niveau 2, assigné à {nom(vers)}.", auteur)
+    evenement(ticket, (_("Escaladé au niveau 2, assigné à %(nom)s.") % {"nom": nom(vers)}), auteur)
     if not auteur or auteur.pk != vers.pk:
         transaction.on_commit(lambda: notifications.escalade(ticket, motif, auteur))
     transaction.on_commit(lambda: evenements.publier("ticket_escalade", ticket=ticket, motif=motif, auteur=auteur))
@@ -197,7 +198,7 @@ def rendre_niveau_1(ticket, *, vers=None, auteur=None):
         ticket.assigne = vers
         ticket.intervenants.remove(vers)
     ticket.save()
-    evenement(ticket, "Rendu au niveau 1" + (f", assigné à {nom(vers)}." if vers else "."), auteur)
+    evenement(ticket, _("Rendu au niveau 1") + ((_(", assigné à %(nom)s.") % {"nom": nom(vers)}) if vers else "."), auteur)
     return ticket
 
 
@@ -224,15 +225,15 @@ def confier_au_commercial(ticket, *, note="", auteur=None):
     """
     from commercial.models import Activite, Etape, Opportunite
     if not ticket.client_id:
-        raise ValueError("Choisissez d'abord le client du ticket.")
+        raise ValueError(_("Choisissez d'abord le client du ticket."))
     if ticket.affaire_id:
         return ticket.affaire
     commercial = ticket.client.responsable
-    lignes = [f"Demande de changement {ticket.reference} : {ticket.sujet}"]
+    lignes = [(_("Demande de changement %(reference)s : %(sujet)s") % {"reference": ticket.reference, "sujet": ticket.sujet})]
     if ticket.description:
         lignes.append(ticket.description)
     if note:
-        lignes.append(f"Note du support : {note}")
+        lignes.append((_("Note du support : %(note)s") % {"note": note}))
     affaire = Opportunite.objects.create(
         client=ticket.client, intitule=ticket.sujet[:200], contact=ticket.demandeur, responsable=commercial,
         etape=Etape.objects.filter(nature=Etape.Nature.EN_COURS).order_by("ordre").first(),
@@ -242,11 +243,11 @@ def confier_au_commercial(ticket, *, note="", auteur=None):
                             opportunite=affaire, responsable=commercial)
     ticket.affaire = affaire
     ticket.save()
-    evenement(ticket, "Affaire ouverte dans le pipeline, "
-              + (f"confiée à {nom(commercial)}." if commercial else "commercial à choisir sur l'affaire."), auteur)
+    evenement(ticket, _("Affaire ouverte dans le pipeline, ")
+              + ((_("confiée à %(nom)s.") % {"nom": nom(commercial)}) if commercial else _("commercial à choisir sur l'affaire.")), auteur)
     texte = MESSAGE_PASSAGE_COMMERCIAL.format(
-        sujet=ticket.sujet, commercial=(commercial.get_full_name() or "notre service commercial")
-        if commercial else "notre service commercial")
+        sujet=ticket.sujet, commercial=(commercial.get_full_name() or _("notre service commercial"))
+        if commercial else _("notre service commercial"))
     repondre(ticket, texte=texte, auteur=auteur, statut=Ticket.Statut.FERME)
     if commercial and (not auteur or auteur.pk != commercial.pk):
         transaction.on_commit(lambda: notifications.affaire_commercial(ticket, affaire, auteur))

@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Commandes Ingram Micro{% endblock %}
 {% block contenu %}
 {% include "integrations_ingram/_nav.html" with onglet="commandes" titre="Commandes Ingram Micro" sous="Commandes passées chez Ingram Micro, leur statut et le suivi des colis." %}
@@ -14,7 +14,7 @@
     <tbody>
     {% for c in commandes %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'ingram_commande' c.numero %}">{{ c.numero }}</a><div class="sous-ligne">{{ c.date|date:"d/m/Y"|default:"—" }}{% if c.reference %} · {{ c.reference }}{% endif %}</div></td>
+        <td><a class="lien-ligne" href="{% url 'ingram_commande' c.numero %}">{{ c.numero }}</a><div class="sous-ligne">{{ c.date|date:"SHORT_DATE_FORMAT"|default:"—" }}{% if c.reference %} · {{ c.reference }}{% endif %}</div></td>
         <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% else %}<span class="discret">À rattacher</span>{% endif %}{% if c.client_final %}<div class="sous-ligne">{{ c.client_final }}</div>{% endif %}</td>
         <td><span class="pastille pastille--{{ c.ton }}">{{ c.get_statut_display }}</span></td>
         <td class="nombre masque-mobile">{% if c.total is not None %}{{ c.total|floatformat:"2g" }} {% if c.devise == "EUR" %}€{% else %}{{ c.devise }}{% endif %}{% else %}—{% endif %}</td>
@@ -27,5 +27,5 @@
   </table>
 </div>
 {% with reste="&statut="|add:statut|add:"&q="|add:q %}{% include "espace/_pagination.html" with page=commandes %}{% endwith %}
-{% if derniere_synchro %}<p class="petit discret">Dernière synchronisation {{ derniere_synchro|date:"d/m/Y à H:i" }}.</p>{% endif %}
+{% if derniere_synchro %}<p class="petit discret">Dernière synchronisation {{ derniere_synchro|date:_("d/m/Y à H:i") }}.</p>{% endif %}
 {% endblock %}

@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from . import cibles
 from .models import Chrono
+from django.utils.translation import gettext as _
 
 
 class ChronoRefuse(Exception):
@@ -24,7 +25,7 @@ def _pauser(chrono, maintenant):
 def demarrer(utilisateur, objet, maintenant=None):
     """Lance (ou relance) le chrono de cet objet ; celui qui tournait ailleurs passe en pause."""
     if not cibles.pour(objet):
-        raise ChronoRefuse("Ce type de fiche n'a pas de chrono.")
+        raise ChronoRefuse(_("Ce type de fiche n'a pas de chrono."))
     maintenant = maintenant or timezone.now()
     for autre in Chrono.objects.select_for_update().filter(utilisateur=utilisateur, reprise_le__isnull=False):
         if (autre.content_type_id, autre.object_id) != (cibles.type_de(objet).pk, objet.pk):
@@ -55,7 +56,7 @@ def arreter(chrono, donnees=None, minutes=None, maintenant=None):
     objet = chrono.cible
     if not cible or objet is None:
         chrono.delete()
-        raise ChronoRefuse("La fiche de ce chrono n'existe plus : chrono supprimé.")
+        raise ChronoRefuse(_("La fiche de ce chrono n'existe plus : chrono supprimé."))
     minutes = minutes or chrono.minutes(maintenant)
     saisie = cible.consigner(objet, chrono.utilisateur, minutes, donnees or {})
     chrono.delete()

@@ -27,10 +27,6 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _, get_language
 from langues.services import en_langue_documents
 
-MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
-        "novembre", "décembre"]
-
-
 def nom_du_mois(d):
     return date_format(d, "YEAR_MONTH_FORMAT").lower() if get_language() == "fr" else date_format(d, "YEAR_MONTH_FORMAT")
 

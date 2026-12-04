@@ -58,7 +58,7 @@ def liste(request):
     if q:
         mots = q.lower().split()
         affiches = [c for c in affiches if all(
-            m in " ".join((c.nom, c.editeur, c.categorie, c.description, theme_de(c).titre)).lower() for m in mots)]
+            m in " ".join(str(x) for x in (c.nom, c.editeur, c.categorie, c.description, theme_de(c).titre)).lower() for m in mots)]
     groupes = [(t, liste_c, sum(1 for c in liste_c if c.integration.active)) for t, liste_c in ranger(affiches)]
     return render(request, "integrations/liste.html", {
         "groupes": groupes, "nb": len(connecteurs), "nb_actifs": len(actifs), "vue": vue, "q": q,

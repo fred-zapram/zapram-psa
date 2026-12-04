@@ -1,28 +1,28 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Postes de prise en main{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Postes de prise en main" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Postes de prise en main</h1><div class="sous">Les postes des clients et leur ID, pour les prendre en main depuis un ticket.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'poste_distance_nouveau' %}">{% icone 'plus' 16 %} Ajouter un poste</a></div>
+  <div><h1>{% translate "Postes de prise en main" %}</h1><div class="sous">{% translate "Les postes des clients et leur ID, pour les prendre en main depuis un ticket." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'poste_distance_nouveau' %}">{% icone 'plus' 16 %} {% translate "Ajouter un poste" %}</a></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}
   <form method="get" class="cherche-liste"><input type="hidden" name="vue" value="{{ vue }}">
-    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="Nom, ID, client, personne" aria-label="Chercher un poste"></form></div>
+    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom, ID, client, personne' %}" aria-label="{% translate 'Chercher un poste' %}"></form></div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Poste</th><th>ID</th><th>Client</th><th class="masque-mobile">Utilisé par</th><th class="masque-mobile">Dernière prise en main</th></tr></thead>
+    <thead><tr><th>{% translate "Poste" %}</th><th>ID</th><th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Utilisé par" %}</th><th class="masque-mobile">{% translate "Dernière prise en main" %}</th></tr></thead>
     <tbody>
     {% for p in postes %}
       <tr>
-        <td><a href="{% url 'poste_distance' p.pk %}"><b>{{ p.libelle }}</b></a>{% if p.a_verifier %} <span class="pastille pastille--attention">À vérifier</span>{% endif %}
+        <td><a href="{% url 'poste_distance' p.pk %}"><b>{{ p.libelle }}</b></a>{% if p.a_verifier %} <span class="pastille pastille--attention">{% translate "À vérifier" %}</span>{% endif %}
           {% if p.note %}<div class="sous-ligne">{{ p.note }}</div>{% endif %}</td>
         <td class="distance-id">{{ p.id_lisible }}{% if plusieurs_outils %}<div class="sous-ligne">{{ p.get_outil_display }}</div>{% endif %}</td>
-        <td>{% if p.client %}<a href="{% url 'client' p.client.pk %}">{{ p.client.nom }}</a>{% else %}<span style="color:var(--attention)">À rattacher</span>{% endif %}</td>
+        <td>{% if p.client %}<a href="{% url 'client' p.client.pk %}">{{ p.client.nom }}</a>{% else %}<span style="color:var(--attention)">{% translate "À rattacher" %}</span>{% endif %}</td>
         <td class="masque-mobile">{{ p.contact|default:"—" }}</td>
-        <td class="masque-mobile">{% if p.derniere_prise_le %}{{ p.derniere_prise_le|relatif }}{% if p.derniere_prise_par %} · {{ p.derniere_prise_par|personne }}{% endif %}{% else %}<span class="discret">Jamais</span>{% endif %}</td>
+        <td class="masque-mobile">{% if p.derniere_prise_le %}{{ p.derniere_prise_le|relatif }}{% if p.derniere_prise_par %} · {{ p.derniere_prise_par|personne }}{% endif %}{% else %}<span class="discret">{% translate "Jamais" %}</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="vide">{% if q %}Aucun poste ne correspond à « {{ q }} ».{% elif vue == 'tous' %}Aucun poste pour l'instant. Ajoutez-en un ici, depuis la fiche d'un client, ou laissez les clients donner leur ID en signalant un incident.{% else %}Rien à vérifier.{% endif %}</td></tr>
+      <tr><td colspan="5" class="vide">{% if q %}{% blocktranslate %}Aucun poste ne correspond à « {{ q }} ».{% endblocktranslate %}{% elif vue == 'tous' %}{% translate "Aucun poste pour l'instant. Ajoutez-en un ici, depuis la fiche d'un client, ou laissez les clients donner leur ID en signalant un incident." %}{% else %}{% translate "Rien à vérifier." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

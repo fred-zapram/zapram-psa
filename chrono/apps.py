@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ChronoConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "chrono"
-    verbose_name = "Chrono"
+    verbose_name = _("Chrono")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

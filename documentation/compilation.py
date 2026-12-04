@@ -20,6 +20,7 @@ from annexes import latex
 
 from . import generation, onepassword
 from .rendu import fichier_secret, tex_echappe
+from django.utils.translation import gettext as _
 
 RACINE = "secrets"
 _VOLUME_SUR = re.compile(r"[A-Za-z0-9_.-]+")
@@ -34,9 +35,9 @@ class ErreurGeneration(Exception):
 def disponible():
     """(possible, raison) : Connect configuré et XeLaTeX présent."""
     if not onepassword.actif():
-        return False, "1Password Connect n'est pas encore configuré sur le serveur."
+        return False, _("1Password Connect n'est pas encore configuré sur le serveur.")
     if not latex.compilateur():
-        return False, "XeLaTeX n'est pas installé sur ce serveur."
+        return False, _("XeLaTeX n'est pas installé sur ce serveur.")
     return True, ""
 
 
@@ -65,8 +66,7 @@ def mot_de_passe_copie(doc):
             if valeur:
                 return nom, valeur
     raise ErreurGeneration(
-        f"Aucun mot de passe pour la copie client : créez l'élément « {noms_mot_de_passe_copie(doc)[0]} » "
-        f"(mot de passe) dans le coffre « {doc.coffre} » de 1Password.")
+        (_("Aucun mot de passe pour la copie client : créez l'élément « %(valeur)s » (mot de passe) dans le coffre « %(coffre)s » de 1Password.") % {"valeur": noms_mot_de_passe_copie(doc)[0], "coffre": doc.coffre}))
 
 
 def _caviarder(texte, valeurs):
@@ -82,7 +82,7 @@ def pdf(doc, finale=False, garder_vides=True):
     """(octets du PDF avec les secrets, [clés absentes du coffre]). Lève ErreurGeneration
     ou onepassword.ErreurConnect."""
     if not _VOLUME_SUR.fullmatch(doc.volume):
-        raise ErreurGeneration(f"Nom d'image disque « {doc.volume} » refusé : lettres, chiffres, « - », « _ » ou « . » seulement.")
+        raise ErreurGeneration((_("Nom d'image disque « %(volume)s » refusé : lettres, chiffres, « - », « _ » ou « . » seulement.") % {"volume": doc.volume}))
     valeurs, manquants = lire_secrets(doc)
     fichiers = [(f"{RACINE}/{doc.volume}/{fichier_secret(cle)}.txt", tex_echappe(v).encode())
                 for cle, v in valeurs.items()]

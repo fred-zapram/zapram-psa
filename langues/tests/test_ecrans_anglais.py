@@ -14,7 +14,7 @@ from langues.models import PreferenceLangue
 
 MOTS_FRANCAIS = re.compile(
     r"\b(le|la|les|des|du|une|est|sont|pour|avec|sans|dans|sur|aucun|aucune|modifier|enregistrer|"
-    r"supprimer|nouveau|nouvelle|retour|rechercher|affaire|devis|relance|facture)\b", re.I)
+    r"supprimer|nouveau|nouvelle|retour|rechercher|affaire|devis|relance|facture)\b|[éèêàùç]", re.I)
 
 
 def texte_visible(html):
@@ -78,3 +78,69 @@ class EcransEnAnglaisBritanniqueTests(EcransEnAnglaisTests):
 
     def test_montants_et_dates_a_l_americaine(self):
         self.assertContains(self.client.get("/produits/"), "Catalogue")
+
+
+class EcransSupportEnAnglaisTests(TestCase):
+    """Support, projets, parc, documentation, prise en main et portail client en anglais."""
+    langue = "en-us"
+    HOTE_PORTAIL = {"HTTP_HOST": "support.exemple.fr"}
+
+    def setUp(self):
+        from projets.models import Projet, Tache
+        from support.models import Ticket
+        from support.tests.outils import donnees
+
+        self.camille, self.pro, *_ = donnees()
+        self.camille.is_superuser = True
+        self.camille.save()
+        PreferenceLangue.objects.create(user=self.camille, langue=self.langue)
+        self.client.force_login(self.camille)
+        self.ticket = Ticket.objects.create(client=self.pro, sujet="Printer down")
+        self.projet = Projet.objects.create(nom="Network", client=self.pro)
+        self.tache = Tache.objects.create(projet=self.projet, titre="Cabling")
+        self.contrat = Contrat.objects.create(client=self.pro, type="maintenance", debut="2026-01-01")
+
+    def adresses(self):
+        n, c = self.ticket.numero, self.pro.pk
+        return ["/support/", "/support/nouveau/", f"/support/{n}/", "/support/aide/", "/support/aide/nouveau/",
+                "/support/rapports/", "/support/problemes/", "/support/problemes/nouveau/",
+                "/projets/", "/projets/nouveau/", "/projets/mes-taches/", "/projets/modeles/",
+                "/projets/modeles/nouveau/", f"/projets/{self.projet.pk}/", f"/projets/taches/{self.tache.pk}/",
+                f"/clients/{c}/parc/", f"/contrats/{self.contrat.pk}/perimetre/", "/documentation/",
+                "/documentation/journal/"]
+
+    def rapporter(self, r, url, rapport):
+        if os.environ.get("PSA_I18N_RAPPORT"):
+            for ligne in texte_visible(r.content.decode()).splitlines():
+                if MOTS_FRANCAIS.search(ligne):
+                    rapport.append(f"{url} : {ligne.strip()[:140]}")
+
+    def test_pages_en_anglais(self):
+        rapport = []
+        for url in self.adresses():
+            with self.subTest(url=url):
+                r = self.client.get(url)
+                self.assertEqual(r.status_code, 200)
+                self.assertContains(r, f'<html lang="{self.langue}">')
+                self.rapporter(r, url, rapport)
+        if rapport:
+            print("\n".join(dict.fromkeys(rapport)))
+
+    def test_portail_public_en_anglais(self):
+        rapport = []
+        self.client.logout()
+        self.client.cookies["psa_langue"] = self.langue
+        with self.settings(ALLOWED_HOSTS=["support.exemple.fr", "testserver"]):
+            for url in ["/connexion/", "/demande-sans-compte/", "/inscription/"]:
+                with self.subTest(url=url):
+                    r = self.client.get(url, **self.HOTE_PORTAIL)
+                    self.assertEqual(r.status_code, 200)
+                    self.assertContains(r, f'<html lang="{self.langue}">')
+                    self.rapporter(r, url, rapport)
+            self.assertContains(self.client.get("/demande-sans-compte/", **self.HOTE_PORTAIL), "Report an issue")
+        if rapport:
+            print("\n".join(dict.fromkeys(rapport)))
+
+
+class EcransSupportEnAnglaisBritanniqueTests(EcransSupportEnAnglaisTests):
+    langue = "en-gb"

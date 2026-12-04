@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Importation{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -60,7 +60,7 @@
     <thead><tr><th>Fichier</th><th>Type</th><th class="masque-mobile">Par</th><th>État</th><th class="nombre masque-mobile">Lignes</th><th class="masque-mobile">Résultat</th></tr></thead>
     <tbody>{% for i in historique %}<tr>
       <td><a class="lien-ligne" href="{% if i.etat == 'terminee' %}{% url 'importation_resultat' i.pk %}{% elif i.etat == 'apercu' %}{% url 'importation_apercu' i.pk %}{% else %}{% url 'importation_mappage' i.pk %}{% endif %}">{{ i.nom_fichier }}</a>
-        <div class="sous-ligne">{{ i.cree_le|date:"d/m/Y à H:i" }}</div></td>
+        <div class="sous-ligne">{{ i.cree_le|date:_("d/m/Y à H:i") }}</div></td>
       <td>{{ i.get_type_display }}</td>
       <td class="masque-mobile">{{ i.cree_par|personne|default:"—" }}</td>
       <td>{% if i.etat == 'terminee' %}<span class="pastille pastille--ok">Importé</span>{% else %}<span class="pastille pastille--attention">{{ i.get_etat_display }}</span>{% endif %}</td>

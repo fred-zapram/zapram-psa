@@ -1,6 +1,6 @@
-{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
-Client : {{ ticket.client|default:"à qualifier" }} · Priorité {{ ticket.get_priorite_display }}
-{% if not ticket.premiere_reponse_le and ticket.premiere_reponse_due %}Première réponse attendue : {{ ticket.premiere_reponse_due|date:"l j F H\hi" }}
-{% endif %}Résolution attendue : {{ ticket.resolution_due|date:"l j F H\hi" }}
+{% load i18n %}{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
+{% blocktranslate with client_default=ticket.client|default:"à qualifier" get_priorite_display=ticket.get_priorite_display %}Client : {{ client_default }} · Priorité {{ get_priorite_display }}{% endblocktranslate %}
+{% if not ticket.premiere_reponse_le and ticket.premiere_reponse_due %}{% blocktranslate with premiere_reponse_due_date=ticket.premiere_reponse_due|date:_("l j F H\hi") %}Première réponse attendue : {{ premiere_reponse_due_date }}{% endblocktranslate %}
+{% endif %}{% blocktranslate with resolution_due_date=ticket.resolution_due|date:_("l j F H\hi") %}Résolution attendue : {{ resolution_due_date }}{% endblocktranslate %}
 
-{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}
+{% blocktranslate with numero=ticket.numero %}{{ crm }}/support/{{ numero }}/{% endblocktranslate %}{% endautoescape %}

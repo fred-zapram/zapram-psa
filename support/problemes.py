@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Probleme, Ticket
+from django.utils.translation import gettext as _
 
 ETIQUETTE_PANNE = "panne-generale"
 
@@ -92,17 +93,17 @@ def repetitions_de(ticket, recents=None, maintenant=None):
     mots_t = mots(ticket.sujet)
     semblables = [t for t in recents if se_ressemblent(mots_t, mots(t.sujet))]
     if len(semblables) + 1 >= seuil():
-        trouve.append(Repetition("Même sujet", [ticket] + semblables, ticket.categorie))
+        trouve.append(Repetition(_("Même sujet"), [ticket] + semblables, ticket.categorie))
     if ticket.categorie_id:
         meme_cat = [t for t in recents if t.categorie_id == ticket.categorie_id]
         if len(meme_cat) + 1 >= seuil():
-            trouve.append(Repetition(f"Même catégorie « {ticket.categorie} »", [ticket] + meme_cat, ticket.categorie))
+            trouve.append(Repetition((_("Même catégorie « %(categorie)s »") % {"categorie": ticket.categorie}), [ticket] + meme_cat, ticket.categorie))
     if ETIQUETTE_PANNE in ticket.liste_etiquettes:
         jour = timezone.localtime(ticket.cree_le).date()
         pannes = [t for t in recents if ETIQUETTE_PANNE in t.liste_etiquettes
                   and timezone.localtime(t.cree_le).date() == jour]
         if pannes:
-            trouve.append(Repetition("Panne générale signalée plusieurs fois le même jour", [ticket] + pannes,
+            trouve.append(Repetition(_("Panne générale signalée plusieurs fois le même jour"), [ticket] + pannes,
                                      ticket.categorie))
     vus, uniques = set(), []
     for r in sorted(trouve, key=lambda r: -len(r.tickets)):
@@ -159,9 +160,9 @@ def rattacher(probleme, tickets, auteur=None):
             continue
         Ticket.objects.filter(pk=t.pk).update(probleme=probleme)
         t.probleme = probleme
-        texte = f"Rattaché au problème {probleme.reference} « {probleme.titre} »."
+        texte = (_("Rattaché au problème %(reference)s « %(titre)s ».") % {"reference": probleme.reference, "titre": probleme.titre})
         if probleme.contournement:
-            texte += " Un contournement est disponible."
+            texte += _(" Un contournement est disponible.")
         _evenement(t, texte, auteur)
         n += 1
     return n
@@ -173,7 +174,7 @@ def detacher(probleme, ticket, auteur=None):
         return False
     Ticket.objects.filter(pk=ticket.pk).update(probleme=None)
     ticket.probleme = None
-    _evenement(ticket, f"Détaché du problème {probleme.reference}.", auteur)
+    _evenement(ticket, (_("Détaché du problème %(reference)s.") % {"reference": probleme.reference}), auteur)
     return True
 
 
@@ -197,6 +198,6 @@ def resoudre(probleme, *, auteur, resolution="", resoudre_incidents=True, messag
     if resoudre_incidents:
         for t in probleme.incidents_ouverts().select_related("demandeur"):
             services.repondre(t, texte=message, auteur=auteur, statut=Ticket.Statut.RESOLU)
-            _evenement(t, f"Résolu avec le problème {probleme.reference}.", auteur)
+            _evenement(t, (_("Résolu avec le problème %(reference)s.") % {"reference": probleme.reference}), auteur)
             resolus.append(t)
     return resolus

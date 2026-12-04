@@ -13,6 +13,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Écrans Commerce et Relation client en anglais : clients, contacts, contrats, pipeline, pistes,
   devis, relances, catalogue, bons de commande, facturation, envois et proposition commerciale.
   Les documents et mails aux clients suivent la langue de l'installation.
+- Support, portail client, parc et contrats MSP, prise en main à distance, visio, chrono,
+  documentation et projets en anglais, mails aux clients compris. Les noms des champs des
+  formulaires se traduisent aussi, sans migration.
 
 ## [1.0.0] - 2026-12-02
 

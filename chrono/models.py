@@ -13,6 +13,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Chrono(models.Model):
@@ -20,11 +21,11 @@ class Chrono(models.Model):
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveBigIntegerField()
     cible = GenericForeignKey("content_type", "object_id")
-    demarre_le = models.DateTimeField("démarré le", default=timezone.now)
-    reprise_le = models.DateTimeField("en marche depuis", null=True, blank=True,
-                                      help_text="Vide quand le chrono est en pause.")
-    cumul_s = models.PositiveIntegerField("secondes cumulées", default=0,
-                                          help_text="Temps des périodes déjà closes (avant la dernière pause).")
+    demarre_le = models.DateTimeField(_("démarré le"), default=timezone.now)
+    reprise_le = models.DateTimeField(_("en marche depuis"), null=True, blank=True,
+                                      help_text=_("Vide quand le chrono est en pause."))
+    cumul_s = models.PositiveIntegerField(_("secondes cumulées"), default=0,
+                                          help_text=_("Temps des périodes déjà closes (avant la dernière pause)."))
 
     class Meta:
         ordering = ["-demarre_le"]

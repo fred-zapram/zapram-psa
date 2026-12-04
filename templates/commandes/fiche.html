@@ -8,7 +8,7 @@
     <h1>{% blocktranslate with numero=bc.numero %}Bon de commande {{ numero }}{% endblocktranslate %} <span class="pastille pastille--{{ bc.ton }}">{{ bc.get_statut_display }}</span></h1>
     <div class="sous">
       {% if bc.objet %}<span>{{ bc.objet }}</span>{% endif %}
-      {% if bc.proposition %}<span>{% translate "devis" %} {% if 'commercial' in modules %}<a href="{% url 'proposition' bc.proposition.pk %}">{{ bc.proposition.numero }}</a>{% else %}{{ bc.proposition.numero }}{% endif %}{% if bc.signe_le %} {% blocktranslate with signe_le_date=bc.signe_le|date:"j F Y" %}signé le {{ signe_le_date }}{% endblocktranslate %}{% if bc.signataire %} {% blocktranslate with signataire=bc.signataire %}par {{ signataire }}{% endblocktranslate %}{% endif %}{% endif %}</span>{% endif %}
+      {% if bc.proposition %}<span>{% translate "devis" %} {% if 'commercial' in modules %}<a href="{% url 'proposition' bc.proposition.pk %}">{{ bc.proposition.numero }}</a>{% else %}{{ bc.proposition.numero }}{% endif %}{% if bc.signe_le %} {% blocktranslate with signe_le_date=bc.signe_le|date:"DATE_FORMAT" %}signé le {{ signe_le_date }}{% endblocktranslate %}{% if bc.signataire %} {% blocktranslate with signataire=bc.signataire %}par {{ signataire }}{% endblocktranslate %}{% endif %}{% endif %}</span>{% endif %}
       <span><b class="montant" style="color:var(--texte)">{{ bc.total_ponctuel|euros:2 }}</b> HT{% if bc.total_mensuel %} {% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}+ {{ total_mensuel_euros }} / mois{% endblocktranslate %}{% endif %}</span>
     </div>
   </div>
@@ -51,7 +51,7 @@
   {% else %}
   <section class="suite suite--faite">
     <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>{% translate "Rendez-vous pris" %}</h2><span class="pastille pastille--ok">{% translate "Fait" %}</span></div>
-    {% with r=bc.rdv_confirme %}{% if r %}<div class="rdv-date">{{ r.debut|date:"l j F" }} · {{ r.debut|date:"H:i" }}–{{ r.fin|date:"H:i" }}</div>
+    {% with r=bc.rdv_confirme %}{% if r %}<div class="rdv-date">{{ r.debut|date:_("l j F") }} · {{ r.debut|date:"TIME_FORMAT" }}–{{ r.fin|date:"TIME_FORMAT" }}</div>
     <p>{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}</p>{% else %}<p>{% translate "Le rendez-vous est passé." %}</p>{% endif %}{% endwith %}
     {% if bc.est_ouvert %}<div class="boutons"><a class="bouton bouton--petit" href="{% url 'bon_commande_rdv_planifier' bc.pk %}">{% icone 'plus' 15 %} {% translate "Autre rendez-vous" %}</a></div>{% endif %}
   </section>
@@ -81,8 +81,8 @@
         <dt>{% translate "Client" %}</dt><dd><a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a></dd>
         <dt>{% translate "Contact" %}</dt><dd>{% if bc.contact %}{{ bc.contact }}{% if bc.contact.mobile or bc.contact.telephone %}<br><a href="tel:{{ bc.contact.mobile|default:bc.contact.telephone|cut:' ' }}">{{ bc.contact.mobile|default:bc.contact.telephone }}</a>{% endif %}{% if bc.contact.email %}<br><a href="mailto:{{ bc.contact.email }}">{{ bc.contact.email }}</a>{% endif %}{% else %}—{% endif %}</dd>
         <dt>{% translate "Responsable" %}</dt><dd>{{ bc.responsable|personne }}</dd>
-        <dt>{% translate "Créé le" %}</dt><dd>{{ bc.cree_le|date:"j F Y" }}</dd>
-        {% if bc.confirme_le %}<dt>{% translate "Confirmé le" %}</dt><dd>{{ bc.confirme_le|date:"j F Y" }}</dd>{% endif %}
+        <dt>{% translate "Créé le" %}</dt><dd>{{ bc.cree_le|date:"DATE_FORMAT" }}</dd>
+        {% if bc.confirme_le %}<dt>{% translate "Confirmé le" %}</dt><dd>{{ bc.confirme_le|date:"DATE_FORMAT" }}</dd>{% endif %}
       </dl>
       {% if bc.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ bc.notes }}</p>{% endif %}
       </div>
@@ -90,7 +90,7 @@
     <section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Rendez-vous" %} <span class="compteur">{{ rendez_vous|length }}</span></h2></div>
       {% if rendez_vous %}<div class="tableau-cadre"><table class="tableau"><tbody>
-        {% for r in rendez_vous %}<tr><td>{{ r.debut|date:"D j M Y, H:i" }}–{{ r.fin|date:"H:i" }}
+        {% for r in rendez_vous %}<tr><td>{{ r.debut|date:_("D j M Y, H:i") }}–{{ r.fin|date:"TIME_FORMAT" }}
           <div class="sous-ligne">{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.source == 'agenda' %} · {% if r.agenda_ok %}{% translate "dans l'agenda Nextcloud" %}{% else %}{% translate "absent de l'agenda Nextcloud" %}{% endif %}{% endif %}</div>{% if r.statut != 'annule' %}{% visio_rdv r %}{% endif %}</td>
           <td>{% if r.statut == 'annule' %}<span class="pastille pastille--neutre">{% translate "Annulé" %}</span>{% elif r.debut < maintenant %}<span class="pastille pastille--neutre">{% translate "Passé" %}</span>{% else %}
             <form method="post" action="{% url 'rdv_annuler' r.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="{% translate 'Annuler ce rendez-vous ?' %}">{% translate "Annuler" %}</button></form>{% endif %}</td></tr>{% endfor %}
@@ -121,7 +121,7 @@
           <td class="nombre masque-mobile">{{ l.prix_unitaire|euros:2 }}</td>
           <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
           <td class="appro masque-mobile">{% if l.approvisionnement != 'non_requis' %}<span class="pastille pastille--{{ l.ton_appro }}">{{ l.get_approvisionnement_display }}</span>
-            <div class="sous-ligne">{{ l.fournisseur|default:"" }}{% if l.commande_fournisseur %} · {% blocktranslate with commande_fournisseur=l.commande_fournisseur %}n° {{ commande_fournisseur }}{% endblocktranslate %}{% endif %}{% if l.commande_le %} · {{ l.commande_le|date:"d/m/Y" }}{% endif %}</div>{% else %}<span class="discret">—</span>{% endif %}</td>
+            <div class="sous-ligne">{{ l.fournisseur|default:"" }}{% if l.commande_fournisseur %} · {% blocktranslate with commande_fournisseur=l.commande_fournisseur %}n° {{ commande_fournisseur }}{% endblocktranslate %}{% endif %}{% if l.commande_le %} · {{ l.commande_le|date:"SHORT_DATE_FORMAT" }}{% endif %}</div>{% else %}<span class="discret">—</span>{% endif %}</td>
         </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
         <tr class="total-ligne"><td colspan="3">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ bc.total_ponctuel|euros:2 }}</td><td class="masque-mobile"></td></tr>
         {% if bc.total_mensuel %}<tr class="total-ligne"><td colspan="3">{% translate "Total récurrent HT" %}</td><td class="nombre">{% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}{{ total_mensuel_euros }} / mois{% endblocktranslate %}</td><td class="masque-mobile"></td></tr>{% endif %}

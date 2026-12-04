@@ -54,7 +54,7 @@
       <td class="masque-mobile"><a href="{% url 'client' e.client.pk %}">{{ e.client }}</a></td>
       <td class="nombre">{{ e.reste_ponctuel|euros:2 }}</td>
       <td class="nombre masque-mobile">{% if e.total_mensuel %}{{ e.total_mensuel|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
-      <td class="masque-mobile">{% if not e.lignes_mensuelles %}<span class="discret">—</span>{% elif not e.mensuel_debut %}<span class="pastille pastille--attention">{% translate "Début à fixer" %}</span>{% elif e.actif %}{% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"d/m/Y" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}<span class="discret">{% translate "arrêtées" %}</span>{% endif %}</td>
+      <td class="masque-mobile">{% if not e.lignes_mensuelles %}<span class="discret">—</span>{% elif not e.mensuel_debut %}<span class="pastille pastille--attention">{% translate "Début à fixer" %}</span>{% elif e.actif %}{% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"SHORT_DATE_FORMAT" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}<span class="discret">{% translate "arrêtées" %}</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
 </section>

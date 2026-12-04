@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ j.libelle|default:j.action }} · {{ c.nom }}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
     <div class="surtitre"><a href="{% url 'integrations' %}">Intégrations</a> · <a href="{% url 'integration' c.code %}">{{ c.nom }}</a></div>
     <h1>{{ j.libelle|default:j.action }}</h1>
-    <div class="sous">{{ j.get_origine_display }}{% if j.action != 'test' and j.action != 'etat' %}, {{ j.get_sens_display|lower }}{% endif %}, le {{ j.debut|date:"d/m/Y à H:i:s" }}{% if j.par %} par {{ j.par|personne }}{% endif %}{% if j.duree %} · durée {{ j.duree.total_seconds|floatformat:0 }} s{% endif %}</div>
+    <div class="sous">{{ j.get_origine_display }}{% if j.action != 'test' and j.action != 'etat' %}, {{ j.get_sens_display|lower }}{% endif %}, le {{ j.debut|date:_("d/m/Y à H:i:s") }}{% if j.par %} par {{ j.par|personne }}{% endif %}{% if j.duree %} · durée {{ j.duree.total_seconds|floatformat:0 }} s{% endif %}</div>
   </div>
   <div class="boutons"><span class="pastille pastille--{% if j.statut == 'ok' %}ok{% elif j.statut == 'partiel' %}attention{% elif j.statut == 'erreur' %}alerte{% else %}info{% endif %}">{{ j.get_statut_display }}</span></div>
 </div>

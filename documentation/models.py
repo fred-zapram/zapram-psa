@@ -12,6 +12,7 @@ from django.db import models, transaction
 from clients.models import Client
 
 from . import plan, rendu
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def nom_coffre(client):
@@ -21,7 +22,7 @@ def nom_coffre(client):
     nom = re.sub(r"\s+", " ", re.sub(r'[/"\\]', " ", str(client.nom))).strip()
     if client.code_client:
         return f"{client.code_client} - {nom}" if nom else client.code_client
-    return f"Client {ascii_simple(client.nom)}"
+    return f"Client {ascii_simple(client.nom)}"  # nom de coffre : jamais traduit
 
 
 def ascii_simple(texte):
@@ -38,22 +39,22 @@ class Documentation(models.Model):
         RED = "red", "TLP:RED"
 
     client = models.OneToOneField(Client, on_delete=models.CASCADE, related_name="documentation")
-    tlp = models.CharField("diffusion (TLP)", max_length=12, choices=TLP.choices, default=TLP.RED)
+    tlp = models.CharField(gettext_lazy("diffusion (TLP)"), max_length=12, choices=TLP.choices, default=TLP.RED)
     coffre_1password = models.CharField(
-        "coffre 1Password", max_length=100, blank=True,
+        gettext_lazy("coffre 1Password"), max_length=100, blank=True,
         help_text="Nom du coffre du client dans 1Password. Vide : « <code client> - <nom> », ex. « CU2701-0001 - Menuiserie Duval ».")
     image_disque = models.CharField(
-        "image disque des secrets", max_length=80, blank=True,
+        gettext_lazy("image disque des secrets"), max_length=80, blank=True,
         help_text="Nom du volume lu par \\importpassword. Vide : <code client>-IDs, ex. CUAAMM-0001-IDs.")
-    cree_le = models.DateTimeField("créée le", auto_now_add=True)
-    modifie_le = models.DateTimeField("modifiée le", auto_now=True)
+    cree_le = models.DateTimeField(gettext_lazy("créée le"), auto_now_add=True)
+    modifie_le = models.DateTimeField(gettext_lazy("modifiée le"), auto_now=True)
 
     class Meta:
         verbose_name = "documentation"
         verbose_name_plural = "documentations"
 
     def __str__(self):
-        return f"Documentation · {self.client}"
+        return (_("Documentation · %(client)s") % {"client": self.client})
 
     @classmethod
     def pour(cls, client):
@@ -118,7 +119,7 @@ class Section(models.Model):
     titre = models.CharField("section", max_length=120, blank=True)
     ordre = models.PositiveIntegerField(default=0)
     contenu = models.TextField(blank=True)
-    modifie_le = models.DateTimeField("modifiée le", auto_now=True)
+    modifie_le = models.DateTimeField(gettext_lazy("modifiée le"), auto_now=True)
     modifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+", editable=False)
 
@@ -141,14 +142,14 @@ class Section(models.Model):
 class AccesSecret(models.Model):
     """Journal : qui a affiché ou copié quel secret, ou généré le PDF, quand. Jamais la valeur."""
     class Action(models.TextChoices):
-        AFFICHAGE = "affichage", "Secret affiché"
-        COPIE = "copie", "Secret copié"
-        ECHEC = "echec", "Échec de lecture"
-        PDF = "pdf", "PDF interne généré"
-        PDF_CLIENT = "pdf_client", "Copie client chiffrée générée"
+        AFFICHAGE = "affichage", gettext_lazy("Secret affiché")
+        COPIE = "copie", gettext_lazy("Secret copié")
+        ECHEC = "echec", gettext_lazy("Échec de lecture")
+        PDF = "pdf", gettext_lazy("PDF interne généré")
+        PDF_CLIENT = "pdf_client", gettext_lazy("Copie client chiffrée générée")
 
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="acces_secrets")
-    cle = models.CharField("clé", max_length=120)
+    cle = models.CharField(gettext_lazy("clé"), max_length=120)
     action = models.CharField(max_length=10, choices=Action.choices)
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
                                     related_name="+")
@@ -157,5 +158,5 @@ class AccesSecret(models.Model):
 
     class Meta:
         ordering = ["-date"]
-        verbose_name = "accès à un secret"
-        verbose_name_plural = "journal des accès aux secrets"
+        verbose_name = gettext_lazy("accès à un secret")
+        verbose_name_plural = gettext_lazy("journal des accès aux secrets")

@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import NOMS_OUTILS, Poste, id_lisible, normaliser_id
+from django.utils.translation import gettext as _
 
 CLE_SESSION = "prise_en_main_ouvrir"
 
@@ -49,10 +50,10 @@ def prendre_la_main(ticket, utilisateur, connecteur, *, poste=None, identifiant=
             poste.client = ticket.client
             champs.append("client")
         poste.save(update_fields=champs)
-        quoi = f"« {poste.libelle} » (ID {poste.id_lisible})"
+        quoi = (_("« %(libelle)s » (ID %(id_lisible)s)") % {"libelle": poste.libelle, "id_lisible": poste.id_lisible})
     else:
         quoi = f"l'ID {id_lisible(identifiant)}"
-    support_services.evenement(ticket, f"Prise en main à distance de {quoi} avec {connecteur.nom}.", utilisateur)
+    support_services.evenement(ticket, (_("Prise en main à distance de %(quoi)s avec %(nom)s.") % {"quoi": quoi, "nom": connecteur.nom}), utilisateur)
     if lancer_chrono:
         chrono = chrono_services.chrono_de(utilisateur, ticket)
         if not (chrono and chrono.en_marche):
@@ -85,20 +86,20 @@ def poste_depuis_portail(ticket, valeur, outil, *, connecte):
     try:
         identifiant = normaliser_id(valeur, outil, chiffres_seuls=True)
     except ValidationError:
-        support_services.evenement(ticket, f"ID {nom_outil} donné illisible : « {valeur[:40]} ».")
+        support_services.evenement(ticket, (_("ID %(nom_outil)s donné illisible : « %(valeur)s ».") % {"nom_outil": nom_outil, "valeur": valeur[:40]}))
         return None
     poste = Poste.objects.filter(outil=outil, identifiant=identifiant).first()
     if poste is not None:
         autre = poste.client_id and ticket.client_id and poste.client_id != ticket.client_id
         support_services.evenement(
-            ticket, f"ID {nom_outil} donné : {poste.id_lisible}, poste déjà connu « {poste.libelle} »"
-                    + (f" d'un autre client ({poste.client}) : à vérifier." if autre else "."))
+            ticket, (_("ID %(nom_outil)s donné : %(id_lisible)s, poste déjà connu « %(libelle)s »") % {"nom_outil": nom_outil, "id_lisible": poste.id_lisible, "libelle": poste.libelle})
+                    + ((_(" d'un autre client (%(client)s) : à vérifier.") % {"client": poste.client}) if autre else "."))
         return poste
     poste = Poste.objects.create(
         outil=outil, identifiant=identifiant, client=ticket.client, ticket_origine=ticket,
         contact=ticket.demandeur if connecte else None,
         nom=f"Poste de {ticket.demandeur}" if ticket.demandeur_id else "",
         source=Poste.Source.PORTAIL if connecte else Poste.Source.SANS_COMPTE, a_verifier=not connecte)
-    support_services.evenement(ticket, f"ID {nom_outil} donné : {poste.id_lisible}"
-                                       + ("." if connecte else " (sans connexion, à vérifier)."))
+    support_services.evenement(ticket, (_("ID %(nom_outil)s donné : %(id_lisible)s") % {"nom_outil": nom_outil, "id_lisible": poste.id_lisible})
+                                       + ("." if connecte else _(" (sans connexion, à vérifier).")))
     return poste

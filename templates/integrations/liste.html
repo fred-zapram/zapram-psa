@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Intégrations{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -31,7 +31,7 @@
       <span class="pastille pastille--{{ c.etat.0 }}">{{ c.etat.1 }}</span>
     </div>
     <p class="integ-carte-texte">{{ c.description }}</p>
-    {% if c.integration.active and c.integration.synchro_le %}<div class="integ-carte-synchro petit discret">Dernière synchro le {{ c.integration.synchro_le|date:"d/m à H:i" }}</div>{% endif %}
+    {% if c.integration.active and c.integration.synchro_le %}<div class="integ-carte-synchro petit discret">Dernière synchro le {{ c.integration.synchro_le|date:_("d/m à H:i") }}</div>{% endif %}
     <div class="integ-carte-pied">
       {% include "integrations/_interrupteur.html" with suite="liste" %}
       <a class="bouton bouton--petit bouton--discret" href="{% url 'integration' c.code %}">{% icone 'reglages' 15 %} Configurer</a>

@@ -4,6 +4,7 @@ from clients.models import Contact
 from espace.forms import Disposition
 
 from .models import Appareil, Perimetre, ServiceCouvert
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class AppareilForm(Disposition, forms.ModelForm):
@@ -12,7 +13,7 @@ class AppareilForm(Disposition, forms.ModelForm):
     class Meta:
         model = Appareil
         fields = ["type", "nom", "modele", "numero_serie", "systeme", "contact", "notes"]
-        help_texts = {"contact": "Utilisateur principal de l'appareil, parmi les contacts du client."}
+        help_texts = {"contact": gettext_lazy("Utilisateur principal de l'appareil, parmi les contacts du client.")}
 
     def __init__(self, *args, client=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -23,12 +24,12 @@ class AppareilForm(Disposition, forms.ModelForm):
             # Remonté par un outil : la description vient de l'outil et serait écrasée à la synchronisation.
             for champ in ("nom", "modele", "numero_serie", "systeme"):
                 self.fields[champ].disabled = True
-                self.fields[champ].help_text = "Remonté par l'outil de gestion : modifiez-le là-bas."
+                self.fields[champ].help_text = _("Remonté par l'outil de gestion : modifiez-le là-bas.")
 
     def clean_numero_serie(self):
         serie = (self.cleaned_data.get("numero_serie") or "").strip().upper()
         if serie and Appareil.objects.filter(client=self.client, numero_serie=serie).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("Ce client a déjà un appareil avec ce numéro de série.")
+            raise forms.ValidationError(_("Ce client a déjà un appareil avec ce numéro de série."))
         return serie
 
     def save(self, commit=True):
@@ -50,10 +51,10 @@ class PerimetreForm(forms.ModelForm):
 
 
 class ServiceForm(Disposition, forms.ModelForm):
-    quantite = forms.IntegerField(label="quantité", min_value=1, initial=1)
+    quantite = forms.IntegerField(label=gettext_lazy("quantité"), min_value=1, initial=1)
 
     class Meta:
         model = ServiceCouvert
         fields = ["libelle", "quantite", "notes"]
-        widgets = {"libelle": forms.TextInput(attrs={"placeholder": "Microsoft 365 Business Premium",
+        widgets = {"libelle": forms.TextInput(attrs={"placeholder": gettext_lazy("Microsoft 365 Business Premium"),
                                                      "list": "services-connus"})}

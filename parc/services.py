@@ -18,6 +18,7 @@ from clients.models import Client, Contrat
 
 from .models import Appareil, Perimetre, SourceAppareil, UtilisateurCouvert
 from .sources import LECTEURS, tous_les_releves
+from django.utils.translation import gettext_lazy as _
 
 log = logging.getLogger(__name__)
 

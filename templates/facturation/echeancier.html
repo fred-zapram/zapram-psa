@@ -36,7 +36,7 @@
         <form method="post" action="{% url 'echeancier_preparer' e.pk %}" style="margin:0">{% csrf_token %}
           <input type="hidden" name="quoi" value="mensualites">
           <button class="bouton" style="width:100%">{% blocktranslate count n=periodes|length %}Préparer {{ n }} mensualité{% plural %}Préparer {{ n }} mensualités{% endblocktranslate %}</button>
-          <div class="aide" style="margin-top:6px">{% blocktranslate with valeur=periodes.0.0|date:"d/m/Y" %}Du {{ valeur }}{% endblocktranslate %}{% with d=periodes|last %} {% blocktranslate with valeur=d.1|date:"d/m/Y" %}au {{ valeur }}{% endblocktranslate %}{% endwith %}{% translate ". Elles se préparent aussi toutes seules si Pennylane est activé." %}</div>
+          <div class="aide" style="margin-top:6px">{% blocktranslate with valeur=periodes.0.0|date:"SHORT_DATE_FORMAT" %}Du {{ valeur }}{% endblocktranslate %}{% with d=periodes|last %} {% blocktranslate with valeur=d.1|date:"SHORT_DATE_FORMAT" %}au {{ valeur }}{% endblocktranslate %}{% endwith %}{% translate ". Elles se préparent aussi toutes seules si Pennylane est activé." %}</div>
         </form>{% endif %}
       </div>
     </section>

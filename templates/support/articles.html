@@ -1,23 +1,23 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Base de connaissances{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Base de connaissances" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Base de connaissances</h1><div class="sous">Les articles publiés pour les clients sont lisibles sur le portail et suggérés pendant la saisie d'une demande.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'article_nouveau' %}">{% icone 'plus' 17 %} Nouvel article</a></div>
+  <div><h1>{% translate "Base de connaissances" %}</h1><div class="sous">{% translate "Les articles publiés pour les clients sont lisibles sur le portail et suggérés pendant la saisie d'une demande." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'article_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouvel article" %}</a></div>
 </div>
-<form class="filtres" method="get"><input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Rechercher un article…" aria-label="Rechercher"></form>
+<form class="filtres" method="get"><input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Rechercher un article…' %}" aria-label="{% translate 'Rechercher' %}"></form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Article</th><th>Statut</th><th class="masque-mobile">Visible par</th><th class="nombre masque-mobile">Lectures</th><th class="nombre masque-mobile">Utile</th><th class="masque-mobile">Mis à jour</th></tr></thead>
+    <thead><tr><th>{% translate "Article" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Visible par" %}</th><th class="nombre masque-mobile">{% translate "Lectures" %}</th><th class="nombre masque-mobile">{% translate "Utile" %}</th><th class="masque-mobile">{% translate "Mis à jour" %}</th></tr></thead>
     <tbody>
     {% for a in articles %}<tr>
-      <td><a class="lien-ligne" href="{% url 'article_modifier' a.pk %}">{{ a.titre }}</a><div class="sous-ligne">{{ a.rubrique|default:"Sans rubrique" }}</div></td>
-      <td>{% if a.statut == 'publie' %}<span class="pastille pastille--ok">Publié</span>{% else %}<span class="pastille pastille--neutre">Brouillon</span>{% endif %}</td>
-      <td class="masque-mobile">{% if a.visibilite == 'clients' %}Clients{% else %}Équipe{% endif %}</td>
+      <td><a class="lien-ligne" href="{% url 'article_modifier' a.pk %}">{{ a.titre }}</a><div class="sous-ligne">{{ a.rubrique|default:_("Sans rubrique") }}</div></td>
+      <td>{% if a.statut == 'publie' %}<span class="pastille pastille--ok">{% translate "Publié" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Brouillon" %}</span>{% endif %}</td>
+      <td class="masque-mobile">{% if a.visibilite == 'clients' %}{% translate "Clients" %}{% else %}{% translate "Équipe" %}{% endif %}</td>
       <td class="nombre masque-mobile">{{ a.vues }}</td>
       <td class="nombre masque-mobile">{% if a.utile_oui or a.utile_non %}{{ a.utile_oui }} / {{ a.utile_oui|add:a.utile_non }}{% else %}<span class="discret">—</span>{% endif %}</td>
       <td class="masque-mobile discret">{{ a.modifie_le|relatif }}</td>
-    </tr>{% empty %}<tr><td colspan="6" class="vide">{% if q %}Aucun article ne correspond.{% else %}Pas encore d'article. Les questions qui reviennent souvent font les meilleurs premiers articles.{% endif %}</td></tr>{% endfor %}
+    </tr>{% empty %}<tr><td colspan="6" class="vide">{% if q %}{% translate "Aucun article ne correspond." %}{% else %}{% translate "Pas encore d'article. Les questions qui reviennent souvent font les meilleurs premiers articles." %}{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

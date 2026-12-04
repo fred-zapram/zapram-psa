@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 19:42+0100\n"
+"POT-Creation-Date: 2026-12-04 20:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -358,6 +358,49 @@ msgstr "Could not assign a unique item reference."
 
 msgid "Tous"
 msgstr "All"
+
+msgid "Chrono"
+msgstr "Timer"
+
+msgid "cette fiche"
+msgstr "this record"
+
+msgid "démarré le"
+msgstr "started on"
+
+msgid "en marche depuis"
+msgstr "running since"
+
+msgid "Vide quand le chrono est en pause."
+msgstr "Empty while the timer is paused."
+
+msgid "secondes cumulées"
+msgstr "accumulated seconds"
+
+msgid "Temps des périodes déjà closes (avant la dernière pause)."
+msgstr "Time from periods already closed (before the last pause)."
+
+msgid "Ce type de fiche n'a pas de chrono."
+msgstr "This type of record has no timer."
+
+msgid "La fiche de ce chrono n'existe plus : chrono supprimé."
+msgstr "The record for this timer no longer exists: timer deleted."
+
+msgid "Module fermé à ce compte."
+msgstr "Module not available to this account."
+
+msgid "Arrêt refusé : "
+msgstr "Stop refused: "
+
+#, python-format
+msgid "Chrono arrêté : %(duree)s enregistrées."
+msgstr "Timer stopped: %(duree)s logged."
+
+msgid "Chrono arrêté, temps enregistré."
+msgstr "Timer stopped, time logged."
+
+msgid "Chrono abandonné, rien n'a été compté."
+msgstr "Timer discarded, nothing was logged."
 
 msgid "prix du déplacement"
 msgstr "travel price"
@@ -1262,6 +1305,152 @@ msgstr "Quote: %(lower)s."
 msgid "Version %(version)s créée en brouillon."
 msgstr "Version %(version)s created as a draft."
 
+msgid "Documentation clients"
+msgstr "Client documentation"
+
+msgid "1Password Connect n'est pas encore configuré sur le serveur."
+msgstr "1Password Connect is not configured on the server yet."
+
+#, python-format
+msgid ""
+"Aucun mot de passe pour la copie client : créez l'élément « %(valeur)s "
+"» (mot de passe) dans le coffre « %(coffre)s » de 1Password."
+msgstr ""
+"No password for the client copy: create the item “%(valeur)s” (password) in "
+"the “%(coffre)s” vault in 1Password."
+
+#, python-format
+msgid ""
+"Nom d'image disque « %(volume)s » refusé : lettres, chiffres, « - », « _ » "
+"ou « . » seulement."
+msgstr ""
+"Disk image name “%(volume)s” rejected: letters, numbers, “-”, “_” or “.” "
+"only."
+
+msgid "Version finale (sans filigrane)"
+msgstr "Final version (no watermark)"
+
+msgid "Garder les sections vides"
+msgstr "Keep empty sections"
+
+msgid "diffusion (TLP)"
+msgstr "distribution (TLP)"
+
+msgid "coffre 1Password"
+msgstr "1Password vault"
+
+msgid "image disque des secrets"
+msgstr "secrets disk image"
+
+msgid "créée le"
+msgstr "created on"
+
+msgid "modifiée le"
+msgstr "modified on"
+
+#, python-format
+msgid "Documentation · %(client)s"
+msgstr "Documentation · %(client)s"
+
+msgid "Secret affiché"
+msgstr "Secret shown"
+
+msgid "Secret copié"
+msgstr "Secret copied"
+
+msgid "Échec de lecture"
+msgstr "Read failed"
+
+msgid "PDF interne généré"
+msgstr "Internal PDF generated"
+
+msgid "Copie client chiffrée générée"
+msgstr "Encrypted client copy generated"
+
+msgid "clé"
+msgstr "key"
+
+msgid "accès à un secret"
+msgstr "secret access"
+
+msgid "journal des accès aux secrets"
+msgstr "secret access log"
+
+msgid "Jeton 1Password Connect refusé."
+msgstr "1Password Connect token rejected."
+
+#, python-format
+msgid "1Password Connect a répondu %(code)s."
+msgstr "1Password Connect responded %(code)s."
+
+msgid "Serveur 1Password Connect injoignable."
+msgstr "1Password Connect server unreachable."
+
+#, python-format
+msgid "Coffre 1Password « %(nom)s » introuvable ou non autorisé pour ce jeton."
+msgstr "1Password vault “%(nom)s” not found or not authorized for this token."
+
+#, python-format
+msgid "Élément « %(titre)s » introuvable dans le coffre « %(nom_coffre)s »."
+msgstr "Item “%(titre)s” not found in the “%(nom_coffre)s” vault."
+
+msgid "Absent du coffre 1Password"
+msgstr "Missing from the 1Password vault"
+
+msgid "Section remplie depuis la fiche du client."
+msgstr "Section filled in from the client record."
+
+#, python-format
+msgid "« %(intitule)s » enregistrée."
+msgstr "“%(intitule)s” saved."
+
+#, python-format
+msgid "Chapitre « Site : %(nom)s » ajouté."
+msgstr "“Site: %(nom)s” chapter added."
+
+msgid "Réglages de la documentation enregistrés."
+msgstr "Documentation settings saved."
+
+msgid "Réglages de la documentation"
+msgstr "Documentation settings"
+
+msgid "Documentation"
+msgstr "Documentation"
+
+msgid "Documentation permanente.tex"
+msgstr "Permanent documentation.tex"
+
+msgid "Nextcloud n'est pas configuré (NEXTCLOUD_URL)."
+msgstr "Nextcloud is not configured (NEXTCLOUD_URL)."
+
+#, python-format
+msgid "Dépôt dans Nextcloud impossible : %(e)s"
+msgstr "Could not upload to Nextcloud: %(e)s"
+
+#, python-format
+msgid "Déposé dans Nextcloud : %(chemin)s"
+msgstr "Uploaded to Nextcloud: %(chemin)s"
+
+#, python-format
+msgid "Absents de 1Password, imprimés « REDACTED » : %(join)s."
+msgstr "Missing from 1Password, printed as “REDACTED”: %(join)s."
+
+#, python-format
+msgid "%(valeur)s - Documentation permanente"
+msgstr "%(valeur)s - Permanent documentation"
+
+#, python-format
+msgid ""
+"Copie client chiffrée. Mot de passe : élément « %(nom_mdp)s » du coffre « "
+"%(coffre)s »."
+msgstr ""
+"Encrypted client copy. Password: item “%(nom_mdp)s” in the “%(coffre)s” "
+"vault."
+
+#, python-format
+msgid "Copie chiffrée déposée dans Nextcloud : %(chemin)s"
+msgstr "Encrypted copy uploaded to Nextcloud: %(chemin)s"
+
 msgid "Envois par e-mail"
 msgstr "Sent emails"
 
@@ -1277,6 +1466,9 @@ msgstr "to"
 
 msgid "Plusieurs adresses : les séparer par des virgules."
 msgstr "Several addresses: separate them with commas."
+
+msgid "copie"
+msgstr "cc"
 
 msgid "joindre les annexes PDF (proposition commerciale, pièces du devis)"
 msgstr "attach the PDF appendices (commercial proposal, quote attachments)"
@@ -1592,6 +1784,10 @@ msgstr "Mountain location (surcharge)"
 
 msgid "Client particulier (prix TTC)"
 msgstr "Individual client (prices incl. VAT)"
+
+msgctxt "format de date : mois abrégé"
+msgid "N"
+msgstr "M"
 
 msgid "Contrat"
 msgstr "Contract"
@@ -2149,8 +2345,1070 @@ msgstr ""
 msgid "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."
 msgstr "Draft created in Pennylane: review it there, then “Finalize”."
 
+msgid "d/m/Y à H:i"
+msgstr "m/d/Y g:i A"
+
 msgid "Langues"
 msgstr "Languages"
+
+msgid "abonnement Pax8"
+msgstr "Pax8 subscription"
+
+msgid "abonnements Pax8"
+msgstr "Pax8 subscriptions"
+
+msgid "actif"
+msgstr "active"
+
+msgid "action"
+msgstr "action"
+
+msgid "activités"
+msgstr "activities"
+
+msgid "activé"
+msgstr "enabled"
+
+msgid "administrateur Google"
+msgstr "Google administrator"
+
+msgid "adresse"
+msgstr "address"
+
+msgid "adresse ip"
+msgstr "IP address"
+
+msgid "affaire"
+msgstr "deal"
+
+msgid "ajoute le"
+msgstr "added on"
+
+msgid "ajoutee le"
+msgstr "added on"
+
+msgid "ajoutee par"
+msgstr "added by"
+
+msgid "alerte Datto RMM"
+msgstr "Datto RMM alert"
+
+msgid "alerte sla le"
+msgstr "SLA alert on"
+
+msgid "alertes Datto RMM"
+msgstr "Datto RMM alerts"
+
+msgid "annexes jointes"
+msgstr "attached appendices"
+
+msgid "annuaire client"
+msgstr "client directory"
+
+msgid "annuaires clients"
+msgstr "client directories"
+
+msgid "antivirus"
+msgstr "antivirus"
+
+msgid "appareil"
+msgstr "device"
+
+msgid "appareil Datto RMM"
+msgstr "Datto RMM device"
+
+msgid "appareil Intune"
+msgstr "Intune device"
+
+msgid "appareil Jamf"
+msgstr "Jamf device"
+
+msgid "appareil Mosyle"
+msgstr "Mosyle device"
+
+msgid "appareils"
+msgstr "devices"
+
+msgid "appareils Datto RMM"
+msgstr "Datto RMM devices"
+
+msgid "appareils Intune"
+msgstr "Intune devices"
+
+msgid "appareils Jamf"
+msgstr "Jamf devices"
+
+msgid "appareils Mosyle"
+msgstr "Mosyle devices"
+
+msgid "apporteur"
+msgstr "referrer"
+
+msgid "approvisionnement"
+msgstr "procurement"
+
+msgid "article"
+msgstr "article"
+
+msgid "auteur"
+msgstr "author"
+
+msgid "auteur contact"
+msgstr "author contact"
+
+msgid "auteur email"
+msgstr "author email"
+
+msgid "batterie"
+msgstr "battery"
+
+msgid "bon commande"
+msgstr "sales order"
+
+msgid "brouillon"
+msgstr "draft"
+
+msgid "canal"
+msgstr "channel"
+
+msgid "catégorie"
+msgstr "category"
+
+msgid "catégories"
+msgstr "categories"
+
+msgid "cause"
+msgstr "cause"
+
+msgid "champ"
+msgstr "field"
+
+msgid "chapitre"
+msgstr "chapter"
+
+msgid "chiffré"
+msgstr "encrypted"
+
+msgid "chrono"
+msgstr "timer"
+
+msgid "chronos"
+msgstr "timers"
+
+msgid "cible"
+msgstr "target"
+
+msgid "cle"
+msgstr "key"
+
+msgid "client"
+msgstr "client"
+
+msgid "client final"
+msgstr "end client"
+
+msgid "client final TD SYNNEX"
+msgstr "TD SYNNEX end client"
+
+msgid "client Pennylane"
+msgstr "Pennylane client"
+
+msgid "clients"
+msgstr "clients"
+
+msgid "code"
+msgstr "code"
+
+msgid "code postal"
+msgstr "ZIP code"
+
+msgid "commande Ingram Micro"
+msgstr "Ingram Micro order"
+
+msgid "commande TD SYNNEX"
+msgstr "TD SYNNEX order"
+
+msgid "commandes Ingram Micro"
+msgstr "Ingram Micro orders"
+
+msgid "commandes TD SYNNEX"
+msgstr "TD SYNNEX orders"
+
+msgid "commandée le"
+msgstr "ordered on"
+
+msgid "commune"
+msgstr "city"
+
+msgid "compte Infomaniak"
+msgstr "Infomaniak account"
+
+msgid "concurrents"
+msgstr "competitors"
+
+msgid "conformité"
+msgstr "compliance"
+
+msgid "connecteur"
+msgstr "connector"
+
+msgid "contact"
+msgstr "contact"
+
+msgid "contact choisi"
+msgstr "contact chosen"
+
+msgid "contacts"
+msgstr "contacts"
+
+msgid "content type"
+msgstr "content type"
+
+msgid "contenu"
+msgstr "content"
+
+msgid "contexte"
+msgstr "background"
+
+msgid "contournement"
+msgstr "workaround"
+
+msgid "contrat"
+msgstr "contract"
+
+msgid "contrats"
+msgstr "contracts"
+
+msgid "correspondance"
+msgstr "mapping"
+
+msgid "correspondances"
+msgstr "mappings"
+
+msgid "couper l'accès au portail au départ"
+msgstr "revoke portal access on departure"
+
+msgid "coût d'achat unitaire"
+msgstr "unit purchase cost"
+
+msgid "cree le"
+msgstr "created on"
+
+msgid "cree par"
+msgstr "created by"
+
+msgid "crees"
+msgstr "created"
+
+msgid "créer les contacts manquants"
+msgstr "create missing contacts"
+
+msgid "date"
+msgstr "date"
+
+msgid "de"
+msgstr "from"
+
+msgid "debut"
+msgstr "start"
+
+msgid "demande Sign"
+msgstr "Sign request"
+
+msgid "demandeur"
+msgstr "requester"
+
+msgid "dernier contact"
+msgstr "last check-in"
+
+msgid "dernier inventaire"
+msgstr "last inventory"
+
+msgid "dernier message"
+msgstr "last message"
+
+msgid "dernier résultat"
+msgstr "last result"
+
+msgid "dernier test le"
+msgstr "last tested on"
+
+msgid "dernier utilisateur"
+msgstr "last user"
+
+msgid "derniere prise par"
+msgstr "last remote session by"
+
+msgid "dernière synchro"
+msgstr "last sync"
+
+msgid "dernière synchro Intune"
+msgstr "last Intune sync"
+
+msgid "dernière synchro le"
+msgstr "last synced on"
+
+msgid "dernière synchronisation"
+msgstr "last synchronization"
+
+msgid "description"
+msgstr "description"
+
+msgid "details"
+msgstr "details"
+
+msgid "devis"
+msgstr "quote"
+
+msgid "devise"
+msgstr "currency"
+
+msgid "diagnostic"
+msgstr "diagnostics"
+
+msgid "disque libre go"
+msgstr "free disk (GB)"
+
+msgid "disque total go"
+msgstr "total disk (GB)"
+
+msgid "document Pennylane"
+msgstr "Pennylane document"
+
+msgid "documentation"
+msgstr "documentation"
+
+msgid "documentations"
+msgstr "documentation"
+
+msgid "documents Pennylane"
+msgstr "Pennylane documents"
+
+msgid "domaine"
+msgstr "domain"
+
+msgid "donnees"
+msgstr "data"
+
+msgid "détail lu le"
+msgstr "details read on"
+
+msgid "e-mail"
+msgstr "email"
+
+msgid "e-mail de l'utilisateur"
+msgstr "user email"
+
+msgid "e-mail du signataire"
+msgstr "signer's email"
+
+msgid "echeancier"
+msgstr "billing schedule"
+
+msgid "effectif"
+msgstr "headcount"
+
+msgid "empreinte"
+msgstr "fingerprint"
+
+msgid "en cas de doublon"
+msgstr "on duplicate"
+
+msgid "en erreur"
+msgstr "failed"
+
+msgid "en ligne"
+msgstr "online"
+
+msgid "en pause depuis"
+msgstr "paused since"
+
+msgid "en-tête (normalisé)"
+msgstr "header (normalized)"
+
+msgid "encodage"
+msgstr "encoding"
+
+msgid "entetes"
+msgstr "headers"
+
+msgid "envoyee au client"
+msgstr "sent to client"
+
+msgid "envoyee par"
+msgstr "sent by"
+
+msgid "envoyée le"
+msgstr "sent on"
+
+msgid "envoyée par"
+msgstr "sent by"
+
+msgid "erreur"
+msgstr "error"
+
+msgid "erreurs"
+msgstr "errors"
+
+msgid "etat"
+msgstr "status"
+
+msgid "etiquettes"
+msgstr "tags"
+
+msgid "exclu"
+msgstr "excluded"
+
+msgid "fabricant"
+msgstr "manufacturer"
+
+msgid "facturable"
+msgstr "billable"
+
+msgid "facturation"
+msgstr "billing"
+
+msgid "factures"
+msgstr "invoices"
+
+msgid "fait"
+msgstr "done"
+
+msgid "fait le"
+msgstr "done on"
+
+msgid "fichier"
+msgstr "file"
+
+msgid "fin"
+msgstr "end"
+
+msgid "fin d'engagement"
+msgstr "commitment end"
+
+msgid "fin du jeton"
+msgstr "token expiry"
+
+msgid "finale"
+msgstr "final"
+
+msgid "forfait"
+msgstr "block of hours"
+
+msgid "fournisseur"
+msgstr "supplier"
+
+msgid "fusionne dans"
+msgstr "merged into"
+
+msgid "generee le"
+msgstr "generated on"
+
+msgid "genre"
+msgstr "type"
+
+msgid "groupe Authentik"
+msgstr "Authentik group"
+
+msgid "groupe à synchroniser"
+msgstr "group to sync"
+
+msgid "groupes"
+msgstr "groups"
+
+msgid "groupes Authentik"
+msgstr "Authentik groups"
+
+msgid "historique"
+msgstr "history"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "identifiant Authentik"
+msgstr "Authentik ID"
+
+msgid "identifiant dans l'annuaire"
+msgstr "directory ID"
+
+msgid "identifiant distant"
+msgstr "remote ID"
+
+msgid "identifiant Infomaniak"
+msgstr "Infomaniak ID"
+
+msgid "identifiant Pax8"
+msgstr "Pax8 ID"
+
+msgid "identifiant SCIM"
+msgstr "SCIM ID"
+
+msgid "ignores"
+msgstr "ignored"
+
+msgid "importation"
+msgstr "import"
+
+msgid "importations"
+msgstr "imports"
+
+msgid "importé le"
+msgstr "imported on"
+
+msgid "inscription"
+msgstr "sign-up"
+
+msgid "integration"
+msgstr "integration"
+
+msgid "intervenant"
+msgstr "technician"
+
+msgid "intégration"
+msgstr "integration"
+
+msgid "intégrations"
+msgstr "integrations"
+
+msgid "IP externe"
+msgstr "external IP"
+
+msgid "IP interne"
+msgstr "internal IP"
+
+msgid "jeton"
+msgstr "token"
+
+msgid "jeton cree le"
+msgstr "token created on"
+
+msgid "jeton empreinte"
+msgstr "token fingerprint"
+
+msgid "journal des synchronisations"
+msgstr "sync log"
+
+msgid "le"
+msgstr "on"
+
+msgid "libelle"
+msgstr "label"
+
+msgid "lien externe"
+msgstr "external link"
+
+msgid "lien Mosyle"
+msgstr "Mosyle link"
+
+msgid "liens externes"
+msgstr "external links"
+
+msgid "liens Mosyle"
+msgstr "Mosyle links"
+
+msgid "lieu"
+msgstr "location"
+
+msgid "ligne"
+msgstr "line"
+
+msgid "ligne de bon de commandes"
+msgstr "sales order line"
+
+msgid "ligne de factures"
+msgstr "invoice line"
+
+msgid "lignes"
+msgstr "lines"
+
+msgid "locataire"
+msgstr "tenant"
+
+msgid "locataire Entra ID"
+msgstr "Entra ID tenant"
+
+msgid "logiciel"
+msgstr "software"
+
+msgid "lu le"
+msgstr "read on"
+
+msgid "manager"
+msgstr "manager"
+
+msgid "marque"
+msgstr "brand"
+
+msgid "membre d'annuaire"
+msgstr "directory member"
+
+msgid "membres"
+msgstr "members"
+
+msgid "membres d'annuaire"
+msgstr "directory members"
+
+msgid "mensuel"
+msgstr "monthly"
+
+msgid "message"
+msgstr "message"
+
+msgid "message id"
+msgstr "message ID"
+
+msgid "messages"
+msgstr "messages"
+
+msgid "mis a jour"
+msgstr "updated"
+
+msgid "mobile"
+msgstr "mobile"
+
+msgid "mode"
+msgstr "mode"
+
+msgid "modele"
+msgstr "template"
+
+msgid "modifie chez pennylane"
+msgstr "modified in Pennylane"
+
+msgid "modifie le"
+msgstr "modified on"
+
+msgid "modifie par"
+msgstr "modified by"
+
+msgid "modifiee le"
+msgstr "modified on"
+
+msgid "modifiée chez TD SYNNEX le"
+msgstr "modified in TD SYNNEX on"
+
+msgid "module"
+msgstr "module"
+
+msgid "modules"
+msgstr "modules"
+
+msgid "modèle"
+msgstr "model"
+
+msgid "modèle Sign"
+msgstr "Sign template"
+
+msgid "montant TTC"
+msgstr "amount incl. VAT"
+
+msgid "motif du refus"
+msgstr "rejection reason"
+
+msgid "nature"
+msgstr "nature"
+
+msgid "niveau"
+msgstr "tier"
+
+msgid "nom"
+msgstr "name"
+
+msgid "nom d'utilisateur"
+msgstr "username"
+
+msgid "nom dans Sign"
+msgstr "name in Sign"
+
+msgid "nom interne"
+msgstr "internal name"
+
+msgid "note"
+msgstr "note"
+
+msgid "notes"
+msgstr "notes"
+
+msgid "numéro d'inventaire"
+msgstr "asset number"
+
+msgid "numéro de série"
+msgstr "serial number"
+
+msgid "numéro TD SYNNEX"
+msgstr "TD SYNNEX number"
+
+msgid "numéros de suivi"
+msgstr "tracking numbers"
+
+msgid "n° de commande Ingram"
+msgstr "Ingram order no."
+
+msgid "object id"
+msgstr "object ID"
+
+msgid "objet"
+msgstr "subject"
+
+msgid "opportunités"
+msgstr "deals"
+
+msgid "ordre"
+msgstr "order"
+
+msgid "ordre du menu"
+msgstr "menu order"
+
+msgid "ordre du menus"
+msgstr "menu orders"
+
+msgid "origine"
+msgstr "origin"
+
+msgid "outil"
+msgstr "tool"
+
+msgid "ouvert à tous les utilisateurs"
+msgstr "open to all users"
+
+msgid "ouverte le"
+msgstr "opened on"
+
+msgid "par"
+msgstr "by"
+
+msgid "participant"
+msgstr "participant"
+
+msgid "partie"
+msgstr "part"
+
+msgid "passée le"
+msgstr "placed on"
+
+msgid "pdf"
+msgstr "PDF"
+
+msgid "PDF signé"
+msgstr "signed PDF"
+
+msgid "piste"
+msgstr "lead"
+
+msgid "piste d'audit"
+msgstr "audit trail"
+
+msgid "pistes"
+msgstr "leads"
+
+msgid "position"
+msgstr "position"
+
+msgid "prestation"
+msgstr "service"
+
+msgid "priorité"
+msgstr "priority"
+
+msgid "prise en main"
+msgstr "remote control"
+
+msgid "prix"
+msgstr "price"
+
+msgid "prix de vente unitaire"
+msgstr "unit sale price"
+
+msgid "probleme"
+msgstr "problem"
+
+msgid "problèmes"
+msgstr "problems"
+
+msgid "produit"
+msgstr "product"
+
+msgid "produit id"
+msgstr "product ID"
+
+msgid "produit Infomaniak"
+msgstr "Infomaniak product"
+
+msgid "produits Infomaniak"
+msgstr "Infomaniak products"
+
+msgid "projet"
+msgstr "project"
+
+msgid "projets"
+msgstr "projects"
+
+msgid "proposition"
+msgstr "quote"
+
+msgid "proposition commerciales"
+msgstr "commercial proposals"
+
+msgid "préparée le"
+msgstr "prepared on"
+
+msgid "présent dans Authentik"
+msgstr "present in Authentik"
+
+msgid "rapport"
+msgstr "report"
+
+msgid "redémarrage requis"
+msgstr "restart required"
+
+msgid "refusée le"
+msgstr "rejected on"
+
+msgid "relu le"
+msgstr "reviewed on"
+
+msgid "rendez vous"
+msgstr "appointment"
+
+msgid "rendez-vous"
+msgstr "appointment"
+
+msgid "replis"
+msgstr "fallbacks"
+
+msgid "responsable"
+msgstr "owner"
+
+msgid "reste à payer TTC"
+msgstr "balance due incl. VAT"
+
+msgid "resume"
+msgstr "summary"
+
+msgid "reussie"
+msgstr "successful"
+
+msgid "rubrique"
+msgstr "topic"
+
+msgid "référence externe"
+msgstr "external reference"
+
+msgid "référence interne (bon de commande)"
+msgstr "internal reference (sales order)"
+
+msgid "réglages"
+msgstr "settings"
+
+msgid "résolue le"
+msgstr "resolved on"
+
+msgid "saisi a la main"
+msgstr "entered manually"
+
+msgid "satisfaction"
+msgstr "satisfaction"
+
+msgid "satisfaction commentaire"
+msgstr "satisfaction comment"
+
+msgid "score"
+msgstr "score"
+
+msgid "section"
+msgstr "section"
+
+msgid "sections"
+msgstr "sections"
+
+msgid "sens"
+msgstr "direction"
+
+msgid "service"
+msgstr "service"
+
+msgid "sigle"
+msgstr "short name"
+
+msgid "signataire"
+msgstr "signer"
+
+msgid "signature de devis"
+msgstr "quote signature"
+
+msgid "signatures de devis"
+msgstr "quote signatures"
+
+msgid "signée le"
+msgstr "signed on"
+
+msgid "SIREN"
+msgstr "SIREN"
+
+msgid "site"
+msgstr "site"
+
+msgid "sites"
+msgstr "sites"
+
+msgid "situation"
+msgstr "situation"
+
+msgid "slug"
+msgstr "slug"
+
+msgid "société Pax8"
+msgstr "Pax8 company"
+
+msgid "source"
+msgstr "source"
+
+msgid "statut"
+msgstr "status"
+
+msgid "statut chez Ingram"
+msgstr "Ingram status"
+
+msgid "statut pennylane"
+msgstr "Pennylane status"
+
+msgid "statut TD SYNNEX"
+msgstr "TD SYNNEX status"
+
+msgid "sujet"
+msgstr "subject"
+
+msgid "supervisé"
+msgstr "supervised"
+
+msgid "synchronisation"
+msgstr "synchronization"
+
+msgid "synchronisation active"
+msgstr "sync enabled"
+
+msgid "synchronisations"
+msgstr "synchronizations"
+
+msgid "système"
+msgstr "operating system"
+
+msgid "séparateur"
+msgstr "separator"
+
+msgid "tache"
+msgstr "task"
+
+msgid "taille"
+msgstr "size"
+
+msgid "temps probleme"
+msgstr "problem time"
+
+msgid "temps problemes"
+msgstr "problem time entries"
+
+msgid "terme"
+msgstr "term"
+
+msgid "texte"
+msgstr "text"
+
+msgid "ticket"
+msgstr "ticket"
+
+msgid "ticket origine"
+msgstr "originating ticket"
+
+msgid "tickets"
+msgstr "tickets"
+
+msgid "titre"
+msgstr "title"
+
+msgid "total"
+msgstr "total"
+
+msgid "total HT"
+msgstr "total excl. VAT"
+
+msgid "TVA"
+msgstr "VAT"
+
+msgid "type"
+msgstr "type"
+
+msgid "type mime"
+msgstr "MIME type"
+
+msgid "UDID"
+msgstr "UDID"
+
+msgid "uid"
+msgstr "UID"
+
+msgid "url portail"
+msgstr "portal URL"
+
+msgid "user"
+msgstr "user"
+
+msgid "utile"
+msgstr "helpful"
+
+msgid "utilisateur"
+msgstr "user"
+
+msgid "utilisateur email"
+msgstr "user email"
+
+msgid "valeur par défaut"
+msgstr "default value"
+
+msgid "vcard etag"
+msgstr "vCard ETag"
+
+msgid "vcard href"
+msgstr "vCard href"
+
+msgid "version"
+msgstr "version"
+
+msgid "visio"
+msgstr "video call"
+
+msgid "visios"
+msgstr "video calls"
+
+msgid "vu dans Authentik le"
+msgstr "seen in Authentik on"
+
+msgid "vu dans le logiciel le"
+msgstr "seen in the software on"
+
+msgid "vu le"
+msgstr "seen on"
+
+msgid "vu par la synchronisation"
+msgstr "seen by sync"
+
+msgid "vue chez Ingram le"
+msgstr "seen in Ingram on"
+
+msgid "vues"
+msgstr "views"
+
+msgid "élément 1Password"
+msgstr "1Password item"
+
+msgid "état de l'antivirus"
+msgstr "antivirus status"
+
+msgid "état des correctifs"
+msgstr "patch status"
+
+msgid "étiquette Mosyle"
+msgstr "Mosyle tag"
 
 msgid "langue"
 msgstr "language"
@@ -2188,6 +3446,2661 @@ msgstr "Catalog"
 msgid "Tableau de bord"
 msgstr "Dashboard"
 
+msgid "Parc et périmètre des contrats"
+msgstr "Devices and contract scope"
+
+msgid "Utilisateur principal de l'appareil, parmi les contacts du client."
+msgstr "Main user of the device, from the client's contacts."
+
+msgid "Remonté par l'outil de gestion : modifiez-le là-bas."
+msgstr "Reported by the management tool: change it there."
+
+msgid "Ce client a déjà un appareil avec ce numéro de série."
+msgstr "This client already has a device with this serial number."
+
+msgid "Microsoft 365 Business Premium"
+msgstr "Microsoft 365 Business Premium"
+
+msgid ""
+"Relit les appareils remontés par les outils (Mosyle, Jamf, Datto, Intune) et "
+"met à jour le parc des clients."
+msgstr ""
+"Re-reads the devices reported by the tools (Mosyle, Jamf, Datto, Intune) and "
+"updates the clients' device fleets."
+
+#, python-format
+msgid ""
+"Parc consolidé : %(valeur)s ajouté(s), %(valeur2)s revenu(s), %(valeur3)s "
+"retiré(s)."
+msgstr ""
+"Fleet consolidated: %(valeur)s added, %(valeur2)s returned, %(valeur3)s "
+"retired."
+
+msgid "Mosyle"
+msgstr "Mosyle"
+
+msgid "Jamf Pro"
+msgstr "Jamf Pro"
+
+msgid "Datto RMM"
+msgstr "Datto RMM"
+
+msgid "Intune"
+msgstr "Intune"
+
+msgid "Ordinateur"
+msgstr "Computer"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Tablette"
+msgstr "Tablet"
+
+msgid "Serveur"
+msgstr "Server"
+
+msgid "Réseau"
+msgstr "Network"
+
+msgid "Imprimante"
+msgstr "Printer"
+
+msgid "utilisateur (selon l'outil)"
+msgstr "user (according to the tool)"
+
+msgid "Utilisateur principal de l'appareil."
+msgstr "Main user of the device."
+
+msgid "Contact choisi à la main : la synchronisation ne le change plus."
+msgstr "Contact chosen manually: sync no longer changes it."
+
+msgid "retiré le"
+msgstr "retired on"
+
+msgid "Plus remonté par aucun outil : ne compte plus dans les contrats."
+msgstr "No longer reported by any tool: no longer counts toward contracts."
+
+msgid "hors contrat"
+msgstr "excluded from contracts"
+
+msgid ""
+"Jamais rattaché automatiquement à un contrat (appareil personnel, en prêt…)."
+msgstr "Never added to a contract automatically (personal device, loaner…)."
+
+#, python-format
+msgid "Appareil %(pk)s"
+msgstr "Device %(pk)s"
+
+msgid "Ce contrat est celui d'un autre client."
+msgstr "This contract belongs to another client."
+
+msgid "identifiant dans l'outil"
+msgstr "ID in the tool"
+
+msgid "source d'un appareil"
+msgstr "device source"
+
+msgid "sources des appareils"
+msgstr "device sources"
+
+msgid "rattacher automatiquement les nouveaux appareils"
+msgstr "automatically add new devices"
+
+msgid ""
+"Tout appareil du client remonté par un outil entre dans ce contrat, sauf "
+"s'il est marqué hors contrat."
+msgstr ""
+"Every client device reported by a tool joins this contract, unless it is "
+"marked as excluded from contracts."
+
+msgid "compter automatiquement les utilisateurs des appareils couverts"
+msgstr "automatically count users of covered devices"
+
+msgid "périmètre de contrat"
+msgstr "contract scope"
+
+msgid "périmètres de contrat"
+msgstr "contract scopes"
+
+#, python-format
+msgid "Périmètre · %(contrat)s"
+msgstr "Scope · %(contrat)s"
+
+msgid "Utilisateur d'un appareil couvert"
+msgstr "User of a covered device"
+
+msgid "Ajouté à la main"
+msgstr "Added manually"
+
+msgid "Retiré à la main : n'est plus ajouté automatiquement."
+msgstr "Removed manually: no longer added automatically."
+
+msgid "utilisateur couvert"
+msgstr "covered user"
+
+msgid "utilisateurs couverts"
+msgstr "covered users"
+
+msgid "Exemple : Microsoft 365 Business Premium, sauvegarde, boîte mail."
+msgstr "For example: Microsoft 365 Business Premium, backup, mailbox."
+
+msgid "service couvert"
+msgstr "covered service"
+
+msgid "services couverts"
+msgstr "covered services"
+
+msgid "Sélectionner"
+msgstr "Select"
+
+msgid "Pas relié à un contact du client"
+msgstr "Not linked to a client contact"
+
+msgid "non relié"
+msgstr "not linked"
+
+msgid "À la main"
+msgstr "Manual"
+
+msgid "Aucun contact depuis plus de 30 jours"
+msgstr "No check-in for more than 30 days"
+
+msgid "Parc"
+msgstr "Devices"
+
+msgid "Voir le parc"
+msgstr "View devices"
+
+#, python-format
+msgid "%(non_couverts)s hors de tout contrat"
+msgstr "%(non_couverts)s not covered by any contract"
+
+#, python-format
+msgid "%(n)s utilisateur à relier"
+msgid_plural "%(n)s utilisateurs à relier"
+msgstr[0] "%(n)s user to link"
+msgstr[1] "%(n)s users to link"
+
+msgid ""
+"Aucun appareil. Ils arrivent des outils de gestion des appareils reliés au "
+"client, ou s'ajoutent à la main."
+msgstr ""
+"No devices. They come from the device management tools linked to the client, "
+"or can be added manually."
+
+#, python-format
+msgid "Parc · %(nom)s"
+msgstr "Devices · %(nom)s"
+
+msgid ""
+"Les appareils du client, une seule fois chacun même s'il remonte de "
+"plusieurs outils."
+msgstr ""
+"The client's devices, listed once each even when reported by several tools."
+
+msgid "Relire ce que Mosyle, Jamf, Datto RMM et Intune ont remonté"
+msgstr "Re-read what Mosyle, Jamf, Datto RMM and Intune reported"
+
+msgid "Relire les outils"
+msgstr "Refresh from tools"
+
+msgid "Ajouter un appareil"
+msgstr "Add a device"
+
+#, python-format
+msgid "%(n)s appareil hors de tout contrat"
+msgid_plural "%(n)s appareils hors de tout contrat"
+msgstr[0] "%(n)s device not covered by any contract"
+msgstr[1] "%(n)s devices not covered by any contract"
+
+msgid "alors que le client a un contrat MSP en cours."
+msgstr "even though the client has an active MSP contract."
+
+msgid "Voir le périmètre"
+msgstr "View scope"
+
+msgid "Appareil"
+msgstr "Device"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Source"
+msgstr "Source"
+
+msgid "Dernier contact"
+msgstr "Last check-in"
+
+msgid "Crée le contact"
+msgstr "Creates the contact"
+
+msgid "sur la fiche du client"
+msgstr "on the client record"
+
+msgid "Créer le contact"
+msgstr "Create contact"
+
+msgid "Saisi à la main"
+msgstr "Entered by hand"
+
+msgid "Jamais rattaché automatiquement"
+msgstr "Never added automatically"
+
+msgid "Hors contrat"
+msgstr "Excluded from contracts"
+
+#, python-format
+msgid "retiré %(retire_le_relatif)s"
+msgstr "retired %(retire_le_relatif)s"
+
+msgid "Aucun appareil retiré."
+msgstr "No retired devices."
+
+msgid "Tous les utilisateurs sont reliés à un contact."
+msgstr "All users are linked to a contact."
+
+msgid ""
+"Aucun appareil. Reliez le client à Mosyle, Jamf, Datto RMM ou Intune depuis "
+"sa fiche, ou ajoutez un appareil à la main."
+msgstr ""
+"No devices. Link the client to Mosyle, Jamf, Datto RMM or Intune from their "
+"record, or add a device manually."
+
+msgid ""
+"L'utilisateur est relié automatiquement au contact qui a la même adresse e-"
+"mail. « Créer le contact » l'ajoute à la fiche du client avec le nom et l'e-"
+"mail venus de l'outil."
+msgstr ""
+"The user is linked automatically to the contact with the same email address. "
+"“Create contact” adds them to the client record with the name and email from "
+"the tool."
+
+#, python-format
+msgid "Périmètre · %(intitule_default)s"
+msgstr "Scope · %(intitule_default)s"
+
+#, python-format
+msgid "%(get_type_display)s · du %(debut_date)s"
+msgstr "%(get_type_display)s · from %(debut_date)s"
+
+#, python-format
+msgid "au %(fin_date)s"
+msgstr "to %(fin_date)s"
+
+msgid ", sans fin"
+msgstr ", open-ended"
+
+msgid "Pas en cours"
+msgstr "Not active"
+
+msgid "Ce contrat couvre-t-il un parc ?"
+msgstr "Does this contract cover a device fleet?"
+
+msgid ""
+"Pour un contrat d'infogérance (MSP), le périmètre compte les "
+"<b>utilisateurs</b>, les <b>appareils</b> remontés par Mosyle, Jamf, Datto "
+"RMM ou Intune, et les <b>services</b> couverts. Ces chiffres serviront de "
+"base aux offres MSP."
+msgstr ""
+"For a managed services (MSP) contract, the scope counts the covered "
+"<b>users</b>, the <b>devices</b> reported by Mosyle, Jamf, Datto RMM or "
+"Intune, and the <b>services</b>. These figures will be the basis for MSP "
+"offerings."
+
+msgid "Définir le périmètre MSP"
+msgstr "Define MSP scope"
+
+#, python-format
+msgid ""
+"Les appareils en service de %(nom)s qui ne sont dans aucun autre contrat "
+"seront rattachés tout de suite. Vous pourrez en sortir."
+msgstr ""
+"%(nom)s's active devices that are not in any other contract will be added "
+"right away. You can remove them afterward."
+
+msgid "Utilisateurs"
+msgstr "Users"
+
+msgid "contacts couverts"
+msgstr "covered contacts"
+
+msgid "Appareils"
+msgstr "Devices"
+
+msgid "aucun"
+msgstr "none"
+
+msgid "Services"
+msgstr "Services"
+
+#, python-format
+msgid "%(n)s ligne"
+msgid_plural "%(n)s lignes"
+msgstr[0] "%(n)s line"
+msgstr[1] "%(n)s lines"
+
+msgid "À rattacher"
+msgstr "To add"
+
+msgid "appareil sans contrat"
+msgid_plural "appareils sans contrat"
+msgstr[0] "device without a contract"
+msgstr[1] "devices without a contract"
+
+#, python-format
+msgid ""
+"Un contrat MSP plus récent de %(nom)s reçoit les nouveaux appareils. Celui-"
+"ci garde ceux qui y sont déjà."
+msgstr ""
+"A more recent MSP contract for %(nom)s receives new devices. This one keeps "
+"the devices it already has."
+
+msgid "Appareils couverts"
+msgstr "Covered devices"
+
+msgid "Sortir la sélection du contrat"
+msgstr "Remove selected from contract"
+
+msgid "Tout sélectionner"
+msgstr "Select all"
+
+msgid ""
+"Un appareil sorti du contrat est marqué « hors contrat » et n'y revient pas "
+"seul à la prochaine synchronisation."
+msgstr ""
+"A device removed from the contract is marked “excluded from contracts” and "
+"won't come back on its own at the next sync."
+
+msgid "Aucun appareil dans ce contrat."
+msgstr "No devices in this contract."
+
+#, python-format
+msgid "%(n)s appareil retiré du parc (ne compte plus)"
+msgid_plural "%(n)s appareils retirés du parc (ne comptent plus)"
+msgstr[0] "%(n)s device retired from the fleet (no longer counts)"
+msgstr[1] "%(n)s devices retired from the fleet (no longer count)"
+
+#, python-format
+msgid "plus remonté depuis %(retire_le_date)s"
+msgstr "not reported since %(retire_le_date)s"
+
+msgid "Rattacher la sélection"
+msgstr "Add selected"
+
+#, python-format
+msgid ""
+"Tous les appareils en service de %(nom)s sont dans un contrat ou marqués "
+"hors contrat."
+msgstr ""
+"All of %(nom)s's active devices are in a contract or marked as excluded from "
+"contracts."
+
+#, python-format
+msgid "%(n)s appareil hors contrat"
+msgid_plural "%(n)s appareils hors contrat"
+msgstr[0] "%(n)s device excluded from contracts"
+msgstr[1] "%(n)s devices excluded from contracts"
+
+msgid "Rattacher"
+msgstr "Add"
+
+msgid "Utilisateurs couverts"
+msgstr "Covered users"
+
+msgid "via un appareil"
+msgstr "via a device"
+
+msgid "Ne plus compter"
+msgstr "Stop counting"
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Aucun utilisateur."
+msgstr "No users."
+
+msgid ""
+"Les utilisateurs des appareils couverts s'ajoutent seuls quand ils sont "
+"reliés à un contact."
+msgstr ""
+"Users of covered devices are added automatically when they are linked to a "
+"contact."
+
+msgid "Contact à ajouter"
+msgstr "Contact to add"
+
+msgid "Ajouter un contact…"
+msgstr "Add a contact…"
+
+msgid "Ajouter"
+msgstr "Add"
+
+#, python-format
+msgid "%(n)s retiré à la main"
+msgid_plural "%(n)s retirés à la main"
+msgstr[0] "%(n)s removed manually"
+msgstr[1] "%(n)s removed manually"
+
+msgid "Compter à nouveau"
+msgstr "Count again"
+
+msgid "Services couverts"
+msgstr "Covered services"
+
+msgid "Quantité"
+msgstr "Quantity"
+
+#, python-format
+msgid "Retirer « %(libelle)s » du contrat ?"
+msgstr "Remove “%(libelle)s” from the contract?"
+
+msgid ""
+"Aucun service. Licences Microsoft 365, sauvegarde, boîtes mail, antivirus…"
+msgstr "No services. Microsoft 365 licenses, backup, mailboxes, antivirus…"
+
+msgid "Réglages du périmètre"
+msgstr "Scope settings"
+
+msgid "Rattacher automatiquement les nouveaux appareils"
+msgstr "Automatically add new devices"
+
+msgid ""
+"Tout appareil du client remonté par un outil entre dans ce contrat, sauf "
+"s'il est marqué hors contrat. Sinon, il attend dans « À rattacher »."
+msgstr ""
+"Every client device reported by a tool joins this contract, unless it is "
+"marked as excluded from contracts. Otherwise, it waits under “To add”."
+
+msgid "Compter les utilisateurs des appareils couverts"
+msgstr "Count users of covered devices"
+
+msgid ""
+"L'utilisateur d'un appareil couvert, relié à un contact par son e-mail, "
+"compte dans le contrat."
+msgstr ""
+"The user of a covered device, linked to a contact by email, counts toward "
+"the contract."
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid ""
+"Ce contrat ne couvrira plus d'appareils, d'utilisateurs ni de services. Les "
+"listes seront vidées. Continuer ?"
+msgstr ""
+"This contract will no longer cover any devices, users or services. The lists "
+"will be cleared. Continue?"
+
+msgid "Ce n'est plus un contrat MSP"
+msgstr "This is no longer an MSP contract"
+
+msgid "En service"
+msgstr "Active"
+
+msgid "Utilisateur à relier"
+msgstr "User to link"
+
+msgid "Retirés"
+msgstr "Retired"
+
+#, python-format
+msgid "Parc relu : %(valeur)s nouveau(x), %(valeur2)s retiré(s)."
+msgstr "Fleet refreshed: %(valeur)s new, %(valeur2)s retired."
+
+msgid "Appareil supprimé."
+msgstr "Device deleted."
+
+#, python-format
+msgid "%(a)s enregistré."
+msgstr "%(a)s saved."
+
+msgid "Remonté par "
+msgstr "Reported by "
+
+msgid "Un appareil qu'aucun outil ne remonte : imprimante, NAS, borne Wi-Fi…"
+msgstr "A device no tool reports: printer, NAS, Wi-Fi access point…"
+
+#, python-format
+msgid "Contact %(contact)s créé."
+msgstr "Contact %(contact)s created."
+
+msgid "Contrat MSP : les appareils du client sont rattachés."
+msgstr "MSP contract: the client's devices have been added."
+
+msgid "Ce contrat ne couvre plus d'appareils, d'utilisateurs ni de services."
+msgstr "This contract no longer covers any devices, users or services."
+
+msgid "Réglages du périmètre enregistrés."
+msgstr "Scope settings saved."
+
+#, python-format
+msgid "%(n)s appareil rattaché au contrat."
+msgid_plural "%(n)s appareils rattachés au contrat."
+msgstr[0] "%(n)s device added to the contract."
+msgstr[1] "%(n)s devices added to the contract."
+
+#, python-format
+msgid "%(n)s appareil sorti du contrat."
+msgid_plural "%(n)s appareils sortis du contrat."
+msgstr[0] "%(n)s device removed from the contract."
+msgstr[1] "%(n)s devices removed from the contract."
+
+#, python-format
+msgid "%(contact)s est couvert par le contrat."
+msgstr "%(contact)s is covered by the contract."
+
+#, python-format
+msgid "%(contact)s n'est plus compté."
+msgstr "%(contact)s is no longer counted."
+
+#, python-format
+msgid "Service « %(libelle)s » ajouté."
+msgstr "Service “%(libelle)s” added."
+
+msgid "Service non ajouté : indiquez son nom et une quantité."
+msgstr "Service not added: enter its name and a quantity."
+
+msgid "Service retiré."
+msgstr "Service removed."
+
+msgid "Prise en main à distance"
+msgstr "Remote control"
+
+msgid "Personne en particulier"
+msgstr "No one in particular"
+
+#, python-format
+msgid "Cet ID est déjà enregistré : %(autre)s (%(valeur)s)."
+msgstr "This ID is already registered: %(autre)s (%(valeur)s)."
+
+msgid "sans client"
+msgstr "no client"
+
+msgid "Ce contact n'est pas rattaché à ce client."
+msgstr "This contact is not linked to this client."
+
+msgid "RustDesk"
+msgstr "RustDesk"
+
+msgid "TeamViewer"
+msgstr "TeamViewer"
+
+msgid "AnyDesk"
+msgstr "AnyDesk"
+
+#, python-format
+msgid ""
+"Ce n'est pas un ID %(get)s : 9 ou 10 chiffres en général, affichés sous « ID "
+"» dans la fenêtre du logiciel."
+msgstr ""
+"This is not a %(get)s ID: usually 9 or 10 digits, shown under “ID” in the "
+"software window."
+
+msgid "Saisi par l'équipe"
+msgstr "Entered by the team"
+
+msgid "Donné sur le portail"
+msgstr "Provided on the portal"
+
+msgid "Donné sans connexion"
+msgstr "Provided without signing in"
+
+msgid "nom du poste"
+msgstr "computer name"
+
+msgid "Ex. : PC de l'accueil, MacBook de Julie."
+msgstr "E.g.: Front desk PC, Julie's MacBook."
+
+msgid "utilisé par"
+msgstr "used by"
+
+msgid "à vérifier"
+msgstr "to verify"
+
+msgid ""
+"Donné sans connexion : confirmer avec la personne avant d'accepter ce "
+"qu'affiche l'écran."
+msgstr ""
+"Provided without signing in: confirm with the person before accepting what "
+"the screen shows."
+
+msgid "dernière prise en main"
+msgstr "last remote session"
+
+msgid "poste de prise en main"
+msgstr "remote-control computer"
+
+msgid "postes de prise en main"
+msgstr "remote-control computers"
+
+#, python-format
+msgid "Poste de %(contact)s"
+msgstr "%(contact)s's computer"
+
+msgid "Poste sans nom"
+msgstr "Unnamed computer"
+
+msgid "Le numéro affiché sous « ID » dans la fenêtre du logiciel."
+msgstr "The number shown under “ID” in the software window."
+
+msgid "Postes"
+msgstr "Computers"
+
+msgid "Demander l'ID dans « Signaler un incident » du portail"
+msgstr "Ask for the ID in the portal's “Report an issue” form"
+
+msgid "Lancer le chrono à la prise en main (case cochée par défaut)"
+msgstr "Start the timer when taking control (box checked by default)"
+
+msgid "Format du lien"
+msgstr "Link format"
+
+#, python-format
+msgid ""
+"Rien à joindre : le PSA ouvre %(nom)s sur le poste de l'agent. Vérifiez que "
+"%(nom2)s y est installé."
+msgstr ""
+"Nothing to join: the PSA opens %(nom)s on the technician's computer. Make "
+"sure %(nom2)s is installed there."
+
+#, python-format
+msgid "« %(libelle)s » (ID %(id_lisible)s)"
+msgstr "“%(libelle)s” (ID %(id_lisible)s)"
+
+#, python-format
+msgid "Prise en main à distance de %(quoi)s avec %(nom)s."
+msgstr "Remote control of %(quoi)s with %(nom)s."
+
+#, python-format
+msgid "ID %(nom_outil)s donné illisible : « %(valeur)s »."
+msgstr "%(nom_outil)s ID provided is unreadable: “%(valeur)s”."
+
+#, python-format
+msgid ""
+"ID %(nom_outil)s donné : %(id_lisible)s, poste déjà connu « %(libelle)s »"
+msgstr ""
+"%(nom_outil)s ID provided: %(id_lisible)s, computer already known as "
+"“%(libelle)s”"
+
+#, python-format
+msgid " d'un autre client (%(client)s) : à vérifier."
+msgstr " belonging to another client (%(client)s): to verify."
+
+#, python-format
+msgid "ID %(nom_outil)s donné : %(id_lisible)s"
+msgstr "%(nom_outil)s ID provided: %(id_lisible)s"
+
+msgid " (sans connexion, à vérifier)."
+msgstr " (without signing in, to verify)."
+
+msgid "Prise en main"
+msgstr "Remote control"
+
+msgid "Gérer"
+msgstr "Manage"
+
+#, python-format
+msgid "pris en main %(derniere_prise_le_relatif)s"
+msgstr "controlled %(derniere_prise_le_relatif)s"
+
+msgid "À vérifier"
+msgstr "To verify"
+
+msgid ""
+"Aucun poste enregistré. Ajoutez l'ID des postes du client pour les prendre "
+"en main depuis leurs tickets."
+msgstr ""
+"No computers registered. Add the IDs of the client's computers to take "
+"control of them from their tickets."
+
+msgid "Ajouter un poste"
+msgstr "Add a computer"
+
+msgid "Logiciel"
+msgstr "Software"
+
+msgid "ID : 123 456 789"
+msgstr "ID: 123 456 789"
+
+msgid "ID du poste"
+msgstr "Computer ID"
+
+msgid "Nom du poste"
+msgstr "Computer name"
+
+#, python-format
+msgid "%(outil)s s'ouvre"
+msgstr "%(outil)s is opening"
+
+#, python-format
+msgid "sur « %(libelle)s »"
+msgstr "on “%(libelle)s”"
+
+msgid "Rien ne s'affiche ?"
+msgstr "Nothing showing?"
+
+#, python-format
+msgid "Ouvrir %(outil)s"
+msgstr "Open %(outil)s"
+
+msgid "Prendre la main sur cet ID"
+msgstr "Take control of this ID"
+
+#, python-format
+msgid "Dernière prise en main %(derniere_prise_le_relatif)s"
+msgstr "Last remote session %(derniere_prise_le_relatif)s"
+
+msgid ""
+"ID donné sans connexion : vérifiez avec la personne au téléphone avant "
+"d'accepter ce qu'affiche l'écran."
+msgstr ""
+"ID provided without signing in: check with the person by phone before "
+"accepting what the screen shows."
+
+msgid "Prendre la main sur"
+msgstr "Take control of"
+
+msgid "Prendre la main"
+msgstr "Take control"
+
+msgid "Autre poste"
+msgstr "Another computer"
+
+msgid "Prendre la main sur un poste"
+msgstr "Take control of a computer"
+
+msgid "ID donné par la personne"
+msgstr "ID provided by the person"
+
+#, python-format
+msgid "Garder ce poste pour %(nom)s"
+msgstr "Save this computer for %(nom)s"
+
+msgid "Nom du poste (facultatif), ex. PC de l'accueil"
+msgstr "Computer name (optional), e.g. Front desk PC"
+
+msgid "Le chrono tourne déjà."
+msgstr "The timer is already running."
+
+msgid "Lancer le chrono"
+msgstr "Start timer"
+
+msgid ""
+"Le mot de passe se demande à la personne (code affiché dans la fenêtre de "
+"son logiciel) ou se trouve dans 1Password. Il n'est jamais enregistré ici."
+msgstr ""
+"Ask the person for the password (code shown in their software window) or "
+"find it in 1Password. It is never stored here."
+
+msgid "Nouveau poste"
+msgstr "New computer"
+
+msgid "Postes de prise en main"
+msgstr "Remote-control computers"
+
+#, python-format
+msgid "%(get_source_display)s le %(cree_le_date)s"
+msgstr "%(get_source_display)s on %(cree_le_date)s"
+
+#, python-format
+msgid "Pris en main %(derniere_prise_le_relatif)s"
+msgstr "Controlled %(derniere_prise_le_relatif)s"
+
+#, python-format
+msgid "par %(derniere_prise_par_personne)s"
+msgstr "by %(derniere_prise_par_personne)s"
+
+msgid ""
+"Aucun mot de passe ici : le code à usage unique se demande à la personne, le "
+"mot de passe permanent se range dans 1Password."
+msgstr ""
+"No passwords here: ask the person for the one-time code, and store the "
+"permanent password in 1Password."
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Retirer ce poste de la liste"
+msgstr "Remove this computer from the list"
+
+msgid ""
+"Les postes des clients et leur ID, pour les prendre en main depuis un ticket."
+msgstr ""
+"Clients' computers and their IDs, to take control of them from a ticket."
+
+msgid "Nom, ID, client, personne"
+msgstr "Name, ID, client, person"
+
+msgid "Chercher un poste"
+msgstr "Search computers"
+
+msgid "Poste"
+msgstr "Computer"
+
+msgid "Utilisé par"
+msgstr "Used by"
+
+msgid "Dernière prise en main"
+msgstr "Last remote session"
+
+msgid "Jamais"
+msgstr "Never"
+
+#, python-format
+msgid "Aucun poste ne correspond à « %(q)s »."
+msgstr "No computers match “%(q)s”."
+
+msgid ""
+"Aucun poste pour l'instant. Ajoutez-en un ici, depuis la fiche d'un client, "
+"ou laissez les clients donner leur ID en signalant un incident."
+msgstr ""
+"No computers yet. Add one here or from a client record, or let clients "
+"provide their ID when they report an issue."
+
+msgid "Rien à vérifier."
+msgstr "Nothing to verify."
+
+#, python-format
+msgid "Poste %(p)s enregistré."
+msgstr "Computer %(p)s saved."
+
+#, python-format
+msgid "Poste non enregistré : %(erreurs)s"
+msgstr "Computer not saved: %(erreurs)s"
+
+#, python-format
+msgid "Poste %(poste)s retiré de la liste."
+msgstr "Computer %(poste)s removed from the list."
+
+msgid "Ce logiciel de prise en main n'est pas activé."
+msgstr "This remote control software is not enabled."
+
+msgid "Projets"
+msgstr "Projects"
+
+msgid "cette tâche"
+msgstr "this task"
+
+msgid "Ce qui a été fait"
+msgstr "Work done"
+
+msgid "Modèles de tâches à appliquer"
+msgstr "Task templates to apply"
+
+msgid "Une tâche par ligne de service ou d'intervention du bon de commande"
+msgstr "One task per service or labor line on the sales order"
+
+msgid "Ce bon de commande est celui d'un autre client."
+msgstr "This sales order belongs to another client."
+
+msgid "La fin prévue précède le début."
+msgstr "The planned end is before the start."
+
+msgid "Personne"
+msgstr "Nobody"
+
+msgid "Nouvelle tâche…"
+msgstr "New task…"
+
+msgid "Étape"
+msgstr "Stage"
+
+msgid "Durée"
+msgstr "Duration"
+
+msgid "En minutes (45) ou en heures (1h30, 1,5 h)."
+msgstr "In minutes (45) or hours (1h30, 1.5 h)."
+
+msgid "Durée illisible : écrire 45, 45 min, 1h30 ou 1,5 h."
+msgstr "Unreadable duration: enter 45, 45 min, 1h30 or 1.5 h."
+
+msgid "Plus de 24 heures sur une seule saisie : la découper par jour."
+msgstr "More than 24 hours in one entry: split it by day."
+
+msgid "modèle de tâches"
+msgstr "task template"
+
+msgid "modèles de tâches"
+msgstr "task templates"
+
+msgid "Regroupe les tâches : Préparation, Installation, Recette…"
+msgstr "Groups tasks: Preparation, Installation, Acceptance…"
+
+msgid "estimation (min)"
+msgstr "estimate (min)"
+
+msgid "échéance (jours après le début)"
+msgstr "due (days after start)"
+
+msgid "Vide : pas d'échéance. 0 : le jour du début du projet."
+msgstr "Empty: no due date. 0: the project start date."
+
+msgid "tâche du modèle"
+msgstr "template task"
+
+msgid "tâches du modèle"
+msgstr "template tasks"
+
+msgid "À démarrer"
+msgstr "Not started"
+
+msgid "En pause"
+msgstr "Paused"
+
+msgid "fin prévue"
+msgstr "planned end"
+
+msgid "terminé le"
+msgstr "finished on"
+
+msgid "Impossible d'attribuer un numéro de projet unique."
+msgstr "Could not assign a unique project number."
+
+msgid "Sur place"
+msgstr "On site"
+
+msgid "À distance"
+msgstr "Remote"
+
+msgid "À faire"
+msgstr "To do"
+
+msgid "En attente"
+msgstr "On hold"
+
+msgid "Faite"
+msgstr "Done"
+
+msgid "Basse"
+msgstr "Low"
+
+msgid "Normale"
+msgstr "Normal"
+
+msgid "Haute"
+msgstr "High"
+
+msgid "assignée à"
+msgstr "assigned to"
+
+msgid "ligne du bon de commande"
+msgstr "sales order line"
+
+msgid "faite le"
+msgstr "done on"
+
+msgid "tâche"
+msgstr "task"
+
+msgid "tâches"
+msgstr "tasks"
+
+msgid "durée (min)"
+msgstr "duration (min)"
+
+msgid "temps passé sur une tâche"
+msgstr "time spent on a task"
+
+msgid "temps passé sur les tâches"
+msgstr "time spent on tasks"
+
+#, python-format
+msgid "%(tache)s · %(duree_min)s min (%(date)s)"
+msgstr "%(tache)s · %(duree_min)s min (%(date)s)"
+
+msgid "Préparation"
+msgstr "Preparation"
+
+msgid "Installation"
+msgstr "Installation"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Recette"
+msgstr "Acceptance"
+
+msgid "Formation"
+msgstr "Training"
+
+msgid "Les miens"
+msgstr "Mine"
+
+#, python-format
+msgid "Projet %(numero)s créé avec %(n)s tâche."
+msgid_plural "Projet %(numero)s créé avec %(n)s tâches."
+msgstr[0] "Project %(numero)s created with %(n)s task."
+msgstr[1] "Project %(numero)s created with %(n)s tasks."
+
+#, python-format
+msgid "Projet %(numero)s créé."
+msgstr "Project %(numero)s created."
+
+msgid "Projet enregistré."
+msgstr "Project saved."
+
+#, python-format
+msgid "Il reste %(restantes)s tâche ouverte. La terminer ou l'annuler d'abord."
+msgid_plural ""
+"Il reste %(restantes)s tâches ouvertes. Les terminer ou les annuler d'abord."
+msgstr[0] "%(restantes)s task is still open. Finish or cancel it first."
+msgstr[1] "%(restantes)s tasks are still open. Finish or cancel them first."
+
+#, python-format
+msgid "Projet %(numero)s : %(statut)s."
+msgstr "Project %(numero)s: %(statut)s."
+
+#, python-format
+msgid "%(len)s tâche ajoutée depuis « %(nom)s »."
+msgid_plural "%(len)s tâches ajoutées depuis « %(nom)s »."
+msgstr[0] "%(len)s task added from “%(nom)s”."
+msgstr[1] "%(len)s tasks added from “%(nom)s”."
+
+#, python-format
+msgid "%(n)s tâche reprise du bon de commande."
+msgid_plural "%(n)s tâches reprises du bon de commande."
+msgstr[0] "%(n)s task carried over from the sales order."
+msgstr[1] "%(n)s tasks carried over from the sales order."
+
+msgid "Toutes les lignes du bon de commande ont déjà leur tâche."
+msgstr "Every sales order line already has its task."
+
+msgid "Tâche non ajoutée : "
+msgstr "Task not added: "
+
+msgid "Tâche enregistrée."
+msgstr "Task saved."
+
+msgid "Du temps est saisi sur cette tâche : elle est annulée, pas supprimée."
+msgstr "Time has been logged on this task: it has been canceled, not deleted."
+
+msgid "Tâche supprimée."
+msgstr "Task deleted."
+
+#, python-format
+msgid "%(duree_texte)s ajoutées sur « %(titre)s »."
+msgstr "%(duree_texte)s added to “%(titre)s”."
+
+msgid "Temps non enregistré : "
+msgstr "Time not saved: "
+
+msgid "Saisie de temps supprimée."
+msgstr "Time entry deleted."
+
+#, python-format
+msgid "Modèle « %(nom)s » enregistré."
+msgstr "Template “%(nom)s” saved."
+
+msgid "Si (conditions remplies, toutes vraies)"
+msgstr "If (conditions met, all true)"
+
+msgid "Alors"
+msgstr "Then"
+
+msgid "Support"
+msgstr "Support"
+
+msgid "Authentik refuse le jeton du CRM (droits insuffisants ou jeton expiré)."
+msgstr ""
+"Authentik rejected the CRM token (insufficient permissions or expired token)."
+
+#, python-format
+msgid "Authentik a répondu %(code)s : %(detail)s"
+msgstr "Authentik responded %(code)s: %(detail)s"
+
+msgid "Authentik ne répond pas. Réessayez dans un instant."
+msgstr "Authentik is not responding. Try again in a moment."
+
+#, python-format
+msgid "Le groupe « %(nom)s » n'existe pas dans Authentik."
+msgstr "The “%(nom)s” group does not exist in Authentik."
+
+msgid ""
+"L'invitation n'est pas encore réglée : il manque le jeton Authentik du CRM."
+msgstr "Invitations are not set up yet: the CRM's Authentik token is missing."
+
+msgid "Ce contact n'a pas d'adresse mail."
+msgstr "This contact has no email address."
+
+msgid "Cette adresse est déjà celle d'un compte interne d'Authentik."
+msgstr "This address already belongs to an internal Authentik account."
+
+msgid ""
+"Authentik n'a pas fourni de lien : vérifiez qu'un parcours de récupération "
+"est réglé sur la marque."
+msgstr ""
+"Authentik did not provide a link: check that a recovery flow is set on the "
+"brand."
+
+msgid "Client relancé automatiquement."
+msgstr "Client followed up automatically."
+
+msgid "Résolu automatiquement : pas de réponse du client après relance."
+msgstr "Resolved automatically: no reply from the client after follow-up."
+
+msgid "ce ticket"
+msgstr "this ticket"
+
+msgid "ce problème"
+msgstr "this problem"
+
+msgid "(sans objet)"
+msgstr "(no subject)"
+
+#, python-format
+msgid "%(nom)s · niveau 2"
+msgstr "%(nom)s · tier 2"
+
+msgid "Pièces jointes"
+msgstr "Attachments"
+
+msgid "Demande"
+msgstr "Request"
+
+msgid "Classement"
+msgstr "Classification"
+
+msgid "Équipe"
+msgstr "Team"
+
+msgid "Vide : le contrat de support en cours du client est choisi d'office."
+msgstr "Empty: the client's active support contract is selected by default."
+
+msgid "Ce site appartient à un autre client."
+msgstr "This site belongs to another client."
+
+msgid "Aucun contrat"
+msgstr "No contract"
+
+#, python-format
+msgid " · jusqu'au %(fin)s"
+msgstr " · until %(fin)s"
+
+msgid "Sans contrat ou forfait épuisé : temps facturé en fin de mois."
+msgstr "No contract or block of hours used up: time billed at month end."
+
+msgid "Ce contrat appartient à un autre client."
+msgstr "This contract belongs to another client."
+
+msgid "Assigné à"
+msgstr "Assigned to"
+
+msgid "Ajouter un intervenant"
+msgstr "Add a collaborator"
+
+msgid "Transmettre à"
+msgstr "Hand over to"
+
+msgid "Ce qui bloque, ce qui a été tenté"
+msgstr "What's blocking, what has been tried"
+
+msgid "Note pour le commercial"
+msgstr "Note for the salesperson"
+
+msgid "Budget évoqué, délai, interlocuteur…"
+msgstr "Budget mentioned, timeline, contact person…"
+
+msgid "Rendre à"
+msgstr "Hand back to"
+
+msgid "Garder l'assigné actuel"
+msgstr "Keep current assignee"
+
+msgid "Ne pas changer"
+msgstr "Don't change"
+
+msgid ""
+"Écrivez un message (sans message, seuls « Résolu », « Fermé » ou l'arrêt du "
+"chrono sont possibles)."
+msgstr ""
+"Write a message (without a message, only “Resolved”, “Closed” or stopping "
+"the timer are possible)."
+
+msgid "Pas pressé, une question"
+msgstr "No rush, just a question"
+
+msgid "Gênant, mais je peux travailler"
+msgstr "Annoying, but I can work"
+
+msgid "Je suis bloqué"
+msgstr "I'm blocked"
+
+msgid "Panne générale : plusieurs personnes sont bloquées"
+msgstr "Major outage: several people are blocked"
+
+msgid "En quelques mots"
+msgstr "In a few words"
+
+msgid "Ex. : l'imprimante du bureau ne répond plus"
+msgstr "E.g.: the office printer isn't responding"
+
+msgid "Domaine"
+msgstr "Area"
+
+msgid "Je ne sais pas"
+msgstr "I don't know"
+
+msgid "Urgence"
+msgstr "Urgency"
+
+msgid "Ce qui se passe"
+msgstr "What's happening"
+
+msgid ""
+"Depuis quand ? Sur quel appareil ? Un message d'erreur ? Une capture d'écran "
+"aide beaucoup."
+msgstr ""
+"Since when? On which device? Any error message? A screenshot helps a lot."
+
+msgid "Captures ou fichiers"
+msgstr "Screenshots or files"
+
+msgid "Votre ID de prise en main"
+msgstr "Your remote access ID"
+
+#, python-format
+msgid "Votre ID %(valeur)s"
+msgstr "Your %(valeur)s ID"
+
+#, python-format
+msgid "votre logiciel (%(noms)s)"
+msgstr "your software (%(noms)s)"
+
+#, python-format
+msgid ""
+"Si nous devons voir votre écran : ouvrez %(logiciel)s et recopiez le numéro "
+"affiché sous « ID ». Ne donnez jamais votre mot de passe ici."
+msgstr ""
+"If we need to see your screen: open %(logiciel)s and copy the number shown "
+"under “ID”. Never enter your password here."
+
+msgid "Pour"
+msgstr "For"
+
+msgid "Laissez ce champ vide"
+msgstr "Leave this field empty"
+
+msgid "Envoi refusé."
+msgstr "Submission refused."
+
+msgid "La page a expiré. Rechargez-la et renvoyez votre demande."
+msgstr "The page has expired. Reload it and submit your request again."
+
+msgid "Envoi trop rapide. Patientez quelques secondes et renvoyez."
+msgstr "Submitted too quickly. Wait a few seconds and submit again."
+
+msgid "Votre adresse mail"
+msgstr "Your email address"
+
+msgid ""
+"Celle de votre travail : elle nous dit pour quelle entreprise vous écrivez. "
+"Nos réponses arrivent à cette adresse."
+msgstr ""
+"Your work address: it tells us which company you're writing for. Our replies "
+"will be sent to this address."
+
+msgid "Prénom et nom"
+msgstr "First and last name"
+
+msgid "Téléphone pour vous rappeler"
+msgstr "Phone number to call you back"
+
+msgid "Trop de liens dans le message : retirez-en quelques-uns."
+msgstr "Too many links in the message: remove some."
+
+#, python-format
+msgid "%(MAX_FICHIERS)s fichiers au plus sans connexion."
+msgstr "%(MAX_FICHIERS)s files maximum without signing in."
+
+msgid "Votre adresse mail professionnelle"
+msgstr "Your work email address"
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "Nom"
+msgstr "Last name"
+
+msgid "Votre message"
+msgstr "Your message"
+
+msgid "Fichiers"
+msgstr "Files"
+
+msgid "Autre chose à savoir ?"
+msgstr "Anything else we should know?"
+
+#, python-format
+msgid "%(titre)s, demandée sur le portail par %(contact)s."
+msgstr "%(titre)s, requested on the portal by %(contact)s."
+
+msgid "Écran et accessoires"
+msgstr "Monitor and accessories"
+
+msgid "Badge ou clés"
+msgstr "Badge or keys"
+
+msgid "Arrivée d'un collaborateur"
+msgstr "New starter"
+
+msgid ""
+"Nous préparons ses accès, sa messagerie et son matériel pour son premier "
+"jour."
+msgstr "We'll set up their access, email and equipment for their first day."
+
+msgid "Poste ou service"
+msgstr "Job title or department"
+
+msgid "Premier jour"
+msgstr "First day"
+
+msgid "Adresse mail souhaitée"
+msgstr "Requested email address"
+
+msgid "Mêmes accès que"
+msgstr "Same access as"
+
+msgid "Un collègue qui a les mêmes besoins"
+msgstr "A colleague with the same needs"
+
+msgid "Matériel à prévoir"
+msgstr "Equipment needed"
+
+msgid "Logiciels et accès"
+msgstr "Software and access"
+
+msgid "Messagerie, logiciel métier, dossiers partagés…"
+msgstr "Email, business software, shared folders…"
+
+#, python-format
+msgid "Arrivée de %(valeur)s %(valeur2)s le %(valeur3)s"
+msgstr "New starter: %(valeur)s %(valeur2)s on %(valeur3)s"
+
+msgid "Départ d'un collaborateur"
+msgstr "Leaver"
+
+msgid "Nous coupons ses accès au bon moment et mettons ses données de côté."
+msgstr "We'll revoke their access at the right time and set their data aside."
+
+msgid "Transférer les nouveaux mails à un collègue"
+msgstr "Forward new emails to a colleague"
+
+msgid "Conserver la boîte, sans transfert"
+msgstr "Keep the mailbox, without forwarding"
+
+msgid "Supprimer la boîte"
+msgstr "Delete the mailbox"
+
+msgid "Collaborateur qui part"
+msgstr "Departing employee"
+
+msgid "Dernier jour"
+msgstr "Last day"
+
+msgid "Sa boîte mail"
+msgstr "Their mailbox"
+
+msgid "Fichiers et mails à confier à"
+msgstr "Hand over files and emails to"
+
+msgid "Nom du collègue"
+msgstr "Colleague's name"
+
+msgid "Matériel à récupérer"
+msgstr "Equipment to collect"
+
+msgid "Ordinateur portable, téléphone, badge…"
+msgstr "Laptop, phone, badge…"
+
+#, python-format
+msgid "Départ de %(valeur)s le %(valeur2)s"
+msgstr "Leaver: %(valeur)s on %(valeur2)s"
+
+msgid "Demande d'application"
+msgstr "Application request"
+
+msgid ""
+"Un logiciel, une licence ou un accès à installer : dites-nous pour qui et "
+"pourquoi."
+msgstr ""
+"Software, a license or access to install: tell us who it's for and why."
+
+msgid "Application ou service"
+msgstr "Application or service"
+
+msgid "Ex. : Adobe Acrobat, accès au logiciel de paie"
+msgstr "E.g.: Adobe Acrobat, access to the payroll software"
+
+msgid "Pour qui"
+msgstr "For whom"
+
+msgid "Vous, un collègue, toute l'équipe…"
+msgstr "You, a colleague, the whole team…"
+
+msgid "À quoi va-t-elle servir ?"
+msgstr "What will it be used for?"
+
+msgid "Souhaitée pour le"
+msgstr "Needed by"
+
+msgid "Nous avons déjà une licence"
+msgstr "We already have a license"
+
+#, python-format
+msgid "Demande d'application : %(valeur)s"
+msgstr "Application request: %(valeur)s"
+
+msgid "Indiquez la fin de l'adresse, par exemple « prenomnom/support-15min »."
+msgstr ""
+"Enter the end of the address, for example “firstnamelastname/support-15min”."
+
+msgid "Incidents à rattacher"
+msgstr "Incidents to link"
+
+msgid "Correction appliquée"
+msgstr "Fix applied"
+
+msgid "Résoudre aussi les incidents encore ouverts"
+msgstr "Also resolve incidents that are still open"
+
+msgid "Message aux clients"
+msgstr "Message to clients"
+
+msgid "Durée trop longue pour les heures ouvrées."
+msgstr "Duration too long for business hours."
+
+msgid ""
+"Relances clients, fermetures automatiques, alertes SLA (toutes les 15 "
+"minutes)."
+msgstr "Client follow-ups, automatic closures, SLA alerts (every 15 minutes)."
+
+#, python-format
+msgid ""
+"%(valeur)s relance(s), %(valeur2)s fermeture(s), %(valeur3)s alerte(s) SLA"
+msgstr ""
+"%(valeur)s follow-up(s), %(valeur2)s closure(s), %(valeur3)s SLA alert(s)"
+
+msgid ""
+"Crée ou met à jour les groupes Authentik des clients et y range les comptes "
+"du portail."
+msgstr ""
+"Creates or updates clients' Authentik groups and puts portal accounts in "
+"them."
+
+msgid "Modifier Authentik (sinon simple aperçu)."
+msgstr "Modify Authentik (otherwise preview only)."
+
+msgid "SUPPORT_AUTHENTIK_JETON absent : rien à faire."
+msgstr "SUPPORT_AUTHENTIK_JETON missing: nothing to do."
+
+msgid "aucun domaine"
+msgstr "no domain"
+
+#, python-format
+msgid "%(nom)s (%(domaines)s) : %(len)s compte(s)"
+msgstr "%(nom)s (%(domaines)s): %(len)s account(s)"
+
+#, python-format
+msgid "%(nom)s (%(domaines)s) : %(ranges)s/%(len)s compte(s) rangé(s)"
+msgstr "%(nom)s (%(domaines)s): %(ranges)s/%(len)s account(s) filed"
+
+msgid "Aperçu seulement : relancez avec --appliquer pour modifier Authentik."
+msgstr "Preview only: run again with --appliquer to modify Authentik."
+
+msgid "Relève la boîte du support (IMAP) et crée ou complète les tickets."
+msgstr "Checks the support mailbox (IMAP) and creates or updates tickets."
+
+#, python-format
+msgid "%(relever)s mail(s) traité(s)"
+msgstr "%(relever)s email(s) processed"
+
+msgid "catégorie parente"
+msgstr "parent category"
+
+msgid "proposée sur le portail"
+msgstr "offered on the portal"
+
+msgid "Deux niveaux au plus."
+msgstr "Two levels at most."
+
+msgid "Niveau 1"
+msgstr "Tier 1"
+
+msgid "Niveau 2"
+msgstr "Tier 2"
+
+msgid "Urgente"
+msgstr "Urgent"
+
+msgid "Vide = tous les clients."
+msgstr "Empty = all clients."
+
+msgid "première réponse (h)"
+msgstr "first response (h)"
+
+msgid "résolution (h)"
+msgstr "resolution (h)"
+
+msgid "en heures ouvrées"
+msgstr "in business hours"
+
+msgid "Décoché : le délai court jour et nuit, week-end compris."
+msgstr "Unchecked: the clock runs day and night, weekends included."
+
+msgid "politique SLA"
+msgstr "SLA policy"
+
+msgid "politiques SLA"
+msgstr "SLA policies"
+
+msgid "Nouveau"
+msgstr "New"
+
+msgid "En attente du client"
+msgstr "Waiting on client"
+
+msgid "En attente d'un tiers"
+msgstr "Waiting on third party"
+
+msgid "Résolu"
+msgstr "Resolved"
+
+msgid "Fermé"
+msgstr "Closed"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Portail client"
+msgstr "Client portal"
+
+msgid "Interne"
+msgstr "Internal"
+
+msgid "Incident"
+msgstr "Incident"
+
+msgid "Demande de service"
+msgstr "Service request"
+
+msgid "Question"
+msgstr "Question"
+
+msgid "Demande de changement"
+msgstr "Change request"
+
+msgid "Déçu"
+msgstr "Disappointed"
+
+msgid "Correct"
+msgstr "OK"
+
+msgid "Ravi"
+msgstr "Delighted"
+
+msgid "Vide pour un mail d'un expéditeur inconnu, à qualifier."
+msgstr "Empty for an email from an unknown sender, to be qualified."
+
+msgid "e-mail du demandeur"
+msgstr "requester email"
+
+msgid "Lieu d'intervention, pour les frais de déplacement."
+msgstr "Service location, for travel costs."
+
+msgid "assigné à"
+msgstr "assigned to"
+
+msgid "autres intervenants"
+msgstr "other collaborators"
+
+msgid ""
+"Membres de l'équipe qui suivent le ticket et peuvent y répondre ; ils sont "
+"prévenus quand le client écrit."
+msgstr ""
+"Team members who follow the ticket and can reply to it; they are notified "
+"when the client writes."
+
+msgid "escaladé le"
+msgstr "escalated on"
+
+msgid "Pour une demande de changement : le devis qui la couvre."
+msgstr "For a change request: the quote that covers it."
+
+msgid ""
+"Affaire ouverte dans le pipeline pour une demande de changement hors contrat."
+msgstr "Deal opened in the pipeline for an out-of-contract change request."
+
+msgid "étiquettes"
+msgstr "tags"
+
+msgid "Séparées par des virgules."
+msgstr "Comma-separated."
+
+msgid "Forfait d'heures, maintenance ou régie qui couvre ce ticket."
+msgstr ""
+"Block of hours, maintenance or time and materials contract covering this "
+"ticket."
+
+msgid "facturable au mois"
+msgstr "billable monthly"
+
+msgid ""
+"Sans contrat (ou forfait épuisé) : le temps et les déplacements entrent dans "
+"la facture mensuelle du client. Décoché : non facturé."
+msgstr ""
+"No contract (or block of hours used up): time and travel go on the client's "
+"monthly invoice. Unchecked: not billed."
+
+msgid "tickets liés"
+msgstr "linked tickets"
+
+msgid "problème"
+msgstr "problem"
+
+msgid "première réponse attendue"
+msgstr "first response due"
+
+msgid "résolution attendue"
+msgstr "resolution due"
+
+msgid "première réponse le"
+msgstr "first response on"
+
+msgid "résolu le"
+msgstr "resolved on"
+
+msgid "fermé le"
+msgstr "closed on"
+
+msgid "client relancé le"
+msgstr "client followed up on"
+
+msgid "Seule une demande de changement se rattache à un devis."
+msgstr "Only a change request can be linked to a quote."
+
+msgid "Ce devis appartient à un autre client."
+msgstr "This quote belongs to another client."
+
+msgid "Décompté du forfait d'heures"
+msgstr "Deducted from the block of hours"
+
+msgid "Inclus au contrat"
+msgstr "Included in the contract"
+
+msgid "Cumul mensuel facturable"
+msgstr "Monthly billable total"
+
+msgid "Non facturé"
+msgstr "Not billed"
+
+msgid "Réponse au client"
+msgstr "Reply to client"
+
+msgid "Note interne"
+msgstr "Internal note"
+
+msgid "Message du client"
+msgstr "Client message"
+
+msgid "Événement"
+msgstr "Event"
+
+msgid "Message-ID"
+msgstr "Message-ID"
+
+#, python-format
+msgid "%(reference)s · %(get_type_display)s du %(cree_le)s"
+msgstr "%(reference)s · %(get_type_display)s of %(cree_le)s"
+
+msgid "pièce jointe"
+msgstr "attachment"
+
+msgid "durée réelle (min)"
+msgstr "actual duration (min)"
+
+msgid "durée décomptée (min)"
+msgstr "counted duration (min)"
+
+msgid "Rempli automatiquement avec le forfait en cours du client."
+msgstr "Filled in automatically with the client's current block of hours."
+
+msgid "frais de déplacement"
+msgstr "travel costs"
+
+msgid ""
+"Repris de la grille selon le site du ticket. Vide = sans frais ou sur devis."
+msgstr ""
+"Taken from the rate table based on the ticket's site. Empty = no charge or "
+"on quote."
+
+msgid "dépassement du forfait (min)"
+msgstr "block of hours overrun (min)"
+
+msgid ""
+"Part de la durée décomptée qui dépassait le solde du forfait : facturée au "
+"mois."
+msgstr ""
+"Part of the counted duration that exceeded the remaining block of hours: "
+"billed monthly."
+
+msgid "Facture mensuelle qui a repris ce temps ou ce déplacement."
+msgstr "Monthly invoice that included this time or travel."
+
+msgid "saisie de temps"
+msgstr "time entry"
+
+msgid "temps passé"
+msgstr "time spent"
+
+#, python-format
+msgid "%(reference)s · %(duree_facturee_min)s min (%(date)s)"
+msgstr "%(reference)s · %(duree_facturee_min)s min (%(date)s)"
+
+#, python-format
+msgid "forfait, %(duree_lisible)s de dépassement à facturer"
+msgstr "block of hours, %(duree_lisible)s overrun to bill"
+
+msgid "à facturer"
+msgstr "to bill"
+
+msgid "déplacement à facturer"
+msgstr "travel to bill"
+
+msgid "inclus au contrat"
+msgstr "included in the contract"
+
+msgid "non facturé"
+msgstr "not billed"
+
+msgid "réponse type"
+msgstr "canned reply"
+
+msgid "réponses types"
+msgstr "canned replies"
+
+msgid "rubrique d'aide"
+msgstr "help topic"
+
+msgid "rubriques d'aide"
+msgstr "help topics"
+
+msgid "Publié"
+msgstr "Published"
+
+msgid "Clients (portail)"
+msgstr "Clients (portal)"
+
+msgid "Interne seulement"
+msgstr "Internal only"
+
+msgid "résumé"
+msgstr "summary"
+
+msgid "Texte simple : une ligne vide sépare les paragraphes."
+msgstr "Plain text: a blank line separates paragraphs."
+
+msgid "mots-clés"
+msgstr "keywords"
+
+msgid "Servent à suggérer l'article quand un client écrit sa demande."
+msgstr "Used to suggest the article when a client writes their request."
+
+msgid "visibilité"
+msgstr "visibility"
+
+msgid "pas utile"
+msgstr "not helpful"
+
+msgid "mis à jour le"
+msgstr "updated on"
+
+msgid "article d'aide"
+msgstr "help article"
+
+msgid "base de connaissances"
+msgstr "knowledge base"
+
+msgid "si le canal est"
+msgstr "if the channel is"
+
+msgid "si le client est"
+msgstr "if the client is"
+
+msgid "si le sujet ou le texte contient"
+msgstr "if the subject or text contains"
+
+msgid "Un des mots, séparés par des virgules (ex. : virus, rançon, piraté)."
+msgstr "Any of these words, comma-separated (e.g.: virus, ransom, hacked)."
+
+msgid "si le client est précisément"
+msgstr "if the client is exactly"
+
+msgid "mettre la priorité"
+msgstr "set priority"
+
+msgid "mettre la catégorie"
+msgstr "set category"
+
+msgid "mettre le type"
+msgstr "set type"
+
+msgid "ajouter l'étiquette"
+msgstr "add tag"
+
+msgid "assigner à"
+msgstr "assign to"
+
+msgid "règle automatique"
+msgstr "automation rule"
+
+msgid "règles automatiques"
+msgstr "automation rules"
+
+msgid ""
+"Voit les demandes de ses collègues, les devis et les factures de son "
+"entreprise. Sinon, seulement ses propres demandes."
+msgstr ""
+"Sees colleagues' requests and their company's quotes and invoices. "
+"Otherwise, only their own requests."
+
+msgid "accès ouvert"
+msgstr "access enabled"
+
+msgid "Décocher coupe l'accès au portail sans supprimer le compte."
+msgstr "Unchecking revokes portal access without deleting the account."
+
+msgid "accès au portail"
+msgstr "portal access"
+
+msgid "page de rendez-vous de support"
+msgstr "support booking page"
+
+msgid ""
+"Votre type de rendez-vous de 15 minutes sur cal.diy, par exemple « prenomnom/"
+"support-15min »."
+msgstr ""
+"Your 15-minute event type on cal.diy, for example “firstnamelastname/"
+"support-15min”."
+
+msgid "niveau de support"
+msgstr "support tier"
+
+msgid "Niveau 2 : proposé en premier quand un ticket est escaladé."
+msgstr "Tier 2: offered first when a ticket is escalated."
+
+msgid "profil support"
+msgstr "support profile"
+
+msgid "profils support"
+msgstr "support profiles"
+
+msgid "n° du compte Authentik"
+msgstr "Authentik account no."
+
+msgid "Rôle donné au compte à sa première connexion."
+msgstr "Role given to the account at first sign-in."
+
+msgid "invitation au portail"
+msgstr "portal invitation"
+
+msgid "invitations au portail"
+msgstr "portal invitations"
+
+msgid "En analyse"
+msgstr "Under investigation"
+
+msgid "Erreur connue"
+msgstr "Known error"
+
+msgid "symptôme"
+msgstr "symptom"
+
+msgid "Ce que voient les utilisateurs."
+msgstr "What users see."
+
+msgid "Cause trouvée (la renseigner passe le problème en « erreur connue »)."
+msgstr "Root cause found (filling it in moves the problem to “known error”)."
+
+msgid "Solution provisoire, à donner aux clients en attendant la correction."
+msgstr "Workaround to give clients until the fix is applied."
+
+msgid "résolution"
+msgstr "resolution"
+
+msgid "Correction appliquée."
+msgstr "Fix applied."
+
+#, python-format
+msgid "Demande reçue : %(sujet)s"
+msgstr "Request received: %(sujet)s"
+
+#, python-format
+msgid "Demande résolue : %(sujet)s"
+msgstr "Request resolved: %(sujet)s"
+
+#, python-format
+msgid "Avez-vous pu avancer ? %(sujet)s"
+msgstr "Have you been able to move forward? %(sujet)s"
+
+#, python-format
+msgid "Nouveau ticket %(reference)s : %(sujet)s"
+msgstr "New ticket %(reference)s: %(sujet)s"
+
+#, python-format
+msgid "%(reference)s : le client a répondu"
+msgstr "%(reference)s: the client replied"
+
+#, python-format
+msgid "SLA %(reference)s : échéance proche ou dépassée"
+msgstr "SLA %(reference)s: deadline approaching or passed"
+
+#, python-format
+msgid "%(reference)s escaladé au niveau 2 : %(sujet)s"
+msgstr "%(reference)s escalated to tier 2: %(sujet)s"
+
+#, python-format
+msgid "Nouvelle affaire depuis %(reference)s : %(sujet)s"
+msgstr "New deal from %(reference)s: %(sujet)s"
+
+#, python-format
+msgid "Votre accès à l'espace support %(PSA_SOCIETE_NOM)s"
+msgstr "Your access to the %(PSA_SOCIETE_NOM)s support portal"
+
+#, python-format
+msgid "Créez votre compte sur l'espace support %(PSA_SOCIETE_NOM)s"
+msgstr "Create your account on the %(PSA_SOCIETE_NOM)s support portal"
+
+#, python-format
+msgid "Votre demande de compte sur l'espace support %(PSA_SOCIETE_NOM)s"
+msgstr "Your account request on the %(PSA_SOCIETE_NOM)s support portal"
+
+#, python-format
+msgid ""
+"Votre demande %(reference)s est enregistrée. Nous revenons vers vous "
+"rapidement."
+msgstr ""
+"Your request %(reference)s has been logged. We'll get back to you shortly."
+
+msgid "Message envoyé."
+msgstr "Message sent."
+
+msgid "Le client a indiqué que sa demande est réglée."
+msgstr "The client indicated that their request is resolved."
+
+msgid "Merci ! La demande est marquée comme résolue."
+msgstr "Thank you! The request is marked as resolved."
+
+msgid "Merci pour votre avis."
+msgstr "Thank you for your feedback."
+
+msgid "Merci pour votre retour."
+msgstr "Thank you for your feedback."
+
+msgid ""
+"Ce lien de rendez-vous n'est plus valable. Écrivez-nous ici, nous vous "
+"rappelons."
+msgstr ""
+"This booking link is no longer valid. Write to us here and we'll call you "
+"back."
+
+msgid "Pennylane coupé"
+msgstr "Pennylane disconnected"
+
+msgid ""
+"Le PDF de cette facture n'est pas disponible pour le moment. Réessayez plus "
+"tard."
+msgstr ""
+"The PDF of this invoice is not available at the moment. Please try again "
+"later."
+
+msgid "Même sujet"
+msgstr "Same subject"
+
+#, python-format
+msgid "Même catégorie « %(categorie)s »"
+msgstr "Same category “%(categorie)s”"
+
+msgid "Panne générale signalée plusieurs fois le même jour"
+msgstr "Major outage reported several times on the same day"
+
+#, python-format
+msgid "Rattaché au problème %(reference)s « %(titre)s »."
+msgstr "Linked to problem %(reference)s “%(titre)s”."
+
+msgid " Un contournement est disponible."
+msgstr " A workaround is available."
+
+#, python-format
+msgid "Détaché du problème %(reference)s."
+msgstr "Unlinked from problem %(reference)s."
+
+#, python-format
+msgid "Résolu avec le problème %(reference)s."
+msgstr "Resolved with problem %(reference)s."
+
+#, python-format
+msgid "adresse reconnue : contact %(contact)s"
+msgstr "address recognized: contact %(contact)s"
+
+#, python-format
+msgid "domaine %(domaine_de)s reconnu : %(nom)s (%(code_client)s)"
+msgstr "domain %(domaine_de)s recognized: %(nom)s (%(code_client)s)"
+
+msgid "adresse inconnue : client à qualifier"
+msgstr "unknown address: client to be qualified"
+
+msgid ""
+"Nous avons déjà reçu plusieurs demandes à l'instant. Pour une urgence, "
+"appelez-nous ; sinon, réessayez dans une heure."
+msgstr ""
+"We've just received several requests. For an emergency, call us; otherwise, "
+"try again in an hour."
+
+#, python-format
+msgid "Téléphone : %(valeur)s"
+msgstr "Phone: %(valeur)s"
+
+#, python-format
+msgid "Entreprise indiquée : %(valeur)s"
+msgstr "Company given: %(valeur)s"
+
+#, python-format
+msgid "Déposée sans connexion ; %(explication)s."
+msgstr "Submitted without signing in; %(explication)s."
+
+msgid ""
+"Plusieurs demandes viennent d'être faites pour cette adresse. Regardez votre "
+"boîte mail ou réessayez dans une heure."
+msgstr ""
+"Several requests have just been made for this address. Check your inbox or "
+"try again in an hour."
+
+msgid ""
+"La création du compte n'a pas abouti. Réessayez dans un instant ; si cela "
+"persiste, écrivez-nous."
+msgstr ""
+"The account could not be created. Try again in a moment; if this persists, "
+"write to us."
+
+#, python-format
+msgid "Rendez-vous commercial · %(nom)s"
+msgstr "Sales meeting · %(nom)s"
+
+msgid "Rendez-vous commercial"
+msgstr "Sales meeting"
+
+#, python-format
+msgid " (%(int)s min)"
+msgstr " (%(int)s min)"
+
+msgid "ticket inconnu"
+msgstr "unknown ticket"
+
+msgid "Le client"
+msgstr "The client"
+
+#, python-format
+msgid "%(qui)s a réservé un rendez-vous de support le %(quand)s."
+msgstr "%(qui)s booked a support appointment on %(quand)s."
+
+#, python-format
+msgid "%(qui)s a déplacé son rendez-vous de support au %(quand)s."
+msgstr "%(qui)s moved their support appointment to %(quand)s."
+
+#, python-format
+msgid "Rendez-vous de support annulé (%(qui)s)."
+msgstr "Support appointment canceled (%(qui)s)."
+
+#, python-format
+msgid "Réservation cal.diy %(valeur)s"
+msgstr "cal.diy booking %(valeur)s"
+
+#, python-format
+msgid "Réservation cal.diy %(uid)s : annulée ou déplacée."
+msgstr "cal.diy booking %(uid)s: canceled or rescheduled."
+
+msgid "déjà enregistré"
+msgstr "already recorded"
+
+#, python-format
+msgid "%(reference)s « %(sujet)s » fusionné dans ce ticket."
+msgstr "%(reference)s “%(sujet)s” merged into this ticket."
+
+#, python-format
+msgid "Fusionné dans %(reference)s."
+msgstr "Merged into %(reference)s."
+
+#, python-format
+msgid "Assigné à %(nom)s (au lieu de %(nom2)s)."
+msgstr "Assigned to %(nom)s (instead of %(nom2)s)."
+
+#, python-format
+msgid "Escaladé au niveau 2, assigné à %(nom)s."
+msgstr "Escalated to tier 2, assigned to %(nom)s."
+
+msgid "Rendu au niveau 1"
+msgstr "Returned to tier 1"
+
+#, python-format
+msgid ", assigné à %(nom)s."
+msgstr ", assigned to %(nom)s."
+
+msgid "Choisissez d'abord le client du ticket."
+msgstr "Choose the ticket's client first."
+
+#, python-format
+msgid "Demande de changement %(reference)s : %(sujet)s"
+msgstr "Change request %(reference)s: %(sujet)s"
+
+#, python-format
+msgid "Note du support : %(note)s"
+msgstr "Support note: %(note)s"
+
+msgid "Affaire ouverte dans le pipeline, "
+msgstr "Deal opened in the pipeline, "
+
+#, python-format
+msgid "confiée à %(nom)s."
+msgstr "assigned to %(nom)s."
+
+msgid "commercial à choisir sur l'affaire."
+msgstr "salesperson to be chosen on the deal."
+
+msgid "notre service commercial"
+msgstr "our sales team"
+
+msgid ""
+"Les pièces jointes se téléchargent par le CRM ou le portail (accès contrôlé)."
+msgstr ""
+"Attachments can be downloaded from the CRM or the portal (access controlled)."
+
+#, python-format
+msgid "Support %(societe)s · %(portail)s"
+msgstr "%(societe)s Support · %(portail)s"
+
+#, python-format
+msgid ""
+"Pour nous répondre, répondez simplement à ce mail en gardant [%(reference)s] "
+"dans l'objet."
+msgstr ""
+"To reply, simply reply to this email, keeping [%(reference)s] in the subject "
+"line."
+
+msgid "Bonjour"
+msgstr "Hello"
+
+#, python-format
+msgid ""
+"Nous avons bien reçu votre demande « %(sujet)s ». Elle porte le numéro "
+"%(reference)s."
+msgstr ""
+"We have received your request “%(sujet)s”. Its reference number is "
+"%(reference)s."
+
+msgid "l j F à H\\hi"
+msgstr "l, F j \\a\\t g:i A"
+
+#, python-format
+msgid "Nous revenons vers vous au plus tard le %(premiere_reponse_due_date)s."
+msgstr "We'll get back to you by %(premiere_reponse_due_date)s at the latest."
+
+msgid "Nous revenons vers vous rapidement."
+msgstr "We'll get back to you shortly."
+
+#, python-format
+msgid ""
+"Nous vous répondrons à cette adresse. Pour suivre vos demandes en ligne, "
+"vous pouvez aussi créer votre compte : %(portail)s/inscription/"
+msgstr ""
+"We'll reply to this address. To track your requests online, you can also "
+"create your account: %(portail)s/inscription/"
+
+#, python-format
+msgid "Vous pouvez suivre son avancement sur %(portail)s/tickets/%(numero)s/"
+msgstr "You can track its progress at %(portail)s/tickets/%(numero)s/"
+
+#, python-format
+msgid "%(client)s · demande de changement %(reference)s"
+msgstr "%(client)s · change request %(reference)s"
+
+#, python-format
+msgid ""
+"%(get_full_name_default)s vous confie cette demande, qui n'est couverte par "
+"aucun contrat."
+msgstr ""
+"%(get_full_name_default)s is handing this request over to you; it is not "
+"covered by any contract."
+
+msgid "Cette demande, qui n'est couverte par aucun contrat, vous est confiée."
+msgstr ""
+"This request, which is not covered by any contract, has been assigned to you."
+
+#, python-format
+msgid "Demandeur : %(demandeur_default)s"
+msgstr "Requester: %(demandeur_default)s"
+
+msgid "L'affaire est dans le pipeline, avec un appel à passer aujourd'hui :"
+msgstr "The deal is in the pipeline, with a call to make today:"
+
+#, python-format
+msgid "%(crm)s/affaires/%(pk)s/"
+msgstr "%(crm)s/affaires/%(pk)s/"
+
+#, python-format
+msgid "Le ticket : %(crm)s/support/%(numero)s/"
+msgstr "The ticket: %(crm)s/support/%(numero)s/"
+
+msgid "client à qualifier"
+msgstr "client to be qualified"
+
+#, python-format
+msgid "%(get_full_name_default)s vous a transmis ce ticket au niveau 2."
+msgstr "%(get_full_name_default)s escalated this ticket to you at tier 2."
+
+msgid "Ce ticket vous est transmis au niveau 2."
+msgstr "This ticket has been escalated to you at tier 2."
+
+#, python-format
+msgid "Motif : %(motif)s"
+msgstr "Reason: %(motif)s"
+
+#, python-format
+msgid "%(crm)s/support/%(numero)s/"
+msgstr "%(crm)s/support/%(numero)s/"
+
+#, python-format
+msgid "%(nom_auteur)s a écrit :"
+msgstr "%(nom_auteur)s wrote:"
+
+#, python-format
+msgid "Client : %(client_default)s"
+msgstr "Client: %(client_default)s"
+
+#, python-format
+msgid "Client : %(client_default)s · Priorité %(get_priorite_display)s"
+msgstr "Client: %(client_default)s · %(get_priorite_display)s priority"
+
+msgid "l j F H\\hi"
+msgstr "l, F j, g:i A"
+
+#, python-format
+msgid "Première réponse attendue : %(premiere_reponse_due_date)s"
+msgstr "First response due: %(premiere_reponse_due_date)s"
+
+#, python-format
+msgid "Résolution attendue : %(resolution_due_date)s"
+msgstr "Resolution due: %(resolution_due_date)s"
+
+#, python-format
+msgid ""
+"Vous avez demandé à créer votre compte sur l'espace support %(societe)s avec "
+"l'adresse %(email)s."
+msgstr ""
+"You asked to create an account on the %(societe)s support portal with the "
+"address %(email)s."
+
+msgid "Pour continuer, ouvrez ce lien (valable 24 heures) :"
+msgstr "To continue, open this link (valid for 24 hours):"
+
+msgid ""
+"Vous choisirez ensuite votre mot de passe, puis vous activerez la double "
+"authentification (une application comme Microsoft Authenticator, Google "
+"Authenticator ou le trousseau de votre iPhone)."
+msgstr ""
+"You'll then choose your password and set up two-factor authentication (with "
+"an app such as Microsoft Authenticator, Google Authenticator or your "
+"iPhone's Passwords app)."
+
+msgid ""
+"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien "
+"ne sera créé."
+msgstr ""
+"If you didn't make this request, ignore this message: nothing will be "
+"created."
+
+#, python-format
+msgid ""
+"Vous avez demandé à créer votre compte sur l'espace support %(societe)s avec "
+"l'adresse %(email)s, mais nous ne la reconnaissons pas encore."
+msgstr ""
+"You asked to create an account on the %(societe)s support portal with the "
+"address %(email)s, but we don't recognize it yet."
+
+msgid ""
+"Pas d'inquiétude : répondez simplement à ce mail en nous indiquant le nom de "
+"votre entreprise, et nous ouvrons votre accès. En cas d'urgence, vous pouvez "
+"aussi nous signaler un incident sans compte :"
+msgstr ""
+"Don't worry: simply reply to this email with the name of your company and "
+"we'll set up your access. In an emergency, you can also report an issue "
+"without an account:"
+
+#, python-format
+msgid "%(portail)s/demande-sans-compte/"
+msgstr "%(portail)s/demande-sans-compte/"
+
+msgid "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+msgstr "If you didn't make this request, ignore this message."
+
+#, python-format
+msgid ""
+"%(societe)s vous ouvre un accès à son espace support. Vous pourrez y déposer "
+"vos demandes d'assistance et suivre leur avancement."
+msgstr ""
+"%(societe)s is giving you access to its support portal. You can submit "
+"support requests there and track their progress."
+
+msgid ""
+"Pour activer votre accès, choisissez votre mot de passe en ouvrant ce lien :"
+msgstr "To activate your access, choose your password by opening this link:"
+
+#, python-format
+msgid ""
+"Ce lien est personnel et ne sert qu'une fois. Votre identifiant est votre "
+"adresse mail : %(email)s"
+msgstr ""
+"This link is personal and can only be used once. Your username is your email "
+"address: %(email)s"
+
+#, python-format
+msgid "Vous vous connecterez ensuite sur %(portail)s"
+msgstr "You'll then sign in at %(portail)s"
+
+msgid ""
+"Si le lien a expiré ou si vous n'attendiez pas ce message, répondez "
+"simplement à ce mail."
+msgstr ""
+"If the link has expired or you weren't expecting this message, simply reply "
+"to this email."
+
+#, python-format
+msgid "Nous attendons votre retour sur la demande %(reference)s « %(sujet)s »."
+msgstr "We're waiting for your reply on request %(reference)s “%(sujet)s”."
+
+msgid ""
+"Sans nouvelles de votre part, nous la considérerons comme résolue dans "
+"quelques jours."
+msgstr "If we don't hear from you, we'll consider it resolved in a few days."
+
+#, python-format
+msgid "Répondez simplement à ce mail, ou sur %(portail)s/tickets/%(numero)s/"
+msgstr "Simply reply to this email, or go to %(portail)s/tickets/%(numero)s/"
+
+msgid "Pièces jointes :"
+msgstr "Attachments:"
+
+#, python-format
+msgid "Votre demande %(reference)s « %(sujet)s » est résolue."
+msgstr "Your request %(reference)s “%(sujet)s” has been resolved."
+
+msgid ""
+"Si quelque chose ne va pas encore, répondez à ce mail : la demande se "
+"rouvrira."
+msgstr ""
+"If something still isn't right, reply to this email: the request will be "
+"reopened."
+
+#, python-format
+msgid ""
+"Votre avis nous aide, il se donne en un clic : %(portail)s/tickets/"
+"%(numero)s/"
+msgstr ""
+"Your feedback helps us, and it only takes one click: %(portail)s/tickets/"
+"%(numero)s/"
+
+msgid "Reçue"
+msgstr "Received"
+
+msgid "Votre réponse est attendue"
+msgstr "Awaiting your reply"
+
+msgid "Résolue"
+msgstr "Resolved"
+
+msgid "Close"
+msgstr "Closed"
+
+#, python-format
+msgid "en retard de %(texte)s"
+msgstr "%(texte)s overdue"
+
+#, python-format
+msgid "dans %(texte)s"
+msgstr "in %(texte)s"
+
+msgid "1re réponse"
+msgstr "1st response"
+
+msgid "À qualifier"
+msgstr "To qualify"
+
+msgid "Résolus"
+msgstr "Resolved"
+
+#, python-format
+msgid "Ticket %(reference)s créé."
+msgstr "Ticket %(reference)s created."
+
+msgid "Nouveau ticket"
+msgstr "New ticket"
+
+msgid "Ticket enregistré."
+msgstr "Ticket saved."
+
+#, python-format
+msgid "Modifier %(reference)s"
+msgstr "Edit %(reference)s"
+
+msgid "Ticket mis à jour"
+msgstr "Ticket updated"
+
+msgid "Note ajoutée"
+msgstr "Note added"
+
+msgid "Réponse envoyée au client"
+msgstr "Reply sent to client"
+
+#, python-format
+msgid ", chrono arrêté (%(duree_lisible)s décomptées)."
+msgstr ", timer stopped (%(duree_lisible)s counted)."
+
+#, python-format
+msgid "facturation : %(facturation_avant)s → %(facturation_texte)s"
+msgstr "billing: %(facturation_avant)s → %(facturation_texte)s"
+
+#, python-format
+msgid "Changement de %(champs)s."
+msgstr "Changed %(champs)s."
+
+#, python-format
+msgid " Chrono arrêté : %(duree_texte)s décomptées."
+msgstr " Timer stopped: %(duree_texte)s counted."
+
+msgid "Ticket mis à jour."
+msgstr "Ticket updated."
+
+msgid "Modification refusée : "
+msgstr "Change refused: "
+
+#, python-format
+msgid "Ticket assigné à %(nom)s."
+msgstr "Ticket assigned to %(nom)s."
+
+#, python-format
+msgid "%(nom)s ne suit plus le ticket."
+msgstr "%(nom)s is no longer following the ticket."
+
+#, python-format
+msgid "%(nom)s rejoint le ticket."
+msgstr "%(nom)s joined the ticket."
+
+#, python-format
+msgid ""
+"%(nom)s suit maintenant le ticket : réponse possible, et alerte à chaque "
+"message du client."
+msgstr ""
+"%(nom)s is now following the ticket: they can reply and are alerted on every "
+"client message."
+
+msgid "Choisissez un membre de l'équipe."
+msgstr "Choose a team member."
+
+#, python-format
+msgid "%(reference)s escaladé au niveau 2 : %(nom)s a la main."
+msgstr "%(reference)s escalated to tier 2: %(nom)s now has it."
+
+msgid "Escalade refusée : indiquez à qui transmettre et pourquoi."
+msgstr "Escalation refused: specify who to hand over to and why."
+
+msgid "Seule une demande de changement passe au commercial."
+msgstr "Only a change request can be passed to sales."
+
+#, python-format
+msgid "Affaire « %(intitule)s » ouverte dans le pipeline"
+msgstr "Deal “%(intitule)s” opened in the pipeline"
+
+msgid ", commercial à choisir sur sa fiche"
+msgstr ", salesperson to be chosen on its record"
+
+msgid "Note trop longue."
+msgstr "Note too long."
+
+#, python-format
+msgid "%(reference)s rendu au niveau 1."
+msgstr "%(reference)s returned to tier 1."
+
+#, python-format
+msgid " sur le forfait « %(forfait)s »."
+msgstr " on the “%(forfait)s” block of hours."
+
+msgid "Durée invalide."
+msgstr "Invalid duration."
+
+msgid "Saisie supprimée."
+msgstr "Entry deleted."
+
+msgid "Ticket introuvable."
+msgstr "Ticket not found."
+
+#, python-format
+msgid "%(reference)s fusionné dans %(reference2)s."
+msgstr "%(reference)s merged into %(reference2)s."
+
+#, python-format
+msgid "Lié à %(reference)s."
+msgstr "Linked to %(reference)s."
+
+msgid "Article supprimé."
+msgstr "Article deleted."
+
+msgid "Article enregistré."
+msgstr "Article saved."
+
+msgid "Nouvel article"
+msgstr "New item"
+
+msgid "Base de connaissances"
+msgstr "Knowledge base"
+
+msgid ""
+"Les articles publiés et visibles des clients apparaissent sur le portail, et "
+"sont suggérés quand un client décrit un problème proche de leurs mots-clés."
+msgstr ""
+"Published articles visible to clients appear on the portal, and are "
+"suggested when a client describes a problem close to their keywords."
+
+msgid "Sans catégorie"
+msgstr "Uncategorized"
+
+#, python-format
+msgid "%(contact)s n'a pas d'adresse mail."
+msgstr "%(contact)s has no email address."
+
+msgid ""
+"Plusieurs contacts portent cette adresse : le portail ne saurait pas lequel "
+"relier."
+msgstr ""
+"Several contacts share this address: the portal wouldn't know which one to "
+"link."
+
+msgid "Le compte est créé mais le mail n'est pas parti. Réessayez."
+msgstr "The account has been created but the email wasn't sent. Try again."
+
+#, python-format
+msgid "Invitation au portail envoyée à %(email)s."
+msgstr "Portal invitation sent to %(email)s."
+
+#, python-format
+msgid "%(contact)s est maintenant %(valeur)s sur le portail."
+msgstr "%(contact)s is now %(valeur)s on the portal."
+
+#, python-format
+msgid "Accès au portail %(valeur)s pour %(contact)s."
+msgstr "Portal access %(valeur)s for %(contact)s."
+
+msgid "Votre profil support est enregistré."
+msgstr "Your support profile has been saved."
+
+msgid "Erreurs connues"
+msgstr "Known errors"
+
+#, python-format
+msgid "Problème %(reference)s créé"
+msgstr "Problem %(reference)s created"
+
+#, python-format
+msgid ", %(n)s incident rattaché."
+msgid_plural ", %(n)s incidents rattachés."
+msgstr[0] ", %(n)s incident linked."
+msgstr[1] ", %(n)s incidents linked."
+
+msgid "Problème enregistré."
+msgstr "Problem saved."
+
+msgid "Problème enregistré : c'est maintenant une erreur connue."
+msgstr "Problem saved: it is now a known error."
+
+#, python-format
+msgid "%(n)s incident rattaché à %(reference)s."
+msgid_plural "%(n)s incidents rattachés à %(reference)s."
+msgstr[0] "%(n)s incident linked to %(reference)s."
+msgstr[1] "%(n)s incidents linked to %(reference)s."
+
+msgid "Déjà rattaché à ce problème."
+msgstr "Already linked to this problem."
+
+#, python-format
+msgid "%(reference)s détaché de %(reference2)s."
+msgstr "%(reference)s unlinked from %(reference2)s."
+
+msgid "Décrivez la correction appliquée pour résoudre le problème."
+msgstr "Describe the fix applied to resolve the problem."
+
+#, python-format
+msgid " avec %(n)s incident, client prévenu."
+msgid_plural " avec %(n)s incidents, clients prévenus."
+msgstr[0] " with %(n)s incident, client notified."
+msgstr[1] " with %(n)s incidents, clients notified."
+
+#, python-format
+msgid "%(reference)s rouvert."
+msgstr "%(reference)s reopened."
+
+#, python-format
+msgid "Ticket détaché de %(ref)s."
+msgstr "Ticket unlinked from %(ref)s."
+
+msgid "Problème introuvable."
+msgstr "Problem not found."
+
+#, python-format
+msgid "Ticket rattaché au problème %(reference)s."
+msgstr "Ticket linked to problem %(reference)s."
+
+msgid " Son contournement est disponible dans le panneau Problème."
+msgstr " Its workaround is available in the Problem panel."
+
 msgid "Annexes"
 msgstr "Appendices"
 
@@ -2205,6 +6118,9 @@ msgstr "Text changed since the PDF"
 
 msgid "PDF pas encore généré"
 msgstr "PDF not generated yet"
+
+msgid "j F à H:i"
+msgstr "F j \\a\\t g:i A"
 
 #, python-format
 msgid "générée %(generee_le_date)s"
@@ -2250,14 +6166,8 @@ msgstr "Move up"
 msgid "Descendre"
 msgstr "Move down"
 
-msgid "Retirer"
-msgstr "Remove"
-
 msgid "Type de pièce"
 msgstr "Attachment type"
-
-msgid "Fichiers"
-msgstr "Files"
 
 msgid "Joindre"
 msgstr "Attach"
@@ -2355,12 +6265,6 @@ msgstr ""
 "To insert a UniFi plan or a diagram, attach the image to the quote and tick "
 "“In the proposal”."
 
-msgid "Enregistrer"
-msgstr "Save"
-
-msgid "Version finale (sans filigrane)"
-msgstr "Final version (no watermark)"
-
 msgid "Enregistrer et générer le PDF"
 msgstr "Save and generate the PDF"
 
@@ -2400,9 +6304,6 @@ msgstr ""
 
 msgid "Importer un CSV"
 msgstr "Import a CSV"
-
-msgid "Nouvel article"
-msgstr "New item"
 
 msgid "Libellé, référence, marque, EAN…"
 msgstr "Label, reference, brand, EAN…"
@@ -2446,6 +6347,57 @@ msgstr "to fill it."
 msgid "Aucun article actif."
 msgstr "No active item."
 
+msgid "En marche"
+msgstr "Running"
+
+msgid "S'arrêtera à l'envoi de la réponse"
+msgstr "Will stop when the reply is sent"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Reprendre"
+msgstr "Resume"
+
+msgid "Arrêter"
+msgstr "Stop"
+
+msgid "Durée réelle (min)"
+msgstr "Actual duration (min)"
+
+msgid "Suit le chrono, modifiable."
+msgstr "Follows the timer, editable."
+
+msgid "Enregistrer le temps"
+msgstr "Log time"
+
+msgid "Abandonner ce chrono ? Le temps ne sera pas compté."
+msgstr "Discard this timer? The time will not be counted."
+
+msgid "Abandonner"
+msgstr "Drop"
+
+#, python-format
+msgid "Vous travaillez sur %(designation)s ?"
+msgstr "Working on %(designation)s?"
+
+#, python-format
+msgid "Lancez le chrono : il se met en pause si vous quittez %(designation)s"
+msgstr "Start the timer: it pauses if you leave %(designation)s"
+
+#, python-format
+msgid ", et celui de « %(libelle)s » passe en pause"
+msgstr ", and the one for “%(libelle)s” is paused"
+
+msgid "Démarrer le chrono"
+msgstr "Start timer"
+
+msgid "Pas maintenant"
+msgstr "Not now"
+
+msgid "Pas de chrono en cours"
+msgstr "No timer running"
+
 #, python-format
 msgid "Bon de commande %(numero)s · %(get_statut_display)s"
 msgstr "Sales order %(numero)s · %(get_statut_display)s"
@@ -2475,9 +6427,6 @@ msgstr "Create the sales order"
 #, python-format
 msgid "Bon de commande %(numero)s"
 msgstr "Sales order %(numero)s"
-
-msgid "devis"
-msgstr "quote"
 
 #, python-format
 msgid "signé le %(signe_le_date)s"
@@ -2509,9 +6458,6 @@ msgstr "Reopen"
 msgid "Annuler le bon de commande"
 msgstr "Cancel the sales order"
 
-msgid "Annuler"
-msgstr "Cancel"
-
 msgid ""
 "Brouillon créé à la signature du devis. Vérifiez ce qui se fait sur place et "
 "ce qui se commande, puis confirmez."
@@ -2535,9 +6481,6 @@ msgstr "Appointment to book"
 #, python-format
 msgid "Lien envoyé %(rdv_propose_le_relatif)s"
 msgstr "Link sent %(rdv_propose_le_relatif)s"
-
-msgid "À faire"
-msgstr "To do"
 
 #, python-format
 msgid ""
@@ -2578,6 +6521,9 @@ msgstr "Appointment booked"
 
 msgid "Fait"
 msgstr "Done"
+
+msgid "l j F"
+msgstr "l, F j"
 
 msgid "Le rendez-vous est passé."
 msgstr "The appointment is over."
@@ -2627,6 +6573,9 @@ msgstr "Created on"
 
 msgid "Confirmé le"
 msgstr "Confirmed on"
+
+msgid "D j M Y, H:i"
+msgstr "D, M j, Y, g:i A"
 
 msgid "dans l'agenda Nextcloud"
 msgstr "in the Nextcloud calendar"
@@ -2753,6 +6702,9 @@ msgstr "One-off excl. VAT"
 msgid "Mensuel HT"
 msgstr "Monthly excl. VAT"
 
+msgid "j M H:i"
+msgstr "M j, g:i A"
+
 #, python-format
 msgid "%(n)s à commander"
 msgstr "%(n)s to order"
@@ -2852,9 +6804,6 @@ msgstr "Pricing"
 msgid "D'après le devis"
 msgstr "From the quote"
 
-msgid "Saisi à la main"
-msgstr "Entered by hand"
-
 msgid "Concurrents"
 msgstr "Competitors"
 
@@ -2866,9 +6815,6 @@ msgstr "To choose"
 
 msgid "Personne ne suit cette affaire."
 msgstr "Nobody is following this deal."
-
-msgid "Demande"
-msgstr "Request"
 
 msgid "Origine"
 msgstr "Origin"
@@ -2884,9 +6830,6 @@ msgstr "Dormant: nothing planned"
 
 msgid "Aucune relance prévue. Planifiez la prochaine étape."
 msgstr "No follow-up planned. Plan the next step."
-
-msgid "Nouveau"
-msgstr "New"
 
 #, python-format
 msgid "envoyée le %(envoyee_le_date)s"
@@ -2947,9 +6890,6 @@ msgstr "Unit price excl. VAT"
 
 msgid "Remise"
 msgstr "Discount"
-
-msgid "mensuel"
-msgstr "monthly"
 
 msgid "Prestations ponctuelles"
 msgstr "One-off services"
@@ -3041,6 +6981,9 @@ msgstr "amount from the quote"
 msgid "dont %(montant_mensuel_euros)s/mois"
 msgstr "of which %(montant_mensuel_euros)s/month"
 
+msgid "j b"
+msgstr "M j"
+
 msgid "Aucune relance prévue"
 msgstr "No follow-up planned"
 
@@ -3073,12 +7016,6 @@ msgstr "Converted to a deal:"
 msgid "Société"
 msgstr "Company"
 
-msgid "Téléphone"
-msgstr "Phone"
-
-msgid "E-mail"
-msgstr "Email"
-
 msgid ""
 "La conversion crée la fiche client (prospect), le contact et l'affaire à la "
 "première étape du pipeline."
@@ -3096,14 +7033,8 @@ msgstr ""
 "Incoming requests, to sort before spending time on them. A qualified lead "
 "converts into a deal."
 
-msgid "Source"
-msgstr "Source"
-
 msgid "Score"
 msgstr "Score"
-
-msgid "Reçue"
-msgstr "Received"
 
 msgid "Aucune piste dans cette vue."
 msgstr "No lead in this view."
@@ -3125,9 +7056,6 @@ msgstr "New version"
 
 msgid "Prestation"
 msgstr "Service"
-
-msgid "Quantité"
-msgstr "Quantity"
 
 msgid "Ajouter des prestations"
 msgstr "Add services"
@@ -3166,14 +7094,13 @@ msgstr "Quotes are created from a deal."
 msgid "Validité"
 msgstr "Validity"
 
-msgid "Aucun devis. Ouvrez une affaire dans le"
-msgstr "No quote. Open a deal in the"
-
-msgid "pipeline"
-msgstr "pipeline"
-
-msgid ", puis « Devis »."
-msgstr ", then “Quotes”."
+#, python-format
+msgid ""
+"Aucun devis. Ouvrez une affaire dans le <a "
+"href=\"%(url_pipeline)s\">pipeline</a>, puis « Devis »."
+msgstr ""
+"No quotes. Open a deal in the <a href=\"%(url_pipeline)s\">pipeline</a>, "
+"then click “Quote”."
 
 msgid "Appels, mails, rendez-vous et tâches à faire, par échéance."
 msgstr "Calls, emails, appointments and tasks to do, by due date."
@@ -3186,6 +7113,370 @@ msgstr "Recently done"
 
 msgid "Les relances cochées apparaîtront ici."
 msgstr "Ticked follow-ups will appear here."
+
+msgid "Documentation permanente"
+msgstr "Permanent documentation"
+
+#, python-format
+msgid "%(r)s rédigées, %(a)s à compléter, %(v)s vides"
+msgstr "%(r)s written, %(a)s to complete, %(v)s empty"
+
+#, python-format
+msgid "%(redigees)s/%(total)s rédigées"
+msgstr "%(redigees)s/%(total)s written"
+
+#, python-format
+msgid ", %(a_completer)s à compléter"
+msgstr ", %(a_completer)s to complete"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Rédaction"
+msgstr "Writing"
+
+msgid "Secrets 1Password"
+msgstr "1Password secrets"
+
+msgid "Générer"
+msgstr "Generate"
+
+msgid "Commencer"
+msgstr "Get started"
+
+#, python-format
+msgid "%(redigees)s/%(total)s sections rédigées"
+msgstr "%(redigees)s/%(total)s sections written"
+
+#, python-format
+msgid "Secrets : coffre 1Password « %(coffre)s »"
+msgstr "Secrets: 1Password vault “%(coffre)s”"
+
+msgid "voir"
+msgstr "view"
+
+msgid "générer"
+msgstr "generate"
+
+msgid "Pas encore de documentation permanente."
+msgstr "No permanent documentation yet."
+
+msgid "Plan de la documentation"
+msgstr "Documentation outline"
+
+msgid "Autre site…"
+msgstr "Other site…"
+
+msgid "Nom du site"
+msgstr "Site name"
+
+msgid "Site"
+msgstr "Site"
+
+#, python-format
+msgid "Modifiée %(modifie_le_relatif)s"
+msgstr "Modified %(modifie_le_relatif)s"
+
+#, python-format
+msgid "par %(modifie_par_personne)s"
+msgstr "by %(modifie_par_personne)s"
+
+msgid "Section vide"
+msgstr "Empty section"
+
+msgid "Gras"
+msgstr "Bold"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Tableau"
+msgstr "Table"
+
+msgid "À compléter"
+msgstr "To complete"
+
+#, python-format
+msgid ""
+"Insère %(o)ssecret:cle}} : la clé est le titre de l'élément dans 1Password"
+msgstr "Inserts %(o)ssecret:key}}: the key is the item's title in 1Password"
+
+msgid "Secret 1Password"
+msgstr "1Password secret"
+
+msgid "Insérer la trame"
+msgstr "Insert template"
+
+msgid "Remplacer le contenu par les données de la fiche ?"
+msgstr "Replace the content with data from the record?"
+
+msgid "Remplir depuis la fiche"
+msgstr "Fill in from the record"
+
+#, python-format
+msgid ""
+"Rédigez en Markdown : ## titre, - liste, | tableau |. Secret : %(o)ssecret:"
+"nom_cle}}. À compléter : [[texte]]."
+msgstr ""
+"Write in Markdown: ## heading, - list, | table |. Secret: %(o)ssecret:"
+"key_name}}. To complete: [[text]]."
+
+msgid "Section vide."
+msgstr "Empty section."
+
+msgid "« Insérer la trame » pour partir du modèle."
+msgstr "“Insert template” to start from the template."
+
+msgid "L'aperçu se met à jour à l'enregistrement (⌘S)."
+msgstr "The preview updates when you save (⌘S)."
+
+#, python-format
+msgid "Générer · %(nom)s"
+msgstr "Generate · %(nom)s"
+
+msgid "Script du Mac"
+msgstr "Mac script"
+
+msgid "Déposer le .tex dans Nextcloud"
+msgstr "Upload the .tex to Nextcloud"
+
+msgid "Avant envoi"
+msgstr "Before sending"
+
+#, python-format
+msgid "%(n)s section vide"
+msgid_plural "%(n)s sections vides"
+msgstr[0] "%(n)s empty section"
+msgstr[1] "%(n)s empty sections"
+
+msgid "Toutes les sections rédigées"
+msgstr "All sections written"
+
+#, python-format
+msgid "%(a_completer)s avec zones à compléter"
+msgstr "%(a_completer)s with parts to complete"
+
+msgid "Aucune zone à compléter"
+msgstr "Nothing left to complete"
+
+#, python-format
+msgid "%(n)s secret cité"
+msgid_plural "%(n)s secrets cités"
+msgstr[0] "%(n)s secret referenced"
+msgstr[1] "%(n)s secrets referenced"
+
+msgid ", coffre non vérifié"
+msgstr ", vault not checked"
+
+#, python-format
+msgid "%(n)s absent de 1Password"
+msgid_plural "%(n)s absents de 1Password"
+msgstr[0] "%(n)s missing from 1Password"
+msgstr[1] "%(n)s missing from 1Password"
+
+#, python-format
+msgid "%(n)s secret, tous dans 1Password"
+msgid_plural "%(n)s secrets, tous dans 1Password"
+msgstr[0] "%(n)s secret, all in 1Password"
+msgstr[1] "%(n)s secrets, all in 1Password"
+
+msgid "PDF avec les secrets"
+msgstr "PDF with secrets"
+
+#, python-format
+msgid ""
+"Compilé sur le serveur depuis n'importe quel appareil (PC, iPad, Mac). Les "
+"secrets du coffre « %(coffre)s » sont lus dans 1Password le temps de la "
+"compilation, puis effacés."
+msgstr ""
+"Compiled on the server from any device (PC, iPad, Mac). Secrets in the "
+"“%(coffre)s” vault are read from 1Password for the duration of the "
+"compilation, then erased."
+
+msgid "PDF interne"
+msgstr "Internal PDF"
+
+msgid "Copie client chiffrée"
+msgstr "Encrypted client copy"
+
+msgid "Déposer aussi la copie chiffrée dans Nextcloud"
+msgstr "Also upload the encrypted copy to Nextcloud"
+
+#, python-format
+msgid ""
+"Copie client : PDF chiffré AES-256, ouvert avec le mot de passe de l'élément "
+"« %(valeur)s » (à défaut « %(valeur2)s ») du coffre. Le PDF interne n'est "
+"jamais enregistré. Chaque génération est inscrite au journal (qui et quand)."
+msgstr ""
+"Client copy: AES-256 encrypted PDF, opened with the password of the "
+"“%(valeur)s” item (or else “%(valeur2)s”) in the vault. The internal PDF is "
+"never stored. Every generation is recorded in the log (who and when)."
+
+msgid "Indisponible"
+msgstr "Unavailable"
+
+msgid "En attendant, compilez sur le Mac (ci-dessous)."
+msgstr "In the meantime, compile on the Mac (below)."
+
+msgid "Secours : compiler sur le Mac"
+msgstr "Fallback: compile on the Mac"
+
+msgid ""
+"Téléchargez le <b>.tex</b> et le <b>script du Mac</b> dans le dossier de la "
+"documentation."
+msgstr ""
+"Download the <b>.tex</b> and the <b>Mac script</b> into the documentation "
+"folder."
+
+msgid "Lancez"
+msgstr "Run"
+
+#, python-format
+msgid "zsh documentation-%(volume)s.sh \"Documentation permanente.tex\""
+msgstr "zsh documentation-%(volume)s.sh \"Permanent documentation.tex\""
+
+#, python-format
+msgid ""
+"Touch ID : le script monte <code>%(volume)s.dmg</code> (Nextcloud), y "
+"recopie les secrets du coffre « %(coffre)s », compile, puis éjecte l'image."
+msgstr ""
+"Touch ID: the script mounts <code>%(volume)s.dmg</code> (Nextcloud), copies "
+"the secrets from the “%(coffre)s” vault into it, compiles, then ejects the "
+"image."
+
+msgid ""
+"Le .tex ne contient aucun secret : sans l'image montée, ils s'impriment « "
+"REDACTED »."
+msgstr ""
+"The .tex contains no secrets: without the mounted image, they print as "
+"“REDACTED”."
+
+msgid "Aperçu expurgé"
+msgstr "Redacted preview"
+
+msgid "document intermédiaire"
+msgstr "intermediate document"
+
+msgid "Section à rédiger"
+msgstr "Section to write"
+
+msgid "Journal des accès aux secrets"
+msgstr "Secret access log"
+
+msgid ""
+"Chaque affichage ou copie d'un secret depuis le CRM. Les valeurs ne sont "
+"jamais enregistrées."
+msgstr ""
+"Every time a secret is shown or copied from the CRM. Values are never stored."
+
+msgid "Clé"
+msgstr "Key"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Par"
+msgstr "By"
+
+msgid "Aucun accès pour l'instant."
+msgstr "No access yet."
+
+msgid ""
+"Documentation permanente par client. Les secrets restent dans 1Password ; la "
+"documentation n'en garde que les références."
+msgstr ""
+"Permanent documentation for each client. Secrets stay in 1Password; the "
+"documentation only keeps references to them."
+
+msgid "Journal des accès"
+msgstr "Access log"
+
+msgid "Filtrer les clients"
+msgstr "Filter clients"
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "Diffusion"
+msgstr "Distribution"
+
+msgid "Avancement"
+msgstr "Progress"
+
+msgid "Mise à jour"
+msgstr "Updated"
+
+#, python-format
+msgid "%(a_completer)s à compléter"
+msgstr "%(a_completer)s to complete"
+
+msgid "Pas encore commencée"
+msgstr "Not started yet"
+
+msgid "Aucun client."
+msgstr "No clients."
+
+#, python-format
+msgid "Secrets · %(nom)s"
+msgstr "Secrets · %(nom)s"
+
+msgid "1Password Connect n'est pas configuré."
+msgstr "1Password Connect is not configured."
+
+msgid ""
+"Renseignez ONEPASSWORD_CONNECT_URL et ONEPASSWORD_CONNECT_JETON (voir "
+"DEPLOIEMENT.md). En attendant, les références ci-dessous restent utilisables "
+"avec le script du Mac."
+msgstr ""
+"Set ONEPASSWORD_CONNECT_URL and ONEPASSWORD_CONNECT_JETON (see DEPLOIEMENT."
+"md). In the meantime, the references below can still be used with the Mac "
+"script."
+
+#, python-format
+msgid "Cité dans la documentation mais absent du coffre « %(coffre)s » :"
+msgid_plural ""
+"Cités dans la documentation mais absents du coffre « %(coffre)s » :"
+msgstr[0] ""
+"Referenced in the documentation but missing from the “%(coffre)s” vault:"
+msgstr[1] ""
+"Referenced in the documentation but missing from the “%(coffre)s” vault:"
+
+msgid ". Créez l'élément dans 1Password avec ce titre."
+msgstr ". Create the item in 1Password with this title."
+
+#, python-format
+msgid "Coffre « %(coffre)s »"
+msgstr "Vault “%(coffre)s”"
+
+msgid "Chaque affichage ou copie est inscrit au journal"
+msgstr "Every view or copy is recorded in the log"
+
+msgid "Clé (titre 1Password)"
+msgstr "Key (1Password title)"
+
+msgid "Secret"
+msgstr "Secret"
+
+msgid "copier"
+msgstr "copy"
+
+msgid "documenté"
+msgstr "documented"
+
+msgid "non cité"
+msgstr "not referenced"
+
+msgid "Le coffre est vide."
+msgstr "The vault is empty."
+
+msgid "Clé citée"
+msgstr "Referenced key"
+
+msgid "Référence 1Password"
+msgstr "1Password reference"
+
+msgid "Aucun secret cité pour l'instant."
+msgstr "No secrets referenced yet."
 
 #, python-format
 msgid "à %(destinataires)s"
@@ -3274,25 +7565,16 @@ msgstr "Customers: Enter to collapse or expand, up and down arrows to reorder"
 msgid "Relation client"
 msgstr "Customers"
 
-msgid "Documentation clients"
-msgstr "Client documentation"
-
 msgid ""
 "Support : Entrée pour replier ou déplier, flèches haut et bas pour changer "
 "l'ordre"
 msgstr "Support: Enter to collapse or expand, up and down arrows to reorder"
-
-msgid "Support"
-msgstr "Support"
 
 msgid "Tickets"
 msgstr "Tickets"
 
 msgid "Problèmes"
 msgstr "Problems"
-
-msgid "Base de connaissances"
-msgstr "Knowledge base"
 
 msgid "Rapports"
 msgstr "Reports"
@@ -3301,9 +7583,6 @@ msgid ""
 "Projet : Entrée pour replier ou déplier, flèches haut et bas pour changer "
 "l'ordre"
 msgstr "Projects: Enter to collapse or expand, up and down arrows to reorder"
-
-msgid "Projets"
-msgstr "Projects"
 
 msgid "Mes tâches"
 msgstr "My tasks"
@@ -3323,9 +7602,6 @@ msgstr "Travel"
 
 msgid "Réglages : Entrée pour replier ou déplier"
 msgstr "Settings: Enter to collapse or expand"
-
-msgid "Réglages"
-msgstr "Settings"
 
 msgid "Droits d'accès"
 msgstr "Access rights"
@@ -3384,9 +7660,6 @@ msgstr "Home"
 msgid "Plus"
 msgstr "More"
 
-msgid "Documentation"
-msgstr "Documentation"
-
 msgid "Accès coupé"
 msgstr "Access revoked"
 
@@ -3405,9 +7678,6 @@ msgstr "Revoke access"
 msgid "Voit ses demandes"
 msgstr "Sees their own requests"
 
-msgid "Utilisateur"
-msgstr "User"
-
 msgid "Passer manager"
 msgstr "Set as manager"
 
@@ -3416,6 +7686,9 @@ msgstr "No email address"
 
 msgid "Pas encore connecté"
 msgstr "Not signed in yet"
+
+msgid "d/m"
+msgstr "m/d"
 
 #, python-format
 msgid "Invité le %(envoyee_le_date)s"
@@ -3426,9 +7699,6 @@ msgstr "Invite"
 
 msgid "Contacts clés"
 msgstr "Key contacts"
-
-msgid "Ajouter"
-msgstr "Add"
 
 msgid ""
 "Choisissez les contacts à garder ici avec l'étoile de l'onglet Contacts."
@@ -3520,17 +7790,11 @@ msgstr "Revoked"
 msgid "Inviter la sélection"
 msgstr "Invite the selection"
 
-msgid "Tout sélectionner"
-msgstr "Select all"
-
 msgid "Contact clé"
 msgstr "Key contact"
 
 msgid "Relation"
 msgstr "Relationship"
-
-msgid "Sélectionner"
-msgstr "Select"
 
 msgid "Retirer des contacts clés"
 msgstr "Remove from key contacts"
@@ -3571,9 +7835,6 @@ msgstr "Client type"
 
 msgid "À préciser"
 msgstr "To be specified"
-
-msgid "SIREN"
-msgstr "SIREN"
 
 msgid "D-U-N-S"
 msgstr "D-U-N-S"
@@ -3624,20 +7885,6 @@ msgstr "Free"
 
 msgid "Aucun site. Le prix du déplacement se calcule par site."
 msgstr "No site. The travel price is calculated per site."
-
-#, python-format
-msgid "%(get_type_display)s · du %(debut_date)s"
-msgstr "%(get_type_display)s · from %(debut_date)s"
-
-#, python-format
-msgid "au %(fin_date)s"
-msgstr "to %(fin_date)s"
-
-msgid "utilisateur"
-msgstr "user"
-
-msgid "appareil"
-msgstr "device"
 
 #, python-format
 msgid "%(n)s service"
@@ -3721,9 +7968,6 @@ msgstr ""
 
 msgid "Nom, code client, commune, contact…"
 msgstr "Name, client code, town, contact…"
-
-msgid "Filtrer les clients"
-msgstr "Filter clients"
 
 msgid "Tous les types"
 msgstr "All types"
@@ -3892,9 +8136,6 @@ msgstr "Calculate"
 msgid "Sites clients"
 msgstr "Client sites"
 
-msgid "Site"
-msgstr "Site"
-
 msgid "Aller-retour"
 msgstr "Round trip"
 
@@ -3931,8 +8172,8 @@ msgstr "Type at least two letters in the top bar."
 msgid "Rien trouvé pour « %(q)s »."
 msgstr "Nothing found for “%(q)s”."
 
-msgid "Bonjour"
-msgstr "Hello"
+msgid "l j F Y"
+msgstr "l, F j, Y"
 
 msgid "Pipeline en cours"
 msgstr "Pipeline in progress"
@@ -4083,6 +8324,9 @@ msgstr ""
 msgid "Préparer la facturation"
 msgstr "Prepare billing"
 
+msgid "m/Y"
+msgstr "m/Y"
+
 msgid "Ponctuel du devis"
 msgstr "Quote one-off amount"
 
@@ -4193,9 +8437,6 @@ msgstr "Resend to the client"
 msgid "Envoyer au client"
 msgstr "Send to the client"
 
-msgid "Abandonner"
-msgstr "Drop"
-
 msgid ""
 "Une facture émise ne se modifie pas : l'avoir l'annule, puis on refait une "
 "facture juste"
@@ -4266,10 +8507,6 @@ msgstr ""
 "The number, legal notices (late payment penalties, recovery fee, VAT) and "
 "the PDF come from Pennylane. An issued invoice can no longer be edited: it "
 "is corrected with a credit note."
-
-#, python-format
-msgid "Modifier %(reference)s"
-msgstr "Edit %(reference)s"
 
 #, python-format
 msgid "%(get_genre_display)s à émettre"
@@ -4345,9 +8582,6 @@ msgstr "Accepted quotes without a billing schedule"
 
 msgid "Numéro, référence, client…"
 msgstr "Number, reference, client…"
-
-msgid "Filtrer"
-msgstr "Filter"
 
 #, python-format
 msgid "Aucun résultat pour « %(q)s »."
@@ -4478,8 +8712,1536 @@ msgstr ""
 msgid "Factures d'interventions de %(debut_date)s"
 msgstr "Service invoices for %(debut_date)s"
 
+msgid "d/m à H:i"
+msgstr "m/d \\a\\t g:i A"
+
+msgid "d/m H:i"
+msgstr "m/d g:i A"
+
+msgid "d/m/Y à H:i:s"
+msgstr "m/d/Y \\a\\t g:i:s A"
+
 msgid "Langue"
 msgstr "Language"
 
 msgid "Changer"
 msgstr "Change"
+
+#, python-format
+msgid "fait (%(nb_faites)s/%(nb_taches)s)"
+msgstr "done (%(nb_faites)s/%(nb_taches)s)"
+
+msgid "passées"
+msgstr "spent"
+
+#, python-format
+msgid "sur %(estimation_texte)s estimées"
+msgstr "of %(estimation_texte)s estimated"
+
+msgid "fin prévue le"
+msgstr "planned end"
+
+msgid "j F"
+msgstr "F j"
+
+msgid "Démarrer"
+msgstr "Start"
+
+msgid "Mettre en pause"
+msgstr "Pause"
+
+msgid "Annuler le projet"
+msgstr "Cancel project"
+
+msgid "Liste par étape"
+msgstr "List by stage"
+
+#, python-format
+msgid "%(n)s tâche annulée masquée"
+msgid_plural "%(n)s tâches annulées masquées"
+msgstr[0] "%(n)s canceled task hidden"
+msgstr[1] "%(n)s canceled tasks hidden"
+
+msgid "(visibles dans la liste)"
+msgstr "(visible in the list)"
+
+msgid "Sans étape"
+msgstr "No stage"
+
+#, python-format
+msgid "Rouvrir « %(titre)s »"
+msgstr "Reopen “%(titre)s”"
+
+msgid "Rétablir"
+msgstr "Restore"
+
+#, python-format
+msgid "Rétablir « %(titre)s »"
+msgstr "Restore “%(titre)s”"
+
+msgid "Marquer comme faite"
+msgstr "Mark as done"
+
+#, python-format
+msgid "Marquer « %(titre)s » comme faite"
+msgstr "Mark “%(titre)s” as done"
+
+msgid "Prioritaire"
+msgstr "Priority"
+
+#, python-format
+msgid "sur %(estimation_min_duree)s"
+msgstr "of %(estimation_min_duree)s"
+
+#, python-format
+msgid "estimée à %(estimation_min_duree)s"
+msgstr "estimated at %(estimation_min_duree)s"
+
+msgid ""
+"Aucune tâche. Ajoutez-en une ci-dessus, ou appliquez un modèle de tâches."
+msgstr "No tasks. Add one above, or apply a task template."
+
+msgid "Glisser une tâche ici"
+msgstr "Drag a task here"
+
+msgid "Le projet"
+msgstr "The project"
+
+msgid "Début"
+msgstr "Start"
+
+msgid "Fin prévue"
+msgstr "Planned end"
+
+msgid "Terminé le"
+msgstr "Finished on"
+
+msgid "Ajouter des tâches types"
+msgstr "Add standard tasks"
+
+msgid "Modèle de tâches"
+msgstr "Task template"
+
+#, python-format
+msgid "%(nom)s (%(n)s tâche)"
+msgid_plural "%(nom)s (%(n)s tâches)"
+msgstr[0] "%(nom)s (%(n)s task)"
+msgstr[1] "%(nom)s (%(n)s tasks)"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Aucun modèle de tâches."
+msgstr "No task templates."
+
+msgid "Créer un modèle"
+msgstr "Create a template"
+
+msgid "Reprendre les lignes du bon de commande"
+msgstr "Carry over the sales order lines"
+
+msgid "Gérer les modèles de tâches"
+msgstr "Manage task templates"
+
+msgid "Temps passé"
+msgstr "Time spent"
+
+msgid "Rien de saisi. Le temps se note sur chaque tâche."
+msgstr "Nothing logged. Time is recorded on each task."
+
+msgid "Nouveau projet"
+msgstr "New project"
+
+msgid "depuis"
+msgstr "from"
+
+msgid "Modifier le projet"
+msgstr "Edit project"
+
+#, python-format
+msgid "bon de commande %(numero)s"
+msgstr "sales order %(numero)s"
+
+msgid "Tâches de départ"
+msgstr "Initial tasks"
+
+msgid "Sans effet si le projet n'est pas relié à un bon de commande."
+msgstr "No effect if the project is not linked to a sales order."
+
+#, python-format
+msgid ""
+"Aucun modèle de tâches pour l'instant. <a href=\"%(url_modele)s\">En créer "
+"un</a> : il servira à tous les projets suivants."
+msgstr ""
+"No task templates yet. <a href=\"%(url_modele)s\">Create one</a>: it will be "
+"used for all future projects."
+
+msgid ""
+"Ce qui se réalise chez les clients après un bon de commande : tâches, "
+"échéances, temps passé."
+msgstr ""
+"What gets delivered at the client's after a sales order: tasks, due dates, "
+"time spent."
+
+#, python-format
+msgid "%(n)s tâche faite sur %(total)s"
+msgid_plural "%(n)s tâches faites sur %(total)s"
+msgstr[0] "%(n)s of %(total)s task done"
+msgstr[1] "%(n)s of %(total)s tasks done"
+
+msgid "Aucune tâche"
+msgstr "No tasks"
+
+msgid "j M Y"
+msgstr "M j, Y"
+
+msgid ""
+"Aucun projet ici. Créez-en un depuis un bon de commande, ou avec « Nouveau "
+"projet »."
+msgstr ""
+"No projects here. Create one from a sales order, or with “New project”."
+
+#, python-format
+msgid "%(n)s tâche ouverte qui vous est assignée, dans les projets en cours."
+msgid_plural ""
+"%(n)s tâches ouvertes qui vous sont assignées, dans les projets en cours."
+msgstr[0] "%(n)s open task assigned to you, in active projects."
+msgstr[1] "%(n)s open tasks assigned to you, in active projects."
+
+msgid "Aucune tâche ouverte ne vous est assignée."
+msgstr "No open tasks are assigned to you."
+
+msgid "Nouveau modèle de tâches"
+msgstr "New task template"
+
+msgid "Tâches"
+msgstr "Tasks"
+
+msgid ""
+"L'échéance se calcule depuis la date de début du projet. L'ordre range les "
+"tâches (1, 2, 3…)."
+msgstr ""
+"The due date is calculated from the project start date. The order sorts the "
+"tasks (1, 2, 3…)."
+
+msgid "Estimation (min)"
+msgstr "Estimate (min)"
+
+msgid "Échéance (J+)"
+msgstr "Due (day +)"
+
+msgid "Ordre"
+msgstr "Order"
+
+msgid ""
+"Les lignes vides sont ignorées. Pour en avoir d'autres : « Enregistrer et "
+"continuer »."
+msgstr "Empty lines are ignored. For more lines: “Save and continue”."
+
+msgid "Enregistrer et continuer"
+msgstr "Save and continue"
+
+msgid ""
+"Des listes de tâches types (installation réseau, arrivée d'un utilisateur, "
+"migration de messagerie…) à appliquer en un clic à un projet."
+msgstr ""
+"Lists of standard tasks (network installation, new user onboarding, email "
+"migration…) to apply to a project in one click."
+
+msgid "Nouveau modèle"
+msgstr "New template"
+
+msgid "Modèle"
+msgstr "Template"
+
+msgid "Estimation"
+msgstr "Estimate"
+
+msgid "État"
+msgstr "Status"
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Retiré"
+msgstr "Retired"
+
+msgid ""
+"Aucun modèle. Commencez par le type de projet que vous faites le plus "
+"souvent."
+msgstr "No templates. Start with the type of project you do most often."
+
+#, python-format
+msgid "sur %(estimation_min_duree)s estimées"
+msgstr "of %(estimation_min_duree)s estimated"
+
+#, python-format
+msgid "ligne du bon de commande : %(libelle)s"
+msgstr "sales order line: %(libelle)s"
+
+#, python-format
+msgid "Supprimer la tâche « %(titre)s » ?"
+msgstr "Delete the task “%(titre)s”?"
+
+msgid "Retour au projet"
+msgstr "Back to project"
+
+msgid "Noter"
+msgstr "Log"
+
+msgid "Durée en minutes (45) ou en heures (1h30, 1,5 h)."
+msgstr "Duration in minutes (45) or hours (1h30, 1.5 h)."
+
+msgid "j b Y"
+msgstr "M j, Y"
+
+msgid "Supprimer cette saisie de temps ?"
+msgstr "Delete this time entry?"
+
+msgid "×"
+msgstr "×"
+
+msgid "Aucun temps saisi sur cette tâche."
+msgstr "No time logged on this task."
+
+#, python-format
+msgid "%(n)s ouvert"
+msgid_plural "%(n)s ouverts"
+msgstr[0] "%(n)s open"
+msgstr[1] "%(n)s open"
+
+#, python-format
+msgid "Forfait « %(intitule_default)s » jusqu'au %(fin_date)s"
+msgstr "Block of hours “%(intitule_default)s” until %(fin_date)s"
+
+#, python-format
+msgid "restantes sur %(heures_incluses_nombre)s h"
+msgstr "remaining of %(heures_incluses_nombre)s h"
+
+msgid "Aucun ticket."
+msgstr "No tickets."
+
+msgid "Problème"
+msgstr "Problem"
+
+msgid "Contournement"
+msgstr "Workaround"
+
+msgid "Insérer dans la réponse"
+msgstr "Insert into reply"
+
+msgid "Pas encore de contournement : la cause est en analyse."
+msgstr "No workaround yet: the cause is under investigation."
+
+msgid "Détacher de ce problème"
+msgstr "Unlink from this problem"
+
+msgid "Problème ?"
+msgstr "Problem?"
+
+#, python-format
+msgid "%(tickets)s incidents semblables en %(jours_problemes_default)s jours"
+msgstr "%(tickets)s similar incidents in %(jours_problemes_default)s days"
+
+#, python-format
+msgid ", %(nb_clients)s clients"
+msgstr ", %(nb_clients)s clients"
+
+msgid "Créer un problème"
+msgstr "Create a problem"
+
+msgid "Problème auquel rattacher ce ticket"
+msgstr "Problem to link this ticket to"
+
+msgid "Problème existant…"
+msgstr "Existing problem…"
+
+msgid "Créer un problème à partir de ce ticket"
+msgstr "Create a problem from this ticket"
+
+msgid ""
+"Les articles publiés pour les clients sont lisibles sur le portail et "
+"suggérés pendant la saisie d'une demande."
+msgstr ""
+"Articles published for clients can be read on the portal and are suggested "
+"while a request is being entered."
+
+msgid "Rechercher un article…"
+msgstr "Search articles…"
+
+msgid "Visible par"
+msgstr "Visible to"
+
+msgid "Lectures"
+msgstr "Views"
+
+msgid "Utile"
+msgstr "Helpful"
+
+msgid "Mis à jour"
+msgstr "Updated"
+
+msgid "Sans rubrique"
+msgstr "No topic"
+
+msgid "Aucun article ne correspond."
+msgstr "No articles match."
+
+msgid ""
+"Pas encore d'article. Les questions qui reviennent souvent font les "
+"meilleurs premiers articles."
+msgstr ""
+"No articles yet. Frequently asked questions make the best first articles."
+
+msgid "Mon profil support"
+msgstr "My support profile"
+
+msgid ""
+"Le bouton « Proposer un créneau de 15 min » des tickets ajoute à votre "
+"réponse un lien vers cette page de réservation. Le client choisit un moment "
+"libre dans votre agenda. Votre niveau décide qui est proposé en premier "
+"quand un ticket est escaladé."
+msgstr ""
+"The “Offer a 15-min slot” button on tickets adds a link to this booking page "
+"to your reply. The client picks a free slot in your calendar. Your tier "
+"determines who is offered first when a ticket is escalated."
+
+#, python-format
+msgid ""
+"%(help_text)s Créez d'abord ce type de rendez-vous (15 min) dans votre outil "
+"de prise de rendez-vous (cal.diy). Laisser vide masque le bouton."
+msgstr ""
+"%(help_text)s First create this event type (15 min) in your scheduling tool "
+"(cal.diy). Leave empty to hide the button."
+
+msgid "Ces guides peuvent peut-être vous dépanner tout de suite :"
+msgstr "These guides might help you right away:"
+
+#, python-format
+msgid "(facultatif, 20 Mo par fichier, %(max_fichiers)s au plus)"
+msgstr "(optional, 20 MB per file, %(max_fichiers)s at most)"
+
+msgid "(facultatif, 20 Mo par fichier)"
+msgstr "(optional, 20 MB per file)"
+
+msgid "Pas encore installé ?"
+msgstr "Not installed yet?"
+
+#, python-format
+msgid "Télécharger %(nom)s"
+msgstr "Download %(nom)s"
+
+#, python-format
+msgid "Régler %(nom)s sur le serveur %(societe)s"
+msgstr "Set up %(nom)s for the %(societe)s server"
+
+#, python-format
+msgid ""
+"Dans %(nom)s, menu ⋮ › Réglages › Réseau › Serveur d'ID/Relais, saisissez :"
+msgstr ""
+"In %(nom)s, go to menu ⋮ › Settings › Network › ID/Relay server and enter:"
+
+msgid "Mes demandes"
+msgstr "My requests"
+
+#, python-format
+msgid "Bonjour %(prenom_default)s"
+msgstr "Hello %(prenom_default)s"
+
+msgid "Comment pouvons-nous vous aider ?"
+msgstr "How can we help you?"
+
+msgid "Rechercher dans l'aide : mot de passe, imprimante, sauvegarde…"
+msgstr "Search help: password, printer, backup…"
+
+msgid "Rechercher dans l'aide"
+msgstr "Search help"
+
+msgid "Chercher"
+msgstr "Search"
+
+msgid "Que voulez-vous faire ?"
+msgstr "What would you like to do?"
+
+msgid "Signaler un incident"
+msgstr "Report an issue"
+
+msgid "Quelque chose ne marche pas ou plus : panne, message d'erreur, lenteur."
+msgstr ""
+"Something isn't working or has stopped working: outage, error message, "
+"slowness."
+
+msgid "Autre demande"
+msgstr "Other request"
+
+msgid "Arrivée ou départ d'un collaborateur, application, rendez-vous."
+msgstr "New starter or leaver, application, appointment."
+
+msgid "Une application à installer, un rendez-vous."
+msgstr "An application to install, an appointment."
+
+msgid "Devis et factures"
+msgstr "Quotes and invoices"
+
+msgid "Vos devis à signer et vos factures, en PDF."
+msgstr "Your quotes to sign and your invoices, as PDFs."
+
+msgid "Aide"
+msgstr "Help"
+
+msgid "Nos guides pour vous dépanner tout de suite."
+msgstr "Our guides to help you right away."
+
+#, python-format
+msgid "%(n)s demande attend votre réponse."
+msgid_plural "%(n)s demandes attendent votre réponse."
+msgstr[0] "%(n)s request is awaiting your reply."
+msgstr[1] "%(n)s requests are awaiting your reply."
+
+msgid "Demandes de l'entreprise"
+msgstr "Company requests"
+
+msgid "Terminées"
+msgstr "Completed"
+
+msgid "Vous"
+msgstr "You"
+
+msgid "Aucune demande en cours."
+msgstr "No open requests."
+
+msgid "Aucune demande."
+msgstr "No requests."
+
+msgid "Forfait d'assistance"
+msgstr "Support block of hours"
+
+#, python-format
+msgid "%% consommé"
+msgstr "%% used"
+
+#, python-format
+msgid "%(conso)s consommées · valable jusqu'au %(fin_date)s"
+msgstr "%(conso)s used · valid until %(fin_date)s"
+
+msgid "Aide et guides"
+msgstr "Help and guides"
+
+msgid "Rechercher : mot de passe, imprimante, sauvegarde…"
+msgstr "Search: password, printer, backup…"
+
+msgid "Divers"
+msgstr "Miscellaneous"
+
+#, python-format
+msgid "Aucun guide ne correspond à « %(q)s »."
+msgstr "No guides match “%(q)s”."
+
+msgid "Les guides arrivent bientôt."
+msgstr "Guides are coming soon."
+
+msgid "Posez-nous la question"
+msgstr "Ask us"
+
+#, python-format
+msgid "Mis à jour le %(modifie_le_date)s"
+msgstr "Updated on %(modifie_le_date)s"
+
+msgid "Ce guide vous a-t-il aidé ?"
+msgstr "Was this guide helpful?"
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Toujours bloqué ? Écrivez-nous"
+msgstr "Still stuck? Write to us"
+
+#, python-format
+msgid "Support %(societe)s, accueil"
+msgstr "%(societe)s Support, home"
+
+msgid "Nouvelle demande"
+msgstr "New request"
+
+msgid "Zapram PSA, logiciel libre"
+msgstr "Zapram PSA, open-source software"
+
+msgid "Envoyer la demande"
+msgstr "Send request"
+
+#, python-format
+msgid "Votre espace d'assistance %(societe)s"
+msgstr "Your %(societe)s support portal"
+
+msgid ""
+"Signalez un incident, suivez vos demandes et retrouvez nos guides, à toute "
+"heure."
+msgstr "Report an issue, track your requests and browse our guides, any time."
+
+msgid ""
+"Ce compte n'a pas encore accès au portail. Écrivez-nous ou appelez-nous, "
+"nous l'ouvrirons."
+msgstr ""
+"This account doesn't have portal access yet. Write to us or call us, and "
+"we'll set it up."
+
+msgid ""
+"Sans mot de passe : votre adresse mail suffit. Nous vous répondons par mail."
+msgstr ""
+"No password needed: your email address is enough. We'll reply by email."
+
+msgid "J'ai un compte"
+msgstr "I have an account"
+
+msgid "Pour suivre toutes vos demandes, vos devis et vos factures."
+msgstr "To track all your requests, quotes and invoices."
+
+msgid ""
+"La connexion au portail n'est pas encore ouverte. Écrivez à l'adresse du "
+"support : vos messages deviennent des demandes suivies."
+msgstr ""
+"Portal sign-in is not available yet. Write to the support address: your "
+"messages become tracked requests."
+
+msgid "Pas encore de compte ?"
+msgstr "No account yet?"
+
+msgid "Créez-le en deux minutes avec l'adresse mail de votre entreprise."
+msgstr "Create one in two minutes with your company email address."
+
+msgid "Créer mon compte"
+msgstr "Create my account"
+
+#, python-format
+msgid ""
+"Mot de passe oublié ? <a href=\"%(url_inscription)s\">Recevez un lien</a> "
+"pour en choisir un nouveau."
+msgstr ""
+"Forgot your password? <a href=\"%(url_inscription)s\">Get a link</a> to "
+"choose a new one."
+
+msgid "Choisissez ce qui correspond le mieux, nous nous occupons du reste."
+msgstr "Choose what fits best, and we'll take care of the rest."
+
+msgid "Prendre rendez-vous"
+msgstr "Book an appointment"
+
+msgid ""
+"Un projet, un devis, du matériel à renouveler : choisissez un créneau avec "
+"nous."
+msgstr "A project, a quote, equipment to replace: book a time slot with us."
+
+msgid ""
+"L'arrivée ou le départ d'un collaborateur se demande par un responsable de "
+"votre entreprise."
+msgstr ""
+"New starters and leavers must be requested by a manager at your company."
+
+msgid ""
+"Les documents de votre entreprise. Visible par les responsables seulement."
+msgstr "Your company's documents. Visible to managers only."
+
+msgid "Envoyé le"
+msgstr "Sent on"
+
+msgid "À signer"
+msgstr "To sign"
+
+msgid "Lien de signature envoyé par mail"
+msgstr "Signing link sent by email"
+
+#, python-format
+msgid "Valable jusqu'au %(validite_date)s"
+msgstr "Valid until %(validite_date)s"
+
+#, python-format
+msgid "%(montant)s / mois"
+msgstr "%(montant)s / month"
+
+msgid "Aucun devis pour le moment."
+msgstr "No quotes at the moment."
+
+msgid "Échéance"
+msgstr "Due date"
+
+msgid "Montant TTC"
+msgstr "Amount incl. VAT"
+
+#, python-format
+msgid "Reste %(reste)s"
+msgstr "%(reste)s outstanding"
+
+msgid "Aucune facture pour le moment."
+msgstr "No invoices at the moment."
+
+msgid ""
+"Pour suivre vos demandes en ligne. Il suffit d'une adresse de votre "
+"entreprise."
+msgstr ""
+"To track your requests online. All you need is a company email address."
+
+msgid "Nous vous envoyons un lien pour vérifier votre adresse."
+msgstr "We'll send you a link to verify your address."
+
+msgid "Vous choisissez votre mot de passe."
+msgstr "You choose your password."
+
+msgid "Vous activez la double authentification, avec votre téléphone."
+msgstr "You set up two-factor authentication with your phone."
+
+msgid "Recevoir le lien"
+msgstr "Get the link"
+
+#, python-format
+msgid ""
+"La création de compte n'est pas encore ouverte. Vous pouvez dès maintenant "
+"<a href=\"%(url_sans_compte)s\">signaler un incident sans compte</a>."
+msgstr ""
+"Account creation is not available yet. You can already <a "
+"href=\"%(url_sans_compte)s\">report an issue without an account</a>."
+
+msgid "Ce lien a expiré"
+msgstr "This link has expired"
+
+msgid "Le lien n'est valable que 24 heures."
+msgstr "The link is only valid for 24 hours."
+
+msgid "Demandez-en un nouveau"
+msgstr "Request a new one"
+
+msgid "Nous ne pouvons pas ouvrir ce compte"
+msgstr "We can't open this account"
+
+msgid ""
+"Cette adresse ne peut pas créer de compte elle-même. Répondez au mail que "
+"nous vous avons envoyé, ou appelez-nous : nous l'ouvrirons pour vous."
+msgstr ""
+"This address can't create an account by itself. Reply to the email we sent "
+"you, or call us: we'll set it up for you."
+
+msgid "Choisir un nouveau mot de passe"
+msgstr "Choose a new password"
+
+msgid "Dernière étape"
+msgstr "Last step"
+
+#, python-format
+msgid ""
+"Vous avez déjà un compte avec l'adresse <b>%(email)s</b>. Continuez pour "
+"choisir un nouveau mot de passe."
+msgstr ""
+"You already have an account with the address <b>%(email)s</b>. Continue to "
+"choose a new password."
+
+#, python-format
+msgid ""
+"Votre compte va être créé avec l'adresse <b>%(email)s</b>, au nom de "
+"%(prenom)s %(nom)s."
+msgstr ""
+"Your account will be created with the address <b>%(email)s</b>, in the name "
+"of %(prenom)s %(nom)s."
+
+#, python-format
+msgid ""
+"Vous arrivez ensuite sur la page de connexion %(societe)s pour choisir votre "
+"mot de passe, puis activer la double authentification."
+msgstr ""
+"You'll then go to the %(societe)s sign-in page to choose your password and "
+"set up two-factor authentication."
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Vérifiez votre boîte mail"
+msgstr "Check your inbox"
+
+#, python-format
+msgid ""
+"Nous venons d'écrire à <b>%(email)s</b>. Ouvrez le lien du message pour "
+"continuer ; il reste valable 24 heures."
+msgstr ""
+"We've just written to <b>%(email)s</b>. Open the link in the message to "
+"continue; it's valid for 24 hours."
+
+#, python-format
+msgid ""
+"Rien reçu ? Regardez dans les indésirables. En cas d'urgence, <a "
+"href=\"%(url_sans_compte)s\">signalez l'incident sans compte</a>."
+msgstr ""
+"Nothing received? Check your spam folder. In an emergency, <a "
+"href=\"%(url_sans_compte)s\">report the issue without an account</a>."
+
+msgid "Compte à relier"
+msgstr "Account to link"
+
+msgid "Accès suspendu"
+msgstr "Access suspended"
+
+#, python-format
+msgid ""
+"L'accès au portail est suspendu pour l'adresse <b>%(email)s</b>. Si c'est "
+"une erreur, appelez-nous ou répondez à l'un de nos e-mails."
+msgstr ""
+"Portal access is suspended for the address <b>%(email)s</b>. If this is a "
+"mistake, call us or reply to one of our emails."
+
+msgid "Votre compte est presque prêt"
+msgstr "Your account is almost ready"
+
+#, python-format
+msgid ""
+"Nous n'avons pas encore relié l'adresse <b>%(email)s</b> à votre fiche "
+"client. Écrivez-nous depuis cette adresse ou appelez-nous : nous l'activons "
+"dans la journée."
+msgstr ""
+"We haven't linked the address <b>%(email)s</b> to your client record yet. "
+"Write to us from this address or call us: we'll activate it within the day."
+
+msgid ""
+"Quelque chose ne marche pas ou plus. Plus vous êtes précis, plus vite nous "
+"le réglons."
+msgstr ""
+"Something isn't working or has stopped working. The more specific you are, "
+"the faster we can fix it."
+
+msgid "Signaler un incident sans compte"
+msgstr "Report an issue without an account"
+
+msgid ""
+"Sans vous connecter. Nous vous reconnaissons à votre adresse mail et nous "
+"vous répondons à cette adresse."
+msgstr ""
+"No sign-in needed. We recognize you by your email address and reply to that "
+"address."
+
+msgid "L'incident"
+msgstr "The issue"
+
+#, python-format
+msgid ""
+"Vous avez un compte ? <a href=\"%(url_connexion)s\">Connectez-vous</a> pour "
+"suivre toutes vos demandes en ligne."
+msgstr ""
+"Have an account? <a href=\"%(url_connexion)s\">Sign in</a> to track all your "
+"requests online."
+
+msgid "Demande envoyée"
+msgstr "Request sent"
+
+#, python-format
+msgid "Demande %(reference)s enregistrée"
+msgstr "Request %(reference)s logged"
+
+#, python-format
+msgid ""
+"Un accusé de réception part à <b>%(email)s</b>. Nous vous répondrons à cette "
+"adresse : pour nous écrire, répondez simplement à nos mails."
+msgstr ""
+"A confirmation is on its way to <b>%(email)s</b>. We'll reply to this "
+"address: to write to us, simply reply to our emails."
+
+msgid ""
+"Pas de mail d'ici quelques minutes ? Regardez dans les indésirables, ou "
+"appelez-nous si c'est urgent."
+msgstr ""
+"No email within a few minutes? Check your spam folder, or call us if it's "
+"urgent."
+
+msgid "Créer mon compte pour suivre mes demandes"
+msgstr "Create my account to track my requests"
+
+#, python-format
+msgid "Envoyée le %(cree_le_date)s"
+msgstr "Sent on %(cree_le_date)s"
+
+#, python-format
+msgid "Demandée par %(demandeur)s"
+msgstr "Requested by %(demandeur)s"
+
+msgid "C'est réglé"
+msgstr "It's fixed"
+
+msgid "Comment s'est passée cette intervention ?"
+msgstr "How did this go?"
+
+msgid "Un commentaire ? (facultatif)"
+msgstr "Any comments? (optional)"
+
+msgid "Commentaire"
+msgstr "Comment"
+
+#, python-format
+msgid "Merci pour votre avis : %(get_satisfaction_display)s."
+msgstr "Thank you for your feedback: %(get_satisfaction_display)s."
+
+msgid "j M Y, H:i"
+msgstr "M j, Y, g:i A"
+
+msgid "Ça recommence ? Écrivez-nous, nous ouvrirons une nouvelle demande"
+msgstr "Happening again? Write to us and we'll open a new request"
+
+msgid "Nous attendons votre réponse"
+msgstr "We're waiting for your reply"
+
+msgid "Ajouter un message"
+msgstr "Add a message"
+
+#, python-format
+msgid "%(n)s incident"
+msgid_plural "%(n)s incidents"
+msgstr[0] "%(n)s incident"
+msgstr[1] "%(n)s incidents"
+
+#, python-format
+msgid "%(nb_clients)s clients"
+msgstr "%(nb_clients)s clients"
+
+#, python-format
+msgid "%(n)s encore ouvert"
+msgid_plural "%(n)s encore ouverts"
+msgstr[0] "%(n)s still open"
+msgstr[1] "%(n)s still open"
+
+#, python-format
+msgid "ouvert %(cree_le_relatif)s"
+msgstr "opened %(cree_le_relatif)s"
+
+#, python-format
+msgid "par %(cree_par_personne)s"
+msgstr "by %(cree_par_personne)s"
+
+#, python-format
+msgid "résolu le %(resolu_le_date)s"
+msgstr "resolved on %(resolu_le_date)s"
+
+msgid "Incidents rattachés"
+msgstr "Linked incidents"
+
+msgid "Détacher"
+msgstr "Unlink"
+
+msgid "Aucun incident rattaché pour l'instant."
+msgstr "No linked incidents yet."
+
+msgid "Incidents récents qui ressemblent à ce problème"
+msgstr "Recent incidents that look like this problem"
+
+msgid "ASK-0042"
+msgstr "ASK-0042"
+
+msgid "Référence du ticket à rattacher"
+msgstr "Reference of the ticket to link"
+
+msgid "Rattacher un ticket"
+msgstr "Link a ticket"
+
+msgid "Analyse"
+msgstr "Investigation"
+
+msgid "Résoudre le problème"
+msgstr "Resolve the problem"
+
+#, python-format
+msgid "Résoudre aussi les %(n)s incident encore ouvert et prévenir les clients"
+msgid_plural ""
+"Résoudre aussi les %(n)s incidents encore ouverts et prévenir les clients"
+msgstr[0] "Also resolve the %(n)s incident still open and notify the client"
+msgstr[1] "Also resolve the %(n)s incidents still open and notify the clients"
+
+msgid ""
+"Envoyé par mail à chaque demandeur, dans le fil de son ticket. Laissez vide "
+"pour résoudre sans écrire."
+msgstr ""
+"Sent by email to each requester, in their ticket thread. Leave empty to "
+"resolve without writing."
+
+#, python-format
+msgid "Résoudre %(reference)s et son incident ouvert ?"
+msgid_plural "Résoudre %(reference)s et ses %(n)s incidents ouverts ?"
+msgstr[0] "Resolve %(reference)s and its open incident?"
+msgstr[1] "Resolve %(reference)s and its %(n)s open incidents?"
+
+#, python-format
+msgid "Résoudre %(reference)s ?"
+msgstr "Resolve %(reference)s?"
+
+msgid "Résoudre"
+msgstr "Resolve"
+
+msgid "le problème et les incidents"
+msgstr "the problem and incidents"
+
+msgid "Résolution"
+msgstr "Resolution"
+
+msgid "Temps d'analyse"
+msgstr "Investigation time"
+
+msgid ""
+"Lancez le chrono pour suivre le temps passé. Il n'est pas facturé aux "
+"clients."
+msgstr "Start the timer to track time spent. It is not billed to clients."
+
+msgid "Nouveau problème"
+msgstr "New problem"
+
+msgid ""
+"Décrivez ce que voient les utilisateurs. La cause et le contournement se "
+"renseignent ensuite sur la fiche."
+msgstr ""
+"Describe what users see. The cause and workaround are filled in later on the "
+"record."
+
+msgid ""
+"Décochez un incident qui n'a rien à voir. Vous pourrez en rattacher d'autres "
+"depuis la fiche."
+msgstr ""
+"Uncheck any unrelated incident. You can link others later from the record."
+
+msgid "Créer le problème"
+msgstr "Create problem"
+
+msgid ""
+"Cause commune de plusieurs incidents : on l'analyse à part, on donne un "
+"contournement, puis on résout tous les incidents d'un coup."
+msgstr ""
+"Common cause of several incidents: investigate it separately, provide a "
+"workaround, then resolve all the incidents at once."
+
+msgid "Répétitions repérées"
+msgstr "Repeats detected"
+
+#, python-format
+msgid ""
+"%(seuil)s incidents semblables ou plus en %(jours)s jours, pas encore "
+"rattachés"
+msgstr "%(seuil)s or more similar incidents in %(jours)s days, not yet linked"
+
+#, python-format
+msgid "%(motif)s · %(tickets)s incidents"
+msgstr "%(motif)s · %(tickets)s incidents"
+
+msgid "Priorité"
+msgstr "Priority"
+
+msgid "Incidents"
+msgstr "Incidents"
+
+msgid "Activité"
+msgstr "Activity"
+
+msgid "Contournement disponible"
+msgstr "Workaround available"
+
+#, python-format
+msgid "dont %(n)s ouvert"
+msgid_plural "dont %(n)s ouverts"
+msgstr[0] "including %(n)s open"
+msgstr[1] "including %(n)s open"
+
+msgid ""
+"Aucun problème en cours. Le PSA signale ici les incidents qui se répètent."
+msgstr "No active problems. The PSA flags recurring incidents here."
+
+msgid "Aucun problème ici."
+msgstr "No problems here."
+
+msgid "Rapports du support"
+msgstr "Support reports"
+
+#, python-format
+msgid ""
+"Sur les %(jours)s derniers jours, sauf les tickets ouverts (en ce moment)."
+msgstr "Over the last %(jours)s days, except open tickets (current)."
+
+msgid "Ouverts"
+msgstr "Open"
+
+#, python-format
+msgid "%(n)s reçu"
+msgid_plural "%(n)s reçus"
+msgstr[0] "%(n)s received"
+msgstr[1] "%(n)s received"
+
+#, python-format
+msgid "%(n)s résolu"
+msgid_plural "%(n)s résolus"
+msgstr[0] "%(n)s resolved"
+msgstr[1] "%(n)s resolved"
+
+msgid "échéance SLA dépassée"
+msgstr "SLA deadline missed"
+
+msgid "Délais tenus"
+msgstr "Deadlines met"
+
+msgid "résolution · 1re réponse"
+msgstr "resolution · 1st response"
+
+#, python-format
+msgid "(%(delai_reponse_nombre)s h en moy.)"
+msgstr "(%(delai_reponse_nombre)s h avg.)"
+
+msgid "Satisfaction"
+msgstr "Satisfaction"
+
+msgid "Forfaits d'heures"
+msgstr "Blocks of hours"
+
+msgid "valables 1 an"
+msgstr "valid for 1 year"
+
+#, python-format
+msgid "%(conso)s consommées sur %(heures_incluses_nombre)s h"
+msgstr "%(conso)s used of %(heures_incluses_nombre)s h"
+
+#, python-format
+msgid "expiré le %(fin_date)s"
+msgstr "expired on %(fin_date)s"
+
+#, python-format
+msgid "jusqu'au %(fin_date)s"
+msgstr "until %(fin_date)s"
+
+msgid "Expiré"
+msgstr "Expired"
+
+msgid "À renouveler"
+msgstr "To renew"
+
+msgid "Aucun forfait d'heures en cours."
+msgstr "No active blocks of hours."
+
+msgid "Temps passé par client"
+msgstr "Time spent per client"
+
+msgid "Temps"
+msgstr "Time"
+
+msgid "Sans client"
+msgstr "No client"
+
+msgid "Aucun temps saisi sur la période."
+msgstr "No time logged in this period."
+
+msgid "Tickets ouverts par statut"
+msgstr "Open tickets by status"
+
+msgid "Demandes par catégorie"
+msgstr "Requests by category"
+
+msgid "Aucune demande sur la période."
+msgstr "No requests in this period."
+
+msgid "Par canal"
+msgstr "By channel"
+
+msgid "Escaladé le"
+msgstr "Escalated on"
+
+msgid "Fusionné dans"
+msgstr "Merged into"
+
+msgid "Réponse"
+msgstr "Reply"
+
+msgid "Type de message"
+msgstr "Message type"
+
+msgid "Répondre au client"
+msgstr "Reply to client"
+
+msgid "Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda"
+msgstr "Adds a link to your reply for booking 15 minutes in your calendar"
+
+msgid "Proposer un créneau de 15 min"
+msgstr "Offer a 15-min slot"
+
+msgid "Régler mon créneau de support"
+msgstr "Set up my support slot"
+
+msgid "Insérer une réponse type"
+msgstr "Insert a canned reply"
+
+msgid "Réponse type…"
+msgstr "Canned reply…"
+
+msgid "Votre réponse partira par mail à"
+msgstr "Your reply will be emailed to"
+
+msgid "Pas d'adresse mail : la réponse restera visible sur le portail"
+msgstr "No email address: the reply will remain visible on the portal"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Puis"
+msgstr "Then"
+
+msgid ""
+"Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure "
+"(1 h minimum sur place). Décoché : le chrono continue."
+msgstr ""
+"Checked: the reply stops the timer and counts its time, rounded to the "
+"quarter hour (1 h minimum on site). Unchecked: the timer keeps running."
+
+msgid "Arrêter le chrono et compter"
+msgstr "Stop timer and count time"
+
+msgid "Temps passé, arrondi au quart d'heure (1 h minimum sur place)"
+msgstr "Time spent, rounded to the quarter hour (1 h minimum on site)"
+
+msgid "min"
+msgstr "min"
+
+msgid "Temps passé en minutes"
+msgstr "Time spent in minutes"
+
+msgid "Joindre des fichiers"
+msgstr "Attach files"
+
+msgid "Ajouter la note"
+msgstr "Add note"
+
+msgid ""
+"Ticket fermé. Si le client écrit à nouveau, un nouveau ticket lié sera "
+"ouvert."
+msgstr ""
+"Ticket closed. If the client writes again, a new linked ticket will be "
+"opened."
+
+msgid "Échéances"
+msgstr "Deadlines"
+
+#, python-format
+msgid "faite le %(premiere_reponse_le_date)s"
+msgstr "done on %(premiere_reponse_le_date)s"
+
+msgid "hors délai"
+msgstr "late"
+
+msgid "D d/m H:i"
+msgstr "D m/d g:i A"
+
+#, python-format
+msgid "le %(resolu_le_date)s"
+msgstr "on %(resolu_le_date)s"
+
+msgid "Pas de SLA"
+msgstr "No SLA"
+
+msgid "Avis client"
+msgstr "Client feedback"
+
+msgid "intervenant · peut répondre"
+msgstr "collaborator · can reply"
+
+msgid "du ticket"
+msgstr "of the ticket"
+
+msgid "Retirer du ticket"
+msgstr "Remove from ticket"
+
+msgid ""
+"Cette personne pourra répondre au client et recevra une alerte à chaque "
+"message."
+msgstr ""
+"This person will be able to reply to the client and will be alerted on every "
+"message."
+
+msgid "Escalader au niveau 2"
+msgstr "Escalate to tier 2"
+
+msgid ""
+"Le motif reste en note interne. La personne choisie reprend le ticket et "
+"reçoit un mail ; vous restez intervenant."
+msgstr ""
+"The reason stays as an internal note. The chosen person takes over the "
+"ticket and receives an email; you remain a collaborator."
+
+msgid "Escalader"
+msgstr "Escalate"
+
+msgid "Rendre au niveau 1"
+msgstr "Return to tier 1"
+
+msgid "Rendre"
+msgstr "Return"
+
+msgid "Suite commerciale"
+msgstr "Sales follow-up"
+
+msgid "À choisir sur l'affaire"
+msgstr "To be chosen on the deal"
+
+msgid "Choisissez d'abord le client pour ouvrir une affaire."
+msgstr "Choose the client first to open a deal."
+
+#, python-format
+msgid "Rattachée au contrat « %(intitule_default)s ». Hors contrat ?"
+msgstr "Linked to the contract “%(intitule_default)s”. Out of contract?"
+
+#, python-format
+msgid ""
+"Hors contrat, cette demande se chiffre. Elle part dans le pipeline, chez "
+"<b>%(commercial)s</b>, commercial du client."
+msgstr ""
+"Out of contract, this request needs a quote. It goes into the pipeline, "
+"assigned to <b>%(commercial)s</b>, the client's salesperson."
+
+msgid ""
+"Hors contrat, cette demande se chiffre. Elle part dans le pipeline, sans "
+"commercial pour l'instant (la fiche client n'en a pas) : il sera à choisir "
+"sur l'affaire."
+msgstr ""
+"Out of contract, this request needs a quote. It goes into the pipeline, with "
+"no salesperson for now (the client record doesn't have one): one will need "
+"to be chosen on the deal."
+
+msgid ""
+"Le client reçoit un message disant que sa demande passe au commercial, puis "
+"le ticket est fermé."
+msgstr ""
+"The client receives a message saying their request is being passed to sales, "
+"then the ticket is closed."
+
+msgid "Ouvrir l'affaire, prévenir le client et fermer le ticket ?"
+msgstr "Open the deal, notify the client and close the ticket?"
+
+msgid "Passer au commercial"
+msgstr "Pass to sales"
+
+msgid "Propriétés"
+msgstr "Properties"
+
+msgid "Demandeur"
+msgstr "Requester"
+
+msgid "choisir"
+msgstr "choose"
+
+msgid "restantes"
+msgstr "remaining"
+
+msgid "Temps inclus au contrat, déplacements facturés en plus."
+msgstr "Time included in the contract, travel billed separately."
+
+msgid "Facturé en fin de mois"
+msgstr "Billed at month end"
+
+#, python-format
+msgid ", %(taux_horaire_ht_euros)s HT de l'heure"
+msgstr ", %(taux_horaire_ht_euros)s excl. VAT per hour"
+
+msgid "Ni le temps ni les déplacements ne sont facturés."
+msgstr "Neither time nor travel is billed."
+
+msgid "Forfait épuisé :"
+msgstr "Block of hours used up:"
+
+msgid "le dépassement passe au cumul mensuel."
+msgstr "the overrun goes into the monthly total."
+
+msgid "le dépassement n'est pas facturé."
+msgstr "the overrun is not billed."
+
+#, python-format
+msgid "réel %(duree_reelle_min)s min"
+msgstr "actual %(duree_reelle_min)s min"
+
+msgid "facturé"
+msgstr "billed"
+
+msgid "Supprimer cette saisie ?"
+msgstr "Delete this entry?"
+
+msgid "Ajouter du temps"
+msgstr "Add time"
+
+msgid "Tickets liés"
+msgstr "Linked tickets"
+
+msgid "Référence du ticket"
+msgstr "Ticket reference"
+
+msgid "Lier"
+msgstr "Link"
+
+msgid ""
+"Fusionner ces deux tickets ? Le plus récent sera fermé et sa conversation "
+"rejoindra le plus ancien."
+msgstr ""
+"Merge these two tickets? The more recent one will be closed and its "
+"conversation added to the older one."
+
+msgid "Fusionner"
+msgstr "Merge"
+
+msgid "Autres tickets du client"
+msgstr "Other tickets from this client"
+
+msgid ""
+"Pour une demande reçue par téléphone ou sur place. Les mails et le portail "
+"créent leurs tickets tout seuls."
+msgstr ""
+"For a request received by phone or in person. Emails and the portal create "
+"their own tickets."
+
+msgid "Créer le ticket"
+msgstr "Create ticket"
+
+msgid ""
+"Demandes de support de tous les canaux : mail, portail, téléphone, sur place."
+msgstr "Support requests from every channel: email, portal, phone, in person."
+
+msgid "ASK-0042, sujet, client, étiquette…"
+msgstr "ASK-0042, subject, client, tag…"
+
+msgid "Filtrer les tickets"
+msgstr "Filter tickets"
+
+msgid "Toutes priorités"
+msgstr "All priorities"
+
+msgid "Catégorie"
+msgstr "Category"
+
+msgid "Toutes catégories"
+msgstr "All categories"
+
+msgid "Intervenant"
+msgstr "Collaborator"
+
+msgid "Toute l'équipe"
+msgstr "Whole team"
+
+msgid "Non assignés"
+msgstr "Unassigned"
+
+msgid "Assigné"
+msgstr "Assigned"
+
+msgid "Escaladé au niveau 2"
+msgstr "Escalated to tier 2"
+
+msgid "N2"
+msgstr "T2"
+
+msgid "Rattaché au problème"
+msgstr "Linked to problem"
+
+msgid "Client à qualifier"
+msgstr "Client to be qualified"
+
+msgid "Aucun ticket ne correspond à ces filtres."
+msgstr "No tickets match these filters."
+
+msgid "Rien à traiter. Tout est à jour."
+msgstr "Nothing to handle. Everything is up to date."
+
+msgid "Aucun ticket ici."
+msgstr "No tickets here."
+
+msgid "Visioconférence"
+msgstr "Video conferencing"
+
+msgid "Nextcloud Talk"
+msgstr "Nextcloud Talk"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "identifiant chez l'outil"
+msgstr "ID in the tool"
+
+msgid "lien d'invitation"
+msgstr "invitation link"
+
+msgid ""
+"Proposer cet outil en premier quand plusieurs outils de visio sont activés"
+msgstr "Offer this tool first when several video tools are enabled"
+
+msgid "Envoyer le lien au client (case cochée par défaut)"
+msgstr "Send the link to the client (box checked by default)"
+
+#, python-format
+msgid "Visio %(nom)s créée"
+msgstr "%(nom)s video call created"
+
+msgid " et envoyée au client"
+msgstr " and sent to the client"
+
+#, python-format
+msgid "Le lien n'a pas pu être ajouté à l'agenda Nextcloud : %(e)s"
+msgstr "The link could not be added to the Nextcloud calendar: %(e)s"
+
+#, python-format
+msgid "Visio %(get_outil_display)s"
+msgstr "%(get_outil_display)s video call"
+
+msgid "Outil de visio"
+msgstr "Video tool"
+
+msgid "Ajouter une visio"
+msgstr "Add a video call"
+
+msgid "Visio"
+msgstr "Video call"
+
+#, python-format
+msgid "Rejoindre la visio %(get_outil_display)s"
+msgstr "Join the %(get_outil_display)s video call"
+
+#, python-format
+msgid "Créée %(cree_le_relatif)s"
+msgstr "Created %(cree_le_relatif)s"
+
+#, python-format
+msgid "par %(get_full_name_default)s"
+msgstr "by %(get_full_name_default)s"
+
+msgid "lien envoyé au client"
+msgstr "link sent to client"
+
+msgid "Copier le lien de la visio"
+msgstr "Copy the video call link"
+
+msgid "Copier"
+msgstr "Copy"
+
+msgid "Nouvelle visio"
+msgstr "New video call"
+
+msgid "Lancer une visio"
+msgstr "Start a video call"
+
+#, python-format
+msgid "Envoyer le lien à %(destinataire)s"
+msgstr "Send the link to %(destinataire)s"
+
+msgid ""
+"Pas d'adresse mail sur ce ticket : copiez le lien pour le donner à la "
+"personne."
+msgstr ""
+"No email address on this ticket: copy the link to give it to the person."
+
+msgid "Cet outil de visio n'est pas activé."
+msgstr "This video tool is not enabled."
+
+#, python-format
+msgid "Visio non créée : %(e)s"
+msgstr "Video call not created: %(e)s"
+
+#, python-format
+msgid " et envoyée à %(email_contact)s."
+msgstr " and sent to %(email_contact)s."
+
+#, python-format
+msgid "Visio %(nom)s créée. %(avertissement)s"
+msgstr "%(nom)s video call created. %(avertissement)s"
+
+msgid " et ajoutée à l'événement de l'agenda Nextcloud."
+msgstr " and added to the Nextcloud calendar event."

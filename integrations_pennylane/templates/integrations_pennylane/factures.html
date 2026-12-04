@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Factures et devis{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -30,8 +30,8 @@
           <div class="sous-ligne">{{ d.libelle }}{% if d.proposition %} · <a href="{% url 'proposition' d.proposition.pk %}">{{ d.proposition.numero }}</a>{% endif %}</div></td>
         <td>{% if d.client %}<a href="{% url 'client' d.client.pk %}">{{ d.client }}</a><div class="sous-ligne">{{ d.client.code_client }}</div>{% else %}<span class="discret">Non rattaché</span>{% endif %}</td>
         <td><span class="pastille pastille--{{ d.statut_ton }}">{{ d.statut_lisible }}</span></td>
-        <td class="masque-mobile">{{ d.date|date:"d/m/Y" }}</td>
-        <td class="masque-mobile{% if d.en_retard %} echeance--retard{% endif %}">{{ d.echeance|date:"d/m/Y" }}</td>
+        <td class="masque-mobile">{{ d.date|date:"SHORT_DATE_FORMAT" }}</td>
+        <td class="masque-mobile{% if d.en_retard %} echeance--retard{% endif %}">{{ d.echeance|date:"SHORT_DATE_FORMAT" }}</td>
         <td class="nombre">{{ d.montant_ttc|euros:2 }}</td>
         {% if vue != 'devis' %}<td class="nombre">{% if d.payee %}<span class="discret">—</span>{% else %}{{ d.reste_ttc|euros:2 }}{% endif %}</td>{% endif %}
       </tr>

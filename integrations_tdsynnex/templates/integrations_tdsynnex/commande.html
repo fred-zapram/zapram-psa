@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Commande {{ commande.id_externe }}{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -25,9 +25,9 @@
       <div class="panneau-corps"><dl class="donnees">
         <dt>Client</dt><dd>{% if commande.client %}<a href="{% url 'client' commande.client.pk %}">{{ commande.client.nom }}</a>{% elif commande.client_externe %}Non rattaché · <a href="{% url 'tdsynnex_clients' %}?filtre=a_rattacher">rattacher</a>{% else %}—{% endif %}</dd>
         <dt>Total HT</dt><dd>{% if commande.total is not None %}{{ commande.total|euros:2 }}{% else %}—{% endif %}</dd>
-        <dt>Passée le</dt><dd>{{ commande.passee_le|date:"d/m/Y H:i"|default:"—" }}</dd>
-        <dt>Modifiée chez TD SYNNEX</dt><dd>{{ commande.maj_distante_le|date:"d/m/Y H:i"|default:"—" }}</dd>
-        <dt>Dernière synchro</dt><dd>{{ commande.vu_le|date:"d/m/Y H:i" }}</dd>
+        <dt>Passée le</dt><dd>{{ commande.passee_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
+        <dt>Modifiée chez TD SYNNEX</dt><dd>{{ commande.maj_distante_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
+        <dt>Dernière synchro</dt><dd>{{ commande.vu_le|date:"SHORT_DATETIME_FORMAT" }}</dd>
         {% if commande.note %}<dt>Note</dt><dd>{{ commande.note|linebreaksbr }}</dd>{% endif %}
       </dl></div>
     </section>

@@ -21,7 +21,7 @@ def _verifier(texte, obligatoire):
 
 class EnvoiForm(Disposition, forms.Form):
     a = forms.CharField(label=gettext_lazy("à"), help_text=gettext_lazy("Plusieurs adresses : les séparer par des virgules."))
-    copie = forms.CharField(label="copie", required=False)
+    copie = forms.CharField(label=gettext_lazy("copie"), required=False)
     objet = forms.CharField(max_length=200)
     message = forms.CharField(widget=forms.Textarea(attrs={"rows": 12}))
 

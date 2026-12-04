@@ -6,7 +6,7 @@
       <div class="meta">{% blocktranslate with destinataires=e.destinataires %}à {{ destinataires }}{% endblocktranslate %}{% if e.copie %} · {% blocktranslate with copie=e.copie %}copie {{ copie }}{% endblocktranslate %}{% endif %}{% if e.pieces %} · {% for p in e.pieces %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
       {% if e.erreur %}<div class="meta" style="color:var(--attention)">{{ e.erreur }}</div>{% endif %}</div>
       <div class="droite">{% if e.reussi %}<span class="pastille pastille--ok">{% translate "Envoyé" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Échec" %}</span>{% endif %}
-        <div class="meta">{{ e.cree_le|date:"d/m/Y H:i" }}{% if e.par %} · {{ e.par.get_full_name|default:e.par.username }}{% endif %}</div></div></li>
+        <div class="meta">{{ e.cree_le|date:"SHORT_DATETIME_FORMAT" }}{% if e.par %} · {{ e.par.get_full_name|default:e.par.username }}{% endif %}</div></div></li>
   {% endfor %}</ul>
 </section>
 {% endif %}

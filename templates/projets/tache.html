@@ -1,26 +1,26 @@
-{% extends "espace/base.html" %}{% load static espace projets %}
+{% extends "espace/base.html" %}{% load static espace projets i18n %}
 {% block titre %}{{ tache.titre }}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'projets' %}">Projets</a> <span>›</span> <a href="{% url 'projet' projet.pk %}">{{ projet.nom }}</a>{% if tache.etape %} <span>›</span> {{ tache.etape }}{% endif %}</div>
+    <div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a> <span>›</span> <a href="{% url 'projet' projet.pk %}">{{ projet.nom }}</a>{% if tache.etape %} <span>›</span> {{ tache.etape }}{% endif %}</div>
     <h1>{{ tache.titre }} <span class="pastille pastille--{{ tache.ton }}">{{ tache.get_statut_display }}</span></h1>
     <div class="resume">
       <span>{{ projet.client }}</span>
-      <span><b>{{ temps_texte }}</b> passées{% if tache.estimation_min %} sur {{ tache.estimation_min|duree }} estimées{% endif %}</span>
-      {% if tache.echeance %}<span{% if tache.en_retard %} class="echeance--retard"{% endif %}>échéance <b>{{ tache.echeance|date:"j F" }}</b></span>{% endif %}
-      {% if tache.ligne_bc %}<span>ligne du bon de commande : {{ tache.ligne_bc.libelle }}</span>{% endif %}
+      <span><b>{{ temps_texte }}</b> {% translate "passées" %}{% if tache.estimation_min %} {% blocktranslate with estimation_min_duree=tache.estimation_min|duree %}sur {{ estimation_min_duree }} estimées{% endblocktranslate %}{% endif %}</span>
+      {% if tache.echeance %}<span{% if tache.en_retard %} class="echeance--retard"{% endif %}>{% translate "échéance" %} <b>{{ tache.echeance|date:_("j F") }}</b></span>{% endif %}
+      {% if tache.ligne_bc %}<span>{% blocktranslate with libelle=tache.ligne_bc.libelle %}ligne du bon de commande : {{ libelle }}{% endblocktranslate %}</span>{% endif %}
     </div>
   </div>
   <div class="boutons">
     <form method="post" action="{% url 'projet_tache_statut' tache.pk %}" style="margin:0">{% csrf_token %}
       <input type="hidden" name="suivant" value="{% url 'projet_tache' tache.pk %}">
-      {% if tache.statut == 'faite' %}<button class="bouton" name="statut" value="a_faire">Rouvrir</button>
-      {% else %}<button class="bouton bouton--principal" name="statut" value="faite">{% icone 'coche' 16 %} Marquer comme faite</button>{% endif %}
+      {% if tache.statut == 'faite' %}<button class="bouton" name="statut" value="a_faire">{% translate "Rouvrir" %}</button>
+      {% else %}<button class="bouton bouton--principal" name="statut" value="faite">{% icone 'coche' 16 %} {% translate "Marquer comme faite" %}</button>{% endif %}
     </form>
     <form method="post" action="{% url 'projet_tache_supprimer' tache.pk %}" style="margin:0">{% csrf_token %}
-      <button class="bouton bouton--discret bouton--danger" data-confirmer="Supprimer la tâche « {{ tache.titre }} » ?">Supprimer</button>
+      <button class="bouton bouton--discret bouton--danger" data-confirmer="{% blocktranslate with titre=tache.titre %}Supprimer la tâche « {{ titre }} » ?{% endblocktranslate %}">{% translate "Supprimer" %}</button>
     </form>
   </div>
 </div>
@@ -33,29 +33,29 @@
       <input type="hidden" name="suivant" value="{% url 'projet' projet.pk %}">
       {% include "espace/_formulaire.html" %}
       <div class="form-pied">
-        <button class="bouton bouton--principal">Enregistrer</button>
-        <a class="bouton bouton--discret" href="{% url 'projet' projet.pk %}">Retour au projet</a>
+        <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+        <a class="bouton bouton--discret" href="{% url 'projet' projet.pk %}">{% translate "Retour au projet" %}</a>
       </div>
     </form>
     <datalist id="etapes">{% for e in etapes_connues %}<option value="{{ e }}">{% endfor %}</datalist>
   </div>
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Temps passé <span class="compteur">{{ temps_texte }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Temps passé" %} <span class="compteur">{{ temps_texte }}</span></h2></div>
       <form method="post" action="{% url 'projet_temps_ajouter' tache.pk %}" class="saisie-temps">{% csrf_token %}
         {{ form_temps.date }}{{ form_temps.duree }}{{ form_temps.description }}
-        <button class="bouton">{% icone 'plus' 15 %} Noter</button>
+        <button class="bouton">{% icone 'plus' 15 %} {% translate "Noter" %}</button>
       </form>
-      <p class="discret petit saisie-temps-aide">Durée en minutes (45) ou en heures (1h30, 1,5 h).</p>
+      <p class="discret petit saisie-temps-aide">{% translate "Durée en minutes (45) ou en heures (1h30, 1,5 h)." %}</p>
       {% if saisies %}<div class="tableau-cadre"><table class="tableau"><tbody>
         {% for s in saisies %}<tr>
-          <td>{{ s.date|date:"j b Y" }}<div class="sous-ligne">{{ s.intervenant|personne }}</div></td>
+          <td>{{ s.date|date:_("j b Y") }}<div class="sous-ligne">{{ s.intervenant|personne }}</div></td>
           <td>{{ s.description|default:"—" }}</td>
           <td class="nombre">{{ s.duree_texte }}</td>
-          <td><form method="post" action="{% url 'projet_temps_supprimer' s.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="Supprimer cette saisie de temps ?" aria-label="Supprimer">×</button></form></td>
+          <td><form method="post" action="{% url 'projet_temps_supprimer' s.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="{% translate 'Supprimer cette saisie de temps ?' %}" aria-label="{% translate 'Supprimer' %}">{% translate "×" %}</button></form></td>
         </tr>{% endfor %}
       </tbody></table></div>
-      {% else %}<div class="vide">Aucun temps saisi sur cette tâche.</div>{% endif %}
+      {% else %}<div class="vide">{% translate "Aucun temps saisi sur cette tâche." %}</div>{% endif %}
     </section>
   </div>
 </div>

@@ -4,6 +4,7 @@ from clients.models import Client, Contact
 from espace.forms import Disposition
 
 from .models import Poste, normaliser_id
+from django.utils.translation import gettext as _
 
 
 class PosteForm(Disposition, forms.ModelForm):
@@ -36,7 +37,7 @@ class PosteForm(Disposition, forms.ModelForm):
         if cible is not None:
             contacts = contacts.filter(clients=cible)
         self.fields["contact"].queryset = contacts
-        self.fields["contact"].empty_label = "Personne en particulier"
+        self.fields["contact"].empty_label = _("Personne en particulier")
         if not self.instance.pk:
             del self.fields["a_verifier"]
             self.rangs = [r for r in self.rangs if r != ("a_verifier",)]
@@ -53,8 +54,7 @@ class PosteForm(Disposition, forms.ModelForm):
                 autre = (Poste.objects.filter(outil=outil, identifiant=d["identifiant"])
                          .exclude(pk=self.instance.pk).first())
                 if autre:
-                    self.add_error("identifiant", f"Cet ID est déjà enregistré : {autre} "
-                                                  f"({autre.client or 'sans client'}).")
+                    self.add_error("identifiant", (_("Cet ID est déjà enregistré : %(autre)s (%(valeur)s).") % {"autre": autre, "valeur": autre.client or _('sans client')}))
         if d.get("contact") and d.get("client") and not d["contact"].clients.filter(pk=d["client"].pk).exists():
-            self.add_error("contact", "Ce contact n'est pas rattaché à ce client.")
+            self.add_error("contact", _("Ce contact n'est pas rattaché à ce client."))
         return d

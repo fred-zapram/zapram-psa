@@ -5,7 +5,7 @@
   <div>
     <div class="surtitre"><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a></div>
     <h1>{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %} <span class="discret" style="font-weight:500">v{{ prop.version }}</span> {% pastille prop.statut prop.get_statut_display %}</h1>
-    <div class="sous"><span>{{ prop.objet }}</span><span>{% blocktranslate with validite_date=prop.validite|date:"j F Y" %}valable jusqu'au {{ validite_date }}{% endblocktranslate %}</span>{% if prop.envoyee_le %}<span>{% blocktranslate with envoyee_le_date=prop.envoyee_le|date:"j F Y" %}envoyée le {{ envoyee_le_date }}{% endblocktranslate %}</span>{% endif %}</div>
+    <div class="sous"><span>{{ prop.objet }}</span><span>{% blocktranslate with validite_date=prop.validite|date:"DATE_FORMAT" %}valable jusqu'au {{ validite_date }}{% endblocktranslate %}</span>{% if prop.envoyee_le %}<span>{% blocktranslate with envoyee_le_date=prop.envoyee_le|date:"DATE_FORMAT" %}envoyée le {{ envoyee_le_date }}{% endblocktranslate %}</span>{% endif %}</div>
   </div>
   <div class="boutons">
     <a class="bouton" href="{% url 'proposition_pdf' prop.pk %}" target="_blank" rel="noopener">{% icone 'imprimer' 16 %} PDF</a>

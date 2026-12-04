@@ -7,3 +7,7 @@ class LanguesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "langues"
     verbose_name = _("Langues")
+
+    def ready(self):
+        from .libelles import traduire_noms_des_modeles
+        traduire_noms_des_modeles()

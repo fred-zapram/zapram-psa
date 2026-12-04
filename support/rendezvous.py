@@ -18,6 +18,7 @@ from django.conf import settings
 from django.utils import formats, timezone
 
 from .models import Message, ProfilAgent, Ticket, numero_de_reference
+from django.utils.translation import gettext as _
 
 ORIGINE_COMMERCIAL = "commercial"
 
@@ -63,7 +64,7 @@ def lien_cal_support(ticket, agent, contact):
 def lien_cal_commercial(contact, client):
     return _lien(settings.CALDIY_TYPE_RDV_COMMERCIAL, {
         "name": _nom(contact), "email": contact.email,
-        "notes": f"Rendez-vous commercial · {client.nom}" if client else "Rendez-vous commercial",
+        "notes": (_("Rendez-vous commercial · %(nom)s") % {"nom": client.nom}) if client else _("Rendez-vous commercial"),
         "metadata[portail]": ORIGINE_COMMERCIAL, "metadata[client]": client.code if client else ""})
 
 
@@ -77,7 +78,7 @@ def _quand(debut, fin):
     local = timezone.localtime(debut)
     texte = f"{formats.date_format(local, 'l j F Y')} à {local:%H:%M}"
     if fin:
-        texte += f" ({int((fin - debut).total_seconds() // 60)} min)"
+        texte += (_(" (%(int)s min)") % {"int": int((fin - debut).total_seconds() // 60)})
     return texte
 
 
@@ -99,15 +100,14 @@ def traiter_webhook(infos, metadata):
     if metadata.get("ticket"):
         ticket = _ticket(metadata["ticket"])
         if ticket is None:
-            return {"ignore": "ticket inconnu"}
-        qui = infos["nom"] or infos["email"] or "Le client"
+            return {"ignore": _("ticket inconnu")}
+        qui = infos["nom"] or infos["email"] or _("Le client")
         if evenement == "BOOKING_CREATED" and infos["debut"]:
-            _une_fois(ticket, f"{qui} a réservé un rendez-vous de support le {_quand(infos['debut'], infos['fin'])}.")
+            _une_fois(ticket, (_("%(qui)s a réservé un rendez-vous de support le %(quand)s.") % {"qui": qui, "quand": _quand(infos['debut'], infos['fin'])}))
         elif evenement == "BOOKING_RESCHEDULED" and infos["debut"]:
-            _une_fois(ticket, f"{qui} a déplacé son rendez-vous de support au "
-                              f"{_quand(infos['debut'], infos['fin'])}.")
+            _une_fois(ticket, (_("%(qui)s a déplacé son rendez-vous de support au %(quand)s.") % {"qui": qui, "quand": _quand(infos['debut'], infos['fin'])}))
         elif evenement in ("BOOKING_CANCELLED", "BOOKING_REJECTED"):
-            _une_fois(ticket, f"Rendez-vous de support annulé ({qui}).")
+            _une_fois(ticket, (_("Rendez-vous de support annulé (%(qui)s).") % {"qui": qui}))
         return {"ticket": ticket.reference}
     if metadata.get("portail") == ORIGINE_COMMERCIAL:
         return _commercial(infos, metadata)
@@ -119,19 +119,19 @@ def _commercial(infos, metadata):
     from commercial.models import Activite
     client = Client.objects.filter(code=str(metadata.get("client") or "").strip()).first() \
         if metadata.get("client") else None
-    marque = f"Réservation cal.diy {infos['uid']}"
+    marque = (_("Réservation cal.diy %(valeur)s") % {"valeur": infos['uid']})
     if infos["evenement"] in ("BOOKING_CANCELLED", "BOOKING_REJECTED", "BOOKING_RESCHEDULED"):
         uid = infos["ancien_uid"] if infos["evenement"] == "BOOKING_RESCHEDULED" else infos["uid"]
         Activite.objects.filter(resultat=f"Réservation cal.diy {uid}", fait=False).update(
-            fait=True, fait_le=timezone.now(), resultat=f"Réservation cal.diy {uid} : annulée ou déplacée.")
+            fait=True, fait_le=timezone.now(), resultat=(_("Réservation cal.diy %(uid)s : annulée ou déplacée.") % {"uid": uid}))
         if infos["evenement"] != "BOOKING_RESCHEDULED":
             return {"commercial": "annulé"}
     if not infos["debut"] or Activite.objects.filter(resultat=marque).exists():
-        return {"commercial": "déjà enregistré"}
+        return {"commercial": _("déjà enregistré")}
     qui = infos["nom"] or infos["email"]
     Activite.objects.create(
         type=Activite.Type.RDV, objet=f"Rendez-vous commercial pris sur le portail par {qui} : "
                                       f"{_quand(infos['debut'], infos['fin'])}"[:200],
         echeance=timezone.localtime(infos["debut"]).date(), client=client, resultat=marque,
         responsable=client.responsable if client else None)
-    return {"commercial": client.code if client else "sans client"}
+    return {"commercial": client.code if client else _("sans client")}

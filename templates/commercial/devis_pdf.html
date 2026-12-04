@@ -91,8 +91,8 @@ tbody tr { page-break-inside: avoid; }
 </div>
 
 <div class="meta">
-  <div><div class="etiquette">{% translate "Date" %}</div><div class="valeur">{{ date|date:"j F Y" }}</div></div>
-  <div><div class="etiquette">{% translate "Valable jusqu'au" %}</div><div class="valeur">{{ prop.validite|date:"j F Y" }}</div></div>
+  <div><div class="etiquette">{% translate "Date" %}</div><div class="valeur">{{ date|date:"DATE_FORMAT" }}</div></div>
+  <div><div class="etiquette">{% translate "Valable jusqu'au" %}</div><div class="valeur">{{ prop.validite|date:"DATE_FORMAT" }}</div></div>
   <div><div class="etiquette">{% translate "Affaire" %}</div><div class="valeur">{{ o.intitule|truncatechars:40 }}</div></div>
 </div>
 

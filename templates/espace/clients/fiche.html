@@ -21,7 +21,7 @@
         {% endif %}
         <dt>{% translate "Source" %}</dt><dd>{{ client.get_source_display|default:"—" }}{% if client.apporteur %} · {{ client.apporteur }}{% endif %}</dd>
         <dt>{% translate "Commercial" %}</dt><dd>{% if client.responsable %}{{ client.responsable|personne }}{% else %}<span class="discret">{% translate "À choisir" %}</span>{% endif %}</dd>
-        <dt>{% translate "Créée le" %}</dt><dd>{{ client.cree_le|date:"j F Y" }}</dd>
+        <dt>{% translate "Créée le" %}</dt><dd>{{ client.cree_le|date:"DATE_FORMAT" }}</dd>
       </dl>
       {% if client.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ client.notes }}</p>{% endif %}
       </div>
@@ -57,7 +57,7 @@
       {% if contrats %}<ul class="liste">
         {% for c in contrats %}<li><div class="corps">
           {% if 'commercial' in modules %}<a class="titre" href="{% url 'contrat_modifier' c.pk %}?suivant={{ request.path|urlencode }}">{{ c.intitule|default:c.get_type_display }}</a>{% else %}<span class="titre">{{ c.intitule|default:c.get_type_display }}</span>{% endif %}
-          <div class="meta">{% blocktranslate with get_type_display=c.get_type_display debut_date=c.debut|date:"d/m/Y" %}{{ get_type_display }} · du {{ debut_date }}{% endblocktranslate %}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"d/m/Y" %}au {{ fin_date }}{% endblocktranslate %}{% endif %}{% if c.heures_incluses %} · {{ c.heures_incluses|nombre }} h{% endif %}</div>
+          <div class="meta">{% blocktranslate with get_type_display=c.get_type_display debut_date=c.debut|date:"SHORT_DATE_FORMAT" %}{{ get_type_display }} · du {{ debut_date }}{% endblocktranslate %}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"SHORT_DATE_FORMAT" %}au {{ fin_date }}{% endblocktranslate %}{% endif %}{% if c.heures_incluses %} · {{ c.heures_incluses|nombre }} h{% endif %}</div>
           {% perimetre_resume c as p %}{% if p %}<div class="meta">{% if 'commercial' in modules %}<a href="{% url 'contrat_perimetre' c.pk %}">MSP</a>{% else %}MSP{% endif %} · {{ p.utilisateurs }} {% translate "utilisateur" %}{{ p.utilisateurs|pluriel }} · {{ p.appareils }} {% translate "appareil" %}{{ p.appareils|pluriel }}{% if p.services %} · {% blocktranslate count n=p.services %}{{ n }} service{% plural %}{{ n }} services{% endblocktranslate %}{% endif %}</div>{% endif %}
         </div><div class="droite montant">{{ c.montant_ht|euros }}{% if c.fin and c.fin < aujourdhui %}<div><span class="pastille pastille--neutre">{% translate "Terminé" %}</span></div>{% endif %}</div></li>{% endfor %}
       </ul>{% else %}<div class="vide">{% translate "Aucun contrat." %}</div>{% endif %}
@@ -83,7 +83,7 @@
       <div class="panneau-tete"><h2>{% translate "Affaires" %} <span class="compteur">{{ affaires|length }}</span></h2></div>
       {% if affaires %}<div class="tableau-cadre"><table class="tableau"><tbody>
         {% for o in affaires %}<tr><td><a class="lien-ligne" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a>
-          <div class="sous-ligne">{% if o.cloture_prevue and not o.etape.est_close %}{% blocktranslate with cloture_prevue_relatif=o.cloture_prevue|relatif %}clôture prévue {{ cloture_prevue_relatif }}{% endblocktranslate %}{% elif o.close_le %}{% blocktranslate with close_le_date=o.close_le|date:"d/m/Y" %}close le {{ close_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=o.cree_le|relatif %}ouverte {{ cree_le_relatif }}{% endblocktranslate %}{% endif %}</div></td>
+          <div class="sous-ligne">{% if o.cloture_prevue and not o.etape.est_close %}{% blocktranslate with cloture_prevue_relatif=o.cloture_prevue|relatif %}clôture prévue {{ cloture_prevue_relatif }}{% endblocktranslate %}{% elif o.close_le %}{% blocktranslate with close_le_date=o.close_le|date:"SHORT_DATE_FORMAT" %}close le {{ close_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=o.cree_le|relatif %}ouverte {{ cree_le_relatif }}{% endblocktranslate %}{% endif %}</div></td>
           <td>{% pastille o.etape.nature o.etape.nom %}</td><td class="nombre">{{ o.valeur|euros }}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<div class="vide">{% translate "Aucune affaire." %} <a href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">{% translate "Ouvrir une affaire" %}</a></div>{% endif %}
     </section>
@@ -106,7 +106,7 @@
       </form>
       {% if frise %}<ul class="frise">
         {% for e in frise %}<li><span class="puce puce--{{ e.genre }}">{% icone e.genre 15 %}</span>
-          <div><div class="quoi"><b>{{ e.libelle }}</b> · {{ e.date|date:"j F Y" }}{% if e.auteur %} · {{ e.auteur|personne }}{% endif %}</div>
+          <div><div class="quoi"><b>{{ e.libelle }}</b> · {{ e.date|date:"DATE_FORMAT" }}{% if e.auteur %} · {{ e.auteur|personne }}{% endif %}</div>
           <div class="texte">{% if e.lien %}<a href="{% if e.genre == 'proposition' %}{% url 'proposition' e.lien.pk %}{% else %}{% url 'affaire' e.lien.pk %}{% endif %}">{{ e.texte }}</a>{% else %}{{ e.texte }}{% endif %}</div></div></li>{% endfor %}
       </ul>{% else %}<div class="vide">{% translate "Rien encore. Notez le premier échange ci-dessus." %}</div>{% endif %}
     </section>

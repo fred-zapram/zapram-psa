@@ -15,7 +15,7 @@
           {% if pc.a_jour %}<span class="pastille pastille--ok">{% translate "PDF à jour" %}</span>{% if not pc.finale %} <span class="pastille pastille--attention">{% translate "avec filigrane" %}</span>{% endif %}
           {% elif pc.pdf %}<span class="pastille pastille--attention">{% translate "Texte modifié depuis le PDF" %}</span>
           {% else %}<span class="pastille pastille--neutre">{% translate "PDF pas encore généré" %}</span>{% endif %}
-          {% if pc.generee_le %}<span>{% blocktranslate with generee_le_date=pc.generee_le|date:"j F à H:i" %}générée {{ generee_le_date }}{% endblocktranslate %}</span>{% endif %}
+          {% if pc.generee_le %}<span>{% blocktranslate with generee_le_date=pc.generee_le|date:_("j F à H:i") %}générée {{ generee_le_date }}{% endblocktranslate %}</span>{% endif %}
           {% if pc.joindre_signature %}<span>{% translate "jointe à la signature" %}</span>{% else %}<span>{% translate "non jointe à la signature" %}</span>{% endif %}
         </div>
       {% else %}

@@ -1,10 +1,10 @@
-{% load espace %}{% if actif %}{% if prop.statut == 'brouillon' or prop.statut == 'envoyee' or sig %}
+{% load espace i18n %}{% if actif %}{% if prop.statut == 'brouillon' or prop.statut == 'envoyee' or sig %}
 <section class="panneau signature-devis pas-imprimer" style="max-width:920px;margin-bottom:18px" aria-labelledby="titre-signature">
   <div class="panneau-tete"><h2 id="titre-signature">{% icone 'signature' 16 %} Signature électronique</h2>
     {% if sig %}<span class="pastille pastille--{{ sig.ton }}">{{ sig.get_statut_display }}</span>{% endif %}</div>
   <div class="panneau-corps">
   {% if not sig or sig.statut == 'annulee' or sig.statut == 'refusee' or sig.statut == 'expiree' %}
-    {% if sig.statut == 'refusee' %}<p>Refusée le {{ sig.refusee_le|date:"j F Y à H:i" }}{% if sig.motif_refus %} : « {{ sig.motif_refus }} »{% endif %}. Une relance est à votre agenda.</p>{% endif %}
+    {% if sig.statut == 'refusee' %}<p>Refusée le {{ sig.refusee_le|date:"DATETIME_FORMAT" }}{% if sig.motif_refus %} : « {{ sig.motif_refus }} »{% endif %}. Une relance est à votre agenda.</p>{% endif %}
     {% if sig.statut == 'expiree' %}<p>Le client n'a pas signé avant la fin de validité.</p>{% endif %}
     {% if prop.statut == 'brouillon' or prop.statut == 'envoyee' %}
     <ol class="signature-etapes">
@@ -23,13 +23,13 @@
       <form method="post" action="{% url 'docuseal_preparer' prop.pk %}" target="_blank" style="margin:0" data-preparer-signature>{% csrf_token %}<button class="bouton">Rouvrir dans Sign</button></form>
     </div>
   {% elif sig.statut == 'envoyee' or sig.statut == 'ouverte' %}
-    <p>Envoyé le {{ sig.envoyee_le|date:"j F Y à H:i" }} à {{ sig.signataire_nom }} ({{ sig.signataire_email }}){% if sig.ouverte_le %}, ouvert {{ sig.ouverte_le|relatif }}{% endif %}. Le devis passera « accepté » et l'affaire « gagnée » dès la signature.</p>
+    <p>Envoyé le {{ sig.envoyee_le|date:"DATETIME_FORMAT" }} à {{ sig.signataire_nom }} ({{ sig.signataire_email }}){% if sig.ouverte_le %}, ouvert {{ sig.ouverte_le|relatif }}{% endif %}. Le devis passera « accepté » et l'affaire « gagnée » dès la signature.</p>
     <div class="boutons">
       <form method="post" action="{% url 'docuseal_actualiser' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton">Actualiser</button></form>
       <form method="post" action="{% url 'docuseal_annuler' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--danger">Annuler la demande</button></form>
     </div>
   {% elif sig.statut == 'signee' %}
-    <p>Signé le {{ sig.signee_le|date:"j F Y à H:i" }} par {{ sig.signataire_nom|default:sig.signataire_email }}.</p>
+    <p>Signé le {{ sig.signee_le|date:"DATETIME_FORMAT" }} par {{ sig.signataire_nom|default:sig.signataire_email }}.</p>
     {% if sig.chemin_nextcloud %}<div class="boutons">
       <a class="bouton" href="{% url 'docuseal_document' prop.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 16 %} Devis signé</a>
       {% if sig.chemin_audit %}<a class="bouton" href="{% url 'docuseal_document' prop.pk %}?audit=1" target="_blank" rel="noopener">Piste d'audit</a>{% endif %}

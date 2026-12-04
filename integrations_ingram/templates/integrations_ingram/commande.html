@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Commande Ingram {{ cmd.numero }}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
     <div class="surtitre"><a href="{% url 'ingram_commandes' %}">Commandes Ingram Micro</a></div>
     <h1>Commande {{ cmd.numero }}</h1>
-    <div class="sous">{% if cmd.date %}Passée le {{ cmd.date|date:"d/m/Y" }}{% endif %}{% if cmd.reference %} · référence {{ cmd.reference }}{% endif %}</div>
+    <div class="sous">{% if cmd.date %}Passée le {{ cmd.date|date:"SHORT_DATE_FORMAT" }}{% endif %}{% if cmd.reference %} · référence {{ cmd.reference }}{% endif %}</div>
   </div>
   <div class="boutons"><span class="pastille pastille--{{ cmd.ton }}">{{ cmd.get_statut_display }}</span></div>
 </div>
@@ -19,7 +19,7 @@
         <dt>Fabricant</dt><dd>{{ cmd.fabricant|default:"—" }}</dd>
         <dt>Statut Ingram</dt><dd>{{ cmd.statut_ingram|default:"—" }}</dd>
         <dt>Total HT</dt><dd>{% if cmd.total is not None %}{{ cmd.total|floatformat:"2g" }} {% if cmd.devise == "EUR" %}€{% else %}{{ cmd.devise }}{% endif %}{% else %}—{% endif %}</dd>
-        <dt>Mise à jour</dt><dd>{{ cmd.vu_le|date:"d/m/Y à H:i"|default:"—" }}</dd>
+        <dt>Mise à jour</dt><dd>{{ cmd.vu_le|date:_("d/m/Y à H:i")|default:"—" }}</dd>
       </dl></div>
     </section>
     <form class="panneau" method="post" action="{% url 'ingram_rattacher' cmd.numero %}">{% csrf_token %}

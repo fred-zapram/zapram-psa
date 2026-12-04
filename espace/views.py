@@ -24,10 +24,9 @@ from integrations.panneaux import panneaux_client
 
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
                     ContactForm, ContratForm, NoteForm, NotePriveeForm, SiteForm)
-from django.utils.translation import gettext as _, ngettext
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, ngettext, pgettext
 
-MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.",
-        "nov.", "déc."]
 
 
 def ecran(vue):
@@ -103,7 +102,7 @@ def _tableau_commercial(aujourdhui):
         if d in prevision:
             prevision[d] += o.valeur_ponderee
     pic = max(prevision.values(), default=0) or 1
-    prevision = [{"mois": MOIS[m.month - 1], "annee": m.year, "valeur": v,
+    prevision = [{"mois": date_format(m, pgettext("format de date : mois abrégé", "N")), "annee": m.year, "valeur": v,
                   "hauteur": int(v / pic * 100)} for m, v in prevision.items()]
 
     # Pipeline par étape.

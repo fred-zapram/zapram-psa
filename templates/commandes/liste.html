@@ -16,7 +16,7 @@
         <td><a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a></td>
         <td><span class="pastille pastille--{{ bc.ton }}">{{ bc.get_statut_display }}</span></td>
         <td class="masque-mobile">
-          {% if bc.besoin_rdv %}<span class="pastille pastille--attention">{% icone 'rdv' 13 %} {% translate "RDV à prendre" %}</span>{% elif bc.rdv_confirme %}<span class="pastille pastille--ok">{% icone 'rdv' 13 %} {{ bc.rdv_confirme.debut|date:"j M H:i" }}</span>{% endif %}
+          {% if bc.besoin_rdv %}<span class="pastille pastille--attention">{% icone 'rdv' 13 %} {% translate "RDV à prendre" %}</span>{% elif bc.rdv_confirme %}<span class="pastille pastille--ok">{% icone 'rdv' 13 %} {{ bc.rdv_confirme.debut|date:_("j M H:i") }}</span>{% endif %}
           {% with n=bc.lignes_a_commander|length %}{% if n %}<span class="pastille pastille--attention">{% icone 'camion' 13 %} {% blocktranslate with n=n %}{{ n }} à commander{% endblocktranslate %}</span>{% endif %}{% endwith %}
         </td>
         <td class="nombre">{{ bc.total_ponctuel|euros }}</td>

@@ -1,28 +1,28 @@
-{% extends "support/portail/base.html" %}{% load espace support %}
+{% extends "support/portail/base.html" %}{% load espace support i18n %}
 {% block titre %}{{ t.reference }}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
 <div class="entete" style="margin-top:0"><div style="min-width:0">
-  <div class="surtitre"><a href="{% url 'portail_accueil' %}">Mes demandes</a> <span>›</span> {{ t.reference }}</div>
+  <div class="surtitre"><a href="{% url 'portail_accueil' %}">{% translate "Mes demandes" %}</a> <span>›</span> {{ t.reference }}</div>
   <h1>{{ t.sujet }} {% statut t portail=True %}</h1>
-  <div class="sous"><span>Envoyée le {{ t.cree_le|date:"j F Y à H:i" }}</span>{% if t.client %}<span>{{ t.client.nom }}</span>{% endif %}{% if t.demandeur_id and t.demandeur_id != request.acces.contact_id %}<span>Demandée par {{ t.demandeur }}</span>{% endif %}</div>
+  <div class="sous"><span>{% blocktranslate with cree_le_date=t.cree_le|date:"DATETIME_FORMAT" %}Envoyée le {{ cree_le_date }}{% endblocktranslate %}</span>{% if t.client %}<span>{{ t.client.nom }}</span>{% endif %}{% if t.demandeur_id and t.demandeur_id != request.acces.contact_id %}<span>{% blocktranslate with demandeur=t.demandeur %}Demandée par {{ demandeur }}{% endblocktranslate %}</span>{% endif %}</div>
 </div>
-{% if t.est_ouvert %}<form method="post" action="{% url 'portail_resolu' t.numero %}" class="boutons">{% csrf_token %}<button class="bouton">{% icone 'coche' 16 %} C'est réglé</button></form>{% endif %}
+{% if t.est_ouvert %}<form method="post" action="{% url 'portail_resolu' t.numero %}" class="boutons">{% csrf_token %}<button class="bouton">{% icone 'coche' 16 %} {% translate "C'est réglé" %}</button></form>{% endif %}
 </div>
 
 {% if t.statut in 'resolu,ferme' and not t.satisfaction %}
 <section class="panneau" style="margin-bottom:18px"><div class="panneau-corps" style="padding:18px 20px">
-  <h2 style="margin-bottom:12px">Comment s'est passée cette intervention ?</h2>
+  <h2 style="margin-bottom:12px">{% translate "Comment s'est passée cette intervention ?" %}</h2>
   <form method="post" action="{% url 'portail_avis' t.numero %}">{% csrf_token %}
     <div class="avis">{% for v, lib in choix_satisfaction %}<button name="note" value="{{ v }}"><span class="emoji" aria-hidden="true">{% if v == 1 %}🙁{% elif v == 2 %}🙂{% else %}😀{% endif %}</span>{{ lib }}</button>{% endfor %}</div>
-    <textarea class="champ" name="commentaire" rows="2" placeholder="Un commentaire ? (facultatif)" style="margin-top:10px" aria-label="Commentaire"></textarea>
+    <textarea class="champ" name="commentaire" rows="2" placeholder="{% translate 'Un commentaire ? (facultatif)' %}" style="margin-top:10px" aria-label="{% translate 'Commentaire' %}"></textarea>
   </form>
 </div></section>
-{% elif t.satisfaction %}<div class="bandeau">{% icone 'coche' %} Merci pour votre avis : {{ t.get_satisfaction_display|lower }}.</div>{% endif %}
+{% elif t.satisfaction %}<div class="bandeau">{% icone 'coche' %} {% blocktranslate with get_satisfaction_display=t.get_satisfaction_display|lower %}Merci pour votre avis : {{ get_satisfaction_display }}.{% endblocktranslate %}</div>{% endif %}
 
 <ol class="fil" style="margin-bottom:18px">
   {% for m in fil %}<li class="bulle bulle--{{ m.type }}">
-    <div class="bulle-tete"><span class="qui">{% if m.type == 'reponse' %}{{ m.nom_auteur }} · {{ societe }}{% else %}{{ m.nom_auteur }}{% endif %}</span><span class="quand">{{ m.cree_le|date:"j M Y, H:i" }}</span></div>
+    <div class="bulle-tete"><span class="qui">{% if m.type == 'reponse' %}{{ m.nom_auteur }} · {{ societe }}{% else %}{{ m.nom_auteur }}{% endif %}</span><span class="quand">{{ m.cree_le|date:_("j M Y, H:i") }}</span></div>
     <div class="bulle-corps">{{ m.texte|urlizetrunc:60 }}</div>
     {% if m.pieces_jointes.all %}<div class="pj">{% for pj in m.pieces_jointes.all %}<a href="{% url 'portail_fichier' pj.pk %}">{% icone 'trombone' 14 %}<span>{{ pj.nom }}</span> <span class="taille">{{ pj.taille|filesizeformat }}</span></a>{% endfor %}</div>{% endif %}
   </li>{% endfor %}
@@ -30,9 +30,9 @@
 
 <form method="post" enctype="multipart/form-data" class="panneau formulaire" style="max-width:none" novalidate>{% csrf_token %}
   <div class="form-section">
-    <div class="rang"><div class="zone{% if form.texte.errors %} erreur{% endif %}"><label for="id_texte">{% if t.statut == 'ferme' %}Ça recommence ? Écrivez-nous, nous ouvrirons une nouvelle demande{% elif t.statut == 'attente_client' %}Nous attendons votre réponse{% else %}Ajouter un message{% endif %}</label>{{ form.texte }}{% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>
-    <div class="rang"><div class="zone"><label for="id_fichiers">Fichiers <span class="discret" style="font-weight:400">(facultatif)</span></label>{{ form.fichiers }}</div></div>
+    <div class="rang"><div class="zone{% if form.texte.errors %} erreur{% endif %}"><label for="id_texte">{% if t.statut == 'ferme' %}{% translate "Ça recommence ? Écrivez-nous, nous ouvrirons une nouvelle demande" %}{% elif t.statut == 'attente_client' %}{% translate "Nous attendons votre réponse" %}{% else %}{% translate "Ajouter un message" %}{% endif %}</label>{{ form.texte }}{% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>
+    <div class="rang"><div class="zone"><label for="id_fichiers">{% translate "Fichiers" %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span></label>{{ form.fichiers }}</div></div>
   </div>
-  <div class="form-pied"><button class="bouton bouton--principal">Envoyer</button></div>
+  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Envoyer" %}</button></div>
 </form>
 {% endblock %}

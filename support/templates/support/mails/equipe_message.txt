@@ -1,6 +1,6 @@
-{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
-{{ message.nom_auteur }} a écrit :
+{% load i18n %}{% autoescape off %}{{ ticket.reference }} · {{ ticket.sujet }}
+{% blocktranslate with nom_auteur=message.nom_auteur %}{{ nom_auteur }} a écrit :{% endblocktranslate %}
 
 {{ message.texte }}
 
-{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}
+{% blocktranslate with numero=ticket.numero %}{{ crm }}/support/{{ numero }}/{% endblocktranslate %}{% endautoescape %}

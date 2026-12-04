@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from ..models import Ticket, duree_lisible, forfait_actif, solde_forfait_minutes
+from django.utils.translation import gettext as _, gettext_lazy
 
 register = template.Library()
 
@@ -11,8 +12,8 @@ TON_STATUT = {"nouveau": "info", "ouvert": "marque-doux", "attente_client": "att
               "resolu": "ok", "ferme": "neutre"}
 TON_PRIORITE = {1: "neutre", 2: "info", 3: "attention", 4: "alerte"}
 # Libellés vus par le client sur le portail
-STATUT_CLIENT = {"nouveau": "Reçue", "ouvert": "En cours", "attente_client": "Votre réponse est attendue",
-                 "attente_tiers": "En cours", "resolu": "Résolue", "ferme": "Close"}
+STATUT_CLIENT = {"nouveau": gettext_lazy("Reçue"), "ouvert": gettext_lazy("En cours"), "attente_client": gettext_lazy("Votre réponse est attendue"),
+                 "attente_tiers": gettext_lazy("En cours"), "resolu": gettext_lazy("Résolue"), "ferme": gettext_lazy("Close")}
 
 
 @register.simple_tag
@@ -45,8 +46,8 @@ def echeance(t, etat=None):
         texte = f"{minutes // 60} h"
     else:
         texte = f"{minutes // 1440} j"
-    texte = f"en retard de {texte}" if ecart.total_seconds() < 0 else f"dans {texte}"
-    quoi = "1re réponse" if t.prochaine_echeance == t.premiere_reponse_due and not t.premiere_reponse_le \
+    texte = (_("en retard de %(texte)s") % {"texte": texte}) if ecart.total_seconds() < 0 else (_("dans %(texte)s") % {"texte": texte})
+    quoi = _("1re réponse") if t.prochaine_echeance == t.premiere_reponse_due and not t.premiere_reponse_le \
         else "résolution"
     return format_html('<span class="sla sla--{}" title="{} attendue le {}">{}</span>', etat, quoi.capitalize(),
                        timezone.localtime(quand).strftime("%d/%m à %Hh%M"), texte)

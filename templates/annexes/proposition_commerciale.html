@@ -7,7 +7,7 @@
     <div class="surtitre"><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a> <span>›</span> <a href="{% url 'proposition' devis.pk %}">{% blocktranslate with numero=devis.numero %}Devis {{ numero }}{% endblocktranslate %}</a></div>
     <h1>{% translate "Proposition commerciale" %}</h1>
     <div class="sous"><span>{% blocktranslate with numero=devis.numero version=devis.version %}Document explicatif joint au devis {{ numero }} v{{ version }}{% endblocktranslate %}</span>
-      {% if pc.generee_le %}<span>{% blocktranslate with generee_le_date=pc.generee_le|date:"j F à H:i" %}PDF généré {{ generee_le_date }}{% endblocktranslate %}</span>{% endif %}</div>
+      {% if pc.generee_le %}<span>{% blocktranslate with generee_le_date=pc.generee_le|date:_("j F à H:i") %}PDF généré {{ generee_le_date }}{% endblocktranslate %}</span>{% endif %}</div>
   </div>
   <div class="boutons">
     {% if pc.pdf %}<a class="bouton" href="{% url 'annexes_fichier' pc.pdf.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 16 %} {% translate "Ouvrir le PDF" %}</a>{% endif %}

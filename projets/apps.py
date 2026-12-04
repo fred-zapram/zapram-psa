@@ -1,6 +1,7 @@
 import logging
 
 from django.apps import AppConfig, apps
+from django.utils.translation import gettext as _, gettext_lazy
 
 journal = logging.getLogger(__name__)
 
@@ -8,7 +9,7 @@ journal = logging.getLogger(__name__)
 class ProjetsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "projets"
-    verbose_name = "Projets"
+    verbose_name = gettext_lazy("Projets")
 
     def ready(self):
         from espace.templatetags.espace import ICONES
@@ -34,7 +35,7 @@ def brancher_chrono():
         from .chrono import consigner, invitation, libelle, url, FormulaireArret
         cibles.enregistrer(_tache(), libelle=libelle, url=url, consigner=consigner,
                            invitation=invitation, formulaire=FormulaireArret,
-                           designation="cette tâche")
+                           designation=_("cette tâche"))
     except Exception:  # le PSA doit démarrer même si l'interface du chrono change
         journal.exception("Chrono non branché sur les tâches de projet")
 

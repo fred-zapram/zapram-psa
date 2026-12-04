@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class PriseEnMainConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "prise_en_main"
-    verbose_name = "Prise en main à distance"
+    verbose_name = _("Prise en main à distance")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 
 def paques(annee):
@@ -60,7 +61,7 @@ def ajouter(debut, duree):
     courant = timezone.localtime(debut, _zone())
     reste = duree
     jour = courant.date()
-    for _ in range(3660):  # garde-fou : 10 ans
+    for _x in range(3660):  # garde-fou : 10 ans
         if est_ouvre(jour):
             ouv, ferm = _creneau(jour)
             depart = max(courant, ouv)
@@ -71,7 +72,7 @@ def ajouter(debut, duree):
                 reste -= dispo
         jour += timedelta(days=1)
         courant = datetime.combine(jour, time(0), _zone())
-    raise ValueError("Durée trop longue pour les heures ouvrées.")
+    raise ValueError(_("Durée trop longue pour les heures ouvrées."))
 
 
 def duree_entre(debut, fin):

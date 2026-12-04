@@ -1,8 +1,8 @@
-{% autoescape off %}Bonjour{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
 
-Nous avons bien reçu votre demande « {{ ticket.sujet }} ». Elle porte le numéro {{ ticket.reference }}.
-{% if ticket.premiere_reponse_due %}Nous revenons vers vous au plus tard le {{ ticket.premiere_reponse_due|date:"l j F à H\hi" }}.{% else %}Nous revenons vers vous rapidement.{% endif %}
+{% blocktranslate with sujet=ticket.sujet reference=ticket.reference %}Nous avons bien reçu votre demande « {{ sujet }} ». Elle porte le numéro {{ reference }}.{% endblocktranslate %}
+{% if ticket.premiere_reponse_due %}{% blocktranslate with premiere_reponse_due_date=ticket.premiere_reponse_due|date:_("l j F à H\hi") %}Nous revenons vers vous au plus tard le {{ premiere_reponse_due_date }}.{% endblocktranslate %}{% else %}{% translate "Nous revenons vers vous rapidement." %}{% endif %}
 
-{% if "sans-connexion" in ticket.liste_etiquettes %}Nous vous répondrons à cette adresse. Pour suivre vos demandes en ligne, vous pouvez aussi créer votre compte : {{ portail }}/inscription/
-{% else %}Vous pouvez suivre son avancement sur {{ portail }}/tickets/{{ ticket.numero }}/
+{% if "sans-connexion" in ticket.liste_etiquettes %}{% blocktranslate %}Nous vous répondrons à cette adresse. Pour suivre vos demandes en ligne, vous pouvez aussi créer votre compte : {{ portail }}/inscription/{% endblocktranslate %}
+{% else %}{% blocktranslate with numero=ticket.numero %}Vous pouvez suivre son avancement sur {{ portail }}/tickets/{{ numero }}/{% endblocktranslate %}
 {% endif %}{% include "support/mails/_signature.txt" %}{% endautoescape %}

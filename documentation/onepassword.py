@@ -12,6 +12,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 
 class ErreurConnect(Exception):
@@ -40,10 +41,10 @@ def _api(chemin):
             return json.loads(r.read() or b"null")
     except HTTPError as e:
         if e.code in (401, 403):
-            raise ErreurConnect("Jeton 1Password Connect refusé.") from e
-        raise ErreurConnect(f"1Password Connect a répondu {e.code}.") from e
+            raise ErreurConnect(_("Jeton 1Password Connect refusé.")) from e
+        raise ErreurConnect((_("1Password Connect a répondu %(code)s.") % {"code": e.code})) from e
     except (URLError, TimeoutError, OSError) as e:
-        raise ErreurConnect("Serveur 1Password Connect injoignable.") from e
+        raise ErreurConnect(_("Serveur 1Password Connect injoignable.")) from e
 
 
 def coffre_id(nom):
@@ -55,7 +56,7 @@ def coffre_id(nom):
         prefixe = nom.split(" - ", 1)[0] + " - "
         coffres = [c for c in (_api("/v1/vaults") or []) if str(c.get("name", "")).startswith(prefixe)]
     if not coffres:
-        raise ErreurConnect(f"Coffre 1Password « {nom} » introuvable ou non autorisé pour ce jeton.")
+        raise ErreurConnect((_("Coffre 1Password « %(nom)s » introuvable ou non autorisé pour ce jeton.") % {"nom": nom}))
     return coffres[0]["id"]
 
 
@@ -84,7 +85,7 @@ def champs(nom_coffre, titre):
     vid = coffre_id(nom_coffre)
     trouves = _api(f"/v1/vaults/{vid}/items?filter={filtre}") or []
     if not trouves:
-        raise ErreurConnect(f"Élément « {titre} » introuvable dans le coffre « {nom_coffre} ».")
+        raise ErreurConnect((_("Élément « %(titre)s » introuvable dans le coffre « %(nom_coffre)s ».") % {"titre": titre, "nom_coffre": nom_coffre}))
     resultat = {}
     for c in (_api(f"/v1/vaults/{vid}/items/{trouves[0]['id']}") or {}).get("fields") or []:
         if c.get("value") is None:

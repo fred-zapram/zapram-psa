@@ -1,10 +1,10 @@
-{% load espace %}<section class="panneau">
+{% load espace i18n %}<section class="panneau">
   <div class="panneau-tete"><h2>Commandes TD SYNNEX <span class="compteur">{{ nb_commandes }}</span></h2>
     <a class="bouton bouton--petit bouton--discret" href="{% url 'tdsynnex_commandes' %}?q={{ client.nom|urlencode }}">Tout voir</a></div>
   {% if commandes %}<ul class="liste">
     {% for c in commandes %}<li><div class="corps">
       <a class="titre" href="{% url 'tdsynnex_commande' c.pk %}">Commande {{ c.id_externe }}</a>
-      <div class="meta">{{ c.passee_le|date:"d/m/Y"|default:"—" }} · {{ c.nb_articles }} article{{ c.nb_articles|pluralize }}</div>
+      <div class="meta">{{ c.passee_le|date:"SHORT_DATE_FORMAT"|default:"—" }} · {{ c.nb_articles }} article{{ c.nb_articles|pluralize }}</div>
     </div><div class="droite montant">{% if c.total is not None %}{{ c.total|euros:2 }}{% endif %}<div>{% pastille c.statut c.get_statut_display %}</div></div></li>{% endfor %}
   </ul>{% else %}<div class="vide">Aucune commande TD SYNNEX pour {% for l in comptes %}{{ l.libelle }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
 </section>

@@ -2,6 +2,7 @@
 from django.utils import timezone
 
 from .models import Visio
+from django.utils.translation import gettext as _
 
 MESSAGE_CLIENT = ("Bonjour,\n\nJe vous propose de faire le point en visio. Cliquez sur ce lien pour me rejoindre, "
                   "depuis votre navigateur, sans rien installer :\n\n{lien}\n\nÀ tout de suite.")
@@ -19,7 +20,7 @@ def lancer(ticket, utilisateur, connecteur, *, envoyer=True):
     if envoyer:
         support_services.repondre(ticket, texte=MESSAGE_CLIENT.format(lien=lien), auteur=utilisateur)
     support_services.evenement(
-        ticket, f"Visio {connecteur.nom} créée" + (" et envoyée au client" if envoyer else "") + f" : {lien}", utilisateur)
+        ticket, (_("Visio %(nom)s créée") % {"nom": connecteur.nom}) + (_(" et envoyée au client") if envoyer else "") + f" : {lien}", utilisateur)
     return visio
 
 
@@ -42,5 +43,5 @@ def pour_rendez_vous(rdv, utilisateur, connecteur):
         try:
             agenda.ecrire(rdv)
         except agenda.AgendaIndisponible as e:
-            avertissement = f"Le lien n'a pas pu être ajouté à l'agenda Nextcloud : {e}"
+            avertissement = (_("Le lien n'a pas pu être ajouté à l'agenda Nextcloud : %(e)s") % {"e": e})
     return visio, avertissement

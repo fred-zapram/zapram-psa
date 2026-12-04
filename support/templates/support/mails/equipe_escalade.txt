@@ -1,8 +1,8 @@
-{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.client|default:"client à qualifier" }}
-{% if auteur %}{{ auteur.get_full_name|default:auteur.get_username }} vous a transmis ce ticket au niveau 2.{% else %}Ce ticket vous est transmis au niveau 2.{% endif %}
+{% load i18n %}{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.client|default:_("client à qualifier") }}
+{% if auteur %}{% blocktranslate with get_full_name_default=auteur.get_full_name|default:auteur.get_username %}{{ get_full_name_default }} vous a transmis ce ticket au niveau 2.{% endblocktranslate %}{% else %}{% translate "Ce ticket vous est transmis au niveau 2." %}{% endif %}
 
-Motif : {{ motif }}
+{% blocktranslate %}Motif : {{ motif }}{% endblocktranslate %}
 
 {{ ticket.sujet }}
 
-{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}
+{% blocktranslate with numero=ticket.numero %}{{ crm }}/support/{{ numero }}/{% endblocktranslate %}{% endautoescape %}

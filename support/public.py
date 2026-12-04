@@ -33,6 +33,7 @@ from clients.models import DOMAINES_PUBLICS, Contact, DomaineMail, Note, domaine
 from . import authentik, notifications, services
 from .forms import DemandeSansCompteForm, InscriptionForm
 from .models import AccesPortail, InvitationPortail, Ticket
+from django.utils.translation import gettext as _
 
 ETIQUETTE = "sans-connexion"
 SEL_INSCRIPTION = "portail-inscription"
@@ -70,11 +71,10 @@ def identifier(email):
         contact = contacts[0]
         clients = list(contact.clients.all())
         client = par_domaine if par_domaine in clients else (clients[0] if clients else par_domaine)
-        return contact, client, f"adresse reconnue : contact {contact}"
+        return contact, client, (_("adresse reconnue : contact %(contact)s") % {"contact": contact})
     if par_domaine:
-        return None, par_domaine, (f"domaine {domaine_de(email)} reconnu : "
-                                   f"{par_domaine.nom} ({par_domaine.code_client})")
-    return None, None, "adresse inconnue : client à qualifier"
+        return None, par_domaine, ((_("domaine %(domaine_de)s reconnu : %(nom)s (%(code_client)s)") % {"domaine_de": domaine_de(email), "nom": par_domaine.nom, "code_client": par_domaine.code_client}))
+    return None, None, _("adresse inconnue : client à qualifier")
 
 
 # --- Signaler un incident sans se connecter ---------------------------------------
@@ -90,8 +90,8 @@ def demande_sans_compte(request):
         recents = Ticket.objects.filter(etiquettes__contains=ETIQUETTE, cree_le__gte=depuis)
         if (recents.filter(demandeur_email__iexact=email).count() >= LIMITE_PAR_ADRESSE
                 or recents.count() >= LIMITE_GLOBALE or _compter_ip(request, "demande")):
-            form.add_error(None, "Nous avons déjà reçu plusieurs demandes à l'instant. Pour une urgence, "
-                                 "appelez-nous ; sinon, réessayez dans une heure.")
+            form.add_error(None, _("Nous avons déjà reçu plusieurs demandes à l'instant. Pour une urgence, "
+                                 "appelez-nous ; sinon, réessayez dans une heure."))
         else:
             t = _creer_ticket_sans_compte(form, email)
             request.session["portail_demande_envoyee"] = {"reference": t.reference, "email": email}
@@ -106,14 +106,14 @@ def _creer_ticket_sans_compte(form, email):
     champs["etiquettes"] = ", ".join(filter(None, [ETIQUETTE, champs.get("etiquettes")]))
     signature = [f"Demande déposée sur le portail sans connexion par {d['nom']} <{email}>."]
     if d["telephone"]:
-        signature.append(f"Téléphone : {d['telephone']}")
+        signature.append((_("Téléphone : %(valeur)s") % {"valeur": d['telephone']}))
     if d["entreprise"]:
-        signature.append(f"Entreprise indiquée : {d['entreprise']}")
+        signature.append((_("Entreprise indiquée : %(valeur)s") % {"valeur": d['entreprise']}))
     description = d["description"].rstrip() + "\n\n--\n" + "\n".join(signature)
     t = services.creer_ticket(
         sujet=d["sujet"], description=description, client=client, demandeur=contact, demandeur_email=email,
         canal=Ticket.Canal.PORTAIL, fichiers=d["fichiers"], **champs)
-    services.evenement(t, f"Déposée sans connexion ; {explication}.")
+    services.evenement(t, (_("Déposée sans connexion ; %(explication)s.") % {"explication": explication}))
     form.apres_creation(t, connecte=False)
     return t
 
@@ -160,8 +160,8 @@ def inscription(request):
         email = d["email"].lower()
         cle = f"portail-public:inscription:{email}"
         if cache.get(cle, 0) >= LIMITE_PAR_ADRESSE or _compter_ip(request, "inscription"):
-            form.add_error(None, "Plusieurs demandes viennent d'être faites pour cette adresse. "
-                                 "Regardez votre boîte mail ou réessayez dans une heure.")
+            form.add_error(None, _("Plusieurs demandes viennent d'être faites pour cette adresse. "
+                                 "Regardez votre boîte mail ou réessayez dans une heure."))
         else:
             cache.set(cle, cache.get(cle, 0) + 1, 3600)
             if eligible(email):
@@ -202,8 +202,8 @@ def inscription_confirmer(request, jeton):
     try:
         lien = creer_compte(email, donnees["p"], donnees["n"], contact, client)
     except authentik.ErreurAuthentik:
-        messages.error(request, "La création du compte n'a pas abouti. Réessayez dans un instant ; "
-                                "si cela persiste, écrivez-nous.")
+        messages.error(request, _("La création du compte n'a pas abouti. Réessayez dans un instant ; "
+                                "si cela persiste, écrivez-nous."))
         return redirect("portail_inscription_confirmer", jeton=jeton)
     return redirect(lien)
 

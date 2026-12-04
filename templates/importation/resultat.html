@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}Résultat · Importation{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
     <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">Importation</a> · {{ imp.get_type_display }}</div>
     <h1>{{ imp.nom_fichier }}</h1>
-    <div class="sous">Importé le {{ imp.terminee_le|date:"d/m/Y à H:i" }}{% if imp.cree_par %} par {{ imp.cree_par|personne }}{% endif %}</div>
+    <div class="sous">Importé le {{ imp.terminee_le|date:_("d/m/Y à H:i") }}{% if imp.cree_par %} par {{ imp.cree_par|personne }}{% endif %}</div>
   </div>
   <div class="boutons">
     {% if rejets %}<a class="bouton" href="{% url 'importation_rejets' imp.pk %}">{% icone 'importer' 16 %} Lignes non importées (CSV)</a>{% endif %}

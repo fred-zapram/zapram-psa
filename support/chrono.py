@@ -5,11 +5,12 @@ from django.conf import settings
 from espace.forms import Disposition
 
 from .models import Probleme, SaisieTemps, TempsProbleme, Ticket
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class ArretChronoForm(Disposition, forms.Form):
     mode = forms.ChoiceField(choices=SaisieTemps.Mode.choices, initial=SaisieTemps.Mode.DISTANCE)
-    description = forms.CharField(max_length=300, required=False, label="Ce qui a été fait")
+    description = forms.CharField(max_length=300, required=False, label=gettext_lazy("Ce qui a été fait"))
     facturable = forms.BooleanField(required=False, initial=True)
     rangs = [("mode", "description"), ("facturable",)]
 
@@ -31,7 +32,7 @@ def consigner(ticket, utilisateur, minutes, donnees):
 
 
 class ArretProblemeForm(Disposition, forms.Form):
-    description = forms.CharField(max_length=300, required=False, label="Ce qui a été fait")
+    description = forms.CharField(max_length=300, required=False, label=gettext_lazy("Ce qui a été fait"))
     rangs = [("description",)]
 
 
@@ -45,7 +46,7 @@ def inscrire():
     from chrono import cibles
     cibles.enregistrer(Ticket, libelle=lambda t: f"{t.reference} · {t.sujet}", url=lambda t: f"/support/{t.numero}/",
                        consigner=consigner, invitation=invitation, formulaire=ArretChronoForm,
-                       designation="ce ticket")
+                       designation=_("ce ticket"))
     cibles.enregistrer(Probleme, libelle=lambda p: f"{p.reference} · {p.titre}",
                        url=lambda p: f"/support/problemes/{p.numero}/", consigner=consigner_probleme,
-                       invitation=lambda p: False, formulaire=ArretProblemeForm, designation="ce problème")
+                       invitation=lambda p: False, formulaire=ArretProblemeForm, designation=_("ce problème"))

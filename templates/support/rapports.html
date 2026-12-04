@@ -1,9 +1,9 @@
-{% extends "espace/base.html" %}{% load espace support %}
-{% block titre %}Rapports du support{% endblock %}
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% translate "Rapports du support" %}{% endblock %}
 {% block tete %}{% include "support/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Rapports du support</h1><div class="sous">Sur les {{ jours }} derniers jours, sauf les tickets ouverts (en ce moment).</div></div>
+  <div><h1>{% translate "Rapports du support" %}</h1><div class="sous">{% blocktranslate %}Sur les {{ jours }} derniers jours, sauf les tickets ouverts (en ce moment).{% endblocktranslate %}</div></div>
   <div class="onglets">
     <a href="?jours=7" {% if jours == 7 %}aria-current="true"{% endif %}>7 j</a>
     <a href="?jours=30" {% if jours == 30 %}aria-current="true"{% endif %}>30 j</a>
@@ -12,40 +12,40 @@
   </div>
 </div>
 <div class="indicateurs">
-  <a class="indicateur" href="{% url 'tickets' %}?vue=a_traiter"><div class="libelle">Ouverts</div><div class="valeur">{{ ouverts }}</div><div class="detail">{{ crees }} reçu{{ crees|pluriel }}, {{ resolus }} résolu{{ resolus|pluriel }}</div></a>
-  <a class="indicateur{% if en_retard %} indicateur--alerte{% endif %}" href="{% url 'tickets' %}?vue=retard"><div class="libelle">En retard</div><div class="valeur">{{ en_retard }}</div><div class="detail">échéance SLA dépassée</div></a>
-  <div class="indicateur"><div class="libelle">Délais tenus</div><div class="valeur">{% if taux_sla is not None %}{{ taux_sla }} %{% else %}—{% endif %}</div><div class="detail">résolution · 1re réponse {% if taux_reponse is not None %}{{ taux_reponse }} %{% else %}—{% endif %}{% if delai_reponse is not None %} ({{ delai_reponse|nombre }} h en moy.){% endif %}</div></div>
-  <div class="indicateur"><div class="libelle">Satisfaction</div><div class="valeur">{% if satisfaction %}{{ satisfaction|floatformat:1 }}<span class="discret" style="font-size:15px"> / 3</span>{% else %}—{% endif %}</div><div class="detail">{% for lib, n in satisfaction_detail %}{{ lib }} {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}</div></div>
+  <a class="indicateur" href="{% url 'tickets' %}?vue=a_traiter"><div class="libelle">{% translate "Ouverts" %}</div><div class="valeur">{{ ouverts }}</div><div class="detail">{% blocktranslate count n=crees %}{{ n }} reçu{% plural %}{{ n }} reçus{% endblocktranslate %}, {% blocktranslate count n=resolus %}{{ n }} résolu{% plural %}{{ n }} résolus{% endblocktranslate %}</div></a>
+  <a class="indicateur{% if en_retard %} indicateur--alerte{% endif %}" href="{% url 'tickets' %}?vue=retard"><div class="libelle">{% translate "En retard" %}</div><div class="valeur">{{ en_retard }}</div><div class="detail">{% translate "échéance SLA dépassée" %}</div></a>
+  <div class="indicateur"><div class="libelle">{% translate "Délais tenus" %}</div><div class="valeur">{% if taux_sla is not None %}{{ taux_sla }} %{% else %}—{% endif %}</div><div class="detail">{% translate "résolution · 1re réponse" %} {% if taux_reponse is not None %}{{ taux_reponse }} %{% else %}—{% endif %}{% if delai_reponse is not None %} {% blocktranslate with delai_reponse_nombre=delai_reponse|nombre %}({{ delai_reponse_nombre }} h en moy.){% endblocktranslate %}{% endif %}</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "Satisfaction" %}</div><div class="valeur">{% if satisfaction %}{{ satisfaction|floatformat:1 }}<span class="discret" style="font-size:15px"> / 3</span>{% else %}—{% endif %}</div><div class="detail">{% for lib, n in satisfaction_detail %}{{ lib }} {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}</div></div>
 </div>
 <div class="grille grille--2">
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Forfaits d'heures</h2><span class="discret petit">valables 1 an</span></div>
+      <div class="panneau-tete"><h2>{% translate "Forfaits d'heures" %}</h2><span class="discret petit">{% translate "valables 1 an" %}</span></div>
       {% if forfaits %}<ul class="liste">{% for x in forfaits %}<li><div class="corps">
         <a class="titre" href="{% url 'client' x.f.client_id %}">{{ x.f.client.nom }}</a>
-        <div class="meta">{{ x.conso }} consommées sur {{ x.f.heures_incluses|nombre }} h · {% if x.expire %}expiré le {{ x.f.fin|date:"d/m/Y" }}{% else %}jusqu'au {{ x.f.fin|date:"d/m/Y" }}{% endif %}</div>
+        <div class="meta">{% blocktranslate with conso=x.conso heures_incluses_nombre=x.f.heures_incluses|nombre %}{{ conso }} consommées sur {{ heures_incluses_nombre }} h{% endblocktranslate %} · {% if x.expire %}{% blocktranslate with fin_date=x.f.fin|date:"SHORT_DATE_FORMAT" %}expiré le {{ fin_date }}{% endblocktranslate %}{% else %}{% blocktranslate with fin_date=x.f.fin|date:"SHORT_DATE_FORMAT" %}jusqu'au {{ fin_date }}{% endblocktranslate %}{% endif %}</div>
         <div class="jauge-forfait{% if x.alerte %} jauge-forfait--bas{% endif %}"><i style="width:{{ x.pct }}%"></i></div>
-      </div><div class="droite"><b>{{ x.solde }}</b>{% if x.alerte %}<div><span class="pastille pastille--attention">{% if x.expire %}Expiré{% else %}À renouveler{% endif %}</span></div>{% endif %}</div></li>{% endfor %}</ul>
-      {% else %}<div class="vide">Aucun forfait d'heures en cours.</div>{% endif %}
+      </div><div class="droite"><b>{{ x.solde }}</b>{% if x.alerte %}<div><span class="pastille pastille--attention">{% if x.expire %}{% translate "Expiré" %}{% else %}{% translate "À renouveler" %}{% endif %}</span></div>{% endif %}</div></li>{% endfor %}</ul>
+      {% else %}<div class="vide">{% translate "Aucun forfait d'heures en cours." %}</div>{% endif %}
     </section>
     <section class="panneau">
-      <div class="panneau-tete"><h2>Temps passé par client</h2></div>
-      {% if temps %}<div class="tableau-cadre"><table class="tableau"><thead><tr><th>Client</th><th class="nombre">Tickets</th><th class="nombre">Temps</th><th class="nombre">Déplacements</th></tr></thead><tbody>
-        {% for l in temps %}<tr><td>{% if l.ticket__client_id %}<a class="lien-ligne" href="{% url 'client' l.ticket__client_id %}">{{ l.ticket__client__nom }}</a>{% else %}<span class="discret">Sans client</span>{% endif %}</td><td class="nombre">{{ l.tickets }}</td><td class="nombre">{{ l.duree }}</td><td class="nombre">{{ l.deplacements|euros:2 }}</td></tr>{% endfor %}
-      </tbody></table></div>{% else %}<div class="vide">Aucun temps saisi sur la période.</div>{% endif %}
+      <div class="panneau-tete"><h2>{% translate "Temps passé par client" %}</h2></div>
+      {% if temps %}<div class="tableau-cadre"><table class="tableau"><thead><tr><th>{% translate "Client" %}</th><th class="nombre">{% translate "Tickets" %}</th><th class="nombre">{% translate "Temps" %}</th><th class="nombre">{% translate "Déplacements" %}</th></tr></thead><tbody>
+        {% for l in temps %}<tr><td>{% if l.ticket__client_id %}<a class="lien-ligne" href="{% url 'client' l.ticket__client_id %}">{{ l.ticket__client__nom }}</a>{% else %}<span class="discret">{% translate "Sans client" %}</span>{% endif %}</td><td class="nombre">{{ l.tickets }}</td><td class="nombre">{{ l.duree }}</td><td class="nombre">{{ l.deplacements|euros:2 }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="vide">{% translate "Aucun temps saisi sur la période." %}</div>{% endif %}
     </section>
   </div>
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Tickets ouverts par statut</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Tickets ouverts par statut" %}</h2></div>
       <ul class="liste">{% for lib, n, code in statuts %}<li><div class="corps">{{ lib }}</div><div class="droite"><b>{{ n }}</b></div></li>{% endfor %}</ul>
     </section>
     <section class="panneau">
-      <div class="panneau-tete"><h2>Demandes par catégorie</h2></div>
-      {% if par_categorie %}<ul class="barres-h">{% for c in par_categorie %}<li><span>{{ c.nom }}</span><b>{{ c.n }}</b><span class="piste"><i style="width:{{ c.largeur }}%"></i></span></li>{% endfor %}</ul>{% else %}<div class="vide">Aucune demande sur la période.</div>{% endif %}
+      <div class="panneau-tete"><h2>{% translate "Demandes par catégorie" %}</h2></div>
+      {% if par_categorie %}<ul class="barres-h">{% for c in par_categorie %}<li><span>{{ c.nom }}</span><b>{{ c.n }}</b><span class="piste"><i style="width:{{ c.largeur }}%"></i></span></li>{% endfor %}</ul>{% else %}<div class="vide">{% translate "Aucune demande sur la période." %}</div>{% endif %}
     </section>
     <section class="panneau">
-      <div class="panneau-tete"><h2>Par canal</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Par canal" %}</h2></div>
       {% if par_canal %}<ul class="liste">{% for lib, n in par_canal %}<li><div class="corps">{{ lib }}</div><div class="droite"><b>{{ n }}</b></div></li>{% endfor %}</ul>{% else %}<div class="vide">—</div>{% endif %}
     </section>
   </div>

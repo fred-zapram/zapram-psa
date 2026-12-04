@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{{ aujourdhui|date:"l j F Y"|capfirst }}</div>
+    <div class="surtitre">{{ aujourdhui|date:_("l j F Y")|capfirst }}</div>
     <h1>{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
   </div>
 </div>

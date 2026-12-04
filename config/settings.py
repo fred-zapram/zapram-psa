@@ -109,6 +109,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "mozilla_django_oidc",
+    "langues",  # en tête : traduit les noms de champs avant le ready() des autres apps
     "clients",
     "commercial",
     "comptes",
@@ -128,7 +129,6 @@ INSTALLED_APPS = [
     "parc",
     "prise_en_main",
     "visio",
-    "langues",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).

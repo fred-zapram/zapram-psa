@@ -50,6 +50,24 @@ python manage.py test langues
 
 La CI refuse un texte sans traduction anglaise ou un `.mo` pas recompilé.
 
+Une phrase se traduit **en entier** : pas de morceaux recollés autour d'un lien, d'un nom ou d'un
+`<b>` (l'ordre des mots change d'une langue à l'autre). Mettre la balise dans la phrase :
+`{% blocktranslate %}Écrivez à <b>{{ email }}</b>.{% endblocktranslate %}`, et pour un lien,
+`{% url 'x' as url_x %}` avant le bloc.
+
+## Noms des champs
+
+Un champ sans `verbose_name` traduisible (nom tiré du nom du champ, ou chaîne simple) est traduit
+au démarrage par `langues/libelles.py`, sans migration. La liste des textes, pour makemessages,
+est générée dans `langues/libelles_modeles.py` ; le test `NomsDesModelesTests` signale un nouveau
+champ à y ajouter :
+
+```sh
+python manage.py shell -c "from langues.libelles import ecrire_liste; ecrire_liste('langues/libelles_modeles.py')"
+```
+
+Pour un nouveau champ, préférer `gettext_lazy("…")` directement dans le modèle.
+
 ## Ajouter une langue (exemple : espagnol)
 
 1. `langues/catalogue.py` : ajouter `Langue("es", "Español", "🇪🇸")` à `LANGUES`.
@@ -89,6 +107,19 @@ catalogue `en` est en anglais américain ; `en_GB` n'en change que l'orthographe
 | Chrono | Timer | |
 | Réglages | Settings | |
 | Portail : couper l'accès | Revoke access | |
+| Client | Client | jamais *customer* |
+| Parc | Devices (*fleet* dans une phrase) | |
+| Périmètre (contrat MSP) | Scope | |
+| Hors contrat (appareil) | Excluded from contracts | |
+| Prise en main à distance | Remote control | |
+| Poste (prise en main) | Computer | |
+| Niveau 1 / 2 | Tier 1 / 2 | |
+| Escalader | Escalate | |
+| Problème / contournement / erreur connue | Problem / workaround / known error | vocabulaire ITIL |
+| Intervenant (ticket) | Collaborator | |
+| Réponse type | Canned reply | |
+| Visio | Video call | |
+| Coffre (1Password) | Vault | |
 
 Style : phrases courtes, impératif pour les actions (*Save*, *Send to the client*), guillemets
 typographiques “ ”, pas d'espace avant « : ? ! % ». Les noms propres (Pennylane, Nextcloud,
