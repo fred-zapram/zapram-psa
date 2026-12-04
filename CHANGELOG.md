@@ -9,6 +9,13 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
   (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
 - README bilingue français et anglais (US), avec des captures dans les deux langues.
+- Une seule lecture des options (`installation.options.option_active`) : une option cochée dans
+  l'assistant active aussi les contrats récurrents, le contrôle par le parc, les achats et le
+  stock, la finance Pennylane et la reprise Dolibarr.
+
+### Corrigé
+- La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
+
 ### Ajouté
 - Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
   lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
@@ -34,15 +41,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Réglages en anglais : droits d'accès, importation CSV et les 18 intégrations (fiches,
   écrans, messages de test et de synchronisation, panneaux des fiches clients). Les textes des
   scripts suivent aussi la langue choisie.
-### Ajouté
 - Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS` ou l'assistant d'installation) :
   Nextcloud, kDrive d'Infomaniak (WebDAV), Dropbox, NAS Synology ou autre partage SMB
   (`smbprotocol`), Google Drive (drive partagé) ou OneDrive / SharePoint (Microsoft Graph), avec une carte par fournisseur dans *Réglages › Intégrations*
   (thématique « Serveur de fichiers ») et une vérification au démarrage. Les installations qui
   renseignent `NEXTCLOUD_URL` sans `SERVEUR_FICHIERS` restent sur Nextcloud.
-### Ajouté
-- Options activées à l'installation par la variable `PSA_OPTIONS` (liste séparée par des
-  virgules, vide par défaut). Une option absente garde ses tables mais masque écrans et tâches.
 - Option `contrats_recurrents` : conditions de facturation par contrat (périodicité mensuelle,
   trimestrielle, semestrielle ou annuelle, à échoir ou échu, prorata de la dernière période),
   durée d'engagement, reconduction tacite et préavis, lignes multiples à prix mensuel et dates
@@ -53,23 +56,16 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   (appareils, ordinateurs, utilisateurs, services…). Seuls les contrats sans écart avec le parc
   remonté sont facturés automatiquement ; les autres sont signalés (alignement ou facturation
   forcée à la main). Détail du périmètre en option dans le texte libre de la facture.
-### Ajouté
-- Options d'installation `PSA_OPTIONS` (liste séparée par des virgules, vide par défaut) : une option
-  absente masque ses écrans et son module de droits d'accès.
 - Option `achats_stock` : fournisseurs et prix d'achat par fournisseur, commandes fournisseurs
   reliées à plusieurs bons de commande, achats en devises avec taux de change, réceptions partielles,
   stock multi-entrepôts valorisé au coût moyen pondéré, numéros de série, inventaires et transferts,
   bons de livraison.
-### Ajouté
-- Options activables à l'installation par `PSA_OPTIONS` (liste de codes, vide par défaut).
 - Option `pennylane` : finance complète via Pennylane, en lecture seule (Pennylane fait foi) :
   trésorerie (soldes des comptes, opérations des 4 derniers mois, opérations à justifier),
   factures fournisseurs (reste à payer, échéance, statut de paiement), mandats de prélèvement
   SEPA et GoCardless sur la fiche client avec demande de mandat envoyée par Pennylane, alerte
   impayés sur les tickets et les propositions, export FEC pour le cabinet (administrateurs),
   TVA intracommunautaire et contacts de facturation envoyés avec le client.
-### Ajouté
-- Options activées à l'installation par `PSA_OPTIONS` (aucune par défaut).
 - Option `reprise_dolibarr` : commande `dolibarr_reprendre` qui reprend d'un Dolibarr les produits,
   clients (codes CUAAMM-XXXX gardés), contacts, contrats et le parc (CSV), avec essai à blanc,
   rapport CSV, export JSON et relance sans doublon.

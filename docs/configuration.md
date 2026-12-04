@@ -42,7 +42,6 @@ remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installatio
 | `PSA_DEVISE` | `EUR` | Devise principale : prix de vente, devis, factures, tableaux de bord. `EUR`, `USD`, `GBP`, `CHF` ou `CAD`. Le choix fait dans l'assistant d'installation (étape Société) la remplace. Le format suit la langue : `12 345,60 $` en français, `$12,345.60` en anglais (voir [langues.md](langues.md#devise-principale)). |
 | `PSA_THEMES_DOSSIER` | vide | Dossier des thèmes maison, hors de l'image (monté en lecture seule). |
 | `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
-| `PSA_OPTIONS` | vide | Fonctionnalités optionnelles activées, séparées par des virgules (ex. `pennylane,contrats_recurrents`). Sans leur code, leurs écrans, menus et tâches restent masqués ; leurs tables existent quand même. `pennylane` : finance complète via Pennylane (voir `integrations_pennylane/README.md`). |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
 
@@ -61,20 +60,38 @@ respecte le niveau AA des WCAG (contraste d'au moins 4,5:1), en mode clair comme
 | `accent_fond_sombre` | `#123436` | Fonds teintés du mode sombre | 7,48:1 sous `accent_sombre` |
 
 Un thème maison qui ne donne pas toutes ses couleurs reprend celles-ci pour les clés manquantes.
+
 ## Options
+
+Les fonctions optionnelles sont désactivées par défaut. Une option est active si son code figure
+dans `PSA_OPTIONS` (imposée par l'exploitant) **ou** si elle est cochée dans l'assistant
+d'installation (Réglages › Installation). Une option absente masque ses écrans, son menu et ses
+tâches (adresses en 404) ; ses tables existent quand même et ses données restent en base si on la
+retire.
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `PSA_OPTIONS` | vide | Fonctions à activer sur cette installation, séparées par des virgules. Vide : aucune. Une option absente masque ses écrans, son menu et ses tâches (adresses en 404) ; ses tables existent quand même et ses données restent en base si on la retire. |
+| `PSA_OPTIONS` | vide | Options imposées, séparées par des virgules (ex. `contrats_recurrents,controle_parc`). Vide : celles cochées dans l'assistant seulement. |
+| `PSA_DOLIBARR_URL` | vide | Option `reprise_dolibarr` : adresse du Dolibarr à reprendre ([guide](reprise-dolibarr.md)). |
+| `PSA_DOLIBARR_CLE_API` | — | **Secret.** Option `reprise_dolibarr` : clé d'API d'un utilisateur Dolibarr en lecture seule. |
 
 Options disponibles :
 
+- `contrats_recurrents` : périodicités, engagement, lignes et arrondis par contrat, échéances
+  facturées (voir [contrats-recurrents.md](contrats-recurrents.md)).
+- `controle_parc` : avec `contrats_recurrents`, ne facture que les contrats dont les quantités
+  correspondent au parc remonté (Datto, Mosyle…) et alerte sur les écarts.
 - `achats_stock` : fournisseurs, commandes fournisseurs reliées aux bons de commande, réceptions,
   stock par entrepôt, numéros de série, bons de livraison, achats en devises. Module « Achats et
   stock » des droits d'accès (groupe de départ : Office). Voir [fonctionnalites.md](fonctionnalites.md#achats-et-stock-option-achats_stock).
+- `pennylane` : finance complète via Pennylane (trésorerie, factures fournisseurs, mandats de
+  prélèvement, alerte impayés, export FEC). Le connecteur Pennylane de base n'en a pas besoin.
+  Voir `integrations_pennylane/README.md`.
+- `reprise_dolibarr` : commande `dolibarr_reprendre` (articles, clients, contacts, contrats, parc).
 
-Dans le code : `"achats_stock" in settings.PSA_OPTIONS` ; un module du catalogue des droits déclare
-son option par `option="achats_stock"`.
+Dans le code : `from installation.options import option_active` puis `option_active("achats_stock")`
+(ne pas lire `settings.PSA_OPTIONS`, qui ignore l'assistant) ; un module du catalogue des droits
+déclare son option par `option="achats_stock"`.
 
 ## Application
 
@@ -93,16 +110,6 @@ son option par `option="achats_stock"`.
 | `PSA_SECRETS_HOTE` | `./secrets` | Docker Compose : dossier de la machine monté dans les conteneurs. `/run/zapram-psa/secrets` avec les secrets chiffrés. |
 | `COMPOSE_PROFILES` | vide | Docker Compose : `https` lance Caddy (certificats, redirection HTTPS). |
 | `PSA_TACHES_DESACTIVEES` | vide | Tâches que `psa_planificateur` ne lance pas, séparées par des virgules (`support_relever_mails`, `integrations_synchroniser`, `support_automatismes`, `droits_synchroniser`). |
-
-## Options
-
-Les fonctions optionnelles sont désactivées tant que leur code ne figure pas dans `PSA_OPTIONS`.
-
-| Variable | Défaut | Rôle |
-| --- | --- | --- |
-| `PSA_OPTIONS` | vide | Options activées, séparées par des virgules. Vide : aucune. |
-| `PSA_DOLIBARR_URL` | vide | Option `reprise_dolibarr` : adresse du Dolibarr à reprendre ([guide](reprise-dolibarr.md)). |
-| `PSA_DOLIBARR_CLE_API` | — | **Secret.** Option `reprise_dolibarr` : clé d'API d'un utilisateur Dolibarr en lecture seule. |
 
 ## Base de données (PostgreSQL 14 ou plus)
 
