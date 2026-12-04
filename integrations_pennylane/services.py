@@ -16,6 +16,7 @@ from integrations.base import ErreurConnecteur
 from integrations.models import LienExterne
 
 from .models import Document
+from django.utils.translation import gettext as _
 
 CODE = "pennylane"
 GENRE_CLIENT = "client"
@@ -112,8 +113,7 @@ def corps_client(client, creation):
     site = client.sites.exclude(adresse="").exclude(commune="").order_by("pk").first()
     if site is None or not site.code_postal:
         raise ErreurConnecteur(
-            f"Adresse de facturation manquante pour {client.nom} : renseigner l'adresse, le code postal "
-            "et la commune d'un site de la fiche client.")
+            (_("Adresse de facturation manquante pour %(nom)s : renseigner l'adresse, le code postal et la commune d'un site de la fiche client.") % {"nom": client.nom}))
     corps = {
         "billing_address": {"address": site.adresse, "postal_code": site.code_postal, "city": site.commune,
                             "country_alpha2": "FR"},
@@ -130,7 +130,8 @@ def corps_client(client, creation):
         corps["phone"] = client.telephone
     if creation:
         corps["external_reference"] = client.code_client
-    return corps
+    from .finance import completer_corps_client  # option « pennylane » : TVA intracom, destinataires
+    return completer_corps_client(client, corps)
 
 
 def type_pennylane(client):
@@ -152,20 +153,20 @@ def pousser_client(api, client, creer=True):
                 if autre.exists():
                     existant = None  # ce SIREN est déjà rattaché à une autre fiche du PSA
         if existant is not None:
-            lien, _ = enregistrer_lien(existant, client)
+            lien, _x = enregistrer_lien(existant, client)
     if lien is None and not creer:
         raise ErreurConnecteur(
-            f"{client.nom} n'existe pas dans Pennylane (code client {client.code_client}) : le créer "
-            "là-bas avec ce code en référence externe, ou utiliser « Envoyer à Pennylane » sur la fiche.")
+            (_("%(nom)s n'existe pas dans Pennylane (code client %(code_client)s) : le créer là-bas avec ce code en référence externe, ou utiliser « Envoyer à Pennylane » sur la fiche.") % {"nom": client.nom, "code_client": client.code_client}))
     if lien is None:
         reponse = api.creer_client(type_client, corps_client(client, creation=True))
-        lien, _ = enregistrer_lien(reponse, client)
+        lien, _x = enregistrer_lien(reponse, client)
         return lien, True
     type_distant = (lien.donnees or {}).get("type") or type_client
     if type_distant != type_client:
         raise ErreurConnecteur(
-            f"{client.nom} est « {'particulier' if type_distant == 'individual' else 'professionnel'} » "
-            "dans Pennylane : corriger le type d'un côté ou de l'autre.")
+            ((_("%(nom)s est « particulier » dans Pennylane : corriger le type d'un côté ou de l'autre.")
+              if type_distant == "individual" else
+              _("%(nom)s est « professionnel » dans Pennylane : corriger le type d'un côté ou de l'autre.")) % {"nom": client.nom}))
     reponse = api.modifier_client(type_client, lien.id_externe, corps_client(client, creation=False))
     if reponse.get("id"):
         enregistrer_lien(reponse, client)
@@ -276,14 +277,14 @@ def _libelle_ligne(ligne):
     if ligne.remise:
         remise = f"{ligne.remise.normalize():f}".replace(".", ",")
         prix = f"{ligne.prix_unitaire:.2f}".replace(".", ",")
-        texte += f" (remise {remise} % sur {prix} €)"
+        texte += (_(" (remise %(remise)s %% sur %(prix)s €)") % {"remise": remise, "prix": prix})
     return texte
 
 
 def corps_devis(proposition, lien, taux_tva):
     lignes = list(proposition.lignes.select_related("prestation"))
     if not lignes:
-        raise ErreurConnecteur("La proposition n'a aucune ligne : rien à envoyer.")
+        raise ErreurConnecteur(_("La proposition n'a aucune ligne : rien à envoyer."))
     aujourdhui = timezone.localdate()
     validite = proposition.validite if proposition.validite and proposition.validite >= aujourdhui else aujourdhui
     corps = {
@@ -310,11 +311,11 @@ def envoyer_proposition(api, proposition, taux_tva="FR_200", creer_client=True):
     """PSA → Pennylane : crée le devis à partir de la proposition. Renvoie le Document créé."""
     deja = proposition.documents_pennylane.filter(genre=Document.Genre.DEVIS).first()
     if deja:
-        raise ErreurConnecteur(f"Cette proposition est déjà dans Pennylane (devis {deja.numero or deja.pennylane_id}).")
+        raise ErreurConnecteur((_("Cette proposition est déjà dans Pennylane (devis %(valeur)s).") % {"valeur": deja.numero or deja.pennylane_id}))
     client = proposition.opportunite.client
-    lien, _ = pousser_client(api, client, creer=creer_client)
+    lien, _x = pousser_client(api, client, creer=creer_client)
     reponse = api.creer_devis(corps_devis(proposition, lien, taux_tva))
-    document, _ = enregistrer_document(Document.Genre.DEVIS, reponse, {lien.id_externe: client.pk}, proposition)
+    document, _x = enregistrer_document(Document.Genre.DEVIS, reponse, {lien.id_externe: client.pk}, proposition)
     return document
 
 
@@ -332,7 +333,7 @@ def suivre_facture(document):
 def corps_facture(facture, lien, finaliser):
     lignes = list(facture.lignes.all())
     if not lignes:
-        raise ErreurConnecteur("La facture n'a aucune ligne : rien à envoyer.")
+        raise ErreurConnecteur(_("La facture n'a aucune ligne : rien à envoyer."))
     corps = {
         "customer_id": int(lien.id_externe),
         "date": facture.date.isoformat(),
@@ -354,7 +355,7 @@ def corps_facture(facture, lien, finaliser):
     if facture.est_avoir:
         origine = facture.facture_origine
         if not (origine and origine.pennylane_id):
-            raise ErreurConnecteur("La facture corrigée par cet avoir n'est pas dans Pennylane.")
+            raise ErreurConnecteur(_("La facture corrigée par cet avoir n'est pas dans Pennylane."))
         corps["credited_invoice_id"] = origine.pennylane_id
     return corps
 
@@ -379,13 +380,13 @@ def emettre_facture(api, facture, finaliser=False, creer_client=True):
     référence externe est reprise au lieu d'en créer une seconde."""
     from facturation.models import Facture
     if not facture.envoyable:
-        raise ErreurConnecteur("Cette facture est déjà dans Pennylane.")
+        raise ErreurConnecteur(_("Cette facture est déjà dans Pennylane."))
     if facture.genre == Facture.Genre.SOLDE:
         attente = facture.echeancier.acomptes.exclude(statut=Facture.Statut.EMISE)
         if attente.exists():
-            raise ErreurConnecteur("Émettre d'abord les factures d'acompte.")
+            raise ErreurConnecteur(_("Émettre d'abord les factures d'acompte."))
     try:
-        lien, _ = pousser_client(api, facture.client, creer=creer_client)
+        lien, _x = pousser_client(api, facture.client, creer=creer_client)
         try:
             existante = api.facture_par_reference(facture.reference)
         except ErreurConnecteur as e:
@@ -405,10 +406,10 @@ def emettre_facture(api, facture, finaliser=False, creer_client=True):
 def finaliser_facture(api, facture):
     """Brouillon Pennylane → facture finalisée et numérotée."""
     if not facture.finalisable:
-        raise ErreurConnecteur("Seul un brouillon déjà dans Pennylane se finalise.")
+        raise ErreurConnecteur(_("Seul un brouillon déjà dans Pennylane se finalise."))
     reponse = api.finaliser_facture(facture.pennylane_id)
     lien = lien_de(facture.client)
-    document, _ = enregistrer_document(Document.Genre.FACTURE, reponse,
+    document, _x = enregistrer_document(Document.Genre.FACTURE, reponse,
                                        {lien.id_externe: facture.client_id} if lien else None,
                                        facture.proposition)
     suivre_facture(document)
@@ -420,13 +421,22 @@ def emettre_mensualites(api, journal, creer_client=True):
     """Tâche planifiée : prépare les mensualités dues et les envoie (brouillon ou finalisée selon l'échéancier)."""
     from facturation.models import Facture
     from facturation.services import generer_mensualites
+    from facturation import contrats
     for f in generer_mensualites():
         journal.note(f"Mensualité {f.reference} préparée.")
-    a_envoyer = Facture.objects.filter(genre=Facture.Genre.MENSUELLE, statut=Facture.Statut.A_EMETTRE,
+    genres = [Facture.Genre.MENSUELLE]
+    if contrats.contrats_actifs():  # option « contrats_recurrents »
+        creees, alertes = contrats.generer_echeances()
+        for f in creees:
+            journal.note(f"Échéance de contrat {f.reference} préparée.")
+        for a in alertes:
+            journal.erreur(a)
+        genres.append(Facture.Genre.CONTRAT)
+    a_envoyer = Facture.objects.filter(genre__in=genres, statut=Facture.Statut.A_EMETTRE,
                                        date__lte=timezone.localdate()).select_related("echeancier", "client")
     for f in a_envoyer:
         try:
-            emettre_facture(api, f, finaliser=f.echeancier.finaliser_mensualites, creer_client=creer_client)
+            emettre_facture(api, f, finaliser=contrats.finaliser(f), creer_client=creer_client)
         except ErreurConnecteur as e:
             journal.erreur(f"{f.reference} : {e}")
             continue
@@ -439,7 +449,7 @@ def lien_pdf(api, document):
         else api.une_facture(document.pennylane_id)
     url = d.get("public_file_url")
     if not url or not url.startswith("https://"):
-        raise ErreurConnecteur("Le PDF n'est pas encore prêt dans Pennylane : réessayer dans un instant.")
+        raise ErreurConnecteur(_("Le PDF n'est pas encore prêt dans Pennylane : réessayer dans un instant."))
     return url
 
 

@@ -11,6 +11,8 @@ from support import authentik
 from support.authentik import ErreurAuthentik
 
 from .models import GroupeAuthentik, Synchronisation
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 
 def enregistrer_groupes(user, noms):
@@ -34,8 +36,8 @@ def _tous_les_groupes():
 def synchroniser(par=None):
     """Relit tous les groupes d'Authentik et leurs membres. Renvoie le résumé affiché à l'écran."""
     if not authentik.configure():
-        raise ErreurAuthentik("La synchronisation n'est pas réglée : il manque le jeton Authentik du PSA "
-                              "(SUPPORT_AUTHENTIK_JETON).")
+        raise ErreurAuthentik(_("La synchronisation n'est pas réglée : il manque le jeton Authentik du PSA "
+                              "(SUPPORT_AUTHENTIK_JETON)."))
     try:
         distants = _tous_les_groupes()
     except ErreurAuthentik as e:
@@ -69,9 +71,13 @@ def synchroniser(par=None):
         for u in comptes.values():
             u.groupes_authentik.set(membres_de[u.pk])
 
-    resume = (f"{len(vus)} groupe{'s' if len(vus) > 1 else ''} lu{'s' if len(vus) > 1 else ''} dans Authentik"
-              f"{f', dont {nouveaux} nouveau' + ('x' if nouveaux > 1 else '') if nouveaux else ''}"
-              f"{f' ; {nb_absents} introuvable' + ('s' if nb_absents > 1 else '') if nb_absents else ''}"
-              f" ; {len(comptes)} compte{'s' if len(comptes) > 1 else ''} du PSA mis à jour.")
+    morceaux = [ngettext("%(n)s groupe lu dans Authentik", "%(n)s groupes lus dans Authentik", len(vus)) % {"n": len(vus)}]
+    if nouveaux:
+        morceaux.append(ngettext("dont %(n)s nouveau", "dont %(n)s nouveaux", nouveaux) % {"n": nouveaux})
+    resume = ", ".join(morceaux)
+    if nb_absents:
+        resume += " ; " + ngettext("%(n)s introuvable", "%(n)s introuvables", nb_absents) % {"n": nb_absents}
+    resume += " ; " + ngettext("%(n)s compte du PSA mis à jour.", "%(n)s comptes du PSA mis à jour.",
+                               len(comptes)) % {"n": len(comptes)}
     Synchronisation.objects.create(par=par, reussie=True, resume=resume)
     return resume

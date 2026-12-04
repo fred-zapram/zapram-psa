@@ -12,6 +12,8 @@ from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
 from clients.models import Client
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def duree_lisible(minutes):
@@ -34,8 +36,8 @@ class ModeleProjet(models.Model):
 
     class Meta:
         ordering = ["nom"]
-        verbose_name = "modèle de tâches"
-        verbose_name_plural = "modèles de tâches"
+        verbose_name = gettext_lazy("modèle de tâches")
+        verbose_name_plural = gettext_lazy("modèles de tâches")
 
     def __str__(self):
         return self.nom
@@ -60,19 +62,19 @@ class ModeleProjet(models.Model):
 class ModeleTache(models.Model):
     modele = models.ForeignKey(ModeleProjet, on_delete=models.CASCADE, related_name="taches")
     titre = models.CharField(max_length=200)
-    etape = models.CharField("étape", max_length=60, blank=True,
-                             help_text="Regroupe les tâches : Préparation, Installation, Recette…")
+    etape = models.CharField(gettext_lazy("étape"), max_length=60, blank=True,
+                             help_text=gettext_lazy("Regroupe les tâches : Préparation, Installation, Recette…"))
     description = models.TextField(blank=True)
-    estimation_min = models.PositiveIntegerField("estimation (min)", null=True, blank=True)
+    estimation_min = models.PositiveIntegerField(gettext_lazy("estimation (min)"), null=True, blank=True)
     decalage_jours = models.PositiveIntegerField(
-        "échéance (jours après le début)", null=True, blank=True,
-        help_text="Vide : pas d'échéance. 0 : le jour du début du projet.")
+        gettext_lazy("échéance (jours après le début)"), null=True, blank=True,
+        help_text=gettext_lazy("Vide : pas d'échéance. 0 : le jour du début du projet."))
     ordre = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["ordre", "id"]
-        verbose_name = "tâche du modèle"
-        verbose_name_plural = "tâches du modèle"
+        verbose_name = gettext_lazy("tâche du modèle")
+        verbose_name_plural = gettext_lazy("tâches du modèle")
 
     def __str__(self):
         return self.titre
@@ -80,29 +82,29 @@ class ModeleTache(models.Model):
 
 class Projet(models.Model):
     class Statut(models.TextChoices):
-        A_DEMARRER = "a_demarrer", "À démarrer"
-        EN_COURS = "en_cours", "En cours"
-        EN_PAUSE = "en_pause", "En pause"
-        TERMINE = "termine", "Terminé"
-        ANNULE = "annule", "Annulé"
+        A_DEMARRER = "a_demarrer", gettext_lazy("À démarrer")
+        EN_COURS = "en_cours", gettext_lazy("En cours")
+        EN_PAUSE = "en_pause", gettext_lazy("En pause")
+        TERMINE = "termine", gettext_lazy("Terminé")
+        ANNULE = "annule", gettext_lazy("Annulé")
 
     TONS = {"a_demarrer": "neutre", "en_cours": "info", "en_pause": "attention",
             "termine": "ok", "annule": "alerte"}
 
-    numero = models.CharField("numéro", max_length=20, unique=True, blank=True, editable=False)
+    numero = models.CharField(gettext_lazy("numéro"), max_length=20, unique=True, blank=True, editable=False)
     nom = models.CharField(max_length=200)
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="projets")
     bon_commande = models.ForeignKey("commandes.BonCommande", on_delete=models.SET_NULL, null=True, blank=True,
-                                     related_name="projets", verbose_name="bon de commande")
+                                     related_name="projets", verbose_name=gettext_lazy("bon de commande"))
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="projets")
     statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.A_DEMARRER)
-    date_debut = models.DateField("début", null=True, blank=True)
-    date_fin_prevue = models.DateField("fin prévue", null=True, blank=True)
+    date_debut = models.DateField(gettext_lazy("début"), null=True, blank=True)
+    date_fin_prevue = models.DateField(gettext_lazy("fin prévue"), null=True, blank=True)
     description = models.TextField(blank=True)
-    cree_le = models.DateTimeField("créé le", auto_now_add=True)
+    cree_le = models.DateTimeField(gettext_lazy("créé le"), auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
-    termine_le = models.DateField("terminé le", null=True, blank=True, editable=False)
+    termine_le = models.DateField(gettext_lazy("terminé le"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-cree_le"]
@@ -116,7 +118,7 @@ class Projet(models.Model):
         if self.numero:
             return super().save(*args, **kwargs)
         annee = timezone.localdate().year
-        for _ in range(5):
+        for _x in range(5):
             n = Projet.objects.filter(numero__startswith=f"PRJ{annee}-").count() + 1
             while Projet.objects.filter(numero=f"PRJ{annee}-{n:03d}").exists():
                 n += 1
@@ -128,7 +130,7 @@ class Projet(models.Model):
                 if not Projet.objects.filter(numero=self.numero).exclude(pk=self.pk).exists():
                     raise
                 self.numero = ""
-        raise IntegrityError("Impossible d'attribuer un numéro de projet unique.")
+        raise IntegrityError(_("Impossible d'attribuer un numéro de projet unique."))
 
     @property
     def ton(self):
@@ -192,7 +194,7 @@ class Projet(models.Model):
         ordre = (self.taches.aggregate(m=models.Max("ordre"))["m"] or 0) + 1
         creees = []
         for i, l in enumerate(self.bon_commande.lignes.filter(type__in=types)):
-            etape = "Sur place" if l.type == LigneBonCommande.Type.INTERVENTION else "À distance"
+            etape = _("Sur place") if l.type == LigneBonCommande.Type.INTERVENTION else _("À distance")
             creees.append(Tache.objects.create(projet=self, titre=l.libelle, etape=etape, ordre=ordre + i,
                                                ligne_bc=l))
         return creees
@@ -200,40 +202,40 @@ class Projet(models.Model):
 
 class Tache(models.Model):
     class Statut(models.TextChoices):
-        A_FAIRE = "a_faire", "À faire"
-        EN_COURS = "en_cours", "En cours"
-        EN_ATTENTE = "en_attente", "En attente"
-        FAITE = "faite", "Faite"
-        ANNULEE = "annulee", "Annulée"
+        A_FAIRE = "a_faire", gettext_lazy("À faire")
+        EN_COURS = "en_cours", gettext_lazy("En cours")
+        EN_ATTENTE = "en_attente", gettext_lazy("En attente")
+        FAITE = "faite", gettext_lazy("Faite")
+        ANNULEE = "annulee", gettext_lazy("Annulée")
 
     class Priorite(models.TextChoices):
-        BASSE = "basse", "Basse"
-        NORMALE = "normale", "Normale"
-        HAUTE = "haute", "Haute"
+        BASSE = "basse", gettext_lazy("Basse")
+        NORMALE = "normale", gettext_lazy("Normale")
+        HAUTE = "haute", gettext_lazy("Haute")
 
     COLONNES = (Statut.A_FAIRE, Statut.EN_COURS, Statut.EN_ATTENTE, Statut.FAITE)
     TONS = {"a_faire": "neutre", "en_cours": "info", "en_attente": "attention", "faite": "ok", "annulee": "neutre"}
 
     projet = models.ForeignKey(Projet, on_delete=models.CASCADE, related_name="taches")
     titre = models.CharField(max_length=200)
-    etape = models.CharField("étape", max_length=60, blank=True)
+    etape = models.CharField(gettext_lazy("étape"), max_length=60, blank=True)
     description = models.TextField(blank=True)
     statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.A_FAIRE)
-    priorite = models.CharField("priorité", max_length=8, choices=Priorite.choices, default=Priorite.NORMALE)
+    priorite = models.CharField(gettext_lazy("priorité"), max_length=8, choices=Priorite.choices, default=Priorite.NORMALE)
     assigne = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="taches_projet", verbose_name="assignée à")
-    echeance = models.DateField("échéance", null=True, blank=True)
-    estimation_min = models.PositiveIntegerField("estimation (min)", null=True, blank=True)
+                                related_name="taches_projet", verbose_name=gettext_lazy("assignée à"))
+    echeance = models.DateField(gettext_lazy("échéance"), null=True, blank=True)
+    estimation_min = models.PositiveIntegerField(gettext_lazy("estimation (min)"), null=True, blank=True)
     ordre = models.PositiveIntegerField(default=0)
     ligne_bc = models.ForeignKey("commandes.LigneBonCommande", on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="taches", verbose_name="ligne du bon de commande", editable=False)
-    cree_le = models.DateTimeField("créée le", auto_now_add=True)
-    faite_le = models.DateTimeField("faite le", null=True, blank=True, editable=False)
+                                 related_name="taches", verbose_name=gettext_lazy("ligne du bon de commande"), editable=False)
+    cree_le = models.DateTimeField(gettext_lazy("créée le"), auto_now_add=True)
+    faite_le = models.DateTimeField(gettext_lazy("faite le"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["ordre", "id"]
-        verbose_name = "tâche"
-        verbose_name_plural = "tâches"
+        verbose_name = gettext_lazy("tâche")
+        verbose_name_plural = gettext_lazy("tâches")
 
     def __str__(self):
         return self.titre
@@ -271,17 +273,17 @@ class SaisieTempsTache(models.Model):
     intervenant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
     date = models.DateField(default=timezone.localdate)
-    duree_min = models.PositiveIntegerField("durée (min)")
+    duree_min = models.PositiveIntegerField(gettext_lazy("durée (min)"))
     description = models.CharField(max_length=300, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-date", "-id"]
-        verbose_name = "temps passé sur une tâche"
-        verbose_name_plural = "temps passé sur les tâches"
+        verbose_name = gettext_lazy("temps passé sur une tâche")
+        verbose_name_plural = gettext_lazy("temps passé sur les tâches")
 
     def __str__(self):
-        return f"{self.tache} · {self.duree_min} min ({self.date:%d/%m/%Y})"
+        return (_("%(tache)s · %(duree_min)s min (%(date)s)") % {"tache": self.tache, "duree_min": self.duree_min, "date": date_format(self.date, "SHORT_DATE_FORMAT")})
 
     @property
     def duree_texte(self):

@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsSlackConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_slack"
-    verbose_name = "Intégration Slack"
+    verbose_name = _("Intégration Slack")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

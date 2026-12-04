@@ -1,24 +1,24 @@
-{% load espace %}{% if montrer %}
+{% load espace i18n %}{% if montrer %}
 <section class="panneau pas-imprimer" style="max-width:920px;margin-top:18px">
-  <div class="panneau-tete"><h2>{% icone 'facture' 16 %} Facturation</h2>
-    {% if e %}<a class="bouton bouton--petit" href="{% url 'echeancier' e.pk %}">Ouvrir l'échéancier</a>{% endif %}</div>
+  <div class="panneau-tete"><h2>{% icone 'facture' 16 %} {% translate "Facturation" %}</h2>
+    {% if e %}<a class="bouton bouton--petit" href="{% url 'echeancier' e.pk %}">{% translate "Ouvrir l'échéancier" %}</a>{% endif %}</div>
   {% if e %}
   <div class="panneau-corps">
     <div class="resume">
-      <span>Ponctuel facturé <b>{{ e.deja_facture_ponctuel|euros:2 }}</b> sur {{ e.total_ponctuel|euros:2 }} HT</span>
-      <span>Reste à facturer <b>{{ e.reste_ponctuel|euros:2 }}</b></span>
-      {% if e.total_mensuel %}<span>Mensualités <b>{{ e.total_mensuel|euros:2 }}</b> HT / mois{% if e.mensuel_debut %} depuis le {{ e.mensuel_debut|date:"j F Y" }}{% else %}, début à fixer{% endif %}</span>{% endif %}
+      <span>{% translate "Ponctuel facturé" %} <b>{{ e.deja_facture_ponctuel|euros:2 }}</b> {% blocktranslate with total_ponctuel_euros=e.total_ponctuel|euros:2 %}sur {{ total_ponctuel_euros }} HT{% endblocktranslate %}</span>
+      <span>{% translate "Reste à facturer" %} <b>{{ e.reste_ponctuel|euros:2 }}</b></span>
+      {% if e.total_mensuel %}<span>{% translate "Mensualités" %} <b>{{ e.total_mensuel|euros:2 }}</b> {% translate "HT / mois" %}{% if e.mensuel_debut %} {% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"DATE_FORMAT" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}{% translate ", début à fixer" %}{% endif %}</span>{% endif %}
     </div>
   </div>
   {% if factures %}<ul class="liste">{% for f in factures %}
-    <li><div class="corps"><a class="titre" href="{% url 'facture' f.pk %}">{{ f.get_genre_display }}{% if f.numero %} n° {{ f.numero }}{% endif %}</a>
-      <div class="meta">{{ f.reference }} · {{ f.date|date:"d/m/Y" }}</div></div>
+    <li><div class="corps"><a class="titre" href="{% url 'facture' f.pk %}">{{ f.get_genre_display }}{% if f.numero %} {% blocktranslate with numero=f.numero %}n° {{ numero }}{% endblocktranslate %}{% endif %}</a>
+      <div class="meta">{{ f.reference }} · {{ f.date|date:"SHORT_DATE_FORMAT" }}</div></div>
       <div class="droite"><span class="pastille pastille--{{ f.ton }}">{{ f.statut_lisible }}</span><div class="meta chiffre">{{ f.total_ht|euros:2 }} HT</div></div></li>
   {% endfor %}</ul>{% endif %}
   {% else %}
   <div class="panneau-corps" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-    <span class="discret">Devis accepté : acomptes, mensualités et solde se préparent ici, puis partent dans Pennylane.</span>
-    <form method="post" action="{% url 'facturation_ouvrir' prop.pk %}" style="margin:0 0 0 auto">{% csrf_token %}<button class="bouton bouton--principal bouton--petit">Préparer la facturation</button></form>
+    <span class="discret">{% translate "Devis accepté : acomptes, mensualités et solde se préparent ici, puis partent dans Pennylane." %}</span>
+    <form method="post" action="{% url 'facturation_ouvrir' prop.pk %}" style="margin:0 0 0 auto">{% csrf_token %}<button class="bouton bouton--principal bouton--petit">{% translate "Préparer la facturation" %}</button></form>
   </div>
   {% endif %}
 </section>

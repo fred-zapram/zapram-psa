@@ -1,18 +1,18 @@
-{# Champs d'un incident : sujet, urgence, domaine, description, fichiers, ID de prise en main (si un logiciel est activé). #}
+{% load i18n %}{# Champs d'un incident : sujet, urgence, domaine, description, fichiers, ID de prise en main (si un logiciel est activé). #}
     <div class="rang"><div class="zone{% if form.sujet.errors %} erreur{% endif %}"><label for="id_sujet">{{ form.sujet.label }}</label>{{ form.sujet }}{% for e in form.sujet.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
-      {% if suggestions %}<div class="suggestions" hidden aria-live="polite"><b>Ces guides peuvent peut-être vous dépanner tout de suite :</b><ul></ul></div>{% endif %}</div></div>
+      {% if suggestions %}<div class="suggestions" hidden aria-live="polite"><b>{% translate "Ces guides peuvent peut-être vous dépanner tout de suite :" %}</b><ul></ul></div>{% endif %}</div></div>
     <div class="rang">
       <div class="zone"><span class="etiquette">{{ form.urgence.label }}</span><div class="urgences">{% for r in form.urgence %}<label{% if r.data.value == "4" %} class="urgence-panne"{% endif %}>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div></div>
       <div class="zone"><label for="id_categorie">{{ form.categorie.label }}</label>{{ form.categorie }}</div>
     </div>
     <div class="rang"><div class="zone{% if form.description.errors %} erreur{% endif %}"><label for="id_description">{{ form.description.label }}</label>{{ form.description }}{% for e in form.description.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>
-    <div class="rang"><div class="zone"><label for="id_fichiers">{{ form.fichiers.label }} <span class="discret" style="font-weight:400">(facultatif, 20 Mo par fichier{% if max_fichiers %}, {{ max_fichiers }} au plus{% endif %})</span></label>{{ form.fichiers }}{% for e in form.fichiers.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>
-    {% if form.id_distance %}<div class="rang"><div class="zone{% if form.id_distance.errors %} erreur{% endif %}"><label for="id_id_distance">{{ form.id_distance.label }} <span class="discret" style="font-weight:400">(facultatif)</span></label>
+    <div class="rang"><div class="zone"><label for="id_fichiers">{{ form.fichiers.label }} <span class="discret" style="font-weight:400">{% if max_fichiers %}{% blocktranslate %}(facultatif, 20 Mo par fichier, {{ max_fichiers }} au plus){% endblocktranslate %}{% else %}{% translate "(facultatif, 20 Mo par fichier)" %}{% endif %}</span></label>{{ form.fichiers }}{% for e in form.fichiers.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>
+    {% if form.id_distance %}<div class="rang"><div class="zone{% if form.id_distance.errors %} erreur{% endif %}"><label for="id_id_distance">{{ form.id_distance.label }} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span></label>
       <div class="distance-saisie">{% if form.outils_distance|length > 1 %}{{ form.outil_distance }}{% endif %}{{ form.id_distance }}</div>{% for e in form.id_distance.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
       <div class="aide">{{ form.id_distance.help_text }}
-        {% for o in form.outils_distance %}{% if o.telechargement %}{% if forloop.first %}Pas encore installé ? {% endif %}<a href="{{ o.telechargement }}" target="_blank" rel="noopener">Télécharger {{ o.nom }}</a>{% if not forloop.last %} · {% else %}.{% endif %}{% endif %}{% endfor %}</div>
-      {% for o in form.outils_distance %}{% if o.reglages_portail %}<details class="aide distance-reglages"><summary>Régler {{ o.nom }} sur le serveur {{ societe }}</summary>
-        <p>Dans {{ o.nom }}, menu ⋮ › Réglages › Réseau › Serveur d'ID/Relais, saisissez :</p>
+        {% for o in form.outils_distance %}{% if o.telechargement %}{% if forloop.first %}{% translate "Pas encore installé ?" %} {% endif %}<a href="{{ o.telechargement }}" target="_blank" rel="noopener">{% blocktranslate with nom=o.nom %}Télécharger {{ nom }}{% endblocktranslate %}</a>{% if not forloop.last %} · {% else %}.{% endif %}{% endif %}{% endfor %}</div>
+      {% for o in form.outils_distance %}{% if o.reglages_portail %}<details class="aide distance-reglages"><summary>{% blocktranslate with nom=o.nom %}Régler {{ nom }} sur le serveur {{ societe }}{% endblocktranslate %}</summary>
+        <p>{% blocktranslate with nom=o.nom %}Dans {{ nom }}, menu ⋮ › Réglages › Réseau › Serveur d'ID/Relais, saisissez :{% endblocktranslate %}</p>
         <dl>{% for libelle, valeur in o.reglages_portail %}<dt>{{ libelle }}</dt><dd><code>{{ valeur }}</code></dd>{% endfor %}</dl>
       </details>{% endif %}{% endfor %}
     </div></div>{% endif %}

@@ -18,6 +18,7 @@ import uuid
 from django.core.cache import cache
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _
 
 HOTE = "https://api.ingrammicro.com:443"
 CHEMIN_JETON = "/oauth/oauth20/token"
@@ -74,7 +75,7 @@ class ClientIngram:
         })
         j = reponse.get("access_token")
         if not j:
-            raise ErreurConnecteur("Ingram Micro n'a pas délivré de jeton : identifiants à vérifier.")
+            raise ErreurConnecteur(_("Ingram Micro n'a pas délivré de jeton : identifiants à vérifier."))
         try:
             duree = int(reponse.get("expires_in") or 0)
         except (TypeError, ValueError):
@@ -86,7 +87,7 @@ class ClientIngram:
     def entetes(self):
         numero = (self.c.reglage("numero_client") or "").strip()
         if not numero:
-            raise ErreurConnecteur("Numéro de compte revendeur Ingram Micro absent (réglage du connecteur).")
+            raise ErreurConnecteur(_("Numéro de compte revendeur Ingram Micro absent (réglage du connecteur)."))
         return {
             "IM-CustomerNumber": numero,
             "IM-CountryCode": (self.c.reglage("pays") or "FR").upper(),

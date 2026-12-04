@@ -1,22 +1,22 @@
-{% extends "support/portail/base.html" %}{% load espace %}
-{% block titre %}Signaler un incident sans compte{% endblock %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Signaler un incident sans compte" %}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
-<div class="entete" style="margin-top:0"><div><h1>Signaler un incident</h1><div class="sous">Sans vous connecter. Nous vous reconnaissons à votre adresse mail et nous vous répondons à cette adresse.</div></div></div>
+<div class="entete" style="margin-top:0"><div><h1>{% translate "Signaler un incident" %}</h1><div class="sous">{% translate "Sans vous connecter. Nous vous reconnaissons à votre adresse mail et nous vous répondons à cette adresse." %}</div></div></div>
 <form method="post" enctype="multipart/form-data" class="panneau formulaire" novalidate>{% csrf_token %}
   {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   {% include "support/portail/_anti_spam.html" %}
   <div class="form-section">
-    <h2>Vous</h2>
+    <h2>{% translate "Vous" %}</h2>
     <div class="rang">{% include "support/portail/_champ.html" with champ=form.email %}</div>
     <div class="rang">{% include "support/portail/_champ.html" with champ=form.nom %}{% include "support/portail/_champ.html" with champ=form.telephone %}</div>
     <div class="rang">{% include "support/portail/_champ.html" with champ=form.entreprise %}</div>
   </div>
   <div class="form-section">
-    <h2>L'incident</h2>
+    <h2>{% translate "L'incident" %}</h2>
     {% include "support/portail/_incident_champs.html" with max_fichiers=3 %}
   </div>
-  <div class="form-pied"><button class="bouton bouton--principal">Envoyer la demande</button><a class="bouton bouton--discret" href="{% url 'portail_connexion' %}">Annuler</a></div>
+  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Envoyer la demande" %}</button><a class="bouton bouton--discret" href="{% url 'portail_connexion' %}">{% translate "Annuler" %}</a></div>
 </form>
-<p class="discret petit" style="margin-top:14px">Vous avez un compte ? <a href="{% url 'portail_connexion' %}">Connectez-vous</a> pour suivre toutes vos demandes en ligne.</p>
+<p class="discret petit" style="margin-top:14px">{% url 'portail_connexion' as url_connexion %}{% blocktranslate %}Vous avez un compte ? <a href="{{ url_connexion }}">Connectez-vous</a> pour suivre toutes vos demandes en ligne.{% endblocktranslate %}</p>
 {% endblock %}

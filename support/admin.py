@@ -6,6 +6,7 @@ from django.contrib import admin
 
 from .models import (AccesPortail, Article, InvitationPortail, Categorie, CategorieArticle, PolitiqueSLA, RegleAutomatique,
                      ReponseType, Ticket)
+from django.utils.translation import gettext_lazy as _
 
 
 @admin.register(Categorie)
@@ -35,9 +36,9 @@ class RegleAutomatiqueAdmin(admin.ModelAdmin):
     autocomplete_fields = ["si_client"]
     fieldsets = [
         (None, {"fields": [("nom", "actif", "ordre")]}),
-        ("Si (conditions remplies, toutes vraies)", {"fields": [("si_canal", "si_type_client"), "si_mots",
+        (_("Si (conditions remplies, toutes vraies)"), {"fields": [("si_canal", "si_type_client"), "si_mots",
                                                                 "si_client"]}),
-        ("Alors", {"fields": [("priorite", "type"), "categorie", "etiquette", "assigner_a"]}),
+        (_("Alors"), {"fields": [("priorite", "type"), "categorie", "etiquette", "assigner_a"]}),
     ]
 
 

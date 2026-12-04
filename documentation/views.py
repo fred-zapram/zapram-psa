@@ -1,5 +1,4 @@
 """Écrans de la documentation permanente : rédaction, secrets 1Password, génération, journal."""
-from django.conf import settings
 from django.contrib import messages
 from django.core.files.base import ContentFile
 from django.db.models import Q
@@ -12,10 +11,12 @@ from django.views.decorators.http import require_POST
 
 from clients.models import Client
 from espace.views import ecran
+import fichiers
 
 from . import compilation, generation, onepassword, plan, rendu
 from .forms import GenerationForm, ReglagesForm
 from .models import AccesSecret, Documentation
+from django.utils.translation import gettext as _
 
 
 def _doc(pk):
@@ -37,7 +38,7 @@ def _puce(doc, elements):
         e = elements.get(cle)
         if e is None:
             return format_html('<span class="secret-ref secret-ref--absent" title="{}">{}</span>',
-                               "Absent du coffre 1Password" if onepassword.actif() else doc.reference(cle), cle)
+                               _("Absent du coffre 1Password") if onepassword.actif() else doc.reference(cle), cle)
         return format_html('<span class="secret-ref" data-secret="{}">{} <span class="secret-valeur">••••••</span>'
                            '<button type="button" data-voir>voir</button><button type="button" data-copier>copier</button>'
                            '</span>', reverse("doc_lire_secret", args=[doc.client_id, e.id]), cle)
@@ -80,10 +81,10 @@ def edition(request, pk):
         section = get_object_or_404(doc.sections, pk=request.POST.get("section"))
         if request.POST.get("action") == "fiche":
             section.contenu = _depuis_fiche(doc.client)
-            messages.success(request, "Section remplie depuis la fiche du client.")
+            messages.success(request, _("Section remplie depuis la fiche du client."))
         else:
             section.contenu = request.POST.get("contenu", "")
-            messages.success(request, f"« {section.intitule} » enregistrée.")
+            messages.success(request, (_("« %(intitule)s » enregistrée.") % {"intitule": section.intitule}))
         section.modifie_par = request.user
         section.save()
         return redirect(f"{request.path}?section={section.pk}")
@@ -127,7 +128,7 @@ def ajouter_site(request, pk):
     nom = request.POST.get("nom", "").strip()[:80]
     if nom:
         doc.ajouter_site(nom)
-        messages.success(request, f"Chapitre « Site : {nom} » ajouté.")
+        messages.success(request, (_("Chapitre « Site : %(nom)s » ajouté.") % {"nom": nom}))
     return redirect("doc_edition", pk=pk)
 
 
@@ -175,12 +176,12 @@ def reglages(request, pk):
     form = ReglagesForm(request.POST or None, instance=doc)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Réglages de la documentation enregistrés.")
+        messages.success(request, _("Réglages de la documentation enregistrés."))
         return redirect("doc_generer", pk=pk)
     retour = f"/documentation/{pk}/generer/"
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": "Réglages de la documentation", "retour": retour,
-        "fil": [("Documentation", "/documentation/"), (doc.client.nom, f"/documentation/{pk}/")],
+        "form": form, "titre": _("Réglages de la documentation"), "retour": retour,
+        "fil": [(_("Documentation"), "/documentation/"), (doc.client.nom, f"/documentation/{pk}/")],
         "aide": "Le coffre 1Password porte un élément par clé citée dans la documentation (titre = clé), "
                 f"plus l'élément dmg_{doc.volume} qui garde le mot de passe de l'image disque."})
 
@@ -194,7 +195,7 @@ def generer(request, pk):
         options["garder_vides"] = True
     fichier = request.GET.get("fichier")
     if fichier == "tex":
-        return _telecharger(generation.tex(doc, **options), "Documentation permanente.tex", "application/x-tex")
+        return _telecharger(generation.tex(doc, **options), _("Documentation permanente.tex"), "application/x-tex")
     if fichier == "script":
         return _telecharger(generation.script_mac(doc), f"documentation-{doc.volume}.sh", "text/x-shellscript")
     cites = doc.references()
@@ -209,7 +210,7 @@ def generer(request, pk):
         "doc": doc, "client": doc.client, "form": form, "options": options, "avancement": doc.avancement(),
         "cites": cites, "manquants": [k for k in cites if k not in elements] if elements else None,
         "erreur_connect": erreur, "connect_actif": onepassword.actif(), "apercu": apercu,
-        "nextcloud": bool(getattr(settings, "NEXTCLOUD_URL", "")), "query": request.GET.urlencode(),
+        "nextcloud": fichiers.distant(), "serveur_fichiers": fichiers.nom_serveur(), "query": request.GET.urlencode(),
         "serveur": compilation.disponible(), "noms_mot_de_passe": compilation.noms_mot_de_passe_copie(doc)})
 
 
@@ -222,22 +223,21 @@ def _telecharger(texte, nom, type_):
 @ecran
 @require_POST
 def deposer(request, pk):
-    """Dépose le .tex dans <dossier client>/Documentation permanente/ sur Nextcloud."""
-    from support.stockage import NextcloudStorage
+    """Dépose le .tex dans <dossier client>/Documentation permanente/ sur le serveur de fichiers."""
     doc = _doc(pk)
-    if not getattr(settings, "NEXTCLOUD_URL", ""):
-        messages.error(request, "Nextcloud n'est pas configuré (NEXTCLOUD_URL).")
+    if not fichiers.distant():
+        messages.error(request, _("Aucun serveur de fichiers n'est configuré (SERVEUR_FICHIERS)."))
         return redirect("doc_generer", pk=pk)
     finale = bool(request.POST.get("finale"))
     chemin = f"{doc.client.dossier_nextcloud.rstrip('/')}/Documentation permanente/Documentation permanente.tex"
     try:
-        stockage = NextcloudStorage()
+        stockage = fichiers.stockage()
         stockage.delete(chemin)
         stockage.save(chemin, ContentFile(generation.tex(doc, finale=finale).encode()))
-    except Exception as e:  # noqa: BLE001 (réseau, droits Nextcloud)
-        messages.error(request, f"Dépôt dans Nextcloud impossible : {e}")
+    except Exception as e:  # noqa: BLE001 (réseau, droits sur le serveur de fichiers)
+        messages.error(request, _("Dépôt dans %(serveur)s impossible : %(e)s") % {"serveur": fichiers.nom_serveur(), "e": e})
     else:
-        messages.success(request, f"Déposé dans Nextcloud : {chemin}")
+        messages.success(request, _("Déposé dans %(serveur)s : %(chemin)s") % {"serveur": fichiers.nom_serveur(), "chemin": chemin})
     return redirect("doc_generer", pk=pk)
 
 
@@ -279,12 +279,12 @@ def pdf(request, pk):
         return redirect("doc_generer", pk=pk)
     noter(AccesSecret.Action.PDF_CLIENT if copie_client else AccesSecret.Action.PDF)
     if manquants:
-        messages.warning(request, f"Absents de 1Password, imprimés « REDACTED » : {', '.join(manquants)}.")
-    base = f"{doc.client.code_client or doc.volume} - Documentation permanente"
+        messages.warning(request, (_("Absents de 1Password, imprimés « REDACTED » : %(join)s.") % {"join": ', '.join(manquants)}))
+    base = (_("%(valeur)s - Documentation permanente") % {"valeur": doc.client.code_client or doc.volume})
     nom = f"{base}{'' if copie_client else ' - INTERNE'}.pdf"
     if copie_client:
-        messages.success(request, f"Copie client chiffrée. Mot de passe : élément « {nom_mdp} » du coffre « {doc.coffre} ».")
-        if request.POST.get("deposer") and getattr(settings, "NEXTCLOUD_URL", ""):
+        messages.success(request, (_("Copie client chiffrée. Mot de passe : élément « %(nom_mdp)s » du coffre « %(coffre)s ».") % {"nom_mdp": nom_mdp, "coffre": doc.coffre}))
+        if request.POST.get("deposer") and fichiers.distant():
             _deposer_pdf(request, doc, nom, octets)
     r = HttpResponse(octets, content_type="application/pdf")
     r["Content-Disposition"] = f'attachment; filename="{get_valid_filename(nom)}"'
@@ -293,17 +293,16 @@ def pdf(request, pk):
 
 
 def _deposer_pdf(request, doc, nom, octets):
-    """La copie chiffrée seulement : un PDF en clair ne va jamais dans Nextcloud."""
-    from support.stockage import NextcloudStorage
+    """La copie chiffrée seulement : un PDF en clair ne va jamais sur le serveur de fichiers."""
     chemin = f"{doc.client.dossier_nextcloud.rstrip('/')}/Documentation permanente/{nom}"
     try:
-        stockage = NextcloudStorage()
+        stockage = fichiers.stockage()
         stockage.delete(chemin)
         stockage.save(chemin, ContentFile(octets))
-    except Exception as e:  # noqa: BLE001 (réseau, droits Nextcloud)
-        messages.error(request, f"Dépôt dans Nextcloud impossible : {e}")
+    except Exception as e:  # noqa: BLE001 (réseau, droits sur le serveur de fichiers)
+        messages.error(request, _("Dépôt dans %(serveur)s impossible : %(e)s") % {"serveur": fichiers.nom_serveur(), "e": e})
     else:
-        messages.success(request, f"Copie chiffrée déposée dans Nextcloud : {chemin}")
+        messages.success(request, _("Copie chiffrée déposée dans %(serveur)s : %(chemin)s") % {"serveur": fichiers.nom_serveur(), "chemin": chemin})
 
 
 @ecran

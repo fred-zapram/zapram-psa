@@ -1,0 +1,9 @@
+{# Navigation interne du module Achats et stock. #}
+<nav class="filtres pas-imprimer" aria-label="Achats et stock"><div class="onglets">
+  <a href="{% url 'achats_commandes' %}" {% if section == 'commandes' %}aria-current="true"{% endif %}>Commandes fournisseurs</a>
+  <a href="{% url 'achats_besoins' %}" {% if section == 'besoins' %}aria-current="true"{% endif %}>À commander</a>
+  <a href="{% url 'achats_fournisseurs' %}" {% if section == 'fournisseurs' %}aria-current="true"{% endif %}>Fournisseurs</a>
+  <a href="{% url 'achats_stock' %}" {% if section == 'stock' %}aria-current="true"{% endif %}>Stock</a>
+  <a href="{% url 'achats_series' %}" {% if section == 'series' %}aria-current="true"{% endif %}>N° de série</a>
+  <a href="{% url 'achats_livraisons' %}" {% if section == 'livraisons' %}aria-current="true"{% endif %}>Bons de livraison</a>
+</div></nav>

@@ -18,6 +18,7 @@ from integrations.registre import est_actif
 
 from .commun import Bilan, Personne, appliquer_personne, depart
 from .models import MembreAnnuaire, SourceAnnuaire, empreinte
+from django.utils.translation import gettext as _
 
 log = logging.getLogger("integrations")
 
@@ -48,15 +49,15 @@ def _erreur(statut, detail, scim_type=None):
 
 def _source(request):
     if not est_actif("annuaires"):
-        raise ErreurScim(404, "Connecteur Annuaires clients désactivé.")
+        raise ErreurScim(404, _("Connecteur Annuaires clients désactivé."))
     entete = request.headers.get("Authorization", "")
     if not entete.lower().startswith("bearer "):
-        raise ErreurScim(401, "Jeton absent.")
+        raise ErreurScim(401, _("Jeton absent."))
     jeton = entete[7:].strip()
     source = (SourceAnnuaire.objects.select_related("client")
               .filter(jeton_empreinte=empreinte(jeton), active=True, type__in=("scim", "ad")).first()) if jeton else None
     if source is None:
-        raise ErreurScim(401, "Jeton inconnu ou annuaire désactivé.")
+        raise ErreurScim(401, _("Jeton inconnu ou annuaire désactivé."))
     return source
 
 
@@ -80,9 +81,9 @@ def _corps(request):
     try:
         corps = json.loads(request.body or b"{}")
     except ValueError as e:
-        raise ErreurScim(400, "JSON invalide.", "invalidSyntax") from e
+        raise ErreurScim(400, _("JSON invalide."), "invalidSyntax") from e
     if not isinstance(corps, dict):
-        raise ErreurScim(400, "Objet JSON attendu.", "invalidSyntax")
+        raise ErreurScim(400, _("Objet JSON attendu."), "invalidSyntax")
     return corps
 
 
@@ -183,13 +184,13 @@ def _appliquer_valeur(p, chemin, valeur, retirer=False):
 
 def appliquer_patch(p, operations):
     if not isinstance(operations, list):
-        raise ErreurScim(400, "Operations attendu.", "invalidSyntax")
+        raise ErreurScim(400, _("Operations attendu."), "invalidSyntax")
     for op in operations:
         if not isinstance(op, dict):
-            raise ErreurScim(400, "Opération invalide.", "invalidSyntax")
+            raise ErreurScim(400, _("Opération invalide."), "invalidSyntax")
         nature = str(op.get("op", "")).lower()
         if nature not in ("add", "replace", "remove"):
-            raise ErreurScim(400, f"Opération « {op.get('op')} » inconnue.", "invalidSyntax")
+            raise ErreurScim(400, (_("Opération « %(get)s » inconnue.") % {"get": op.get('op')}), "invalidSyntax")
         chemin, valeur = op.get("path"), op.get("value")
         if chemin:
             _appliquer_valeur(p, chemin, valeur, retirer=nature == "remove")
@@ -204,9 +205,12 @@ def _enregistrer(source, p):
     with transaction.atomic():
         membre = appliquer_personne(source, p, bilan)
     if membre is None:
-        raise ErreurScim(400, "Ce client n'accepte que les contacts déjà présents dans le PSA (même e-mail).",
+        raise ErreurScim(400, _("Ce client n'accepte que les contacts déjà présents dans le PSA (même e-mail)."),
                          "invalidValue")
-    source.noter(f"SCIM : {membre.contact} ({'actif' if membre.actif else 'parti'}).")
+    if membre.actif:
+        source.noter(_("SCIM : %(contact)s (actif).") % {"contact": membre.contact})
+    else:
+        source.noter(_("SCIM : %(contact)s (parti).") % {"contact": membre.contact})
     return membre
 
 
@@ -220,22 +224,22 @@ def utilisateurs(request, source):
     if request.method == "POST":
         p = personne_depuis(_corps(request))
         if not p.id_externe:
-            raise ErreurScim(400, "userName ou externalId obligatoire.", "invalidValue")
+            raise ErreurScim(400, _("userName ou externalId obligatoire."), "invalidValue")
         if source.membres.filter(id_externe=p.id_externe).exists():
-            raise ErreurScim(409, "Cet utilisateur existe déjà.", "uniqueness")
+            raise ErreurScim(409, _("Cet utilisateur existe déjà."), "uniqueness")
         membre = _enregistrer(source, p)
         reponse = _reponse(ressource(request, membre), 201)
         reponse["Location"] = ressource(request, membre)["meta"]["location"]
         return reponse
     if request.method != "GET":
-        raise ErreurScim(405, "Méthode non prise en charge.")
+        raise ErreurScim(405, _("Méthode non prise en charge."))
 
     membres = source.membres.select_related("contact").order_by("pk")
     filtre = request.GET.get("filter", "").strip()
     if filtre:
         trouve = FILTRE.match(filtre)
         if not trouve:
-            raise ErreurScim(400, "Filtre non pris en charge (userName, externalId ou emails avec eq).", "invalidFilter")
+            raise ErreurScim(400, _("Filtre non pris en charge (userName, externalId ou emails avec eq)."), "invalidFilter")
         attribut, valeur = trouve.group(1).lower(), trouve.group(2)
         if attribut == "username":
             membres = membres.filter(identifiant__iexact=valeur) | membres.filter(
@@ -248,7 +252,7 @@ def utilisateurs(request, source):
         debut = max(int(request.GET.get("startIndex", 1)), 1)
         nombre = min(max(int(request.GET.get("count", MAX)), 0), MAX)
     except ValueError as e:
-        raise ErreurScim(400, "startIndex et count doivent être des nombres.", "invalidValue") from e
+        raise ErreurScim(400, _("startIndex et count doivent être des nombres."), "invalidValue") from e
     total = membres.count()
     page = list(membres[debut - 1:debut - 1 + nombre])
     return _reponse({"schemas": [SCHEMA_LISTE], "totalResults": total, "startIndex": debut,
@@ -259,14 +263,14 @@ def utilisateurs(request, source):
 def utilisateur(request, source, uid):
     membre = MembreAnnuaire.objects.select_related("contact", "source").filter(source=source, uuid=uid).first()
     if membre is None:
-        raise ErreurScim(404, "Utilisateur inconnu.")
+        raise ErreurScim(404, _("Utilisateur inconnu."))
     if request.method == "GET":
         return _reponse(ressource(request, membre))
     if request.method == "DELETE":
         if membre.actif:
             with transaction.atomic():
                 depart(membre)
-            source.noter(f"SCIM : {membre.contact} parti.")
+            source.noter((_("SCIM : %(contact)s parti.") % {"contact": membre.contact}))
         return HttpResponse(status=204)
     if request.method == "PUT":
         p = personne_depuis(_corps(request), id_externe=membre.id_externe)
@@ -274,7 +278,7 @@ def utilisateur(request, source, uid):
         corps = _corps(request)
         p = appliquer_patch(personne_actuelle(membre), corps.get("Operations") or corps.get("operations"))
     else:
-        raise ErreurScim(405, "Méthode non prise en charge.")
+        raise ErreurScim(405, _("Méthode non prise en charge."))
     membre = _enregistrer(source, p)
     return _reponse(ressource(request, membre))
 
@@ -284,7 +288,7 @@ def groupes(request, source):
     if request.method == "GET":
         return _reponse({"schemas": [SCHEMA_LISTE], "totalResults": 0, "startIndex": 1, "itemsPerPage": 0,
                          "Resources": []})
-    raise ErreurScim(501, "Les groupes ne sont pas synchronisés : désactiver leur provisionnement côté client.")
+    raise ErreurScim(501, _("Les groupes ne sont pas synchronisés : désactiver leur provisionnement côté client."))
 
 
 @csrf_exempt
@@ -295,8 +299,8 @@ def configuration(request):
         "patch": {"supported": True}, "bulk": {"supported": False, "maxOperations": 0, "maxPayloadSize": 0},
         "filter": {"supported": True, "maxResults": MAX}, "changePassword": {"supported": False},
         "sort": {"supported": False}, "etag": {"supported": False},
-        "authenticationSchemes": [{"type": "oauthbearertoken", "name": "Jeton du client",
-                                   "description": "Jeton propre au client, généré sur sa fiche dans Zapram PSA."}],
+        "authenticationSchemes": [{"type": "oauthbearertoken", "name": _("Jeton du client"),
+                                   "description": _("Jeton propre au client, généré sur sa fiche dans Zapram PSA.")}],
     })
 
 
@@ -310,6 +314,6 @@ def types_ressources(request):
 @csrf_exempt
 def schemas(request):
     return _reponse({"schemas": [SCHEMA_LISTE], "totalResults": 1, "Resources": [{
-        "id": SCHEMA_USER, "name": "User", "description": "Contact du client dans Zapram PSA",
+        "id": SCHEMA_USER, "name": "User", "description": _("Contact du client dans Zapram PSA"),
         "attributes": [{"name": n, "type": "string", "multiValued": False, "required": n == "userName"}
                        for n in ("userName", "externalId", "title", "displayName")]}]})

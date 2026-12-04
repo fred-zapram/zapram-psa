@@ -1,4 +1,10 @@
 /* Documentation clients : outils de l'éditeur et lecture des secrets à la demande. */
+/* Textes traduits posés par le serveur (json_script « psa-textes ») ; le français sert de clé. */
+window.psaTexte = window.psaTexte || function (texte, valeurs) {
+  var t = texte;
+  try { var d = JSON.parse((document.getElementById("psa-textes") || {}).textContent || "{}"); t = d[texte] || texte; } catch (e) {}
+  return t.replace(/%\((\w+)\)s/g, function (_, k) { return valeurs && k in valeurs ? valeurs[k] : ""; });
+};
 (function () {
   "use strict";
   var texte = document.getElementById("doc-contenu");
@@ -19,9 +25,9 @@
   });
   document.querySelectorAll("[data-secret-nouveau]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var cle = window.prompt("Clé du secret (titre de l'élément dans 1Password) :", "");
+      var cle = window.prompt(psaTexte("Clé du secret (titre de l'élément dans 1Password) :"), "");
       if (cle && /^[A-Za-z0-9_.-]+$/.test(cle)) inserer("{{secret:" + cle + "}}");
-      else if (cle) window.alert("Lettres, chiffres, _ . - uniquement.");
+      else if (cle) window.alert(psaTexte("Lettres, chiffres, _ . - uniquement."));
     });
   });
   if (texte) {
@@ -35,7 +41,7 @@
   function lire(url, action) {
     var corps = new FormData(); corps.append("action", action);
     return fetch(url, { method: "POST", body: corps, headers: { "X-CSRFToken": csrf }, credentials: "same-origin" })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erreur || "Lecture impossible"); return j.valeur; }); });
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erreur || psaTexte("Lecture impossible")); return j.valeur; }); });
   }
   document.querySelectorAll("[data-secret]").forEach(function (p) {
     var v = p.querySelector(".secret-valeur"), masque = v.textContent, minuterie;
@@ -47,8 +53,8 @@
     });
     p.querySelector("[data-copier]").addEventListener("click", function () {
       lire(p.dataset.secret, "copie").then(function (val) { return navigator.clipboard.writeText(val); })
-        .then(function () { var b = p.querySelector("[data-copier]"); b.textContent = "copié"; setTimeout(function () { b.textContent = "copier"; }, 1500); })
-        .catch(function (e) { window.alert(e.message || "Copie impossible"); });
+        .then(function () { var b = p.querySelector("[data-copier]"); b.textContent = psaTexte("copié"); setTimeout(function () { b.textContent = psaTexte("copier"); }, 1500); })
+        .catch(function (e) { window.alert(e.message || psaTexte("Copie impossible")); });
     });
   });
 })();

@@ -1,0 +1,62 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Stock · {{ article.libelle }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'achats_stock' %}">Stock</a></div>
+    <h1>{{ article.libelle }}</h1>
+    <div class="sous"><span>{{ article.reference }}</span>{% if article.marque %}<span>{{ article.marque }}</span>{% endif %}<span><b>{{ total|nombre }}</b> en stock</span><span>coût moyen {{ cout|euros:2 }}</span></div>
+  </div>
+</div>
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Par entrepôt</h2></div>
+      {% if par_entrepot %}<div class="tableau-cadre"><table class="tableau"><tbody>{% for p in par_entrepot %}<tr><td>{{ p.entrepot__nom }}</td><td class="nombre">{{ p.q|nombre }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="vide">Rien en stock.</div>{% endif %}
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Réglages</h2></div>
+      <form method="post" class="formulaire" novalidate>{% csrf_token %}<input type="hidden" name="formulaire" value="reglage">
+        {% include "espace/_formulaire.html" with form=form_reglage %}
+        <div class="form-pied"><button class="bouton bouton--petit">Enregistrer</button></div></form>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Inventaire</h2></div>
+      <form method="post" class="formulaire" novalidate>{% csrf_token %}<input type="hidden" name="formulaire" value="ajustement">
+        {% include "espace/_formulaire.html" with form=form_ajust %}
+        <div class="form-pied"><button class="bouton bouton--petit">Corriger le stock</button></div></form>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Transfert</h2></div>
+      <form method="post" class="formulaire" novalidate>{% csrf_token %}<input type="hidden" name="formulaire" value="transfert">
+        {% include "espace/_formulaire.html" with form=form_transfert %}
+        <div class="form-pied"><button class="bouton bouton--petit">Transférer</button></div></form>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Fournisseurs</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for t in tarifs %}<tr><td><a href="{% url 'achats_fournisseur' t.fournisseur.pk %}">{{ t.fournisseur }}</a><div class="sous-ligne">{{ t.reference|default:"—" }}{% if t.principal %} · habituel{% endif %}</div></td><td class="nombre">{{ t.prix_achat|nombre }} {{ t.devise }}</td></tr>
+        {% empty %}<tr><td class="vide">Aucun prix fournisseur. Ajoutez-le depuis la fiche du fournisseur.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Mouvements</h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Date</th><th>Mouvement</th><th class="masque-mobile">Entrepôt</th><th class="nombre">Qté</th></tr></thead>
+        <tbody>{% for m in mouvements %}<tr><td>{{ m.date|date:"d/m/Y" }}</td><td>{{ m.get_type_display }}<div class="sous-ligne">{{ m.libelle }}{% if m.par %} · {{ m.par|personne }}{% endif %}</div></td><td class="masque-mobile">{{ m.entrepot }}</td><td class="nombre">{% if m.quantite > 0 %}+{% endif %}{{ m.quantite|nombre }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="vide">Aucun mouvement.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>N° de série <span class="compteur">{{ series|length }}</span></h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for s in series %}<tr><td>{{ s.numero }}</td><td>{% if s.statut == 'en_stock' %}<span class="pastille pastille--ok">En stock</span> {{ s.entrepot }}{% else %}<span class="pastille pastille--info">Livré</span> {% if s.client %}<a href="{% url 'client' s.client.pk %}">{{ s.client }}</a>{% endif %}{% endif %}</td></tr>
+        {% empty %}<tr><td class="vide">Aucun n° de série.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

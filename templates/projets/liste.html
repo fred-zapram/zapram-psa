@@ -1,31 +1,31 @@
-{% extends "espace/base.html" %}{% load static espace %}
-{% block titre %}Projets{% endblock %}
+{% extends "espace/base.html" %}{% load static espace i18n %}
+{% block titre %}{% translate "Projets" %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Projets</h1><div class="sous">Ce qui se réalise chez les clients après un bon de commande : tâches, échéances, temps passé.</div></div>
+  <div><h1>{% translate "Projets" %}</h1><div class="sous">{% translate "Ce qui se réalise chez les clients après un bon de commande : tâches, échéances, temps passé." %}</div></div>
   <div class="boutons">
-    <a class="bouton" href="{% url 'projets_mes_taches' %}">{% icone 'tache' 16 %} Mes tâches</a>
-    <a class="bouton" href="{% url 'projets_modeles' %}">{% icone 'modele' 16 %} Modèles de tâches</a>
-    <a class="bouton bouton--principal" href="{% url 'projet_nouveau' %}">{% icone 'plus' 16 %} Nouveau projet</a>
+    <a class="bouton" href="{% url 'projets_mes_taches' %}">{% icone 'tache' 16 %} {% translate "Mes tâches" %}</a>
+    <a class="bouton" href="{% url 'projets_modeles' %}">{% icone 'modele' 16 %} {% translate "Modèles de tâches" %}</a>
+    <a class="bouton bouton--principal" href="{% url 'projet_nouveau' %}">{% icone 'plus' 16 %} {% translate "Nouveau projet" %}</a>
   </div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="filtre" actif=filtre %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Projet</th><th>Client</th><th>Statut</th><th>Avancement</th><th class="masque-mobile">Fin prévue</th><th class="masque-mobile">Responsable</th></tr></thead>
+    <thead><tr><th>{% translate "Projet" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th>{% translate "Avancement" %}</th><th class="masque-mobile">{% translate "Fin prévue" %}</th><th class="masque-mobile">{% translate "Responsable" %}</th></tr></thead>
     <tbody>
     {% for p in projets %}
       <tr>
         <td><a class="lien-ligne" href="{% url 'projet' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.numero }}{% if p.bon_commande %} · {{ p.bon_commande.numero }}{% endif %}</div></td>
         <td><a href="{% url 'client' p.client.pk %}">{{ p.client }}</a></td>
         <td><span class="pastille pastille--{{ p.ton }}">{{ p.get_statut_display }}</span></td>
-        <td class="avancement-cellule">{% if p.nb_taches %}<div class="avancement" title="{{ p.nb_faites }} tâche{{ p.nb_faites|pluriel }} faite{{ p.nb_faites|pluriel }} sur {{ p.nb_taches }}"><div class="avancement-jauge"><i style="width:{{ p.avancement }}%"></i></div><span>{{ p.nb_faites }}/{{ p.nb_taches }}</span></div>{% else %}<span class="discret">Aucune tâche</span>{% endif %}</td>
-        <td class="masque-mobile">{% if p.date_fin_prevue %}<span{% if p.en_retard %} class="echeance--retard"{% endif %}>{{ p.date_fin_prevue|date:"j M Y" }}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="avancement-cellule">{% if p.nb_taches %}<div class="avancement" title="{% blocktranslate count n=p.nb_faites with total=p.nb_taches %}{{ n }} tâche faite sur {{ total }}{% plural %}{{ n }} tâches faites sur {{ total }}{% endblocktranslate %}"><div class="avancement-jauge"><i style="width:{{ p.avancement }}%"></i></div><span>{{ p.nb_faites }}/{{ p.nb_taches }}</span></div>{% else %}<span class="discret">{% translate "Aucune tâche" %}</span>{% endif %}</td>
+        <td class="masque-mobile">{% if p.date_fin_prevue %}<span{% if p.en_retard %} class="echeance--retard"{% endif %}>{{ p.date_fin_prevue|date:_("j M Y") }}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile">{{ p.responsable|personne }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">Aucun projet ici. Créez-en un depuis un bon de commande, ou avec « Nouveau projet ».</td></tr>
+      <tr><td colspan="6" class="vide">{% translate "Aucun projet ici. Créez-en un depuis un bon de commande, ou avec « Nouveau projet »." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

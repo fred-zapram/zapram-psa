@@ -15,13 +15,15 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from config.theme import chemin_local, theme_actif
+from django.utils.translation import gettext as _
+from langues.services import en_langue_documents
 
 logger = logging.getLogger(__name__)
 
 STATIQUE = Path(settings.BASE_DIR) / "static" / "zapram"
 
 # Noms des champs de formulaire du PDF à signer (repris tels quels par Docuseal).
-CHAMP_SIGNATURE = "Signature du client"
+CHAMP_SIGNATURE = "Signature du client"  # noms des champs du PDF, lus par Docuseal : ne pas traduire
 CHAMP_DATE = "Date de signature"
 CHAMP_NOM = "Nom et qualité du signataire"
 
@@ -61,10 +63,12 @@ def contexte_devis(prop, pour_signature=False):
     }
 
 
+@en_langue_documents
 def html_devis(prop, pour_signature=False):
     return render_to_string("commercial/devis_pdf.html", contexte_devis(prop, pour_signature))
 
 
+@en_langue_documents
 def pdf_devis(prop, pour_signature=False):
     """Octets du PDF du devis. pour_signature : champs de formulaire pour Sign."""
     from weasyprint import HTML  # import tardif : bibliothèques système (Pango) chargées au besoin
@@ -132,9 +136,9 @@ def pdf_a_signer(prop):
     for nom, octets in pieces:
         lecteur = PdfReader(io.BytesIO(octets))
         if lecteur.is_encrypted:
-            raise ValueError(f"L'annexe « {nom} » est protégée par un mot de passe : impossible de la joindre.")
+            raise ValueError(_("L'annexe « %(nom)s » est protégée par un mot de passe : impossible de la joindre.") % {"nom": nom})
         # Les champs de formulaire des annexes sont aplatis : seul le devis porte des zones à remplir.
         ecrivain.append(lecteur, import_outline=False, excluded_fields=["/Annots", "/AcroForm"])
     sortie = io.BytesIO()
     ecrivain.write(sortie)
-    return sortie.getvalue(), [nom for nom, _ in pieces]
+    return sortie.getvalue(), [nom for nom, _octets in pieces]

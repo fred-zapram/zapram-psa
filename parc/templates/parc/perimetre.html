@@ -1,124 +1,124 @@
-{% extends "espace/base.html" %}{% load espace parc static %}
-{% block titre %}Périmètre · {{ contrat.intitule|default:contrat.get_type_display }}{% endblock %}
+{% extends "espace/base.html" %}{% load espace parc static i18n %}
+{% block titre %}{% blocktranslate with intitule_default=contrat.intitule|default:contrat.get_type_display %}Périmètre · {{ intitule_default }}{% endblocktranslate %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/parc.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'contrats' %}">Contrats</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
+    <div class="surtitre"><a href="{% url 'contrats' %}">{% translate "Contrats" %}</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
     <h1>{{ contrat.intitule|default:contrat.get_type_display }}</h1>
-    <div class="sous"><span>{{ contrat.get_type_display }} · du {{ contrat.debut|date:"d/m/Y" }}{% if contrat.fin %} au {{ contrat.fin|date:"d/m/Y" }}{% else %}, sans fin{% endif %}{% if contrat.montant_ht %} · {{ contrat.montant_ht|euros }} HT{% endif %}</span>
-      {% if not en_cours %}<span class="pastille pastille--neutre">Pas en cours</span>{% endif %}</div>
+    <div class="sous"><span>{% blocktranslate with get_type_display=contrat.get_type_display debut_date=contrat.debut|date:"SHORT_DATE_FORMAT" %}{{ get_type_display }} · du {{ debut_date }}{% endblocktranslate %}{% if contrat.fin %} {% blocktranslate with fin_date=contrat.fin|date:"SHORT_DATE_FORMAT" %}au {{ fin_date }}{% endblocktranslate %}{% else %}{% translate ", sans fin" %}{% endif %}{% if contrat.montant_ht %} · {{ contrat.montant_ht|euros }} HT{% endif %}</span>
+      {% if not en_cours %}<span class="pastille pastille--neutre">{% translate "Pas en cours" %}</span>{% endif %}</div>
   </div>
-  <div class="boutons"><a class="bouton bouton--discret" href="{% url 'contrat_modifier' contrat.pk %}?suivant={{ request.path|urlencode }}">{% icone 'crayon' 16 %} Modifier le contrat</a></div>
+  <div class="boutons"><a class="bouton bouton--discret" href="{% url 'contrat_modifier' contrat.pk %}?suivant={{ request.path|urlencode }}">{% icone 'crayon' 16 %} {% translate "Modifier le contrat" %}</a></div>
 </div>
 
 {% if not perimetre %}
 <section class="panneau parc-invitation">
   <div class="panneau-corps">
-    <h2>Ce contrat couvre-t-il un parc ?</h2>
-    <p>Pour un contrat d'infogérance (MSP), le périmètre compte les <b>utilisateurs</b>, les <b>appareils</b> remontés par Mosyle, Jamf, Datto RMM ou Intune, et les <b>services</b> couverts. Ces chiffres serviront de base aux offres MSP.</p>
+    <h2>{% translate "Ce contrat couvre-t-il un parc ?" %}</h2>
+    <p>{% blocktranslate %}Pour un contrat d'infogérance (MSP), le périmètre compte les <b>utilisateurs</b>, les <b>appareils</b> remontés par Mosyle, Jamf, Datto RMM ou Intune, et les <b>services</b> couverts. Ces chiffres serviront de base aux offres MSP.{% endblocktranslate %}</p>
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="activer">
-      <button class="bouton bouton--principal">Définir le périmètre MSP</button></form>
-    <p class="petit discret">Les appareils en service de {{ client.nom }} qui ne sont dans aucun autre contrat seront rattachés tout de suite. Vous pourrez en sortir.</p>
+      <button class="bouton bouton--principal">{% translate "Définir le périmètre MSP" %}</button></form>
+    <p class="petit discret">{% blocktranslate with nom=client.nom %}Les appareils en service de {{ nom }} qui ne sont dans aucun autre contrat seront rattachés tout de suite. Vous pourrez en sortir.{% endblocktranslate %}</p>
   </div>
 </section>
 {% else %}
 
 <div class="indicateurs">
-  <a class="indicateur" href="#utilisateurs"><div class="libelle">Utilisateurs</div><div class="valeur">{{ compteurs.utilisateurs }}</div><div class="detail">contacts couverts</div></a>
-  <a class="indicateur" href="#appareils"><div class="libelle">Appareils</div><div class="valeur">{{ compteurs.appareils }}</div>
-    <div class="detail">{% for libelle, n in compteurs.par_type %}{{ n }} {{ libelle|lower }}{{ n|pluriel }}{% if not forloop.last %} · {% endif %}{% empty %}aucun{% endfor %}</div></a>
-  <a class="indicateur" href="#services"><div class="libelle">Services</div><div class="valeur">{{ compteurs.services }}</div><div class="detail">{{ compteurs.lignes_services }} ligne{{ compteurs.lignes_services|pluriel }}</div></a>
-  <a class="indicateur{% if non_couverts %} indicateur--alerte{% endif %}" href="#a-rattacher"><div class="libelle">À rattacher</div><div class="valeur">{{ non_couverts|length }}</div><div class="detail">appareil{{ non_couverts|length|pluriel }} sans contrat</div></a>
+  <a class="indicateur" href="#utilisateurs"><div class="libelle">{% translate "Utilisateurs" %}</div><div class="valeur">{{ compteurs.utilisateurs }}</div><div class="detail">{% translate "contacts couverts" %}</div></a>
+  <a class="indicateur" href="#appareils"><div class="libelle">{% translate "Appareils" %}</div><div class="valeur">{{ compteurs.appareils }}</div>
+    <div class="detail">{% for libelle, n in compteurs.par_type %}{{ n }} {{ libelle|lower }}{{ n|pluriel }}{% if not forloop.last %} · {% endif %}{% empty %}{% translate "aucun" %}{% endfor %}</div></a>
+  <a class="indicateur" href="#services"><div class="libelle">{% translate "Services" %}</div><div class="valeur">{{ compteurs.services }}</div><div class="detail">{% blocktranslate count n=compteurs.lignes_services %}{{ n }} ligne{% plural %}{{ n }} lignes{% endblocktranslate %}</div></a>
+  <a class="indicateur{% if non_couverts %} indicateur--alerte{% endif %}" href="#a-rattacher"><div class="libelle">{% translate "À rattacher" %}</div><div class="valeur">{{ non_couverts|length }}</div><div class="detail">{% blocktranslate count n=non_couverts|length %}appareil sans contrat{% plural %}appareils sans contrat{% endblocktranslate %}</div></a>
 </div>
 
-{% if autre_auto and perimetre.auto_appareils %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="status">{% icone 'alerte' 18 %}<span>Un contrat MSP plus récent de {{ client.nom }} reçoit les nouveaux appareils. Celui-ci garde ceux qui y sont déjà.</span></div>{% endif %}
+{% if autre_auto and perimetre.auto_appareils %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="status">{% icone 'alerte' 18 %}<span>{% blocktranslate with nom=client.nom %}Un contrat MSP plus récent de {{ nom }} reçoit les nouveaux appareils. Celui-ci garde ceux qui y sont déjà.{% endblocktranslate %}</span></div>{% endif %}
 
 <section class="panneau" id="appareils">
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="retirer">
-  <div class="panneau-tete"><h2>Appareils couverts <span class="compteur">{{ couverts|length }}</span></h2>
-    {% if couverts %}<button class="bouton bouton--petit bouton--discret">Sortir la sélection du contrat</button>{% endif %}</div>
+  <div class="panneau-tete"><h2>{% translate "Appareils couverts" %} <span class="compteur">{{ couverts|length }}</span></h2>
+    {% if couverts %}<button class="bouton bouton--petit bouton--discret">{% translate "Sortir la sélection du contrat" %}</button>{% endif %}</div>
   {% if couverts %}<div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th class="parc-case"><input type="checkbox" class="case" data-parc-tout aria-label="Tout sélectionner"></th><th>Appareil</th><th>Utilisateur</th><th class="masque-mobile">Source</th><th class="masque-mobile">Dernier contact</th></tr></thead>
+    <thead><tr><th class="parc-case"><input type="checkbox" class="case" data-parc-tout aria-label="{% translate 'Tout sélectionner' %}"></th><th>{% translate "Appareil" %}</th><th>{% translate "Utilisateur" %}</th><th class="masque-mobile">{% translate "Source" %}</th><th class="masque-mobile">{% translate "Dernier contact" %}</th></tr></thead>
     <tbody>{% for a in couverts %}{% include "parc/_ligne_appareil.html" %}{% endfor %}</tbody>
   </table></div>
-  <p class="panneau-corps petit discret" style="margin:0">Un appareil sorti du contrat est marqué « hors contrat » et n'y revient pas seul à la prochaine synchronisation.</p>
-  {% else %}<div class="vide">Aucun appareil dans ce contrat.</div>{% endif %}
+  <p class="panneau-corps petit discret" style="margin:0">{% translate "Un appareil sorti du contrat est marqué « hors contrat » et n'y revient pas seul à la prochaine synchronisation." %}</p>
+  {% else %}<div class="vide">{% translate "Aucun appareil dans ce contrat." %}</div>{% endif %}
   </form>
-  {% if couverts_retires %}<details class="parc-details"><summary>{{ couverts_retires|length }} appareil{{ couverts_retires|length|pluriel }} retiré{{ couverts_retires|length|pluriel }} du parc (ne compte{{ couverts_retires|length|pluralize:"nt" }} plus)</summary>
-    <ul class="liste">{% for a in couverts_retires %}<li><div class="corps"><span class="titre">{{ a }}</span><div class="meta">{{ a.get_type_display }}{% if a.numero_serie %} · {{ a.numero_serie }}{% endif %} · plus remonté depuis {{ a.retire_le|date:"d/m/Y" }}</div></div></li>{% endfor %}</ul></details>{% endif %}
+  {% if couverts_retires %}<details class="parc-details"><summary>{% blocktranslate count n=couverts_retires|length %}{{ n }} appareil retiré du parc (ne compte plus){% plural %}{{ n }} appareils retirés du parc (ne comptent plus){% endblocktranslate %}</summary>
+    <ul class="liste">{% for a in couverts_retires %}<li><div class="corps"><span class="titre">{{ a }}</span><div class="meta">{{ a.get_type_display }}{% if a.numero_serie %} · {{ a.numero_serie }}{% endif %} · {% blocktranslate with retire_le_date=a.retire_le|date:"SHORT_DATE_FORMAT" %}plus remonté depuis {{ retire_le_date }}{% endblocktranslate %}</div></div></li>{% endfor %}</ul></details>{% endif %}
 </section>
 
 <section class="panneau" id="a-rattacher">
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rattacher">
-  <div class="panneau-tete"><h2>À rattacher <span class="compteur">{{ non_couverts|length }}</span></h2>
-    {% if non_couverts %}<button class="bouton bouton--petit bouton--principal">Rattacher la sélection</button>{% endif %}</div>
+  <div class="panneau-tete"><h2>{% translate "À rattacher" %} <span class="compteur">{{ non_couverts|length }}</span></h2>
+    {% if non_couverts %}<button class="bouton bouton--petit bouton--principal">{% translate "Rattacher la sélection" %}</button>{% endif %}</div>
   {% if non_couverts %}<div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th class="parc-case"><input type="checkbox" class="case" data-parc-tout aria-label="Tout sélectionner"></th><th>Appareil</th><th>Utilisateur</th><th class="masque-mobile">Source</th><th class="masque-mobile">Dernier contact</th></tr></thead>
+    <thead><tr><th class="parc-case"><input type="checkbox" class="case" data-parc-tout aria-label="{% translate 'Tout sélectionner' %}"></th><th>{% translate "Appareil" %}</th><th>{% translate "Utilisateur" %}</th><th class="masque-mobile">{% translate "Source" %}</th><th class="masque-mobile">{% translate "Dernier contact" %}</th></tr></thead>
     <tbody>{% for a in non_couverts %}{% include "parc/_ligne_appareil.html" %}{% endfor %}</tbody>
   </table></div>
-  {% else %}<div class="vide">Tous les appareils en service de {{ client.nom }} sont dans un contrat ou marqués hors contrat.</div>{% endif %}
+  {% else %}<div class="vide">{% blocktranslate with nom=client.nom %}Tous les appareils en service de {{ nom }} sont dans un contrat ou marqués hors contrat.{% endblocktranslate %}</div>{% endif %}
   </form>
-  {% if hors_contrat %}<details class="parc-details"><summary>{{ hors_contrat|length }} appareil{{ hors_contrat|length|pluriel }} hors contrat</summary>
+  {% if hors_contrat %}<details class="parc-details"><summary>{% blocktranslate count n=hors_contrat|length %}{{ n }} appareil hors contrat{% plural %}{{ n }} appareils hors contrat{% endblocktranslate %}</summary>
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rattacher">
       <ul class="liste">{% for a in hors_contrat %}<li><div class="corps"><span class="titre">{{ a }}</span><div class="meta">{{ a.get_type_display }}{% if a.utilisateur %} · {{ a.contact|default:a.utilisateur }}{% endif %}{% if a.notes %} · {{ a.notes }}{% endif %}</div></div>
-        <div class="droite"><button class="bouton bouton--petit bouton--discret" name="appareil" value="{{ a.pk }}">Rattacher</button></div></li>{% endfor %}</ul>
+        <div class="droite"><button class="bouton bouton--petit bouton--discret" name="appareil" value="{{ a.pk }}">{% translate "Rattacher" %}</button></div></li>{% endfor %}</ul>
     </form></details>{% endif %}
 </section>
 
 <div class="parc-colonnes">
 <section class="panneau" id="utilisateurs">
-  <div class="panneau-tete"><h2>Utilisateurs couverts <span class="compteur">{{ utilisateurs|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Utilisateurs couverts" %} <span class="compteur">{{ utilisateurs|length }}</span></h2></div>
   {% if utilisateurs %}<ul class="liste">{% for u in utilisateurs %}<li>
     <span class="avatar">{{ u.contact|initiales }}</span>
     <div class="corps"><a class="titre" href="{% url 'contact_modifier' u.contact.pk %}">{{ u.contact }}</a>
-      <div class="meta">{{ u.contact.email|default:u.contact.role }}{% if u.origine == 'auto' %} · via un appareil{% endif %}</div></div>
+      <div class="meta">{{ u.contact.email|default:u.contact.role }}{% if u.origine == 'auto' %} · {% translate "via un appareil" %}{% endif %}</div></div>
     <div class="droite"><form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="retirer_utilisateur"><input type="hidden" name="utilisateur" value="{{ u.pk }}">
-      <button class="bouton bouton--petit bouton--discret" aria-label="Ne plus compter {{ u.contact }}">Retirer</button></form></div>
+      <button class="bouton bouton--petit bouton--discret" aria-label="{% translate 'Ne plus compter' %} {{ u.contact }}">{% translate "Retirer" %}</button></form></div>
   </li>{% endfor %}</ul>
-  {% else %}<div class="vide">Aucun utilisateur.{% if perimetre.auto_utilisateurs %} Les utilisateurs des appareils couverts s'ajoutent seuls quand ils sont reliés à un contact.{% endif %}</div>{% endif %}
+  {% else %}<div class="vide">{% translate "Aucun utilisateur." %}{% if perimetre.auto_utilisateurs %} {% translate "Les utilisateurs des appareils couverts s'ajoutent seuls quand ils sont reliés à un contact." %}{% endif %}</div>{% endif %}
   {% if contacts_libres %}<form method="post" class="panneau-corps parc-ajout">{% csrf_token %}<input type="hidden" name="action" value="ajouter_utilisateur">
-    <label class="sr-only" for="parc-contact">Contact à ajouter</label>
-    <select class="champ" name="contact" id="parc-contact" required><option value="">Ajouter un contact…</option>{% for c in contacts_libres %}<option value="{{ c.pk }}">{{ c }}{% if c.email %} · {{ c.email }}{% endif %}</option>{% endfor %}</select>
-    <button class="bouton bouton--petit">Ajouter</button></form>{% endif %}
-  {% if utilisateurs_exclus %}<details class="parc-details"><summary>{{ utilisateurs_exclus|length }} retiré{{ utilisateurs_exclus|length|pluriel }} à la main</summary>
+    <label class="sr-only" for="parc-contact">{% translate "Contact à ajouter" %}</label>
+    <select class="champ" name="contact" id="parc-contact" required><option value="">{% translate "Ajouter un contact…" %}</option>{% for c in contacts_libres %}<option value="{{ c.pk }}">{{ c }}{% if c.email %} · {{ c.email }}{% endif %}</option>{% endfor %}</select>
+    <button class="bouton bouton--petit">{% translate "Ajouter" %}</button></form>{% endif %}
+  {% if utilisateurs_exclus %}<details class="parc-details"><summary>{% blocktranslate count n=utilisateurs_exclus|length %}{{ n }} retiré à la main{% plural %}{{ n }} retirés à la main{% endblocktranslate %}</summary>
     <ul class="liste">{% for u in utilisateurs_exclus %}<li><div class="corps"><span class="titre">{{ u.contact }}</span></div>
       <div class="droite"><form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="ajouter_utilisateur"><input type="hidden" name="contact" value="{{ u.contact.pk }}">
-        <button class="bouton bouton--petit bouton--discret">Compter à nouveau</button></form></div></li>{% endfor %}</ul></details>{% endif %}
+        <button class="bouton bouton--petit bouton--discret">{% translate "Compter à nouveau" %}</button></form></div></li>{% endfor %}</ul></details>{% endif %}
 </section>
 
 <section class="panneau" id="services">
-  <div class="panneau-tete"><h2>Services couverts <span class="compteur">{{ compteurs.services }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Services couverts" %} <span class="compteur">{{ compteurs.services }}</span></h2></div>
   {% if services %}<ul class="liste">{% for s in services %}<li>
     <div class="corps"><span class="titre">{{ s.libelle }}</span>{% if s.notes %}<div class="meta">{{ s.notes }}</div>{% endif %}</div>
     <div class="droite parc-service-actions">
       <form method="post" class="parc-quantite">{% csrf_token %}<input type="hidden" name="action" value="quantite_service"><input type="hidden" name="service" value="{{ s.pk }}">
-        <label class="sr-only" for="q{{ s.pk }}">Quantité</label><input class="champ" type="number" min="1" name="quantite" id="q{{ s.pk }}" value="{{ s.quantite }}" inputmode="numeric">
+        <label class="sr-only" for="q{{ s.pk }}">{% translate "Quantité" %}</label><input class="champ" type="number" min="1" name="quantite" id="q{{ s.pk }}" value="{{ s.quantite }}" inputmode="numeric">
         <button class="bouton bouton--petit bouton--discret">OK</button></form>
       <form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="supprimer_service"><input type="hidden" name="service" value="{{ s.pk }}">
-        <button class="bouton bouton--petit bouton--discret bouton--danger" aria-label="Retirer {{ s.libelle }}" data-confirmer="Retirer « {{ s.libelle }} » du contrat ?">Retirer</button></form>
+        <button class="bouton bouton--petit bouton--discret bouton--danger" aria-label="{% translate 'Retirer' %} {{ s.libelle }}" data-confirmer="{% blocktranslate with libelle=s.libelle %}Retirer « {{ libelle }} » du contrat ?{% endblocktranslate %}">{% translate "Retirer" %}</button></form>
     </div></li>{% endfor %}</ul>
-  {% else %}<div class="vide">Aucun service. Licences Microsoft 365, sauvegarde, boîtes mail, antivirus…</div>{% endif %}
+  {% else %}<div class="vide">{% translate "Aucun service. Licences Microsoft 365, sauvegarde, boîtes mail, antivirus…" %}</div>{% endif %}
   <form method="post" class="panneau-corps parc-ajout">{% csrf_token %}<input type="hidden" name="action" value="ajouter_service">
-    <label class="sr-only" for="{{ service_form.libelle.id_for_label }}">Service</label>{{ service_form.libelle }}
-    <label class="sr-only" for="{{ service_form.quantite.id_for_label }}">Quantité</label>{{ service_form.quantite }}
-    <button class="bouton bouton--petit">Ajouter</button>
+    <label class="sr-only" for="{{ service_form.libelle.id_for_label }}">{% translate "Service" %}</label>{{ service_form.libelle }}
+    <label class="sr-only" for="{{ service_form.quantite.id_for_label }}">{% translate "Quantité" %}</label>{{ service_form.quantite }}
+    <button class="bouton bouton--petit">{% translate "Ajouter" %}</button>
     <datalist id="services-connus">{% for l in services_connus %}<option value="{{ l }}">{% endfor %}</datalist>
   </form>
 </section>
 </div>
 
 <section class="panneau" id="reglages">
-  <div class="panneau-tete"><h2>Réglages du périmètre</h2></div>
+  <div class="panneau-tete"><h2>{% translate "Réglages du périmètre" %}</h2></div>
   <form method="post" class="panneau-corps">{% csrf_token %}<input type="hidden" name="action" value="reglages">
     <label class="parc-reglage"><input type="checkbox" class="case" name="auto_appareils" value="1"{% if perimetre.auto_appareils %} checked{% endif %}>
-      <span><b>Rattacher automatiquement les nouveaux appareils</b><br><span class="petit discret">Tout appareil du client remonté par un outil entre dans ce contrat, sauf s'il est marqué hors contrat. Sinon, il attend dans « À rattacher ».</span></span></label>
+      <span><b>{% translate "Rattacher automatiquement les nouveaux appareils" %}</b><br><span class="petit discret">{% translate "Tout appareil du client remonté par un outil entre dans ce contrat, sauf s'il est marqué hors contrat. Sinon, il attend dans « À rattacher »." %}</span></span></label>
     <label class="parc-reglage"><input type="checkbox" class="case" name="auto_utilisateurs" value="1"{% if perimetre.auto_utilisateurs %} checked{% endif %}>
-      <span><b>Compter les utilisateurs des appareils couverts</b><br><span class="petit discret">L'utilisateur d'un appareil couvert, relié à un contact par son e-mail, compte dans le contrat.</span></span></label>
-    <div class="boutons" style="justify-content:flex-start;margin-top:10px"><button class="bouton bouton--principal bouton--petit">Enregistrer</button></div>
+      <span><b>{% translate "Compter les utilisateurs des appareils couverts" %}</b><br><span class="petit discret">{% translate "L'utilisateur d'un appareil couvert, relié à un contact par son e-mail, compte dans le contrat." %}</span></span></label>
+    <div class="boutons" style="justify-content:flex-start;margin-top:10px"><button class="bouton bouton--principal bouton--petit">{% translate "Enregistrer" %}</button></div>
   </form>
   <form method="post" class="panneau-corps parc-danger">{% csrf_token %}<input type="hidden" name="action" value="desactiver">
-    <button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="Ce contrat ne couvrira plus d'appareils, d'utilisateurs ni de services. Les listes seront vidées. Continuer ?">Ce n'est plus un contrat MSP</button></form>
+    <button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="{% translate "Ce contrat ne couvrira plus d'appareils, d'utilisateurs ni de services. Les listes seront vidées. Continuer ?" %}">{% translate "Ce n'est plus un contrat MSP" %}</button></form>
 </section>
 {% endif %}
 {% endblock %}

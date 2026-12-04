@@ -1,26 +1,26 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ titre }}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
   {% if genre == "devis" %}
-  <div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'proposition' prop.pk %}">Devis {{ prop.numero }}</a></div>
+  <div class="surtitre"><a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'proposition' prop.pk %}">{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}</a></div>
   {% else %}
-  <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'facture' f.pk %}">{{ f.get_genre_display }} n° {{ f.numero }}</a></div>
+  <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client }}</a> <span>›</span> <a href="{% url 'facture' f.pk %}">{% blocktranslate with get_genre_display=f.get_genre_display numero=f.numero %}{{ get_genre_display }} n° {{ numero }}{% endblocktranslate %}</a></div>
   {% endif %}
   <h1>{{ titre }}</h1>
-  <div class="sous"><span>Envoyé depuis <b>{{ reglage.adresse }}</b> ; les réponses du client arrivent dans cette boîte.</span></div>
+  <div class="sous"><span>{% translate "Envoyé depuis" %} <b>{{ reglage.adresse }}</b> {% translate "; les réponses du client arrivent dans cette boîte." %}</span></div>
 </div></div>
 {% if reglage.alerte %}<div class="bandeau bandeau--attention" style="margin-bottom:18px;max-width:760px" role="alert">{% icone 'alerte' 18 %}<span>{{ reglage.alerte }}</span></div>{% endif %}
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-bottom:16px">
-    <div class="reserve">{% icone 'dossier' %}<span>Joint : {% for p in pieces %}<b>{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}{% if genre == "devis" %}, généré à l'instant à partir du devis{% else %}, le PDF numéroté de Pennylane{% endif %}.
-      {% if reglage.copie_envoyes %}<br>Une copie se range dans le dossier « Envoyés » de la boîte.{% endif %}
-      {% if genre == "devis" and brouillon %}<br>Le devis passe « envoyé » et une relance est programmée.{% endif %}</span></div>
+    <div class="reserve">{% icone 'dossier' %}<span>{% translate "Joint :" %} {% for p in pieces %}<b>{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}{% if genre == "devis" %}{% translate ", généré à l'instant à partir du devis" %}{% else %}{% translate ", le PDF numéroté de Pennylane" %}{% endif %}.
+      {% if reglage.copie_envoyes %}<br>{% translate "Une copie se range dans le dossier « Envoyés » de la boîte." %}{% endif %}
+      {% if genre == "devis" and brouillon %}<br>{% translate "Le devis passe « envoyé » et une relance est programmée." %}{% endif %}</span></div>
   </div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">{% icone 'mail' 16 %} Envoyer l'e-mail</button>
-    <a class="bouton bouton--discret" href="{% if genre == 'devis' %}{% url 'proposition' prop.pk %}{% else %}{% url 'facture' f.pk %}{% endif %}">Annuler</a>
+    <button class="bouton bouton--principal">{% icone 'mail' 16 %} {% translate "Envoyer l'e-mail" %}</button>
+    <a class="bouton bouton--discret" href="{% if genre == 'devis' %}{% url 'proposition' prop.pk %}{% else %}{% url 'facture' f.pk %}{% endif %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% if envois %}<div style="max-width:760px;margin-top:18px">{% include "envois/_historique.html" %}</div>{% endif %}

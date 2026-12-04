@@ -1,40 +1,40 @@
-{% load espace %}{% if actif %}{% if prop.statut == 'brouillon' or prop.statut == 'envoyee' or sig %}
+{% load espace i18n %}{% if actif %}{% if prop.statut == 'brouillon' or prop.statut == 'envoyee' or sig %}
 <section class="panneau signature-devis pas-imprimer" style="max-width:920px;margin-bottom:18px" aria-labelledby="titre-signature">
-  <div class="panneau-tete"><h2 id="titre-signature">{% icone 'signature' 16 %} Signature électronique</h2>
+  <div class="panneau-tete"><h2 id="titre-signature">{% icone 'signature' 16 %} {% translate "Signature électronique" %}</h2>
     {% if sig %}<span class="pastille pastille--{{ sig.ton }}">{{ sig.get_statut_display }}</span>{% endif %}</div>
   <div class="panneau-corps">
   {% if not sig or sig.statut == 'annulee' or sig.statut == 'refusee' or sig.statut == 'expiree' %}
-    {% if sig.statut == 'refusee' %}<p>Refusée le {{ sig.refusee_le|date:"j F Y à H:i" }}{% if sig.motif_refus %} : « {{ sig.motif_refus }} »{% endif %}. Une relance est à votre agenda.</p>{% endif %}
-    {% if sig.statut == 'expiree' %}<p>Le client n'a pas signé avant la fin de validité.</p>{% endif %}
+    {% if sig.statut == 'refusee' %}<p>{% if sig.motif_refus %}{% blocktranslate with refusee_le_date=sig.refusee_le|date:"DATETIME_FORMAT" motif=sig.motif_refus %}Refusée le {{ refusee_le_date }} : « {{ motif }} ». Une relance est à votre agenda.{% endblocktranslate %}{% else %}{% blocktranslate with refusee_le_date=sig.refusee_le|date:"DATETIME_FORMAT" %}Refusée le {{ refusee_le_date }}. Une relance est à votre agenda.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    {% if sig.statut == 'expiree' %}<p>{% translate "Le client n'a pas signé avant la fin de validité." %}</p>{% endif %}
     {% if prop.statut == 'brouillon' or prop.statut == 'envoyee' %}
     <ol class="signature-etapes">
-      <li><strong>Préparer dans Sign</strong> : un onglet s'ouvre sur Sign, cliquez sur « Ouvrir ».</li>
-      <li><strong>Revenir ici et envoyer</strong> : le client reçoit le lien par e-mail et signe sans compte.</li>
+      <li>{% blocktranslate %}<strong>Préparer dans Sign</strong> : un onglet s'ouvre sur Sign, cliquez sur « Ouvrir ».{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}<strong>Revenir ici et envoyer</strong> : le client reçoit le lien par e-mail et signe sans compte.{% endblocktranslate %}</li>
     </ol>
     <form method="post" action="{% url 'docuseal_preparer' prop.pk %}" target="_blank" style="margin:0" data-preparer-signature>{% csrf_token %}
-      <button class="bouton bouton--principal">{% icone 'signature' 16 %} Préparer dans Sign</button></form>
-    {% else %}<p class="discret">Pour renvoyer en signature, créer une nouvelle version du devis.</p>{% endif %}
+      <button class="bouton bouton--principal">{% icone 'signature' 16 %} {% translate "Préparer dans Sign" %}</button></form>
+    {% else %}<p class="discret">{% translate "Pour renvoyer en signature, créer une nouvelle version du devis." %}</p>{% endif %}
   {% elif sig.statut == 'a_importer' or sig.statut == 'prete' %}
-    <p>{% if sig.statut == 'prete' %}Le devis est dans Sign.{% else %}Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis{% if sig.annexes %} et ses {{ sig.annexes|length }} annexe{{ sig.annexes|length|pluralize }}{% endif %}.{% endif %}
-      Il partira à <strong>{{ prop.opportunite.contact|default:prop.opportunite.client }}</strong>.</p>
+    <p>{% if sig.statut == 'prete' %}{% translate "Le devis est dans Sign." %}{% else %}{% if sig.annexes %}{% blocktranslate count n=sig.annexes|length %}Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis et son annexe.{% plural %}Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis et ses {{ n }} annexes.{% endblocktranslate %}{% else %}{% translate "Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis." %}{% endif %}{% endif %}
+      {% blocktranslate with destinataire=prop.opportunite.contact|default:prop.opportunite.client %}Il partira à <strong>{{ destinataire }}</strong>.{% endblocktranslate %}</p>
     {% if sig.erreur %}<p class="integ-message integ-message--erreur" role="alert">{{ sig.erreur }}</p>{% endif %}
     <div class="boutons">
-      <form method="post" action="{% url 'docuseal_envoyer' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal">{% icone 'mail' 16 %} Envoyer au client</button></form>
-      <form method="post" action="{% url 'docuseal_preparer' prop.pk %}" target="_blank" style="margin:0" data-preparer-signature>{% csrf_token %}<button class="bouton">Rouvrir dans Sign</button></form>
+      <form method="post" action="{% url 'docuseal_envoyer' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal">{% icone 'mail' 16 %} {% translate "Envoyer au client" %}</button></form>
+      <form method="post" action="{% url 'docuseal_preparer' prop.pk %}" target="_blank" style="margin:0" data-preparer-signature>{% csrf_token %}<button class="bouton">{% translate "Rouvrir dans Sign" %}</button></form>
     </div>
   {% elif sig.statut == 'envoyee' or sig.statut == 'ouverte' %}
-    <p>Envoyé le {{ sig.envoyee_le|date:"j F Y à H:i" }} à {{ sig.signataire_nom }} ({{ sig.signataire_email }}){% if sig.ouverte_le %}, ouvert {{ sig.ouverte_le|relatif }}{% endif %}. Le devis passera « accepté » et l'affaire « gagnée » dès la signature.</p>
+    <p>{% blocktranslate with envoyee_le_date=sig.envoyee_le|date:"DATETIME_FORMAT" signataire_nom=sig.signataire_nom signataire_email=sig.signataire_email %}Envoyé le {{ envoyee_le_date }} à {{ signataire_nom }} ({{ signataire_email }}){% endblocktranslate %}{% if sig.ouverte_le %}{% blocktranslate with ouverte_le_relatif=sig.ouverte_le|relatif %}, ouvert {{ ouverte_le_relatif }}{% endblocktranslate %}{% endif %}. {% translate "Le devis passera « accepté » et l'affaire « gagnée » dès la signature." %}</p>
     <div class="boutons">
-      <form method="post" action="{% url 'docuseal_actualiser' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton">Actualiser</button></form>
-      <form method="post" action="{% url 'docuseal_annuler' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--danger">Annuler la demande</button></form>
+      <form method="post" action="{% url 'docuseal_actualiser' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton">{% translate "Actualiser" %}</button></form>
+      <form method="post" action="{% url 'docuseal_annuler' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--danger">{% translate "Annuler la demande" %}</button></form>
     </div>
   {% elif sig.statut == 'signee' %}
-    <p>Signé le {{ sig.signee_le|date:"j F Y à H:i" }} par {{ sig.signataire_nom|default:sig.signataire_email }}.</p>
+    <p>{% blocktranslate with signee_le_date=sig.signee_le|date:"DATETIME_FORMAT" signataire_nom_default=sig.signataire_nom|default:sig.signataire_email %}Signé le {{ signee_le_date }} par {{ signataire_nom_default }}.{% endblocktranslate %}</p>
     {% if sig.chemin_nextcloud %}<div class="boutons">
-      <a class="bouton" href="{% url 'docuseal_document' prop.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 16 %} Devis signé</a>
-      {% if sig.chemin_audit %}<a class="bouton" href="{% url 'docuseal_document' prop.pk %}?audit=1" target="_blank" rel="noopener">Piste d'audit</a>{% endif %}
-    </div><p class="petit discret" style="margin-top:8px">Rangés dans {{ sig.chemin_nextcloud|slice:":-4" }}…</p>
-    {% else %}<p class="integ-message integ-message--partiel">{{ sig.erreur|default:"Dépôt du PDF signé dans Nextcloud en cours." }}</p>{% endif %}
+      <a class="bouton" href="{% url 'docuseal_document' prop.pk %}" target="_blank" rel="noopener">{% icone 'proposition' 16 %} {% translate "Devis signé" %}</a>
+      {% if sig.chemin_audit %}<a class="bouton" href="{% url 'docuseal_document' prop.pk %}?audit=1" target="_blank" rel="noopener">{% translate "Piste d'audit" %}</a>{% endif %}
+    </div><p class="petit discret" style="margin-top:8px">{% blocktranslate with chemin_nextcloud_slice=sig.chemin_nextcloud|slice:":-4" %}Rangés dans {{ chemin_nextcloud_slice }}…{% endblocktranslate %}</p>
+    {% else %}<p class="integ-message integ-message--partiel">{{ sig.erreur|default:_("Dépôt du PDF signé dans Nextcloud en cours.") }}</p>{% endif %}
   {% endif %}
   </div>
 </section>

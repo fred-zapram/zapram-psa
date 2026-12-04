@@ -10,11 +10,14 @@ from pathlib import Path
 
 import dj_database_url
 
+from langues.catalogue import LANGUES
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Seules les variables du PSA sont concernées (d'autres outils posent aussi des *_FILE).
-_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_",
+_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_", "KDRIVE_", "DROPBOX_", "SMB_", "GOOGLE_DRIVE_",
+                     "ONEDRIVE_",
                      "INTEGRATION_", "ONEPASSWORD_", "CALDIY_", "PSA_")
 
 
@@ -70,6 +73,7 @@ def env_liste(nom, defaut=""):
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
@@ -84,11 +88,18 @@ PSA_SOCIETE_NOM = os.environ.get("PSA_SOCIETE_NOM", "").strip() or "Mon entrepri
 # rangé dans PSA_THEMES_DOSSIER (voir config/theme.py).
 PSA_THEME = os.environ.get("PSA_THEME", "").strip() or "neutre"
 PSA_THEMES_DOSSIER = os.environ.get("PSA_THEMES_DOSSIER", "").strip()
+# Assistant d'installation (Réglages › Installation) : ouvert aux administrateurs au premier lancement.
+# 0 pour une installation entièrement décrite par l'environnement.
+PSA_ASSISTANT = env_bool("PSA_ASSISTANT", True)
 # Ligne de bas de page du portail client (vide : le nom de la société).
 PSA_PORTAIL_PIED = os.environ.get("PSA_PORTAIL_PIED", "").strip()
 # Adresse du code source, proposée aux utilisateurs sur la page de connexion et le portail
 # (AGPL, article 13). Une version modifiée doit indiquer ici l'adresse de son propre code.
 PSA_SOURCE_URL = os.environ.get("PSA_SOURCE_URL", "").strip() or "https://github.com/fred-zapram/zapram-psa"
+# Options activées à l'installation (liste séparée par des virgules, vide = aucune) :
+# achats_stock, contrats_recurrents, controle_parc, reprise_dolibarr, pennylane.
+# Les tables existent toujours ; une option absente masque ses écrans, menus et tâches.
+PSA_OPTIONS = frozenset(o.lower() for o in env_liste("PSA_OPTIONS", ""))
 
 # Noms publics de l'application (le premier est l'adresse de l'équipe), sans « https:// ».
 ALLOWED_HOSTS = env_liste("DJANGO_ALLOWED_HOSTS", "")
@@ -107,6 +118,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "mozilla_django_oidc",
+    "langues",  # en tête : traduit les noms de champs avant le ready() des autres apps
     "clients",
     "commercial",
     "comptes",
@@ -126,6 +138,8 @@ INSTALLED_APPS = [
     "parc",
     "prise_en_main",
     "visio",
+    "installation",
+    "achats",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).
@@ -138,10 +152,10 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "langues.middleware.LangueMiddleware",
     "support.middleware.PortailMiddleware",
     "chrono.middleware.PauseEnQuittantMiddleware",
     "droits.middleware.ModulesMiddleware",
@@ -162,6 +176,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
+                "langues.context_processors.langues",
                 "comptes.context_processors.oidc",
                 "droits.context_processors.modules",
                 "espace.context_processors.navigation",
@@ -203,7 +219,18 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "fr-fr"
+# Langues : français (langue des textes du code), anglais britannique et américain. La langue
+# par défaut de l'installation se règle par PSA_LANGUE ; chacun peut choisir la sienne dans le menu.
+# Ajouter une langue : docs/langues.md.
+LANGUAGES = [(x.code, x.nom) for x in LANGUES]
+PSA_LANGUE = (os.environ.get("PSA_LANGUE") or "fr").strip().lower()
+LANGUAGE_CODE = PSA_LANGUE if PSA_LANGUE in dict(LANGUAGES) else "fr"
+# Devise principale (prix de vente, devis, factures, tableaux de bord) : EUR, USD, GBP, CHF ou CAD.
+# L'assistant d'installation (étape Société) la remplace ; voir langues/devises.py.
+PSA_DEVISE = (os.environ.get("PSA_DEVISE") or "EUR").strip().upper()
+LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = ["langues.formats"]
+LANGUAGE_COOKIE_NAME = "psa_langue"
 TIME_ZONE = "Europe/Paris"
 USE_I18N = True
 USE_TZ = True
@@ -222,7 +249,7 @@ STORAGES = {
     },
 }
 
-# Fichiers déposés : en local seulement si Nextcloud n'est pas configuré (essais).
+# Fichiers déposés : en local seulement sans serveur de fichiers (SERVEUR_FICHIERS=local, essais).
 MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
@@ -334,7 +361,6 @@ DEPLACEMENT_DEPART = os.environ.get("DEPLACEMENT_DEPART", "").strip() or "vos lo
 DEPLACEMENT_MAJORATION_MONTAGNE = int(os.environ.get("DEPLACEMENT_MAJORATION_MONTAGNE", "30"))
 # Anciens préfixes de tickets encore reconnus dans les objets de mails et les liens (ex. « ZAP,INC »).
 SUPPORT_PREFIXES_ANCIENS = [p.upper() for p in env_liste("SUPPORT_PREFIXES_ANCIENS", "")]
-NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
 # Facturation des tickets (cumul mensuel) : articles du catalogue qui donnent le tarif horaire HT
 # (le taux horaire d'un contrat de régie passe avant), et délai de paiement hors devis (jours).
 FACTURATION_ARTICLE_HEURE_DISTANCE = os.environ.get("FACTURATION_ARTICLE_HEURE_DISTANCE", "SUPPORT-DISTANCE")
@@ -352,7 +378,46 @@ DEVIS_EMETTEUR = {
 DEVIS_MENTIONS = [l.strip() for l in os.environ.get(
     "DEVIS_MENTIONS", "Devis gratuit. Prix en euros. Toute prestation non prévue au devis fera l'objet d'un "
     "devis complémentaire.").split("|") if l.strip()]
-# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application).
+# --- Serveur de fichiers (dossiers des clients) : choisi à l'installation -----------------------
+# nextcloud, kdrive, dropbox, smb, google_drive, onedrive ou local (voir le paquet « fichiers »). Vide : Nextcloud si NEXTCLOUD_URL est
+# renseigné, sinon le dossier local.
+SERVEUR_FICHIERS = os.environ.get("SERVEUR_FICHIERS", "").strip().lower()
+# Dossier des clients sur le serveur de fichiers, tel qu'affiché aux utilisateurs (nom historique,
+# valable pour tous les fournisseurs).
+NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
+# kDrive d'Infomaniak (WebDAV) : ID du kDrive, e-mail du compte, mot de passe d'application,
+# dossier du kDrive qui contient la racine des clients (vide : racine du kDrive).
+KDRIVE_ID = os.environ.get("KDRIVE_ID", "").strip()
+KDRIVE_UTILISATEUR = os.environ.get("KDRIVE_UTILISATEUR", "").strip()
+KDRIVE_MOT_DE_PASSE = os.environ.get("KDRIVE_MOT_DE_PASSE", "")
+KDRIVE_DOSSIER = os.environ.get("KDRIVE_DOSSIER", "").strip()
+KDRIVE_URL = os.environ.get("KDRIVE_URL", "").strip()  # facultatif : remplace https://<ID>.connect.kdrive.infomaniak.com
+# Dropbox (API v2) : clé et secret de l'application, jeton de renouvellement (hors ligne).
+DROPBOX_CLE_APP = os.environ.get("DROPBOX_CLE_APP", "").strip()
+DROPBOX_SECRET_APP = os.environ.get("DROPBOX_SECRET_APP", "").strip()
+DROPBOX_JETON_RENOUVELLEMENT = os.environ.get("DROPBOX_JETON_RENOUVELLEMENT", "").strip()
+DROPBOX_DOSSIER = os.environ.get("DROPBOX_DOSSIER", "").strip()
+# NAS Synology ou autre partage SMB 2/3 (port 445 joignable depuis le PSA).
+SMB_SERVEUR = os.environ.get("SMB_SERVEUR", "").strip()
+SMB_PARTAGE = os.environ.get("SMB_PARTAGE", "").strip()
+SMB_UTILISATEUR = os.environ.get("SMB_UTILISATEUR", "").strip()
+SMB_MOT_DE_PASSE = os.environ.get("SMB_MOT_DE_PASSE", "")
+SMB_DOSSIER = os.environ.get("SMB_DOSSIER", "").strip()
+SMB_PORT = int(os.environ.get("SMB_PORT", "445"))
+SMB_CHIFFREMENT = env_bool("SMB_CHIFFREMENT", True)
+# Google Drive : drive partagé et clé JSON d'un compte de service qui en est membre.
+GOOGLE_DRIVE_ID = os.environ.get("GOOGLE_DRIVE_ID", "").strip()
+GOOGLE_DRIVE_CLE_JSON = os.environ.get("GOOGLE_DRIVE_CLE_JSON", "").strip()
+GOOGLE_DRIVE_DOSSIER = os.environ.get("GOOGLE_DRIVE_DOSSIER", "").strip()
+# OneDrive / SharePoint (Microsoft Graph, application Entra ID) : lecteur d'un compte ou ID de lecteur.
+ONEDRIVE_LOCATAIRE = os.environ.get("ONEDRIVE_LOCATAIRE", "").strip()
+ONEDRIVE_CLIENT_ID = os.environ.get("ONEDRIVE_CLIENT_ID", "").strip()
+ONEDRIVE_SECRET_CLIENT = os.environ.get("ONEDRIVE_SECRET_CLIENT", "").strip()
+ONEDRIVE_UTILISATEUR = os.environ.get("ONEDRIVE_UTILISATEUR", "").strip()
+ONEDRIVE_LECTEUR = os.environ.get("ONEDRIVE_LECTEUR", "").strip()
+ONEDRIVE_DOSSIER = os.environ.get("ONEDRIVE_DOSSIER", "").strip()
+# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application). Sert aussi à l'agenda
+# et à Nextcloud Talk, quel que soit le serveur de fichiers.
 NEXTCLOUD_URL = os.environ.get("NEXTCLOUD_URL", "")
 NEXTCLOUD_UTILISATEUR = os.environ.get("NEXTCLOUD_UTILISATEUR", "")
 NEXTCLOUD_MOT_DE_PASSE = os.environ.get("NEXTCLOUD_MOT_DE_PASSE", "")

@@ -1,38 +1,38 @@
-{% extends "espace/base.html" %}{% load espace support %}
-{% block titre %}Tickets{% endblock %}
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% translate "Tickets" %}{% endblock %}
 {% block tete %}{% include "support/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Tickets</h1><div class="sous">Demandes de support de tous les canaux : mail, portail, téléphone, sur place.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'ticket_nouveau' %}">{% icone 'plus' 17 %} Nouveau ticket</a></div>
+  <div><h1>{% translate "Tickets" %}</h1><div class="sous">{% translate "Demandes de support de tous les canaux : mail, portail, téléphone, sur place." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'ticket_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau ticket" %}</a></div>
 </div>
 <form class="filtres" method="get">
   {% include "espace/_onglets.html" with param="vue" actif=vue reste="&q="|add:q|add:"&agent="|add:agent %}
   <input type="hidden" name="vue" value="{{ vue }}">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="ASK-0042, sujet, client, étiquette…" aria-label="Filtrer les tickets">
-  <select class="champ" name="priorite" data-auto aria-label="Priorité">
-    <option value="">Toutes priorités</option>
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'ASK-0042, sujet, client, étiquette…' %}" aria-label="{% translate 'Filtrer les tickets' %}">
+  <select class="champ" name="priorite" data-auto aria-label="{% translate 'Priorité' %}">
+    <option value="">{% translate "Toutes priorités" %}</option>
     {% for k, v in priorites %}<option value="{{ k }}" {% if k|stringformat:'s' == priorite %}selected{% endif %}>{{ v }}</option>{% endfor %}
   </select>
-  <select class="champ" name="categorie" data-auto aria-label="Catégorie">
-    <option value="">Toutes catégories</option>
+  <select class="champ" name="categorie" data-auto aria-label="{% translate 'Catégorie' %}">
+    <option value="">{% translate "Toutes catégories" %}</option>
     {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk|stringformat:'s' == categorie %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
   </select>
-  {% if agents|length > 1 %}<select class="champ" name="agent" data-auto aria-label="Intervenant">
-    <option value="">Toute l'équipe</option>
-    <option value="aucun" {% if agent == 'aucun' %}selected{% endif %}>Non assignés</option>
+  {% if agents|length > 1 %}<select class="champ" name="agent" data-auto aria-label="{% translate 'Intervenant' %}">
+    <option value="">{% translate "Toute l'équipe" %}</option>
+    <option value="aucun" {% if agent == 'aucun' %}selected{% endif %}>{% translate "Non assignés" %}</option>
     {% for u in agents %}<option value="{{ u.pk }}" {% if u.pk|stringformat:'s' == agent %}selected{% endif %}>{{ u|personne }}</option>{% endfor %}
   </select>{% endif %}
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Demande</th><th>Statut</th><th class="masque-mobile">Priorité</th><th class="masque-mobile">Échéance</th><th class="masque-mobile">Assigné</th><th class="masque-mobile">Activité</th></tr></thead>
+    <thead><tr><th>{% translate "Demande" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Priorité" %}</th><th class="masque-mobile">{% translate "Échéance" %}</th><th class="masque-mobile">{% translate "Assigné" %}</th><th class="masque-mobile">{% translate "Activité" %}</th></tr></thead>
     <tbody>
     {% for t in page %}
       <tr>
-        <td><div class="ref">{{ t.reference }}{% if t.categorie %} · {{ t.categorie }}{% endif %}{% if t.niveau == 2 %} <span class="pastille pastille--marque pastille--mini" title="Escaladé au niveau 2">N2</span>{% endif %}{% if t.probleme %} <span class="pastille pastille--attention pastille--mini" title="Rattaché au problème {{ t.probleme.titre }}">{{ t.probleme.reference }}</span>{% endif %}</div>
+        <td><div class="ref">{{ t.reference }}{% if t.categorie %} · {{ t.categorie }}{% endif %}{% if t.niveau == 2 %} <span class="pastille pastille--marque pastille--mini" title="{% translate 'Escaladé au niveau 2' %}">{% translate "N2" %}</span>{% endif %}{% if t.probleme %} <span class="pastille pastille--attention pastille--mini" title="{% translate 'Rattaché au problème' %} {{ t.probleme.titre }}">{{ t.probleme.reference }}</span>{% endif %}</div>
           <a class="lien-ligne" href="{% url 'ticket' t.numero %}">{{ t.sujet }}</a>
-          <div class="sous-ligne">{% if t.client %}{{ t.client.nom }}{% else %}<span style="color:var(--attention)">Client à qualifier</span>{% endif %}{% if t.demandeur %} · {{ t.demandeur }}{% elif t.demandeur_email %} · {{ t.demandeur_email }}{% endif %}</div></td>
+          <div class="sous-ligne">{% if t.client %}{{ t.client.nom }}{% else %}<span style="color:var(--attention)">{% translate "Client à qualifier" %}</span>{% endif %}{% if t.demandeur %} · {{ t.demandeur }}{% elif t.demandeur_email %} · {{ t.demandeur_email }}{% endif %}</div></td>
         <td>{% statut t %}</td>
         <td class="masque-mobile">{% priorite t %}</td>
         <td class="masque-mobile">{% echeance t t.etat %}</td>
@@ -40,7 +40,7 @@
         <td class="masque-mobile discret">{{ t.modifie_le|relatif }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">{% if q or priorite or categorie or agent %}Aucun ticket ne correspond à ces filtres.{% elif vue == 'a_traiter' %}Rien à traiter. Tout est à jour.{% else %}Aucun ticket ici.{% endif %}</td></tr>
+      <tr><td colspan="6" class="vide">{% if q or priorite or categorie or agent %}{% translate "Aucun ticket ne correspond à ces filtres." %}{% elif vue == 'a_traiter' %}{% translate "Rien à traiter. Tout est à jour." %}{% else %}{% translate "Aucun ticket ici." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

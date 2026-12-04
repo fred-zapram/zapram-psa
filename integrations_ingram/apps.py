@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsIngramConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_ingram"
-    verbose_name = "Ingram Micro"
+    verbose_name = _("Ingram Micro")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

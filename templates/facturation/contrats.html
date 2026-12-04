@@ -1,0 +1,46 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Contrats récurrents{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a></div><h1>Contrats récurrents</h1>
+    <div class="sous"><span>Échéances des contrats (mensuelles, trimestrielles, semestrielles, annuelles){% if controle %}, contrôlées avec le parc remonté{% endif %}.</span></div></div>
+  <div class="boutons">
+    {% if nb_sans_ecart %}<form method="post" action="{% url 'facturation_contrats_preparer' %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal">{% icone 'actualiser' 16 %} Préparer {{ nb_sans_ecart }} échéance{{ nb_sans_ecart|pluralize }}</button></form>{% endif %}
+    <a class="bouton" href="{% url 'contrats' %}">Tous les contrats</a>
+  </div>
+</div>
+{% if nb_ecarts %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>{{ nb_ecarts }} contrat{{ nb_ecarts|pluralize }} en écart avec le parc : {{ nb_ecarts|pluralize:"il n'est,ils ne sont" }} pas facturé{{ nb_ecarts|pluralize }} automatiquement.</span></div>{% endif %}
+
+{% if dus %}
+<section class="panneau" style="margin-bottom:18px">
+  <div class="panneau-tete"><h2>À facturer <span class="compteur">{{ dus|length }}</span></h2></div>
+  <ul class="liste">{% for cond, periodes, ecarts in dus %}
+    <li><div class="corps"><a class="titre" href="{% url 'facturation_contrat' cond.contrat.pk %}">{{ cond.contrat.intitule|default:cond.contrat.get_type_display }}</a> <span class="discret">{{ cond.contrat.client }}</span>
+      <div class="meta">{{ periodes|length }} échéance{{ periodes|length|pluralize }} {{ cond.get_periodicite_display|lower }}{{ periodes|length|pluralize }}, {{ cond.total_periode|euros }} HT chacune{% for l, q, r, e in ecarts %} · <span class="pastille pastille--alerte">{{ l.libelle }} : {{ q|floatformat:"-2" }} facturé, {{ r|floatformat:"-2" }} au parc</span>{% endfor %}</div></div></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if a_echeance %}
+<section class="panneau" style="margin-bottom:18px">
+  <div class="panneau-tete"><h2>Résiliation possible bientôt <span class="compteur">{{ a_echeance|length }}</span></h2></div>
+  <ul class="liste">{% for cond, limite, echeance in a_echeance %}
+    <li><div class="corps"><a class="titre" href="{% url 'facturation_contrat' cond.contrat.pk %}">{{ cond.contrat.intitule|default:cond.contrat.get_type_display }}</a> <span class="discret">{{ cond.contrat.client }}</span>
+      <div class="meta">Préavis jusqu'au {{ limite|date:"d/m/Y" }}, engagement jusqu'au {{ echeance|date:"d/m/Y" }}{% if cond.reconduction_tacite %}, puis reconduction tacite{% endif %}</div></div></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Contrat</th><th>Client</th><th class="masque-mobile">Périodicité</th><th class="masque-mobile">Engagement</th><th class="nombre">Par mois HT</th></tr></thead>
+    <tbody>{% for cond in conditions %}<tr>
+      <td><a class="lien-ligne" href="{% url 'facturation_contrat' cond.contrat.pk %}">{{ cond.contrat.intitule|default:cond.contrat.get_type_display }}</a>{% if not cond.facturer %}<div class="sous-ligne">facturation arrêtée</div>{% endif %}</td>
+      <td><a href="{% url 'client' cond.contrat.client.pk %}">{{ cond.contrat.client }}</a></td>
+      <td class="masque-mobile">{{ cond.get_periodicite_display }}, {{ cond.get_terme_display|lower }}</td>
+      <td class="masque-mobile">{% if cond.engagement_mois %}{{ cond.engagement_mois }} mois{% else %}<span class="discret">sans</span>{% endif %}</td>
+      <td class="nombre">{{ cond.total_mensuel|euros }}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="vide">Aucun contrat n'a encore de conditions de facturation : ouvrir un contrat depuis la liste des contrats.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

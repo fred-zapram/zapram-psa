@@ -1,4 +1,10 @@
 /* Zapram PSA : comportements légers, sans dépendance. */
+/* Textes traduits posés par le serveur (json_script « psa-textes ») ; le français sert de clé. */
+window.psaTexte = window.psaTexte || function (texte, valeurs) {
+  var t = texte;
+  try { var d = JSON.parse((document.getElementById("psa-textes") || {}).textContent || "{}"); t = d[texte] || texte; } catch (e) {}
+  return t.replace(/%\((\w+)\)s/g, function (_, k) { return valeurs && k in valeurs ? valeurs[k] : ""; });
+};
 (function () {
   "use strict";
   var jeton = (document.querySelector('meta[name="csrf"]') || {}).content || "";
@@ -187,7 +193,7 @@
     var chercher = function () {
       var q = champQ.value.trim(), moi = ++numero;
       if (q.length < 3) { liste.hidden = true; dire(""); return; }
-      dire("Recherche…");
+      dire(psaTexte("Recherche…"));
       fetch(annuaire.dataset.annuaire + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
         .then(function (r) { return r.json(); })
         .then(function (d) {
@@ -195,7 +201,7 @@
           liste.textContent = "";
           if (d.erreur) { liste.hidden = true; dire(d.erreur); return; }
           trouves = d.resultats || [];
-          if (!trouves.length) { liste.hidden = true; dire("Aucune entreprise trouvée. Saisie manuelle ci-dessous."); return; }
+          if (!trouves.length) { liste.hidden = true; dire(psaTexte("Aucune entreprise trouvée. Saisie manuelle ci-dessous.")); return; }
           dire("");
           trouves.forEach(function (r, i) {
             var li = document.createElement("li"), b = document.createElement("button");
@@ -206,14 +212,14 @@
             meta.textContent = ["SIREN " + r.siren, [r.code_postal, r.commune].filter(Boolean).join(" "), r.secteur]
               .filter(Boolean).join(" · ");
             corps.appendChild(titre); corps.appendChild(meta); b.appendChild(corps);
-            var marque = !r.active ? ["Cessée", "alerte"] : r.deja ? ["Déjà dans le CRM", "attention"] : null;
+            var marque = !r.active ? [psaTexte("Cessée"), "alerte"] : r.deja ? [psaTexte("Déjà dans le CRM"), "attention"] : null;
             if (marque) { var p = document.createElement("span"); p.className = "pastille pastille--" + marque[1];
               p.textContent = marque[0]; b.appendChild(p); }
             li.appendChild(b); liste.appendChild(li);
           });
           liste.hidden = false;
         })
-        .catch(function () { if (moi === numero) { liste.hidden = true; dire("L'annuaire ne répond pas. Saisie manuelle possible."); } });
+        .catch(function () { if (moi === numero) { liste.hidden = true; dire(psaTexte("L'annuaire ne répond pas. Saisie manuelle possible.")); } });
     };
     champQ.addEventListener("input", function () { clearTimeout(minuteur); minuteur = setTimeout(chercher, 350); });
     champQ.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clearTimeout(minuteur); chercher(); } });
@@ -223,7 +229,8 @@
       if (r.categorie) poser("categorie", r.categorie); poser("nom", r.nom); poser("siren", r.siren); poser("secteur", r.secteur);
       poser("effectif", r.effectif); poser("adresse", r.adresse); poser("code_postal", r.code_postal); poser("commune", r.commune);
       liste.hidden = true;
-      dire("Fiche préremplie avec " + r.nom + (r.dirigeant ? " (dirigeant : " + r.dirigeant + (r.qualite ? ", " + r.qualite : "") + ")" : "") + ". Vérifier puis enregistrer.");
+      dire((r.dirigeant ? psaTexte("Fiche préremplie avec %(nom)s (dirigeant : %(dirigeant)s).", { nom: r.nom, dirigeant: r.dirigeant + (r.qualite ? ", " + r.qualite : "") })
+        : psaTexte("Fiche préremplie avec %(nom)s.", { nom: r.nom })) + " " + psaTexte("Vérifier puis enregistrer."));
       var nom = document.querySelector('form [name="nom"]'); if (nom) nom.focus();
     });
   }
@@ -319,7 +326,7 @@
   function basculer(t) {
     var g = t.parentNode, replie = g.classList.toggle("nav-groupe--replie");
     t.setAttribute("aria-expanded", replie ? "false" : "true");
-    if (annonce) annonce.textContent = t.querySelector(".libelle").textContent + (replie ? " replié" : " déplié");
+    if (annonce) annonce.textContent = t.querySelector(".libelle").textContent + " " + (replie ? psaTexte("replié") : psaTexte("déplié"));
     enregistrer();
   }
   nav.addEventListener("keydown", function (e) {

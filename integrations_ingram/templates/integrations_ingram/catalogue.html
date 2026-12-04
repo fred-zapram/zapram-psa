@@ -1,45 +1,45 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Catalogue Ingram Micro{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Catalogue Ingram Micro" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_ingram/_nav.html" with onglet="catalogue" titre="Catalogue Ingram Micro" sous="Prix d'achat HT et stock lus en direct chez Ingram Micro, au moment de la recherche." %}
+{% include "integrations_ingram/_nav.html" with onglet="catalogue" titre=_("Catalogue Ingram Micro") sous=_("Prix d'achat HT et stock lus en direct chez Ingram Micro, au moment de la recherche.") %}
 <form class="filtres" method="get" role="search">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Désignation, référence fabricant, référence Ingram, EAN…" aria-label="Chercher dans le catalogue Ingram Micro" autofocus>
-  <button class="bouton bouton--principal">{% icone 'recherche' 16 %} Chercher</button>
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Désignation, référence fabricant, référence Ingram, EAN…' %}" aria-label="{% translate 'Chercher dans le catalogue Ingram Micro' %}" autofocus>
+  <button class="bouton bouton--principal">{% icone 'recherche' 16 %} {% translate "Chercher" %}</button>
 </form>
 {% if erreur %}
 <div class="reserve integ-alerte">{% icone 'alerte' %}<span>{{ erreur }}</span></div>
 {% elif q %}
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Produit</th><th class="masque-mobile">Fabricant</th><th class="nombre">Prix d'achat HT</th><th class="nombre masque-mobile">Prix public</th><th class="nombre">Stock</th></tr></thead>
+    <thead><tr><th>{% translate "Produit" %}</th><th class="masque-mobile">{% translate "Fabricant" %}</th><th class="nombre">{% translate "Prix d'achat HT" %}</th><th class="nombre masque-mobile">{% translate "Prix public" %}</th><th class="nombre">{% translate "Stock" %}</th></tr></thead>
     <tbody>
     {% for p in produits %}
       <tr>
         <td><b>{{ p.description|default:p.ref_fabricant }}</b>
-          <div class="sous-ligne">Réf. fabricant {{ p.ref_fabricant|default:"—" }} · Ingram {{ p.reference }}{% if p.ean %} · EAN {{ p.ean }}{% endif %}</div>
-          {% if p.arrete %}<span class="pastille pastille--neutre">Arrêté</span>{% endif %}
-          {% if not p.autorise %}<span class="pastille pastille--attention">Non autorisé à l'achat</span>{% endif %}
+          <div class="sous-ligne">{% blocktranslate with ref_fabricant_default=p.ref_fabricant|default:"—" reference=p.reference %}Réf. fabricant {{ ref_fabricant_default }} · Ingram {{ reference }}{% endblocktranslate %}{% if p.ean %} · EAN {{ p.ean }}{% endif %}</div>
+          {% if p.arrete %}<span class="pastille pastille--neutre">{% translate "Arrêté" %}</span>{% endif %}
+          {% if not p.autorise %}<span class="pastille pastille--attention">{% translate "Non autorisé à l'achat" %}</span>{% endif %}
           {% if p.offre.erreur %}<div class="sous-ligne">{{ p.offre.erreur }}</div>{% endif %}
         </td>
         <td class="masque-mobile">{{ p.fabricant|default:"—" }}{% if p.categorie %}<div class="sous-ligne">{{ p.categorie }}</div>{% endif %}</td>
         <td class="nombre">{% if p.offre.prix_achat is not None %}<b>{{ p.offre.prix_achat|floatformat:"2g" }} {% if p.offre.devise == "EUR" %}€{% else %}{{ p.offre.devise }}{% endif %}</b>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="nombre masque-mobile discret">{% if p.offre.prix_public %}{{ p.offre.prix_public|floatformat:"2g" }} {% if p.offre.devise == "EUR" %}€{% else %}{{ p.offre.devise }}{% endif %}{% else %}—{% endif %}</td>
-        <td class="nombre">{% if p.offre %}{% if p.offre.stock %}<span class="pastille pastille--ok" title="{% for e in p.offre.entrepots %}{{ e.lieu }} : {{ e.quantite }}{% if not forloop.last %}, {% endif %}{% endfor %}">{{ p.offre.stock }} en stock</span>{% else %}<span class="pastille pastille--attention">Sur commande</span>{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if p.offre %}{% if p.offre.stock %}<span class="pastille pastille--ok" title="{% for e in p.offre.entrepots %}{{ e.lieu }} : {{ e.quantite }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate with stock=p.offre.stock %}{{ stock }} en stock{% endblocktranslate %}</span>{% else %}<span class="pastille pastille--attention">{% translate "Sur commande" %}</span>{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="vide">Aucun produit ne correspond à « {{ q }} ».</td></tr>
+      <tr><td colspan="5" class="vide">{% blocktranslate %}Aucun produit ne correspond à « {{ q }} ».{% endblocktranslate %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
 {% if pages > 1 %}
-<nav class="pagination" aria-label="Pages">
-  {% if precedente %}<a class="bouton bouton--petit" href="?q={{ q|urlencode }}&page={{ precedente }}">{% icone 'retour' 15 %} Précédente</a>{% endif %}
-  <span class="discret petit">Page {{ page }} sur {{ pages }} · {{ total }} produit{{ total|pluralize }}</span>
-  {% if suivante %}<a class="bouton bouton--petit" href="?q={{ q|urlencode }}&page={{ suivante }}">Suivante {% icone 'fleche' 15 %}</a>{% endif %}
+<nav class="pagination" aria-label="{% translate 'Pages' %}">
+  {% if precedente %}<a class="bouton bouton--petit" href="?q={{ q|urlencode }}&page={{ precedente }}">{% icone 'retour' 15 %} {% translate "Précédente" %}</a>{% endif %}
+  <span class="discret petit">{% blocktranslate count n=total %}Page {{ page }} sur {{ pages }} · {{ n }} produit{% plural %}Page {{ page }} sur {{ pages }} · {{ n }} produits{% endblocktranslate %}</span>
+  {% if suivante %}<a class="bouton bouton--petit" href="?q={{ q|urlencode }}&page={{ suivante }}">{% translate "Suivante" %} {% icone 'fleche' 15 %}</a>{% endif %}
 </nav>
 {% endif %}
 {% else %}
-<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span>Cherchez un produit pour voir son prix d'achat et son stock chez Ingram Micro. Rien n'est recopié dans le PSA : les chiffres sont ceux de l'instant.</span></div></div></section>
+<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span>{% translate "Cherchez un produit pour voir son prix d'achat et son stock chez Ingram Micro. Rien n'est recopié dans le PSA : les chiffres sont ceux de l'instant." %}</span></div></div></section>
 {% endif %}
 {% endblock %}

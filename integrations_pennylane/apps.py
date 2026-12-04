@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class PennylaneConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_pennylane"
-    verbose_name = "Pennylane"
+    verbose_name = _("Pennylane")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

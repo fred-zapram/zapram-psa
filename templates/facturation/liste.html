@@ -1,30 +1,31 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Facturation{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Facturation" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre">Commerce</div><h1>Facturation</h1>
-    <div class="sous"><span>Le PSA prépare les factures des devis acceptés ; Pennylane les numérote, les émet et les envoie.</span></div></div>
+  <div><div class="surtitre">{% translate "Commerce" %}</div><h1>{% translate "Facturation" %}</h1>
+    <div class="sous"><span>{% translate "Le PSA prépare les factures des devis acceptés ; Pennylane les numérote, les émet et les envoie." %}</span></div></div>
   <div class="boutons">
-    {% if mensualites_dues %}<form method="post" action="{% url 'facturation_mensualites' %}" style="margin:0">{% csrf_token %}<button class="bouton">{% icone 'actualiser' 16 %} Préparer {{ mensualites_dues }} mensualité{{ mensualites_dues|pluralize }}</button></form>{% endif %}
-    <a class="bouton" href="{% url 'facturation_tickets' %}">{% icone 'horloge' 16 %} Tickets à facturer</a>
-    {% if pennylane %}<a class="bouton" href="{% url 'pennylane_factures' %}">{% icone 'facture' 16 %} Encaissements</a>{% endif %}
+    {% if mensualites_dues %}<form method="post" action="{% url 'facturation_mensualites' %}" style="margin:0">{% csrf_token %}<button class="bouton">{% icone 'actualiser' 16 %} {% blocktranslate count n=mensualites_dues %}Préparer {{ n }} mensualité{% plural %}Préparer {{ n }} mensualités{% endblocktranslate %}</button></form>{% endif %}
+    {% if contrats_recurrents %}<a class="bouton" href="{% url 'facturation_contrats' %}">{% icone 'actualiser' 16 %} {% translate "Contrats récurrents" %}</a>{% endif %}
+    <a class="bouton" href="{% url 'facturation_tickets' %}">{% icone 'horloge' 16 %} {% translate "Tickets à facturer" %}</a>
+    {% if pennylane %}<a class="bouton" href="{% url 'pennylane_factures' %}">{% icone 'facture' 16 %} {% translate "Encaissements" %}</a>{% endif %}
   </div>
 </div>
-{% if not pennylane %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>Pennylane n'est pas encore branché : les factures se préparent ici et partiront quand le connecteur sera activé (après l'immatriculation).</span>{% if user.is_superuser %}<a class="bouton bouton--petit" href="/reglages/integrations/pennylane/">Réglages</a>{% endif %}</div>{% endif %}
+{% if not pennylane %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>{% translate "Pennylane n'est pas encore branché : les factures se préparent ici et partiront quand le connecteur sera activé (après l'immatriculation)." %}</span>{% if user.is_superuser %}<a class="bouton bouton--petit" href="/reglages/integrations/pennylane/">{% translate "Réglages" %}</a>{% endif %}</div>{% endif %}
 <div class="indicateurs indicateurs--reduits">
-  <a class="indicateur{% if nb_erreurs %} indicateur--alerte{% endif %}" href="?vue=a_emettre"><div class="libelle">À émettre</div><div class="valeur">{{ montant_a_emettre|euros }}</div><div class="detail">{{ nb_a_emettre }} facture{{ nb_a_emettre|pluralize }} HT préparée{{ nb_a_emettre|pluralize }}{% if nb_erreurs %}, {{ nb_erreurs }} en erreur{% endif %}</div></a>
-  <div class="indicateur"><div class="libelle">Reste à facturer</div><div class="valeur">{{ reste_ponctuel|euros }}</div><div class="detail">ponctuel HT pas encore préparé</div></div>
-  <div class="indicateur"><div class="libelle">Récurrent</div><div class="valeur">{{ recurrent|euros }}</div><div class="detail">HT par mois, {{ nb_abonnements }} abonnement{{ nb_abonnements|pluralize }}</div></div>
-  <div class="indicateur"><div class="libelle">Mensualités dues</div><div class="valeur">{{ mensualites_dues }}</div><div class="detail">pas encore préparées</div></div>
-  <a class="indicateur{% if tickets.problemes %} indicateur--alerte{% endif %}" href="{% url 'facturation_tickets' %}"><div class="libelle">Tickets de {{ tickets.mois|date:"F" }}</div><div class="valeur">{{ tickets.total|euros }}</div><div class="detail">{% if tickets.nb_clients %}HT à facturer, {{ tickets.nb_clients }} client{{ tickets.nb_clients|pluralize }}{% if tickets.problemes %}, tarif à compléter{% endif %}{% else %}rien à facturer{% endif %}</div></a>
+  <a class="indicateur{% if nb_erreurs %} indicateur--alerte{% endif %}" href="?vue=a_emettre"><div class="libelle">{% translate "À émettre" %}</div><div class="valeur">{{ montant_a_emettre|euros }}</div><div class="detail">{% blocktranslate count n=nb_a_emettre %}{{ n }} facture HT préparée{% plural %}{{ n }} factures HT préparées{% endblocktranslate %}{% if nb_erreurs %}{% blocktranslate %}, {{ nb_erreurs }} en erreur{% endblocktranslate %}{% endif %}</div></a>
+  <div class="indicateur"><div class="libelle">{% translate "Reste à facturer" %}</div><div class="valeur">{{ reste_ponctuel|euros }}</div><div class="detail">{% translate "ponctuel HT pas encore préparé" %}</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "Récurrent" %}</div><div class="valeur">{{ recurrent|euros }}</div><div class="detail">{% blocktranslate count n=nb_abonnements %}HT par mois, {{ n }} abonnement{% plural %}HT par mois, {{ n }} abonnements{% endblocktranslate %}</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "Mensualités dues" %}</div><div class="valeur">{{ mensualites_dues }}</div><div class="detail">{% translate "pas encore préparées" %}</div></div>
+  <a class="indicateur{% if tickets.problemes %} indicateur--alerte{% endif %}" href="{% url 'facturation_tickets' %}"><div class="libelle">{% blocktranslate with mois_date=tickets.mois|date:"F" %}Tickets de {{ mois_date }}{% endblocktranslate %}</div><div class="valeur">{{ tickets.total|euros }}</div><div class="detail">{% if tickets.nb_clients %}{% blocktranslate count n=tickets.nb_clients %}HT à facturer, {{ n }} client{% plural %}HT à facturer, {{ n }} clients{% endblocktranslate %}{% if tickets.problemes %}{% translate ", tarif à compléter" %}{% endif %}{% else %}{% translate "rien à facturer" %}{% endif %}</div></a>
 </div>
 
 {% if devis_a_facturer %}
 <section class="panneau" style="margin-bottom:18px">
-  <div class="panneau-tete"><h2>Devis acceptés sans échéancier <span class="compteur">{{ devis_a_facturer|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Devis acceptés sans échéancier" %} <span class="compteur">{{ devis_a_facturer|length }}</span></h2></div>
   <ul class="liste">{% for p in devis_a_facturer %}
     <li><div class="corps"><a class="titre" href="{% url 'proposition' p.pk %}">{{ p.numero }}</a> <span class="discret">{{ p.objet }}</span><div class="meta">{{ p.opportunite.client }}</div></div>
-      <div class="droite"><form method="post" action="{% url 'facturation_ouvrir' p.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit">Préparer la facturation</button></form></div></li>
+      <div class="droite"><form method="post" action="{% url 'facturation_ouvrir' p.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit">{% translate "Préparer la facturation" %}</button></form></div></li>
   {% endfor %}</ul>
 </section>
 {% endif %}
@@ -32,29 +33,29 @@
 <form class="filtres" method="get">
   {% include "espace/_onglets.html" with param="vue" actif=vue reste="&q="|add:q %}
   <input type="hidden" name="vue" value="{{ vue }}">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Numéro, référence, client…" aria-label="Filtrer">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Numéro, référence, client…' %}" aria-label="{% translate 'Filtrer' %}">
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Facture</th><th class="masque-mobile">Client</th><th>Statut</th><th class="masque-mobile">Date</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
+    <thead><tr><th>{% translate "Facture" %}</th><th class="masque-mobile">{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Date" %}</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
     <tbody>
     {% for f in factures %}{% include "facturation/_ligne_facture.html" with avec_client=True %}
-    {% empty %}<tr><td colspan="6" class="vide">{% if q %}Aucun résultat pour « {{ q }} ».{% elif vue == 'a_emettre' %}Rien à émettre. Les factures d'acompte se préparent toutes seules quand un devis est accepté.{% else %}Rien pour l'instant.{% endif %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="6" class="vide">{% if q %}{% blocktranslate %}Aucun résultat pour « {{ q }} ».{% endblocktranslate %}{% elif vue == 'a_emettre' %}{% translate "Rien à émettre. Les factures d'acompte se préparent toutes seules quand un devis est accepté." %}{% else %}{% translate "Rien pour l'instant." %}{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 
 {% if echeanciers %}
 <section class="panneau" style="margin-top:18px">
-  <div class="panneau-tete"><h2>Échéanciers en cours <span class="compteur">{{ echeanciers|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Échéanciers en cours" %} <span class="compteur">{{ echeanciers|length }}</span></h2></div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th>Devis</th><th class="masque-mobile">Client</th><th class="nombre">Reste ponctuel HT</th><th class="nombre masque-mobile">Mensuel HT</th><th class="masque-mobile">Mensualités</th></tr></thead>
+    <thead><tr><th>{% translate "Devis" %}</th><th class="masque-mobile">{% translate "Client" %}</th><th class="nombre">{% translate "Reste ponctuel HT" %}</th><th class="nombre masque-mobile">{% translate "Mensuel HT" %}</th><th class="masque-mobile">{% translate "Mensualités" %}</th></tr></thead>
     <tbody>{% for e in echeanciers %}<tr>
       <td><a class="lien-ligne" href="{% url 'echeancier' e.pk %}">{{ e.proposition.numero }}</a><div class="sous-ligne">{{ e.proposition.objet }}</div></td>
       <td class="masque-mobile"><a href="{% url 'client' e.client.pk %}">{{ e.client }}</a></td>
       <td class="nombre">{{ e.reste_ponctuel|euros:2 }}</td>
       <td class="nombre masque-mobile">{% if e.total_mensuel %}{{ e.total_mensuel|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
-      <td class="masque-mobile">{% if not e.lignes_mensuelles %}<span class="discret">—</span>{% elif not e.mensuel_debut %}<span class="pastille pastille--attention">Début à fixer</span>{% elif e.actif %}depuis le {{ e.mensuel_debut|date:"d/m/Y" }}{% else %}<span class="discret">arrêtées</span>{% endif %}</td>
+      <td class="masque-mobile">{% if not e.lignes_mensuelles %}<span class="discret">—</span>{% elif not e.mensuel_debut %}<span class="pastille pastille--attention">{% translate "Début à fixer" %}</span>{% elif e.actif %}{% blocktranslate with mensuel_debut_date=e.mensuel_debut|date:"SHORT_DATE_FORMAT" %}depuis le {{ mensuel_debut_date }}{% endblocktranslate %}{% else %}<span class="discret">{% translate "arrêtées" %}</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
 </section>

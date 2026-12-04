@@ -18,33 +18,34 @@ from django.dispatch import receiver
 from django.utils import timezone
 
 from clients.models import Client, Contact
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class Piste(models.Model):
     class Statut(models.TextChoices):
-        NOUVELLE = "nouvelle", "Nouvelle"
-        CONTACTEE = "contactee", "Contactée"
-        QUALIFIEE = "qualifiee", "Qualifiée"
-        ECARTEE = "ecartee", "Écartée"
+        NOUVELLE = "nouvelle", gettext_lazy("Nouvelle")
+        CONTACTEE = "contactee", gettext_lazy("Contactée")
+        QUALIFIEE = "qualifiee", gettext_lazy("Qualifiée")
+        ECARTEE = "ecartee", gettext_lazy("Écartée")
 
-    nom = models.CharField("intitulé", max_length=200,
-                           help_text="Ex. « Boulangerie Martin : renouvellement des postes ».")
-    societe = models.CharField("société", max_length=200, blank=True,
-                               help_text="Si la société n'a pas encore de fiche.")
+    nom = models.CharField(gettext_lazy("intitulé"), max_length=200,
+                           help_text=gettext_lazy("Ex. « Boulangerie Martin : renouvellement des postes »."))
+    societe = models.CharField(gettext_lazy("société"), max_length=200, blank=True,
+                               help_text=gettext_lazy("Si la société n'a pas encore de fiche."))
     client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True,
-                               related_name="pistes", verbose_name="fiche client")
+                               related_name="pistes", verbose_name=gettext_lazy("fiche client"))
     contact_nom = models.CharField("contact", max_length=200, blank=True)
     email = models.EmailField("e-mail", blank=True)
-    telephone = models.CharField("téléphone", max_length=30, blank=True)
+    telephone = models.CharField(gettext_lazy("téléphone"), max_length=30, blank=True)
     source = models.CharField(max_length=20, choices=Client.Source.choices, blank=True)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.NOUVELLE)
-    motif_ecart = models.CharField("motif d'écart", max_length=200, blank=True)
+    motif_ecart = models.CharField(gettext_lazy("motif d'écart"), max_length=200, blank=True)
     score = models.PositiveSmallIntegerField(
-        default=50, help_text="De 0 (peu prometteuse) à 100 (à traiter tout de suite).")
-    besoin = models.TextField("besoin exprimé", blank=True)
+        default=50, help_text=gettext_lazy("De 0 (peu prometteuse) à 100 (à traiter tout de suite)."))
+    besoin = models.TextField(gettext_lazy("besoin exprimé"), blank=True)
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                                     null=True, blank=True, related_name="pistes")
-    cree_le = models.DateTimeField("reçue le", auto_now_add=True)
+    cree_le = models.DateTimeField(gettext_lazy("reçue le"), auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -55,9 +56,9 @@ class Piste(models.Model):
 
     def clean(self):
         if self.score is not None and self.score > 100:
-            raise ValidationError({"score": "Le score va de 0 à 100."})
+            raise ValidationError({"score": _("Le score va de 0 à 100.")})
         if self.statut == self.Statut.ECARTEE and not self.motif_ecart:
-            raise ValidationError({"motif_ecart": "Indiquer pourquoi la piste est écartée."})
+            raise ValidationError({"motif_ecart": _("Indiquer pourquoi la piste est écartée.")})
 
     @property
     def nom_societe(self):
@@ -81,7 +82,7 @@ class Piste(models.Model):
             client.save(update_fields=["statut", "modifie_le"])
         contact = None
         if self.contact_nom:
-            prenom, _, nom = self.contact_nom.strip().partition(" ")
+            prenom, _sep, nom = self.contact_nom.strip().partition(" ")
             if not nom:
                 prenom, nom = "", prenom
             contact = client.contacts.filter(nom__iexact=nom, prenom__iexact=prenom).first()
@@ -100,19 +101,19 @@ class Piste(models.Model):
 
 class Etape(models.Model):
     class Nature(models.TextChoices):
-        EN_COURS = "en_cours", "En cours"
-        GAGNEE = "gagnee", "Gagnée"
-        PERDUE = "perdue", "Perdue"
+        EN_COURS = "en_cours", gettext_lazy("En cours")
+        GAGNEE = "gagnee", gettext_lazy("Gagnée")
+        PERDUE = "perdue", gettext_lazy("Perdue")
 
     nom = models.CharField(max_length=50)
     ordre = models.PositiveSmallIntegerField(default=0)
-    probabilite = models.PositiveSmallIntegerField("probabilité par défaut (%)", default=10)
+    probabilite = models.PositiveSmallIntegerField(gettext_lazy("probabilité par défaut (%)"), default=10)
     nature = models.CharField(max_length=10, choices=Nature.choices, default=Nature.EN_COURS)
 
     class Meta:
         ordering = ["ordre"]
-        verbose_name = "étape du pipeline"
-        verbose_name_plural = "étapes du pipeline"
+        verbose_name = gettext_lazy("étape du pipeline")
+        verbose_name_plural = gettext_lazy("étapes du pipeline")
 
     def __str__(self):
         return self.nom
@@ -130,43 +131,43 @@ class OpportuniteQuerySet(models.QuerySet):
 class Opportunite(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="opportunites",
                                verbose_name="client")
-    intitule = models.CharField("intitulé", max_length=200)
+    intitule = models.CharField(gettext_lazy("intitulé"), max_length=200)
     etape = models.ForeignKey(Etape, on_delete=models.PROTECT, related_name="opportunites",
-                              verbose_name="étape")
+                              verbose_name=gettext_lazy("étape"))
     contact = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name="opportunites")
     piste = models.ForeignKey(Piste, on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="opportunites", verbose_name="piste d'origine")
-    montant_ht = models.DecimalField("montant ponctuel HT (€)", max_digits=10, decimal_places=2,
+                              related_name="opportunites", verbose_name=gettext_lazy("piste d'origine"))
+    montant_ht = models.DecimalField(gettext_lazy("montant ponctuel HT (€)"), max_digits=10, decimal_places=2,
                                      default=0)
-    montant_mensuel = models.DecimalField("récurrent mensuel HT (€)", max_digits=10,
+    montant_mensuel = models.DecimalField(gettext_lazy("récurrent mensuel HT (€)"), max_digits=10,
                                           decimal_places=2, default=0)
     probabilite = models.PositiveSmallIntegerField(
-        "probabilité (%)", null=True, blank=True,
-        help_text="Vide = probabilité par défaut de l'étape.")
-    cloture_prevue = models.DateField("clôture prévue", null=True, blank=True)
+        gettext_lazy("probabilité (%)"), null=True, blank=True,
+        help_text=gettext_lazy("Vide = probabilité par défaut de l'étape."))
+    cloture_prevue = models.DateField(gettext_lazy("clôture prévue"), null=True, blank=True)
     concurrents = models.CharField(max_length=200, blank=True)
-    motif_perte = models.CharField("motif de perte", max_length=200, blank=True)
+    motif_perte = models.CharField(gettext_lazy("motif de perte"), max_length=200, blank=True)
     notes = models.TextField(blank=True)
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                                     null=True, blank=True, related_name="opportunites")
     position = models.PositiveIntegerField(default=0, editable=False)
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
-    close_le = models.DateField("close le", null=True, blank=True, editable=False)
+    close_le = models.DateField(gettext_lazy("close le"), null=True, blank=True, editable=False)
 
     objects = OpportuniteQuerySet.as_manager()
 
     class Meta:
         ordering = ["position", "-modifie_le"]
-        verbose_name = "opportunité"
+        verbose_name = gettext_lazy("opportunité")
 
     def __str__(self):
         return self.intitule
 
     def clean(self):
         if self.probabilite is not None and self.probabilite > 100:
-            raise ValidationError({"probabilite": "La probabilité va de 0 à 100 %."})
+            raise ValidationError({"probabilite": _("La probabilité va de 0 à 100 %.")})
 
     @property
     def proba(self):
@@ -234,19 +235,19 @@ class Prestation(models.Model):
     class Unite(models.TextChoices):
         HEURE = "heure", "heure"
         FORFAIT = "forfait", "forfait"
-        POSTE_MOIS = "poste_mois", "poste / mois"
+        POSTE_MOIS = "poste_mois", gettext_lazy("poste / mois")
         MOIS = "mois", "mois"
         JOUR = "jour", "jour"
 
-    libelle = models.CharField("libellé", max_length=200)
-    prix_unitaire = models.DecimalField("prix unitaire HT (€)", max_digits=10, decimal_places=2)
-    unite = models.CharField("unité", max_length=12, choices=Unite.choices, default=Unite.FORFAIT)
-    recurrent = models.BooleanField("récurrent (mensuel)", default=False)
+    libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
+    prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT (€)"), max_digits=10, decimal_places=2)
+    unite = models.CharField(gettext_lazy("unité"), max_length=12, choices=Unite.choices, default=Unite.FORFAIT)
+    recurrent = models.BooleanField(gettext_lazy("récurrent (mensuel)"), default=False)
     actif = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["libelle"]
-        verbose_name_plural = "catalogue des prestations"
+        verbose_name_plural = gettext_lazy("catalogue des prestations")
 
     def __str__(self):
         return f"{self.libelle} ({self.prix_unitaire} € / {self.get_unite_display()})"
@@ -254,20 +255,20 @@ class Prestation(models.Model):
 
 class Proposition(models.Model):
     class Statut(models.TextChoices):
-        BROUILLON = "brouillon", "Brouillon"
-        ENVOYEE = "envoyee", "Envoyé"
-        ACCEPTEE = "acceptee", "Accepté"
-        REFUSEE = "refusee", "Refusé"
+        BROUILLON = "brouillon", gettext_lazy("Brouillon")
+        ENVOYEE = "envoyee", gettext_lazy("Envoyé")
+        ACCEPTEE = "acceptee", gettext_lazy("Accepté")
+        REFUSEE = "refusee", gettext_lazy("Refusé")
 
     opportunite = models.ForeignKey(Opportunite, on_delete=models.CASCADE,
                                     related_name="propositions", verbose_name="affaire")
-    numero = models.CharField("numéro", max_length=20, unique=True, blank=True, editable=False)
+    numero = models.CharField(gettext_lazy("numéro"), max_length=20, unique=True, blank=True, editable=False)
     version = models.PositiveSmallIntegerField(default=1, editable=False)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.BROUILLON)
     objet = models.CharField(max_length=200, blank=True)
-    validite = models.DateField("valable jusqu'au", null=True, blank=True)
-    envoyee_le = models.DateField("envoyé le", null=True, blank=True, editable=False)
-    conditions = models.TextField("conditions, remarques", blank=True)
+    validite = models.DateField(gettext_lazy("valable jusqu'au"), null=True, blank=True)
+    envoyee_le = models.DateField(gettext_lazy("envoyé le"), null=True, blank=True, editable=False)
+    conditions = models.TextField(gettext_lazy("conditions, remarques"), blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -305,7 +306,7 @@ class Proposition(models.Model):
             self.envoyee_le = timezone.localdate()
             delai = getattr(settings, "RELANCE_PROPOSITION_JOURS", 10)
             Activite.objects.create(
-                type=Activite.Type.APPEL, objet=f"Relancer la proposition {self.numero}",
+                type=Activite.Type.APPEL, objet=_("Relancer la proposition %(numero)s") % {"numero": self.numero},
                 echeance=timezone.localdate() + timedelta(days=delai),
                 client=self.opportunite.client, opportunite=self.opportunite,
                 responsable=self.opportunite.responsable)
@@ -315,11 +316,11 @@ class Proposition(models.Model):
 class LigneProposition(models.Model):
     proposition = models.ForeignKey(Proposition, on_delete=models.CASCADE, related_name="lignes")
     prestation = models.ForeignKey(Prestation, on_delete=models.SET_NULL, null=True, blank=True)
-    libelle = models.CharField("libellé", max_length=200)
-    quantite = models.DecimalField("quantité", max_digits=8, decimal_places=2, default=1)
-    prix_unitaire = models.DecimalField("prix unitaire HT", max_digits=10, decimal_places=2)
+    libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
+    quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=8, decimal_places=2, default=1)
+    prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=10, decimal_places=2)
     recurrent = models.BooleanField("mensuel", default=False)
-    remise = models.DecimalField("remise (%)", max_digits=5, decimal_places=2, default=0,
+    remise = models.DecimalField(gettext_lazy("remise (%)"), max_digits=5, decimal_places=2, default=0,
                                  validators=[MinValueValidator(0), MaxValueValidator(100)])
 
     class Meta:
@@ -361,21 +362,21 @@ def _ligne_modifiee(sender, instance, **kwargs):
 
 class Activite(models.Model):
     class Type(models.TextChoices):
-        APPEL = "appel", "Appel"
-        MAIL = "mail", "Mail"
-        RDV = "rdv", "Rendez-vous"
-        TACHE = "tache", "Tâche"
+        APPEL = "appel", gettext_lazy("Appel")
+        MAIL = "mail", gettext_lazy("Mail")
+        RDV = "rdv", gettext_lazy("Rendez-vous")
+        TACHE = "tache", gettext_lazy("Tâche")
 
     type = models.CharField(max_length=6, choices=Type.choices, default=Type.APPEL)
     objet = models.CharField(max_length=200)
-    echeance = models.DateField("échéance", default=timezone.localdate)
+    echeance = models.DateField(gettext_lazy("échéance"), default=timezone.localdate)
     fait = models.BooleanField(default=False)
     fait_le = models.DateTimeField(null=True, blank=True, editable=False)
-    resultat = models.TextField("résultat", blank=True)
+    resultat = models.TextField(gettext_lazy("résultat"), blank=True)
     client = models.ForeignKey(Client, on_delete=models.CASCADE, null=True, blank=True,
                                related_name="activites", verbose_name="client")
     opportunite = models.ForeignKey(Opportunite, on_delete=models.CASCADE, null=True, blank=True,
-                                    related_name="activites", verbose_name="opportunité")
+                                    related_name="activites", verbose_name=gettext_lazy("opportunité"))
     piste = models.ForeignKey(Piste, on_delete=models.CASCADE, null=True, blank=True,
                               related_name="activites")
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
@@ -384,7 +385,7 @@ class Activite(models.Model):
 
     class Meta:
         ordering = ["fait", "echeance", "id"]
-        verbose_name = "activité"
+        verbose_name = gettext_lazy("activité")
 
     def __str__(self):
         return self.objet

@@ -4,6 +4,7 @@ Lecture seule : consoles (hôtes), sites et équipements des consoles dont le co
 est propriétaire ou super-administrateur. Réponses : {"data": [...], "nextToken": "..."}.
 """
 import re
+from django.utils.translation import gettext as _
 
 TAILLE_PAGE = 100
 PAGES_MAX = 50  # garde-fou contre un jeton de pagination qui boucle
@@ -16,7 +17,7 @@ def liste(requete, url, params=None):
     """Toutes les pages d'une liste. `requete(url, params)` renvoie le JSON décodé."""
     params = dict(params or {}, pageSize=str(TAILLE_PAGE))
     resultats, jeton = [], None
-    for _ in range(PAGES_MAX):
+    for _x in range(PAGES_MAX):
         if jeton:
             params["nextToken"] = jeton
         corps = requete(url, params) or {}
@@ -44,7 +45,7 @@ def site(s):
     return {
         "site_id": str(s.get("siteId") or ""),
         "host_id": str(s.get("hostId") or ""),
-        "nom": meta.get("desc") or meta.get("name") or "Site sans nom",
+        "nom": meta.get("desc") or meta.get("name") or _("Site sans nom"),
         "nom_interne": meta.get("name") or "",
         "fuseau": meta.get("timezone") or "",
         "fai": (stats.get("ispInfo") or {}).get("name") or "",
@@ -132,15 +133,15 @@ def etat(s):
         morceaux = []
         if s.get("hors_ligne"):
             n = s["hors_ligne"]
-            morceaux.append(f"{n} hors ligne")
+            morceaux.append((_("%(n)s hors ligne") % {"n": n}))
         if s.get("incidents_internet"):
-            morceaux.append("Internet perturbé")
+            morceaux.append(_("Internet perturbé"))
         if s.get("alertes_critiques"):
-            morceaux.append("alerte critique")
+            morceaux.append(_("alerte critique"))
         return ("alerte", ", ".join(morceaux).capitalize())
     if s.get("mises_a_jour"):
-        return ("attention", "Mise à jour en attente")
-    return ("ok", "Tout est en ligne")
+        return ("attention", _("Mise à jour en attente"))
+    return ("ok", _("Tout est en ligne"))
 
 
 def lien_console(s):

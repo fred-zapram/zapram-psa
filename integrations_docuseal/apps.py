@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class DocusealConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_docuseal"
-    verbose_name = "Sign (Docuseal)"
+    verbose_name = _("Sign (Docuseal)")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

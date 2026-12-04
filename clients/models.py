@@ -13,6 +13,9 @@ from django.db.models import IntegerField, Max
 from django.db.models.functions import Cast, Substr
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext as _, gettext_lazy
+
+from langues.nombres import montant
 
 FORMAT_CODE_CLIENT = "CUAAMM-XXXX"
 
@@ -35,83 +38,83 @@ def dossier_client(code):
 
 class Client(models.Model):
     class Type(models.TextChoices):
-        PROFESSIONNEL = "pro", "Professionnel"
-        PARTICULIER = "part", "Particulier"
+        PROFESSIONNEL = "pro", gettext_lazy("Professionnel")
+        PARTICULIER = "part", gettext_lazy("Particulier")
 
     class Categorie(models.TextChoices):
         TPE = "tpe", "TPE"
         PME = "pme", "PME"
-        ASSOCIATION = "association", "Association"
-        COLLECTIVITE = "collectivite", "Collectivité"
-        PARTICULIER = "particulier", "Particulier"
+        ASSOCIATION = "association", gettext_lazy("Association")
+        COLLECTIVITE = "collectivite", gettext_lazy("Collectivité")
+        PARTICULIER = "particulier", gettext_lazy("Particulier")
 
     class Statut(models.TextChoices):
-        SUSPECT = "suspect", "Suspect"
-        PROSPECT = "prospect", "Prospect"
-        CLIENT = "client", "Client"
-        ANCIEN = "ancien", "Ancien client"
+        SUSPECT = "suspect", gettext_lazy("Suspect")
+        PROSPECT = "prospect", gettext_lazy("Prospect")
+        CLIENT = "client", gettext_lazy("Client")
+        ANCIEN = "ancien", gettext_lazy("Ancien client")
 
     class Source(models.TextChoices):
-        RECOMMANDATION = "recommandation", "Recommandation"
-        SITE = "site", "Site web"
-        SALON = "salon", "Salon, événement"
-        LINKEDIN = "linkedin", "LinkedIn"
-        APPEL = "appel", "Appel entrant"
-        RESEAU = "reseau", "Réseau, apporteur"
-        AUTRE = "autre", "Autre"
+        RECOMMANDATION = "recommandation", gettext_lazy("Recommandation")
+        SITE = "site", gettext_lazy("Site web")
+        SALON = "salon", gettext_lazy("Salon, événement")
+        LINKEDIN = "linkedin", gettext_lazy("LinkedIn")
+        APPEL = "appel", gettext_lazy("Appel entrant")
+        RESEAU = "reseau", gettext_lazy("Réseau, apporteur")
+        AUTRE = "autre", gettext_lazy("Autre")
 
     type = models.CharField(
         max_length=4, choices=Type.choices, default=Type.PROFESSIONNEL,
-        help_text="Déduit du type de client : particulier (prix TTC) ou professionnel (prix HT).")
-    categorie = models.CharField("type de client", max_length=12, choices=Categorie.choices, blank=True)
+        help_text=gettext_lazy("Déduit du type de client : particulier (prix TTC) ou professionnel (prix HT)."))
+    categorie = models.CharField(gettext_lazy("type de client"), max_length=12, choices=Categorie.choices, blank=True)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.PROSPECT)
     nom = models.CharField(
-        "raison sociale ou nom", max_length=200,
-        help_text="Raison sociale pour un professionnel, « NOM Prénom » pour un particulier.")
+        gettext_lazy("raison sociale ou nom"), max_length=200,
+        help_text=gettext_lazy("Raison sociale pour un professionnel, « NOM Prénom » pour un particulier."))
     code_client = models.CharField(
-        "code client", max_length=12, unique=True, editable=False,
-        help_text="CUAAMM-XXXX, attribué à la création et jamais modifié : "
-                  "année et mois de création, puis numéro de client.")
+        gettext_lazy("code client"), max_length=12, unique=True, editable=False,
+        help_text=gettext_lazy("CUAAMM-XXXX, attribué à la création et jamais modifié : "
+                  "année et mois de création, puis numéro de client."))
     code = models.SlugField(
         "sigle", max_length=20, unique=True, blank=True,
-        help_text="Abréviation interne (ex. CMA). Remplie automatiquement si laissée vide.")
+        help_text=gettext_lazy("Abréviation interne (ex. CMA). Remplie automatiquement si laissée vide."))
     siren = models.CharField("SIREN", max_length=9, blank=True)
     duns = models.CharField(
-        "numéro D-U-N-S", max_length=11, blank=True,
-        help_text="Identifiant Dun & Bradstreet à 9 chiffres, demandé notamment par Apple Business Manager.")
+        gettext_lazy("numéro D-U-N-S"), max_length=11, blank=True,
+        help_text=gettext_lazy("Identifiant Dun & Bradstreet à 9 chiffres, demandé notamment par Apple Business Manager."))
     compte_apple = models.CharField(
-        "n° de compte Apple (SAP)", max_length=20, blank=True,
-        help_text="Numéro client Apple (SAP) du client, pour ses achats et Apple Business Manager.")
+        gettext_lazy("n° de compte Apple (SAP)"), max_length=20, blank=True,
+        help_text=gettext_lazy("Numéro client Apple (SAP) du client, pour ses achats et Apple Business Manager."))
     reference_externe = models.CharField(
-        "ancien numéro client", max_length=50, blank=True,
-        help_text="Numéro du client dans l'outil d'où il a été importé ; sert à repérer les doublons.")
-    secteur = models.CharField("secteur d'activité", max_length=100, blank=True)
+        gettext_lazy("ancien numéro client"), max_length=50, blank=True,
+        help_text=gettext_lazy("Numéro du client dans l'outil d'où il a été importé ; sert à repérer les doublons."))
+    secteur = models.CharField(gettext_lazy("secteur d'activité"), max_length=100, blank=True)
     effectif = models.PositiveIntegerField(null=True, blank=True)
-    email = models.EmailField("e-mail principal", blank=True)
-    telephone = models.CharField("téléphone", max_length=30, blank=True)
+    email = models.EmailField(gettext_lazy("e-mail principal"), blank=True)
+    telephone = models.CharField(gettext_lazy("téléphone"), max_length=30, blank=True)
     source = models.CharField(max_length=20, choices=Source.choices, blank=True)
     apporteur = models.CharField(max_length=100, blank=True)
     responsable = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="clients_suivis", verbose_name="responsable du compte")
+        related_name="clients_suivis", verbose_name=gettext_lazy("responsable du compte"))
     dossier_nextcloud = models.CharField(
-        "dossier Nextcloud", max_length=300, blank=True,
-        help_text="Chemin du dossier client, nommé par le code client.")
+        gettext_lazy("dossier Nextcloud"), max_length=300, blank=True,
+        help_text=gettext_lazy("Chemin du dossier client, nommé par le code client."))
     notes = models.TextField(blank=True)
     note_privee = models.TextField(
-        "note privée", blank=True,
-        help_text="Réservée à votre équipe : jamais reprise dans la Documentation permanente.")
+        gettext_lazy("note privée"), blank=True,
+        help_text=gettext_lazy("Réservée à votre équipe : jamais reprise dans la Documentation permanente."))
     # Les 2 ou 3 interlocuteurs à garder sous les yeux sur la vue d'ensemble de la fiche ;
     # les autres contacts sont dans l'onglet Contacts.
     contacts_cles = models.ManyToManyField("Contact", blank=True, related_name="cle_chez",
-                                           verbose_name="contacts clés")
+                                           verbose_name=gettext_lazy("contacts clés"))
     # Interlocuteurs de la relation contractuelle (signature, renouvellement) et de la facturation.
     contacts_contrat = models.ManyToManyField("Contact", blank=True, related_name="contrat_chez",
-                                              verbose_name="contacts contrat")
+                                              verbose_name=gettext_lazy("contacts contrat"))
     contacts_facturation = models.ManyToManyField("Contact", blank=True, related_name="facturation_chez",
-                                                  verbose_name="contacts facturation")
-    cree_le = models.DateTimeField("créé le", auto_now_add=True)
-    modifie_le = models.DateTimeField("modifié le", auto_now=True)
+                                                  verbose_name=gettext_lazy("contacts facturation"))
+    cree_le = models.DateTimeField(gettext_lazy("créé le"), auto_now_add=True)
+    modifie_le = models.DateTimeField(gettext_lazy("modifié le"), auto_now=True)
 
     class Meta:
         ordering = ["nom"]
@@ -134,12 +137,12 @@ class Client(models.Model):
         self._type_depuis_categorie()
         self.duns = "".join(c for c in self.duns if c.isdigit()) if self.duns else ""
         if self.duns and len(self.duns) != 9:
-            raise ValidationError({"duns": "Le numéro D-U-N-S compte 9 chiffres."})
+            raise ValidationError({"duns": _("Le numéro D-U-N-S compte 9 chiffres.")})
         self.compte_apple = self.compte_apple.strip()
         if self.siren and (not self.siren.isdigit() or len(self.siren) != 9):
-            raise ValidationError({"siren": "Le SIREN compte 9 chiffres."})
+            raise ValidationError({"siren": _("Le SIREN compte 9 chiffres.")})
         if self.siren and self.est_particulier:
-            raise ValidationError({"siren": "Un particulier n'a pas de SIREN."})
+            raise ValidationError({"siren": _("Un particulier n'a pas de SIREN.")})
 
     def save(self, *args, **kwargs):
         self._type_depuis_categorie()
@@ -169,7 +172,7 @@ class Client(models.Model):
                 self.code_client = ""
                 if dossier_auto:
                     self.dossier_nextcloud = ""
-        raise IntegrityError("Impossible d'attribuer un code client unique.")
+        raise IntegrityError(_("Impossible d'attribuer un code client unique."))
 
 
 class TrancheDeplacement(models.Model):
@@ -180,20 +183,20 @@ class TrancheDeplacement(models.Model):
     Une tranche sans prix signifie « sur devis ».
     """
     jusqu_a_km = models.PositiveIntegerField(
-        "jusqu'à (km aller-retour, exclu)", null=True, blank=True, unique=True,
-        help_text="Laisser vide pour la dernière tranche (au-delà).")
+        gettext_lazy("jusqu'à (km aller-retour, exclu)"), null=True, blank=True, unique=True,
+        help_text=gettext_lazy("Laisser vide pour la dernière tranche (au-delà)."))
     prix = models.DecimalField(
         max_digits=7, decimal_places=2, null=True, blank=True,
-        help_text="Vide = sur devis.")
+        help_text=gettext_lazy("Vide = sur devis."))
 
     class Meta:
         ordering = [models.F("jusqu_a_km").asc(nulls_last=True)]
-        verbose_name = "tranche de déplacement"
-        verbose_name_plural = "grille des déplacements"
+        verbose_name = gettext_lazy("tranche de déplacement")
+        verbose_name_plural = gettext_lazy("grille des déplacements")
 
     def __str__(self):
-        borne = f"moins de {self.jusqu_a_km} km A/R" if self.jusqu_a_km else "au-delà"
-        prix = "sur devis" if self.prix is None else f"{self.prix} €"
+        borne = _("moins de %(jusqu_a_km)s km A/R") % {"jusqu_a_km": self.jusqu_a_km} if self.jusqu_a_km else _("au-delà")
+        prix = _("sur devis") if self.prix is None else montant(self.prix, 2)
         return f"{borne} : {prix}"
 
 
@@ -239,12 +242,12 @@ class Site(models.Model):
     adresse = models.CharField(max_length=200, blank=True)
     code_postal = models.CharField(max_length=10, blank=True)
     commune = models.CharField(max_length=100, blank=True)
-    notes_acces = models.TextField("notes d'accès", blank=True)
+    notes_acces = models.TextField(gettext_lazy("notes d'accès"), blank=True)
     distance_ar_km = models.DecimalField(
-        "distance aller-retour (km)", max_digits=6, decimal_places=1, null=True, blank=True,
-        help_text="Par la route, depuis le point de départ de vos déplacements.")
-    peage_ar = models.DecimalField("péage aller-retour (€)", max_digits=6, decimal_places=2, default=0)
-    montagne = models.BooleanField("localité en montagne", default=False, help_text="Majoration du déplacement.")
+        gettext_lazy("distance aller-retour (km)"), max_digits=6, decimal_places=1, null=True, blank=True,
+        help_text=gettext_lazy("Par la route, depuis le point de départ de vos déplacements."))
+    peage_ar = models.DecimalField(gettext_lazy("péage aller-retour (€)"), max_digits=6, decimal_places=2, default=0)
+    montagne = models.BooleanField(gettext_lazy("localité en montagne"), default=False, help_text=gettext_lazy("Majoration du déplacement."))
 
     class Meta:
         ordering = ["client", "nom"]
@@ -260,21 +263,21 @@ class Site(models.Model):
 
 class Contact(models.Model):
     clients = models.ManyToManyField(Client, related_name="contacts", blank=True)
-    prenom = models.CharField("prénom", max_length=100, blank=True)
+    prenom = models.CharField(gettext_lazy("prénom"), max_length=100, blank=True)
     nom = models.CharField(max_length=100)
-    role = models.CharField("rôle", max_length=100, blank=True)
+    role = models.CharField(gettext_lazy("rôle"), max_length=100, blank=True)
     email = models.EmailField("e-mail", blank=True)
-    telephone = models.CharField("téléphone", max_length=30, blank=True)
+    telephone = models.CharField(gettext_lazy("téléphone"), max_length=30, blank=True)
     mobile = models.CharField(max_length=30, blank=True)
     # Lien avec la fiche iCloud (lot 6) : renseigné par la synchronisation CardDAV.
-    vcard_uid = models.CharField("UID vCard", max_length=200, blank=True, editable=False)
+    vcard_uid = models.CharField(gettext_lazy("UID vCard"), max_length=200, blank=True, editable=False)
     vcard_href = models.CharField(max_length=300, blank=True, editable=False)
     vcard_etag = models.CharField(max_length=100, blank=True, editable=False)
     # Départ constaté dans l'annuaire du client (Entra ID, Google Workspace, SCIM, Active Directory) :
     # le contact est gardé (historique des tickets) mais marqué parti, et son accès au portail coupé.
     parti_le = models.DateTimeField(
-        "parti le", null=True, blank=True,
-        help_text="Renseigné quand la personne a quitté l'entreprise (annuaire du client ou à la main).")
+        gettext_lazy("parti le"), null=True, blank=True,
+        help_text=gettext_lazy("Renseigné quand la personne a quitté l'entreprise (annuaire du client ou à la main)."))
 
     class Meta:
         ordering = ["nom", "prenom"]
@@ -295,22 +298,22 @@ class Contact(models.Model):
 
 class Contrat(models.Model):
     class Type(models.TextChoices):
-        MAINTENANCE = "maintenance", "Maintenance"
-        FORFAIT = "forfait", "Forfait de prestation"
-        REGIE = "regie", "Régie"
-        HEURES = "heures", "Forfait d'heures prépayé"
+        MAINTENANCE = "maintenance", gettext_lazy("Maintenance")
+        FORFAIT = "forfait", gettext_lazy("Forfait de prestation")
+        REGIE = "regie", gettext_lazy("Régie")
+        HEURES = "heures", gettext_lazy("Forfait d'heures prépayé")
 
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="contrats")
     type = models.CharField(max_length=12, choices=Type.choices)
-    intitule = models.CharField("intitulé", max_length=200, blank=True)
-    debut = models.DateField("début")
+    intitule = models.CharField(gettext_lazy("intitulé"), max_length=200, blank=True)
+    debut = models.DateField(gettext_lazy("début"))
     fin = models.DateField(null=True, blank=True)
-    heures_incluses = models.DecimalField("heures incluses", max_digits=6, decimal_places=2, default=0)
-    montant_ht = models.DecimalField("montant HT", max_digits=10, decimal_places=2, null=True, blank=True)
+    heures_incluses = models.DecimalField(gettext_lazy("heures incluses"), max_digits=6, decimal_places=2, default=0)
+    montant_ht = models.DecimalField(gettext_lazy("montant HT"), max_digits=10, decimal_places=2, null=True, blank=True)
     # Facturation des tickets rattachés au contrat (voir facturation/tickets.py)
     taux_horaire_ht = models.DecimalField(
-        "taux horaire HT", max_digits=8, decimal_places=2, null=True, blank=True,
-        help_text="Régie, ou dépassement d'un forfait d'heures. Vide : tarif du catalogue.")
+        gettext_lazy("taux horaire HT"), max_digits=8, decimal_places=2, null=True, blank=True,
+        help_text=gettext_lazy("Régie, ou dépassement d'un forfait d'heures. Vide : tarif du catalogue."))
 
     class Meta:
         ordering = ["-debut"]
@@ -320,7 +323,7 @@ class Contrat(models.Model):
 
     def clean(self):
         if self.fin and self.fin < self.debut:
-            raise ValidationError({"fin": "La fin précède le début."})
+            raise ValidationError({"fin": _("La fin précède le début.")})
 
     def en_cours(self, jour=None):
         jour = jour or timezone.localdate()
@@ -335,11 +338,11 @@ class Contrat(models.Model):
 
 class Note(models.Model):
     class Type(models.TextChoices):
-        APPEL = "appel", "Appel"
-        MAIL = "mail", "Mail"
-        VISITE = "visite", "Visite"
-        DECISION = "decision", "Décision"
-        AUTRE = "autre", "Autre"
+        APPEL = "appel", gettext_lazy("Appel")
+        MAIL = "mail", gettext_lazy("Mail")
+        VISITE = "visite", gettext_lazy("Visite")
+        DECISION = "decision", gettext_lazy("Décision")
+        AUTRE = "autre", gettext_lazy("Autre")
 
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="historique")
     date = models.DateField()
@@ -367,7 +370,7 @@ proton.me protonmail.com pm.me tutanota.com zoho.com mail.com yandex.com ik.me i
 
 def domaine_de(email):
     """« Sophie@Duval.fr » → « duval.fr » ; chaîne vide si l'adresse n'en est pas une."""
-    _, arobase, domaine = (email or "").strip().rpartition("@")
+    _debut, arobase, domaine = (email or "").strip().rpartition("@")
     return domaine.lower().strip(".") if arobase else ""
 
 
@@ -391,14 +394,14 @@ class DomaineMail(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="domaines_mail")
     domaine = models.CharField(max_length=253, unique=True)
     inscription = models.BooleanField(
-        "inscription libre au portail", default=True,
-        help_text="Toute personne qui a une adresse de ce domaine peut créer son compte sur le portail "
-                  "(rôle utilisateur : elle ne voit que ses propres demandes).")
+        gettext_lazy("inscription libre au portail"), default=True,
+        help_text=gettext_lazy("Toute personne qui a une adresse de ce domaine peut créer son compte sur le portail "
+                  "(rôle utilisateur : elle ne voit que ses propres demandes)."))
 
     class Meta:
         ordering = ["domaine"]
-        verbose_name = "domaine mail"
-        verbose_name_plural = "domaines mail"
+        verbose_name = gettext_lazy("domaine mail")
+        verbose_name_plural = gettext_lazy("domaines mail")
 
     def __str__(self):
         return self.domaine
@@ -407,12 +410,12 @@ class DomaineMail(models.Model):
         import re
         self.domaine = normaliser_domaine(self.domaine)
         if not re.match(self.FORMAT, self.domaine):
-            raise ValidationError({"domaine": f"« {self.domaine} » n'est pas un nom de domaine."})
+            raise ValidationError({"domaine": _("« %(domaine)s » n'est pas un nom de domaine.") % {"domaine": self.domaine}})
         if self.domaine in DOMAINES_PUBLICS:
-            raise ValidationError({"domaine": f"{self.domaine} est une messagerie grand public : "
-                                              "elle ne peut pas désigner un client."})
+            raise ValidationError({"domaine": _("%(domaine)s est une messagerie grand public : elle ne peut pas désigner un client.") % {"domaine": self.domaine}})
         if self.domaine == domaine_de(settings.SUPPORT_EMAIL):
-            raise ValidationError({"domaine": f"Le domaine de {settings.PSA_SOCIETE_NOM} ne peut pas désigner un client."})
+            from config.theme import societe_nom
+            raise ValidationError({"domaine": _("Le domaine de %(PSA_SOCIETE_NOM)s ne peut pas désigner un client.") % {"PSA_SOCIETE_NOM": societe_nom()}})
 
     @classmethod
     def client_pour(cls, email):

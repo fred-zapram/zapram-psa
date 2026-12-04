@@ -1,6 +1,6 @@
-{% load espace %}{% if prop.statut == 'acceptee' %}{% with bc=prop.bon_commande %}
-{% if bc %}<div class="bandeau pas-imprimer">{% icone 'bon_commande' 20 %} Devis accepté : bon de commande {{ bc.numero }} ({{ bc.get_statut_display|lower }}).
-  <a class="bouton" href="{% url 'bon_commande' bc.pk %}">Ouvrir le bon de commande</a></div>
-{% else %}<div class="bandeau bandeau--attention pas-imprimer">{% icone 'bon_commande' 20 %} Devis accepté, sans bon de commande.
-  <form method="post" action="{% url 'bon_commande_depuis_devis' prop.pk %}" style="margin:0 0 0 auto">{% csrf_token %}<button class="bouton">Créer le bon de commande</button></form></div>{% endif %}
+{% load espace i18n %}{% if prop.statut == 'acceptee' %}{% with bc=prop.bon_commande %}
+{% if bc %}<div class="bandeau pas-imprimer">{% icone 'bon_commande' 20 %} {% blocktranslate with numero=bc.numero get_statut_display=bc.get_statut_display|lower %}Devis accepté : bon de commande {{ numero }} ({{ get_statut_display }}).{% endblocktranslate %}
+  <a class="bouton" href="{% url 'bon_commande' bc.pk %}">{% translate "Ouvrir le bon de commande" %}</a></div>
+{% else %}<div class="bandeau bandeau--attention pas-imprimer">{% icone 'bon_commande' 20 %} {% translate "Devis accepté, sans bon de commande." %}
+  <form method="post" action="{% url 'bon_commande_depuis_devis' prop.pk %}" style="margin:0 0 0 auto">{% csrf_token %}<button class="bouton">{% translate "Créer le bon de commande" %}</button></form></div>{% endif %}
 {% endwith %}{% endif %}

@@ -1,49 +1,32 @@
-"""Renomme les dossiers Nextcloud des clients : <NOM> devient <code client>.
+"""Renomme les dossiers des clients sur le serveur de fichiers : <NOM> devient <code client>.
 
 Sans option, la commande affiche seulement ce qu'elle ferait. Avec --appliquer,
-elle déplace chaque dossier encore nommé d'après le client (WebDAV MOVE, sans
+elle déplace chaque dossier encore nommé d'après le client (sans
 jamais écraser un dossier existant) et met à jour les pièces jointes du support
 qui pointaient vers l'ancien chemin.
 
     python manage.py dossiers_code_client              # aperçu
     python manage.py dossiers_code_client --appliquer  # exécution
 """
-import os
-import shutil
-
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.db.models import Value
 from django.db.models.functions import Concat, Substr
 
+import fichiers
 from clients.models import Client
 from support.models import PieceJointe
-from support.stockage import NextcloudStorage
-
-
-class DossiersLocaux:
-    """Même interface que NextcloudStorage, dans MEDIA_ROOT (essai local, tests)."""
-
-    def _chemin(self, nom):
-        return os.path.join(settings.MEDIA_ROOT, nom.strip("/"))
-
-    def dossier_existe(self, nom):
-        return os.path.isdir(self._chemin(nom))
-
-    def deplacer(self, source, destination):
-        os.makedirs(os.path.dirname(self._chemin(destination)), exist_ok=True)
-        shutil.move(self._chemin(source), self._chemin(destination))
 
 
 class Command(BaseCommand):
-    help = "Renomme les dossiers Nextcloud des clients d'après leur code client (CUAAMM-XXXX)."
+    help = "Renomme les dossiers des clients d'après leur code client (CUAAMM-XXXX)."
 
     def add_arguments(self, parser):
         parser.add_argument("--appliquer", action="store_true", help="Effectue les déplacements.")
 
     def handle(self, *args, appliquer=False, **options):
-        stockage = NextcloudStorage() if getattr(settings, "NEXTCLOUD_URL", "") else DossiersLocaux()
+        stockage = fichiers.stockage()
         racine = settings.NEXTCLOUD_RACINE_CLIENTS
         bilan = {"deplaces": 0, "absents": 0, "conflits": 0}
         for client in Client.objects.order_by("code_client"):

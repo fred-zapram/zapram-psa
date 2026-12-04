@@ -1,0 +1,95 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ etape.titre }} · Installation{% endblock %}
+{% block tete %}{% include "installation/_style.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'installation' %}">Installation</a> · étape {{ index }} sur {{ total }}</div>
+    <h1>{{ etape.titre }}</h1>
+    <div class="sous">{{ etape.description }}</div>
+  </div>
+  {% if not retour %}<div class="boutons">
+    <form method="post" action="{% url 'installation_plus_tard' %}" style="margin:0">{% csrf_token %}
+      <button class="bouton bouton--discret" title="L'assistant ne s'ouvrira plus au lancement ; reprenez-le depuis Réglages › Installation">Terminer plus tard</button>
+    </form>
+  </div>{% endif %}
+</div>
+
+{% include "installation/_etapes.html" %}
+
+<form method="post" enctype="multipart/form-data" class="panneau" novalidate>{% csrf_token %}
+  {% if retour %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+  <div class="panneau-corps">
+  {% if etape.code == 'societe' %}
+    {% include "espace/_formulaire.html" %}
+    <p class="petit discret">Laissé vide, le PSA garde le nom déclaré sur le serveur (PSA_SOCIETE_NOM).</p>
+
+  {% elif etape.code == 'charte' %}
+    {% include "espace/_formulaire.html" %}
+    <div class="form-section">
+      <h2>Logos</h2>
+      <p class="petit discret">SVG (de préférence), PNG, JPEG ou WebP, 2 Mo au plus. Un logo absent est remplacé par celui du thème, ou par le nom de la société.</p>
+      <div class="assistant-logos">
+        {% for l in form.champs_logos %}
+        <div class="assistant-logo">
+          <b>{{ l.libelle }}</b>
+          <div class="apercu{% if l.cle == 'logo_blanc' or l.cle == 'symbole_blanc' %} apercu--sombre{% endif %}">
+            {% if l.actuel %}<img src="/installation/logo/{{ l.cle }}/?v={{ l.actuel.empreinte }}" alt="{{ l.libelle }} actuel">
+            {% elif l.theme %}<img src="{{ l.theme }}" alt="{{ l.libelle }} du thème">{% else %}<span class="petit discret">Aucun</span>{% endif %}
+          </div>
+          <div class="zone{% if l.champ.errors %} erreur{% endif %}">
+            <label for="{{ l.champ.id_for_label }}" class="visuel-masque">{{ l.libelle }}</label>
+            <input type="file" name="{{ l.champ.html_name }}" id="{{ l.champ.id_for_label }}" accept=".svg,.png,.jpg,.jpeg,.webp">
+            {% for e in l.champ.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+          </div>
+          {% if l.actuel %}<label class="petit"><input type="checkbox" class="case" name="{{ l.retirer.html_name }}"> Retirer {{ l.actuel.nom_fichier }}</label>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% elif etape.code == 'options' %}
+    <p>Cochez les modules à activer. Vous pourrez les changer plus tard depuis Réglages › Installation.</p>
+    <div class="assistant-choix">
+      {% for l in form.lignes %}
+      <label>
+        <input type="checkbox" class="case" name="options" value="{{ l.o.code }}"{% if l.coche %} checked{% endif %}{% if l.imposee %} disabled{% endif %}>
+        <span><span class="nom">{{ l.o.nom }}</span>{% if l.imposee %} <span class="pastille pastille--neutre">imposée par PSA_OPTIONS</span>{% endif %}
+          <div class="meta">{{ l.o.description }}</div>
+          {% if l.o.requiert %}<div class="meta">Active aussi : {{ l.o.requiert|join:", " }}.</div>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% if options_env %}<p class="petit discret">Les options déclarées dans la variable PSA_OPTIONS du serveur restent actives : retirez-les de l'environnement pour les gérer ici.</p>{% endif %}
+
+  {% else %}
+    {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for g in form.groupes %}
+    <fieldset class="form-section" style="border:0;padding:0;margin:0 0 18px">
+      <legend><h2 style="margin:0">{{ g.q.titre }}</h2></legend>
+      <p class="petit discret">{{ g.q.aide }}{% if g.detecte %} Détecté sur le serveur : <b>{{ g.detecte }}</b>.{% endif %}</p>
+      {% for e in g.champ.errors %}<div class="message-erreur" role="alert">{{ e }}</div>{% endfor %}
+      <div class="assistant-choix">
+        {% for c in g.choix %}
+        <label for="{{ c.id }}">
+          <input type="radio" id="{{ c.id }}" name="{{ g.q.code }}" value="{{ c.c.code }}"{% if c.coche %} checked{% endif %}>
+          <span><span class="nom">{{ c.c.nom }}</span>{% if c.c.prevu %} <span class="pastille pastille--info">bientôt</span>{% endif %}
+            {% if c.c.aide %}<div class="meta">{{ c.c.aide }}</div>{% endif %}
+            {% if c.c.prevu %}<div class="meta">Choix enregistré ; le connecteur arrive dans une prochaine version.</div>{% endif %}
+            {% if c.c.variables and not c.c.prevu %}<ul class="assistant-variables" aria-label="Variables du serveur">{% for v in c.c.variables %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <p class="petit discret">Les adresses, identifiants et secrets restent sur le serveur : déclarez les variables indiquées (ou leurs fichiers <code>*_FILE</code> du coffre), puis redémarrez le PSA.</p>
+  {% endif %}
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal" name="enregistrer">{% icone 'coche' 16 %} Enregistrer{% if not retour %} et continuer{% endif %}</button>
+    <button class="bouton" name="passer" formnovalidate title="Vous pourrez y revenir depuis Réglages › Installation">Passer</button>
+    {% if precedente and not retour %}<a class="bouton bouton--discret a-droite" href="{% url 'installation_etape' precedente.code %}">{% icone 'retour' 16 %} {{ precedente.titre }}</a>{% endif %}
+    {% if retour %}<a class="bouton bouton--discret a-droite" href="{% url 'installation' %}">Annuler</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

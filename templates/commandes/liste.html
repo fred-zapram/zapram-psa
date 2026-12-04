@@ -1,29 +1,29 @@
-{% extends "espace/base.html" %}{% load static espace %}
-{% block titre %}Bons de commande{% endblock %}
+{% extends "espace/base.html" %}{% load static espace i18n %}
+{% block titre %}{% translate "Bons de commande" %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/commandes.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Bons de commande</h1><div class="sous">Créés en brouillon dès qu'un devis est signé. Ils disent ce qu'il reste à faire : prendre rendez-vous, commander le matériel, facturer.</div></div>
+  <div><h1>{% translate "Bons de commande" %}</h1><div class="sous">{% translate "Créés en brouillon dès qu'un devis est signé. Ils disent ce qu'il reste à faire : prendre rendez-vous, commander le matériel, facturer." %}</div></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="filtre" actif=filtre %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Bon de commande</th><th>Client</th><th>Statut</th><th class="masque-mobile">À faire</th><th class="nombre">Ponctuel HT</th><th class="nombre masque-mobile">Mensuel HT</th></tr></thead>
+    <thead><tr><th>{% translate "Bon de commande" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "À faire" %}</th><th class="nombre">{% translate "Ponctuel HT" %}</th><th class="nombre masque-mobile">{% translate "Mensuel HT" %}</th></tr></thead>
     <tbody>
     {% for bc in bons %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a><div class="sous-ligne">{{ bc.objet|default:"—" }}{% if bc.proposition %} · devis {{ bc.proposition.numero }}{% endif %}</div></td>
+        <td><a class="lien-ligne" href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a><div class="sous-ligne">{{ bc.objet|default:"—" }}{% if bc.proposition %} · {% blocktranslate with numero=bc.proposition.numero %}devis {{ numero }}{% endblocktranslate %}{% endif %}</div></td>
         <td><a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a></td>
         <td><span class="pastille pastille--{{ bc.ton }}">{{ bc.get_statut_display }}</span></td>
         <td class="masque-mobile">
-          {% if bc.besoin_rdv %}<span class="pastille pastille--attention">{% icone 'rdv' 13 %} RDV à prendre</span>{% elif bc.rdv_confirme %}<span class="pastille pastille--ok">{% icone 'rdv' 13 %} {{ bc.rdv_confirme.debut|date:"j M H:i" }}</span>{% endif %}
-          {% with n=bc.lignes_a_commander|length %}{% if n %}<span class="pastille pastille--attention">{% icone 'camion' 13 %} {{ n }} à commander</span>{% endif %}{% endwith %}
+          {% if bc.besoin_rdv %}<span class="pastille pastille--attention">{% icone 'rdv' 13 %} {% translate "RDV à prendre" %}</span>{% elif bc.rdv_confirme %}<span class="pastille pastille--ok">{% icone 'rdv' 13 %} {{ bc.rdv_confirme.debut|date:_("j M H:i") }}</span>{% endif %}
+          {% with n=bc.lignes_a_commander|length %}{% if n %}<span class="pastille pastille--attention">{% icone 'camion' 13 %} {% blocktranslate with n=n %}{{ n }} à commander{% endblocktranslate %}</span>{% endif %}{% endwith %}
         </td>
         <td class="nombre">{{ bc.total_ponctuel|euros }}</td>
         <td class="nombre masque-mobile">{% if bc.total_mensuel %}{{ bc.total_mensuel|euros }}{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">Aucun bon de commande ici. Ils apparaissent tout seuls quand un devis est signé.</td></tr>
+      <tr><td colspan="6" class="vide">{% translate "Aucun bon de commande ici. Ils apparaissent tout seuls quand un devis est signé." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

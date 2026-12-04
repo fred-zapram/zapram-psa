@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsInfomaniakConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_infomaniak"
-    verbose_name = "Intégration Infomaniak"
+    verbose_name = _("Intégration Infomaniak")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

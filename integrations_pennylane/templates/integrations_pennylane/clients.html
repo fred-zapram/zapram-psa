@@ -1,30 +1,30 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Clients Pennylane{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Clients Pennylane" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'pennylane_factures' %}">Pennylane</a></div><h1>Clients à rattacher</h1>
-    <div class="sous">Le code client du PSA est la référence externe du client dans Pennylane. Les clients créés là-bas sans ce code sont rattachés par SIREN, sinon ici.</div></div>
+  <div><div class="surtitre"><a href="{% url 'pennylane_factures' %}">Pennylane</a></div><h1>{% translate "Clients à rattacher" %}</h1>
+    <div class="sous">{% translate "Le code client du PSA est la référence externe du client dans Pennylane. Les clients créés là-bas sans ce code sont rattachés par SIREN, sinon ici." %}</div></div>
 </div>
 <section class="panneau" style="max-width:920px">
-  <div class="panneau-tete"><h2>Sans fiche dans le PSA <span class="compteur">{{ a_rattacher|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Sans fiche dans le PSA" %} <span class="compteur">{{ a_rattacher|length }}</span></h2></div>
   {% if a_rattacher %}<ul class="liste">
     {% for l in a_rattacher %}<li><div class="corps"><span class="titre">{{ l.libelle|default:l.id_externe }}</span>
-      <div class="meta">{% if l.donnees.type == 'individual' %}Particulier{% else %}Professionnel{% endif %}{% if l.donnees.siren %} · SIREN {{ l.donnees.siren }}{% endif %}{% if l.donnees.reference %} · réf. {{ l.donnees.reference }}{% endif %}</div></div>
+      <div class="meta">{% if l.donnees.type == 'individual' %}{% translate "Particulier" %}{% else %}{% translate "Professionnel" %}{% endif %}{% if l.donnees.siren %} · {% blocktranslate with siren=l.donnees.siren %}SIREN {{ siren }}{% endblocktranslate %}{% endif %}{% if l.donnees.reference %} · {% blocktranslate with reference=l.donnees.reference %}réf. {{ reference }}{% endblocktranslate %}{% endif %}</div></div>
       <form class="droite" method="post" action="{% url 'pennylane_rattacher' l.pk %}" style="display:flex;gap:8px;margin:0">{% csrf_token %}
-        <select class="champ" name="client" required aria-label="Fiche du PSA">
-          <option value="">Choisir la fiche…</option>
+        <select class="champ" name="client" required aria-label="{% translate 'Fiche du PSA' %}">
+          <option value="">{% translate "Choisir la fiche…" %}</option>
           {% for c in candidats %}<option value="{{ c.pk }}">{{ c.nom }} · {{ c.code_client }}</option>{% endfor %}
         </select>
-        <button class="bouton bouton--principal">Rattacher</button>
+        <button class="bouton bouton--principal">{% translate "Rattacher" %}</button>
       </form></li>{% endfor %}
-  </ul>{% else %}<div class="vide">Tous les clients Pennylane ont leur fiche.</div>{% endif %}
+  </ul>{% else %}<div class="vide">{% translate "Tous les clients Pennylane ont leur fiche." %}</div>{% endif %}
 </section>
 <section class="panneau" style="max-width:920px;margin-top:18px">
-  <div class="panneau-tete"><h2>Rattachés <span class="compteur">{{ rattaches|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% translate "Rattachés" %} <span class="compteur">{{ rattaches|length }}</span></h2></div>
   {% if rattaches %}<ul class="liste">
     {% for l in rattaches %}<li><div class="corps"><a class="titre" href="{% url 'client' l.client.pk %}">{{ l.client.nom }}</a>
-      <div class="meta">{{ l.client.code_client }} · dans Pennylane : {{ l.libelle }}{% if l.donnees.reference and l.donnees.reference != l.client.code_client %} · <span class="pastille pastille--attention">réf. {{ l.donnees.reference }}</span>{% endif %}</div></div>
-      <form class="droite" method="post" action="{% url 'pennylane_rattacher' l.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">Détacher</button></form></li>{% endfor %}
-  </ul>{% else %}<div class="vide">Aucun rattachement pour l'instant.</div>{% endif %}
+      <div class="meta">{% blocktranslate with code_client=l.client.code_client libelle=l.libelle %}{{ code_client }} · dans Pennylane : {{ libelle }}{% endblocktranslate %}{% if l.donnees.reference and l.donnees.reference != l.client.code_client %} · <span class="pastille pastille--attention">{% blocktranslate with reference=l.donnees.reference %}réf. {{ reference }}{% endblocktranslate %}</span>{% endif %}</div></div>
+      <form class="droite" method="post" action="{% url 'pennylane_rattacher' l.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">{% translate "Détacher" %}</button></form></li>{% endfor %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun rattachement pour l'instant." %}</div>{% endif %}
 </section>
 {% endblock %}

@@ -1,37 +1,37 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Résultat · Importation{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Résultat · Importation" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">Importation</a> · {{ imp.get_type_display }}</div>
+    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">{% translate "Importation" %}</a> · {{ imp.get_type_display }}</div>
     <h1>{{ imp.nom_fichier }}</h1>
-    <div class="sous">Importé le {{ imp.terminee_le|date:"d/m/Y à H:i" }}{% if imp.cree_par %} par {{ imp.cree_par|personne }}{% endif %}</div>
+    <div class="sous">{% translate "Importé le" %} {{ imp.terminee_le|date:_("d/m/Y à H:i") }}{% if imp.cree_par %} {% blocktranslate with cree_par_personne=imp.cree_par|personne %}par {{ cree_par_personne }}{% endblocktranslate %}{% endif %}</div>
   </div>
   <div class="boutons">
-    {% if rejets %}<a class="bouton" href="{% url 'importation_rejets' imp.pk %}">{% icone 'importer' 16 %} Lignes non importées (CSV)</a>{% endif %}
-    <a class="bouton bouton--principal" href="{% if imp.type == 'clients' %}{% url 'clients' %}{% else %}{% url 'produits' %}{% endif %}">{% if imp.type == 'clients' %}Voir les clients{% else %}Voir le catalogue{% endif %}</a>
+    {% if rejets %}<a class="bouton" href="{% url 'importation_rejets' imp.pk %}">{% icone 'importer' 16 %} {% translate "Lignes non importées (CSV)" %}</a>{% endif %}
+    <a class="bouton bouton--principal" href="{% if imp.type == 'clients' %}{% url 'clients' %}{% else %}{% url 'produits' %}{% endif %}">{% if imp.type == 'clients' %}{% translate "Voir les clients" %}{% else %}{% translate "Voir le catalogue" %}{% endif %}</a>
   </div>
 </div>
 {% include "importation/_etapes.html" with etape=4 %}
 
 <div class="indicateurs">
-  <a class="indicateur" href="?voir=creer" {% if filtre == 'creer' %}aria-current="true"{% endif %}><div class="libelle">Créés</div><div class="valeur">{{ compte.crees }}</div></a>
-  <a class="indicateur" href="?voir={% if imp.doublons == 'maj' %}maj{% else %}completer{% endif %}" {% if filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">Mis à jour</div><div class="valeur">{{ compte.mis_a_jour }}</div></a>
-  <a class="indicateur" href="?voir=ignorer" {% if filtre == 'ignorer' %}aria-current="true"{% endif %}><div class="libelle">Ignorés</div><div class="valeur">{{ compte.ignores }}</div><div class="detail">doublons</div></a>
-  <a class="indicateur{% if compte.erreurs %} indicateur--alerte{% endif %}" href="?voir=erreur" {% if filtre == 'erreur' %}aria-current="true"{% endif %}><div class="libelle">En erreur</div><div class="valeur">{{ compte.erreurs }}</div></a>
+  <a class="indicateur" href="?voir=creer" {% if filtre == 'creer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Créés" %}</div><div class="valeur">{{ compte.crees }}</div></a>
+  <a class="indicateur" href="?voir={% if imp.doublons == 'maj' %}maj{% else %}completer{% endif %}" {% if filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Mis à jour" %}</div><div class="valeur">{{ compte.mis_a_jour }}</div></a>
+  <a class="indicateur" href="?voir=ignorer" {% if filtre == 'ignorer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Ignorés" %}</div><div class="valeur">{{ compte.ignores }}</div><div class="detail">{% translate "doublons" %}</div></a>
+  <a class="indicateur{% if compte.erreurs %} indicateur--alerte{% endif %}" href="?voir=erreur" {% if filtre == 'erreur' %}aria-current="true"{% endif %}><div class="libelle">{% translate "En erreur" %}</div><div class="valeur">{{ compte.erreurs }}</div></a>
 </div>
-{% if rejets %}<div class="reserve" style="margin-bottom:18px">{% icone 'alerte' %}<span>{{ rejets }} ligne{{ rejets|pluriel }} non importée{{ rejets|pluriel }}. Le fichier « Lignes non importées » les reprend avec leur motif : corrigez-les et importez-le à nouveau.</span></div>{% endif %}
+{% if rejets %}<div class="reserve" style="margin-bottom:18px">{% icone 'alerte' %}<span>{% blocktranslate count n=rejets %}{{ n }} ligne non importée. Le fichier « Lignes non importées » les reprend avec leur motif : corrigez-les et importez-le à nouveau.{% plural %}{{ n }} lignes non importées. Le fichier « Lignes non importées » les reprend avec leur motif : corrigez-les et importez-le à nouveau.{% endblocktranslate %}</span></div>{% endif %}
 
 <section class="panneau">
-  <div class="panneau-tete"><h2>Rapport ligne à ligne{% if filtre %} · <a class="petit" href="?">tout voir</a>{% endif %}</h2></div>
+  <div class="panneau-tete"><h2>{% translate "Rapport ligne à ligne" %}{% if filtre %} · <a class="petit" href="?">{% translate "tout voir" %}</a>{% endif %}</h2></div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th class="nombre">Ligne</th><th>Résultat</th><th>{% if imp.type == 'clients' %}Client{% else %}Article{% endif %}</th><th>Détail</th></tr></thead>
+    <thead><tr><th class="nombre">{% translate "Ligne" %}</th><th>{% translate "Résultat" %}</th><th>{% if imp.type == 'clients' %}{% translate "Client" %}{% else %}{% translate "Article" %}{% endif %}</th><th>{% translate "Détail" %}</th></tr></thead>
     <tbody>{% for d in details %}<tr>
       <td class="nombre discret">{{ d.ligne }}</td>
-      <td>{% if d.action == 'creer' %}<span class="pastille pastille--ok">Créé</span>{% elif d.action == 'completer' %}<span class="pastille pastille--info">Complété</span>{% elif d.action == 'maj' %}<span class="pastille pastille--info">Mis à jour</span>{% elif d.action == 'ignorer' %}<span class="pastille pastille--attention">Ignoré</span>{% else %}<span class="pastille pastille--alerte">Erreur</span>{% endif %}</td>
+      <td>{% if d.action == 'creer' %}<span class="pastille pastille--ok">{% translate "Créé" %}</span>{% elif d.action == 'completer' %}<span class="pastille pastille--info">{% translate "Complété" %}</span>{% elif d.action == 'maj' %}<span class="pastille pastille--info">{% translate "Mis à jour" %}</span>{% elif d.action == 'ignorer' %}<span class="pastille pastille--attention">{% translate "Ignoré" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Erreur" %}</span>{% endif %}</td>
       <td>{% if d.pk and imp.type == 'clients' %}<a href="{% url 'client' d.pk %}">{{ d.titre }}</a><div class="sous-ligne"><span class="code-client">{{ d.code }}</span></div>{% elif d.pk %}<b>{{ d.titre }}</b>{% else %}{{ d.titre|default:"—" }}{% endif %}</td>
       <td class="petit{% if d.action == 'erreur' %}" style="color:var(--alerte){% else %} discret{% endif %}">{{ d.message|default:""|capfirst }}</td>
-    </tr>{% empty %}<tr><td colspan="4" class="vide">Rien dans cette catégorie.</td></tr>{% endfor %}</tbody>
+    </tr>{% empty %}<tr><td colspan="4" class="vide">{% translate "Rien dans cette catégorie." %}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% endblock %}

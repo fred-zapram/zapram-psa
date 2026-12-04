@@ -1,0 +1,47 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Bon de livraison {{ bl.numero }}{% endblock %}
+{% block tete %}<style>.seulement-imprimer{display:none}@media print{.seulement-imprimer{display:block}}</style>{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre pas-imprimer"><a href="{% url 'achats_livraisons' %}">Bons de livraison</a> <span>›</span> <a href="{% url 'client' bl.client.pk %}">{{ bl.client }}</a></div>
+    <h1>Bon de livraison {{ bl.numero }} <span class="pastille pastille--{{ bl.ton }} pas-imprimer">{{ bl.get_statut_display }}</span></h1>
+    <div class="sous">{% if bl.bon_commande %}<span>bon de commande <a href="{% url 'bon_commande' bl.bon_commande.pk %}">{{ bl.bon_commande.numero }}</a></span>{% endif %}{% if bl.livre_le %}<span>livré le {{ bl.livre_le|date:"j F Y" }}</span>{% endif %}</div>
+  </div>
+  <div class="boutons pas-imprimer">
+    <button class="bouton" type="button" onclick="window.print()">{% icone 'imprimer' 16 %} Imprimer</button>
+    {% if bl.statut == 'brouillon' %}
+    <a class="bouton" href="{% url 'achats_livraison_modifier' bl.pk %}">{% icone 'crayon' 16 %} Modifier</a>
+    <form method="post" action="{% url 'achats_livraison_action' bl.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
+      <button class="bouton bouton--principal" name="action" value="valider" data-confirmer="Valider la livraison ? Les articles sortent du stock de {{ bl.entrepot }}.">{% icone 'coche' 16 %} Valider la livraison</button>
+      <button class="bouton bouton--discret bouton--danger" name="action" value="annuler" data-confirmer="Annuler le bon de livraison {{ bl.numero }} ?">Annuler</button>
+    </form>{% endif %}
+  </div>
+</div>
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Livraison</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>Client</dt><dd>{{ bl.client }}</dd>
+        <dt>Adresse</dt><dd>{% if bl.site %}{{ bl.site.nom }}<br>{{ bl.site.adresse }}<br>{{ bl.site.code_postal }} {{ bl.site.commune }}{% else %}—{% endif %}</dd>
+        <dt>Depuis</dt><dd>{{ bl.entrepot }}</dd>
+      </dl>{% if bl.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ bl.notes }}</p>{% endif %}</div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Articles <span class="compteur">{{ lignes|length }}</span></h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Désignation</th><th class="nombre">Qté</th><th>N° de série</th></tr></thead>
+        <tbody>{% for l in lignes %}<tr>
+          <td>{{ l.libelle }}<div class="sous-ligne">{% if l.article %}{{ l.article.reference }}{% endif %}{% if bl.statut == 'brouillon' and l.dispo is not None %}<span class="pas-imprimer"> · {% if l.dispo >= l.quantite %}{{ l.dispo|nombre }} en stock{% else %}<b style="color:var(--alerte)">{{ l.dispo|nombre }} en stock seulement</b>{% endif %}</span>{% endif %}</div></td>
+          <td class="nombre">{{ l.quantite|nombre }}</td>
+          <td>{{ l.series|join:", "|default:"—" }}</td>
+        </tr>{% empty %}<tr><td colspan="3" class="vide">Aucune ligne.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    <section class="panneau seulement-imprimer"><div class="panneau-corps"><p>Reçu en bon état le ____ / ____ / ________ &nbsp; Nom et signature :</p></div></section>
+  </div>
+</div>
+{% endblock %}

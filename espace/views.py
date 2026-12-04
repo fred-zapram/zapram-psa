@@ -20,13 +20,14 @@ from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacem
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 
 from clients import annuaire
+from installation.options import option_active
 from integrations.panneaux import panneaux_client
 
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
                     ContactForm, ContratForm, NoteForm, NotePriveeForm, SiteForm)
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, ngettext, pgettext
 
-MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.",
-        "nov.", "déc."]
 
 
 def ecran(vue):
@@ -61,7 +62,7 @@ def deconnexion(request):
 def _mois_suivants(n=6):
     aujourdhui = timezone.localdate().replace(day=1)
     mois, a = [], aujourdhui
-    for _ in range(n):
+    for _i in range(n):
         mois.append(a)
         a = (a + timedelta(days=32)).replace(day=1)
     return mois
@@ -71,6 +72,12 @@ def _mois_suivants(n=6):
 def tableau_de_bord(request):
     aujourdhui = timezone.localdate()
     contexte = {"aujourdhui": aujourdhui}
+    if request.user.is_superuser and settings.PSA_ASSISTANT:
+        from installation.models import Installation
+        installation = Installation.courante()
+        if installation is None:  # premier lancement : l'assistant d'installation
+            return redirect("installation_etape", "societe")
+        contexte["installation_a_reprendre"] = installation.termine_le is None
     if "relation_client" in request.modules:
         contexte.update({
             "nb_clients": Client.objects.filter(statut=Client.Statut.CLIENT).count(),
@@ -102,7 +109,7 @@ def _tableau_commercial(aujourdhui):
         if d in prevision:
             prevision[d] += o.valeur_ponderee
     pic = max(prevision.values(), default=0) or 1
-    prevision = [{"mois": MOIS[m.month - 1], "annee": m.year, "valeur": v,
+    prevision = [{"mois": date_format(m, pgettext("format de date : mois abrégé", "N")), "annee": m.year, "valeur": v,
                   "hauteur": int(v / pic * 100)} for m, v in prevision.items()]
 
     # Pipeline par étape.
@@ -158,7 +165,7 @@ def clients_liste(request):
                            | Q(telephone__icontains=q) | Q(sites__commune__icontains=q)
                            | Q(contacts__nom__icontains=q) | Q(secteur__icontains=q)).distinct()
     compteurs = dict(base.values_list("statut").annotate(n=Count("id", distinct=True)))
-    onglets = [("", "Toutes", sum(compteurs.values()))] + [
+    onglets = [("", _("Toutes"), sum(compteurs.values()))] + [
         (k, v, compteurs.get(k, 0)) for k, v in Client.Statut.choices]
     liste = base.filter(statut=statut) if statut else base
     liste = (liste.annotate(
@@ -181,7 +188,7 @@ def _frise(client, commercial=True):
         evenements.append({"date": n.date, "genre": n.type, "libelle": n.get_type_display(),
                            "texte": n.texte, "auteur": n.auteur})
     for c in client.contrats.all():
-        evenements.append({"date": c.debut, "genre": "contrat", "libelle": "Contrat",
+        evenements.append({"date": c.debut, "genre": "contrat", "libelle": _("Contrat"),
                            "texte": c.intitule or c.get_type_display()})
     if commercial:
         evenements += _frise_commerciale(client)
@@ -198,14 +205,14 @@ def _frise_commerciale(client):
                            "lien": a.opportunite})
     for o in client.opportunites.select_related("etape"):
         evenements.append({"date": timezone.localdate(o.cree_le), "genre": "affaire",
-                           "libelle": "Affaire ouverte", "texte": o.intitule, "lien": o})
+                           "libelle": _("Affaire ouverte"), "texte": o.intitule, "lien": o})
         if o.close_le:
             evenements.append({"date": o.close_le, "genre": o.etape.nature,
-                               "libelle": f"Affaire {o.etape.nom.lower()}", "texte": o.intitule, "lien": o})
+                               "libelle": _("Affaire %(lower)s") % {"lower": o.etape.nom.lower()}, "texte": o.intitule, "lien": o})
     for p in Proposition.objects.filter(opportunite__client=client).select_related("opportunite"):
         if p.envoyee_le:
             evenements.append({"date": p.envoyee_le, "genre": "proposition",
-                               "libelle": f"Devis {p.numero} envoyé",
+                               "libelle": _("Devis %(numero)s envoyé") % {"numero": p.numero},
                                "texte": p.objet or p.opportunite.intitule, "lien": p})
     return evenements
 
@@ -290,7 +297,7 @@ def client_contacts(request, pk):
     return render(request, "espace/clients/contacts.html", {
         "client": client, "contacts": contacts, "nb_contacts": len(contacts),
         "nb_roles": {r: sum(1 for p in contacts if r in p.roles) for r in ROLES_CONTACT},
-        "roles_relation": [("contrat", "Contrat"), ("facturation", "Facturation")],
+        "roles_relation": [("contrat", _("Contrat")), ("facturation", _("Facturation"))],
         "compte": compte, "sur_portail": compte["manager"] + compte["utilisateur"],
         "portail_actif": "support" in request.modules and _portail_configure(),
     })
@@ -324,7 +331,7 @@ def client_contacts_inviter(request, pk):
     client = get_object_or_404(Client, pk=pk)
     retour = f"/clients/{client.pk}/contacts/"
     if "support" not in request.modules or not _portail_configure():
-        messages.error(request, "Le portail support n'est pas ouvert pour votre compte.")
+        messages.error(request, _("Le portail support n'est pas ouvert pour votre compte."))
         return redirect(retour)
     from support.views import inviter_au_portail
     choisis = (client.contacts.filter(pk__in=request.POST.getlist("contact"))
@@ -337,11 +344,12 @@ def client_contacts_inviter(request, pk):
         else:
             envoyes += 1
     if envoyes:
-        messages.success(request, f"{envoyes} invitation{'s' if envoyes > 1 else ''} au portail envoyée{'s' if envoyes > 1 else ''}.")
+        messages.success(request, ngettext("%(n)s invitation au portail envoyée.", "%(n)s invitations au portail envoyées.",
+                                           envoyes) % {"n": envoyes})
     for e in erreurs:
         messages.error(request, e)
     if not envoyes and not erreurs:
-        messages.info(request, "Aucun contact à inviter dans la sélection (déjà sur le portail ou sans adresse mail).")
+        messages.info(request, _("Aucun contact à inviter dans la sélection (déjà sur le portail ou sans adresse mail)."))
     return redirect(retour)
 
 
@@ -358,12 +366,12 @@ def client_formulaire(request, pk=None):
                                 adresse=form.cleaned_data["adresse"],
                                 code_postal=form.cleaned_data["code_postal"],
                                 commune=form.cleaned_data["commune"])
-        messages.success(request, "Fiche enregistrée.")
+        messages.success(request, _("Fiche enregistrée."))
         return redirect("client", pk=c.pk)
     return render(request, "espace/clients/formulaire.html" if not client else "espace/formulaire.html", {
-        "form": form, "titre": f"Modifier {client}" if client else "Nouveau client",
+        "form": form, "titre": _("Modifier %(client)s") % {"client": client} if client else _("Nouveau client"),
         "retour": f"/clients/{client.pk}/" if client else "/clients/",
-        "fil": [("Clients", "/clients/")] + ([(client.nom, f"/clients/{client.pk}/")] if client else [])})
+        "fil": [(_("Clients"), "/clients/")] + ([(client.nom, f"/clients/{client.pk}/")] if client else [])})
 
 
 @ecran
@@ -372,7 +380,7 @@ def client_annuaire(request):
     try:
         resultats = annuaire.rechercher(request.GET.get("q", ""))
     except annuaire.AnnuaireIndisponible:
-        return JsonResponse({"erreur": "L'annuaire des entreprises ne répond pas. Saisie manuelle possible."},
+        return JsonResponse({"erreur": _("L'annuaire des entreprises ne répond pas. Saisie manuelle possible.")},
                             status=502)
     connus = set(Client.objects.filter(siren__in=[r["siren"] for r in resultats])
                  .values_list("siren", flat=True))
@@ -387,15 +395,15 @@ def client_actualiser(request, pk):
     """Met la fiche à jour depuis l'annuaire officiel (à partir du SIREN)."""
     client = get_object_or_404(Client, pk=pk)
     if not client.siren:
-        messages.error(request, "Renseigner d'abord le SIREN pour mettre la fiche à jour.")
+        messages.error(request, _("Renseigner d'abord le SIREN pour mettre la fiche à jour."))
         return redirect("client", pk=pk)
     try:
         r = annuaire.par_siren(client.siren)
     except annuaire.AnnuaireIndisponible:
-        messages.error(request, "L'annuaire des entreprises ne répond pas. Réessayer plus tard.")
+        messages.error(request, _("L'annuaire des entreprises ne répond pas. Réessayer plus tard."))
         return redirect("client", pk=pk)
     if r is None:
-        messages.error(request, f"SIREN {client.siren} introuvable dans l'annuaire des entreprises.")
+        messages.error(request, _("SIREN %(siren)s introuvable dans l'annuaire des entreprises.") % {"siren": client.siren})
         return redirect("client", pk=pk)
     changements = []
     if r["secteur"] and r["secteur"] != client.secteur:
@@ -406,26 +414,26 @@ def client_actualiser(request, pk):
         changements.append("effectif")
     if r.get("categorie") and not client.categorie:
         client.categorie = r["categorie"]
-        changements.append("type de client")
+        changements.append(_("type de client"))
     if changements:
         client.save()
     if r["commune"] and not client.sites.exists():
         Site.objects.create(client=client, nom="Siège", adresse=r["adresse"],
                             code_postal=r["code_postal"], commune=r["commune"])
-        changements.append("adresse du siège")
+        changements.append(_("adresse du siège"))
     siege = client.sites.filter(nom="Siège").first()
     ecarts = []
     if r["nom"] and r["nom"].casefold() != client.nom.casefold():
-        ecarts.append(f"raison sociale officielle « {r['nom']} »")
+        ecarts.append(_("raison sociale officielle « %(valeur)s »") % {"valeur": r['nom']})
     if siege and r["commune"] and (siege.code_postal, siege.adresse.casefold()) != (
             r["code_postal"], r["adresse"].casefold()):
-        ecarts.append(f"siège officiel : {r['adresse']}, {r['code_postal']} {r['commune']}")
+        ecarts.append(_("siège officiel : %(valeur)s, %(valeur2)s %(valeur3)s") % {"valeur": r['adresse'], "valeur2": r['code_postal'], "valeur3": r['commune']})
     if not r["active"]:
-        messages.error(request, "Attention : cette entreprise est déclarée cessée dans l'annuaire officiel.")
-    texte = ("Fiche mise à jour : " + ", ".join(changements) + "." if changements
-             else "La fiche est déjà à jour.")
+        messages.error(request, _("Attention : cette entreprise est déclarée cessée dans l'annuaire officiel."))
+    texte = (_("Fiche mise à jour : ") + ", ".join(changements) + "." if changements
+             else _("La fiche est déjà à jour."))
     if ecarts:
-        texte += " À vérifier à la main : " + " ; ".join(ecarts) + "."
+        texte += _(" À vérifier à la main : ") + " ; ".join(ecarts) + "."
     messages.success(request, texte)
     return redirect("client", pk=pk)
 
@@ -439,9 +447,9 @@ def client_note(request, pk):
         note = form.save(commit=False)
         note.client, note.auteur = client, request.user
         note.save()
-        messages.success(request, "Échange ajouté à l'historique.")
+        messages.success(request, _("Échange ajouté à l'historique."))
     else:
-        messages.error(request, "L'échange n'a pas été ajouté : texte manquant.")
+        messages.error(request, _("L'échange n'a pas été ajouté : texte manquant."))
     return redirect("client", pk=pk)
 
 
@@ -452,7 +460,7 @@ def client_note_privee(request, pk):
     form = NotePriveeForm(request.POST, instance=client)
     if form.is_valid():
         form.save()
-        messages.success(request, "Note privée enregistrée.")
+        messages.success(request, _("Note privée enregistrée."))
     return redirect("client", pk=pk)
 
 
@@ -464,19 +472,19 @@ def site_formulaire(request, client_pk=None, pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and site:
             site.delete()
-            messages.success(request, "Site supprimé.")
+            messages.success(request, _("Site supprimé."))
             return redirect("client", pk=client.pk)
         if form.is_valid():
             s = form.save(commit=False)
             s.client = client
             s.save()
-            messages.success(request, "Site enregistré.")
+            messages.success(request, _("Site enregistré."))
             return redirect("client", pk=client.pk)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": "Modifier le site" if site else "Nouveau site",
+        "form": form, "titre": _("Modifier le site") if site else _("Nouveau site"),
         "sous_titre": client.nom, "retour": f"/clients/{client.pk}/", "supprimable": bool(site),
-        "aide": f"Distance aller-retour par la route depuis {settings.DEPLACEMENT_DEPART}.",
-        "fil": [("Clients", "/clients/"), (client.nom, f"/clients/{client.pk}/")]})
+        "aide": _("Distance aller-retour par la route depuis %(DEPLACEMENT_DEPART)s.") % {"DEPLACEMENT_DEPART": settings.DEPLACEMENT_DEPART},
+        "fil": [(_("Clients"), "/clients/"), (client.nom, f"/clients/{client.pk}/")]})
 
 
 # --- Contacts ----------------------------------------------------------------
@@ -504,16 +512,16 @@ def contact_formulaire(request, pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and contact:
             contact.delete()
-            messages.success(request, "Contact supprimé.")
+            messages.success(request, _("Contact supprimé."))
             return redirect(retour)
         if form.is_valid():
             form.save()
-            messages.success(request, "Contact enregistré.")
+            messages.success(request, _("Contact enregistré."))
             return redirect(retour)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": f"Modifier {contact}" if contact else "Nouveau contact",
-        "retour": retour, "supprimable": bool(contact), "fil": [("Contacts", "/contacts/")],
-        "aide": "La fiche iCloud sera reliée automatiquement quand la synchronisation arrivera (lot 6)."})
+        "form": form, "titre": _("Modifier %(contact)s") % {"contact": contact} if contact else _("Nouveau contact"),
+        "retour": retour, "supprimable": bool(contact), "fil": [(_("Contacts"), "/contacts/")],
+        "aide": _("La fiche iCloud sera reliée automatiquement quand la synchronisation arrivera (lot 6).")})
 
 
 # --- Contrats ----------------------------------------------------------------
@@ -528,12 +536,13 @@ def contrats_liste(request):
         "termines": Q(fin__lt=aujourdhui),
         "tous": Q(),
     }
-    noms = {"en_cours": "En cours", "echeance": "Fin sous 60 jours", "termines": "Terminés", "tous": "Tous"}
+    noms = {"en_cours": _("En cours"), "echeance": _("Fin sous 60 jours"), "termines": _("Terminés"), "tous": _("Tous")}
     onglets = [(k, noms[k], Contrat.objects.filter(f).count()) for k, f in filtres.items()]
     liste = Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
     return render(request, "espace/contrats/liste.html", {
-        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui})
+        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
+        "contrats_recurrents": option_active("contrats_recurrents")})
 
 
 @ecran
@@ -555,15 +564,15 @@ def contrat_formulaire(request, pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and contrat:
             contrat.delete()
-            messages.success(request, "Contrat supprimé.")
+            messages.success(request, _("Contrat supprimé."))
             return redirect(retour)
         if form.is_valid():
             c = form.save()
-            messages.success(request, "Contrat enregistré.")
+            messages.success(request, _("Contrat enregistré."))
             return redirect(suivant(request, f"/clients/{c.client_id}/"))
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": "Modifier le contrat" if contrat else "Nouveau contrat",
-        "retour": retour, "supprimable": bool(contrat), "fil": [("Contrats", "/contrats/")]})
+        "form": form, "titre": _("Modifier le contrat") if contrat else _("Nouveau contrat"),
+        "retour": retour, "supprimable": bool(contrat), "fil": [(_("Contrats"), "/contrats/")]})
 
 
 # --- Déplacements ------------------------------------------------------------

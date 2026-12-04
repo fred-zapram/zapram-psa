@@ -18,6 +18,31 @@ et s'y envoient. Le PSA garde une copie de lecture pour la fiche client.
 Le PDF s'ouvre depuis le PSA : son adresse chez Pennylane n'est valable que 30 minutes, elle est donc
 redemandée à chaque clic et jamais enregistrée. Écrans réservés au module **Commercial** (groupe Sales).
 
+## Option « pennylane » : finance complète
+
+Désactivée par défaut. Pour l'activer à l'installation : ajouter `pennylane` à la variable
+`PSA_OPTIONS` (ex. `PSA_OPTIONS=pennylane`), puis redémarrer. Sans elle, le connecteur garde exactement
+le comportement décrit ci-dessus. Avec elle :
+
+| Sens | Quoi | Quand |
+| --- | --- | --- |
+| Pennylane → PSA | **Banque** : soldes des comptes synchronisés, opérations des 4 derniers mois, opérations « à justifier » (rapprochement à faire dans Pennylane). Écran *Trésorerie* : solde, à encaisser, à payer | toutes les heures |
+| Pennylane → PSA | **Factures fournisseurs** des 13 derniers mois : fournisseur, échéance, reste à payer, statut de paiement, rapprochement. Écran *Factures fournisseurs* (à payer, en retard). Si l'option `achats_stock` est active, la fiche fournisseur du PSA est retrouvée par SIREN | toutes les heures |
+| Pennylane → PSA | **Mandats de prélèvement** SEPA et GoCardless, affichés sur le panneau Facturation de la fiche client (seuls les 4 derniers caractères de l'IBAN sont gardés) | toutes les 6 h |
+| PSA → Pennylane | Bouton *Demander un mandat* (fiche client sans mandat) : Pennylane envoie au client l'e-mail de mise en place du prélèvement GoCardless, à l'adresse principale et aux contacts de facturation | à la demande |
+| PSA → Pennylane | Envoi du client : numéro de TVA intracommunautaire calculé depuis le SIREN, et tous les contacts de facturation comme destinataires des factures | à la demande |
+| PSA | **Alerte impayés** : bandeau sur la fiche ticket (membres du module Commercial) et pastille sur la proposition quand le client a des factures en retard | à l'affichage |
+| PSA → Pennylane | **Export comptable** (administrateurs) : demande du FEC d'une période pour le cabinet, puis téléchargement (lien redemandé à chaque clic, valable 30 minutes) | à la demande |
+
+Restent dans Pennylane, sans écran dans le PSA : comptabilité en partie double et auxiliaires, TVA et
+déclarations, relances d'impayés (réglées dans Pennylane), notes de frais, salaires, emprunts,
+saisie des factures fournisseurs et facture électronique reçue.
+
+Jeton : en plus des droits ci-dessous, les portées `bank_accounts`, `transactions`, `suppliers`,
+`supplier_invoices`, `customer_mandates` (écriture pour demander un mandat GoCardless) et
+`exports:fec`. Un jeton « Read and write » sur toute l'API V2 les a toutes. Si la portée des mandats
+manque, la synchro le note au journal sans rien effacer.
+
 ## Mise en service
 
 1. Pennylane, offre Essentiel ou plus : *Paramètres › Connectivité › Développeurs › Générer un jeton d'API*,
@@ -35,7 +60,7 @@ Pour un essai sans risque : environnement de test Pennylane (menu du profil), av
 
 `api.py` (appels, pagination par curseur, 429 avec `retry-after`, messages d'erreur en français, jamais le
 jeton), `services.py` (règles de correspondance et d'envoi), `connecteur.py` (déclaration dans la
-marketplace), `models.Document` (copie des devis et factures). Les correspondances client sont des
+marketplace), `models.Document` (copie des devis et factures), `finance.py` et `views_finance.py` (option « pennylane »). Les correspondances client sont des
 `integrations.models.LienExterne` (`integration="pennylane"`, `genre="client"`). Tests : fausse API
 Pennylane en mémoire, aucun appel réseau (`python manage.py test integrations_pennylane`).
 

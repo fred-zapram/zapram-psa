@@ -23,6 +23,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 URL_PAR_DEFAUT = "https://businessapi.mosyle.com/v1"
 SYSTEMES = ("mac", "ios", "tvos", "visionos")
@@ -56,7 +58,7 @@ class Identifiants:
 class ClientMosyle:
     def __init__(self, identifiants, delai=20):
         if not identifiants.complets():
-            raise ErreurMosyle("Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe).")
+            raise ErreurMosyle(_("Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe)."))
         self.ids = identifiants
         self.racine = (identifiants.url or URL_PAR_DEFAUT).rstrip("/")
         self.delai = delai
@@ -77,14 +79,14 @@ class ClientMosyle:
                 return (json.loads(brut) if brut else None), r.headers
         except HTTPError as e:
             if e.code in (401, 403):
-                raise ErreurMosyle("Mosyle a refusé les identifiants (jeton d'accès ou compte administrateur).") from e
+                raise ErreurMosyle(_("Mosyle a refusé les identifiants (jeton d'accès ou compte administrateur).")) from e
             if e.code == 429:
-                raise ErreurMosyle("Mosyle limite le nombre d'appels : réessayer dans quelques minutes.") from e
-            raise ErreurMosyle(f"Mosyle a répondu {e.code}.") from e
+                raise ErreurMosyle(_("Mosyle limite le nombre d'appels : réessayer dans quelques minutes.")) from e
+            raise ErreurMosyle((_("Mosyle a répondu %(code)s.") % {"code": e.code})) from e
         except (URLError, TimeoutError, OSError) as e:
-            raise ErreurMosyle("API Mosyle injoignable.") from e
+            raise ErreurMosyle(_("API Mosyle injoignable.")) from e
         except ValueError as e:
-            raise ErreurMosyle("Réponse de Mosyle illisible.") from e
+            raise ErreurMosyle(_("Réponse de Mosyle illisible.")) from e
 
     def connexion(self):
         """Obtient le JWT (en-tête Authorization de la réponse à /login)."""
@@ -93,7 +95,7 @@ class ClientMosyle:
         reponse, entetes = self._post("login", {"email": self.ids.email, "password": self.ids.mot_de_passe})
         jwt = (entetes.get("Authorization") or "").strip()
         if not jwt:
-            raise ErreurMosyle(_message_erreur(reponse) or "Connexion Mosyle refusée (pas de jeton en retour).")
+            raise ErreurMosyle(_message_erreur(reponse) or _("Connexion Mosyle refusée (pas de jeton en retour)."))
         self._jwt, self._jwt_expire = jwt, time.monotonic() + DUREE_JWT
         return jwt
 
@@ -114,7 +116,7 @@ class ClientMosyle:
             if statut in ("DEVICES_NOTFOUND", "NO_DEVICES"):
                 break
             if statut not in ("", "OK"):
-                raise ErreurMosyle(_message_erreur(reponse) or f"Mosyle : {statut}.")
+                raise ErreurMosyle(_message_erreur(reponse) or (_("Mosyle : %(statut)s.") % {"statut": statut}))
             lot = bloc.get("devices") or []
             tous.extend(lot)
             total = _entier(bloc.get("rows"))
@@ -133,7 +135,7 @@ class ClientMosyle:
             n = len(self.appareils("mac"))
         except ErreurMosyle as e:
             return False, str(e)
-        return True, f"Connexion Mosyle réussie ({n} Mac visible{'s' if n > 1 else ''})."
+        return True, (ngettext("Connexion Mosyle réussie (%(n)s Mac visible).", "Connexion Mosyle réussie (%(n)s Mac visibles).", n) % {"n": n})
 
 
 def _bloc(reponse):
@@ -157,7 +159,7 @@ def _erreur_element(reponse):
         return ""
     for e in reponse.get("elements") or []:
         if isinstance(e, dict) and str(e.get("status", "")).upper() not in ("", "OK"):
-            return f"Mosyle : {e.get('info') or e.get('status')}."
+            return (_("Mosyle : %(valeur)s.") % {"valeur": e.get('info') or e.get('status')})
     return ""
 
 

@@ -1,6 +1,7 @@
 from django import template
 
 from integrations.registre import actif
+from integrations_pennylane.finance import alerte_impayes
 
 register = template.Library()
 
@@ -12,4 +13,5 @@ def pennylane_proposition(context, prop):
     if c is None:
         return {"actif": False}
     return {"actif": True, "prop": prop, "csrf_token": context.get("csrf_token"), "request": context.get("request"),
-            "devis": prop.documents_pennylane.filter(genre="devis").first()}
+            "devis": prop.documents_pennylane.filter(genre="devis").first(),
+            "alerte": alerte_impayes(prop.opportunite.client)}

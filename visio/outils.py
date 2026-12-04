@@ -7,6 +7,7 @@ et le bouton « Visio » des rendez-vous.
 from integrations.base import Champ, Connecteur
 
 from .models import OUTILS
+from django.utils.translation import gettext_lazy as _
 
 
 def actifs():
@@ -22,14 +23,14 @@ def actif(code):
 
 
 class ConnecteurVisio(Connecteur):
-    categorie = "Visioconférence"
+    categorie = _("Visioconférence")
     icone = "visio"
     module = "support"
     panneau_ticket = "visio/panneau_ticket.html"
 
     champs_communs = (
-        Champ("par_defaut", "Proposer cet outil en premier quand plusieurs outils de visio sont activés", type="case"),
-        Champ("envoyer", "Envoyer le lien au client (case cochée par défaut)", type="case", defaut=True),
+        Champ("par_defaut", _("Proposer cet outil en premier quand plusieurs outils de visio sont activés"), type="case"),
+        Champ("envoyer", _("Envoyer le lien au client (case cochée par défaut)"), type="case", defaut=True),
     )
 
     def creer_reunion(self, sujet, debut=None, duree_min=None):

@@ -1,74 +1,75 @@
-{% extends "espace/base.html" %}{% load facturation static espace visio %}
-{% block titre %}Bon de commande {{ bc.numero }}{% endblock %}
+{% extends "espace/base.html" %}{% load facturation static espace visio i18n %}
+{% block titre %}{% blocktranslate with numero=bc.numero %}Bon de commande {{ numero }}{% endblocktranslate %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/commandes.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'bons_commande' %}">Bons de commande</a> <span>›</span> <a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a>{% if bc.opportunite and 'commercial' in modules %} <span>›</span> <a href="{% url 'affaire' bc.opportunite.pk %}">{{ bc.opportunite.intitule }}</a>{% endif %}</div>
-    <h1>Bon de commande {{ bc.numero }} <span class="pastille pastille--{{ bc.ton }}">{{ bc.get_statut_display }}</span></h1>
+    <div class="surtitre"><a href="{% url 'bons_commande' %}">{% translate "Bons de commande" %}</a> <span>›</span> <a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a>{% if bc.opportunite and 'commercial' in modules %} <span>›</span> <a href="{% url 'affaire' bc.opportunite.pk %}">{{ bc.opportunite.intitule }}</a>{% endif %}</div>
+    <h1>{% blocktranslate with numero=bc.numero %}Bon de commande {{ numero }}{% endblocktranslate %} <span class="pastille pastille--{{ bc.ton }}">{{ bc.get_statut_display }}</span></h1>
     <div class="sous">
       {% if bc.objet %}<span>{{ bc.objet }}</span>{% endif %}
-      {% if bc.proposition %}<span>devis {% if 'commercial' in modules %}<a href="{% url 'proposition' bc.proposition.pk %}">{{ bc.proposition.numero }}</a>{% else %}{{ bc.proposition.numero }}{% endif %}{% if bc.signe_le %} signé le {{ bc.signe_le|date:"j F Y" }}{% if bc.signataire %} par {{ bc.signataire }}{% endif %}{% endif %}</span>{% endif %}
-      <span><b class="montant" style="color:var(--texte)">{{ bc.total_ponctuel|euros:2 }}</b> HT{% if bc.total_mensuel %} + {{ bc.total_mensuel|euros:2 }} / mois{% endif %}</span>
+      {% if bc.proposition %}<span>{% translate "devis" %} {% if 'commercial' in modules %}<a href="{% url 'proposition' bc.proposition.pk %}">{{ bc.proposition.numero }}</a>{% else %}{{ bc.proposition.numero }}{% endif %}{% if bc.signe_le %} {% blocktranslate with signe_le_date=bc.signe_le|date:"DATE_FORMAT" %}signé le {{ signe_le_date }}{% endblocktranslate %}{% if bc.signataire %} {% blocktranslate with signataire=bc.signataire %}par {{ signataire }}{% endblocktranslate %}{% endif %}{% endif %}</span>{% endif %}
+      <span><b class="montant" style="color:var(--texte)">{{ bc.total_ponctuel|euros:2 }}</b> HT{% if bc.total_mensuel %} {% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}+ {{ total_mensuel_euros }} / mois{% endblocktranslate %}{% endif %}</span>
     </div>
   </div>
   <div class="boutons">
-    <button class="bouton" type="button" onclick="window.print()">{% icone 'imprimer' 16 %} Imprimer</button>
-    {% if bc.est_ouvert %}<a class="bouton" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 16 %} Modifier</a>{% endif %}
+    <button class="bouton" type="button" onclick="window.print()">{% icone 'imprimer' 16 %} {% translate "Imprimer" %}</button>
+    {% if bc.est_ouvert %}<a class="bouton" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>{% endif %}
     <form method="post" action="{% url 'bon_commande_statut' bc.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
-      {% if bc.statut == 'brouillon' %}<button class="bouton bouton--principal" name="action" value="confirmer">{% icone 'coche' 16 %} Confirmer</button>
-      {% elif bc.est_ouvert %}<button class="bouton bouton--principal" name="action" value="terminer">{% icone 'coche' 16 %} Terminer</button>
-      {% else %}<button class="bouton" name="action" value="rouvrir">Rouvrir</button>{% endif %}
-      {% if bc.est_ouvert %}<button class="bouton bouton--discret bouton--danger" name="action" value="annuler" data-confirmer="Annuler le bon de commande {{ bc.numero }} ?">Annuler</button>{% endif %}
+      {% if bc.statut == 'brouillon' %}<button class="bouton bouton--principal" name="action" value="confirmer">{% icone 'coche' 16 %} {% translate "Confirmer" %}</button>
+      {% elif bc.est_ouvert %}<button class="bouton bouton--principal" name="action" value="terminer">{% icone 'coche' 16 %} {% translate "Terminer" %}</button>
+      {% else %}<button class="bouton" name="action" value="rouvrir">{% translate "Rouvrir" %}</button>{% endif %}
+      {% if bc.est_ouvert %}<button class="bouton bouton--discret bouton--danger" name="action" value="annuler" data-confirmer="{% translate 'Annuler le bon de commande' %} {{ bc.numero }} ?">{% translate "Annuler" %}</button>{% endif %}
     </form>
   </div>
 </div>
 
 {% if bc.statut == 'brouillon' %}
-<div class="bandeau bandeau--attention pas-imprimer">{% icone 'bon_commande' 20 %} Brouillon créé à la signature du devis. Vérifiez ce qui se fait sur place et ce qui se commande, puis confirmez.
-  <a class="bouton" href="{% url 'bon_commande_modifier' bc.pk %}">Vérifier les lignes</a></div>
+<div class="bandeau bandeau--attention pas-imprimer">{% icone 'bon_commande' 20 %} {% translate "Brouillon créé à la signature du devis. Vérifiez ce qui se fait sur place et ce qui se commande, puis confirmez." %}
+  <a class="bouton" href="{% url 'bon_commande_modifier' bc.pk %}">{% translate "Vérifier les lignes" %}</a></div>
 {% endif %}
 
 <div class="suites pas-imprimer">
   {% with sur_place=bc.lignes_sur_place %}
   {% if not sur_place %}
   <section class="suite suite--vide">
-    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>Rendez-vous</h2></div>
-    <p>Aucune intervention sur place sur ce bon de commande. Si une ligne se fait chez le client, passez-la en « Intervention sur place » dans <a href="{% url 'bon_commande_modifier' bc.pk %}">Modifier</a>.</p>
+    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>{% translate "Rendez-vous" %}</h2></div>
+    <p>{% translate "Aucune intervention sur place sur ce bon de commande. Si une ligne se fait chez le client, passez-la en « Intervention sur place » dans" %} <a href="{% url 'bon_commande_modifier' bc.pk %}">{% translate "Modifier" %}</a>.</p>
   </section>
   {% elif bc.besoin_rdv %}
   <section class="suite">
-    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>Rendez-vous à prendre</h2>
-      {% if bc.rdv_propose_le %}<span class="pastille pastille--info">Lien envoyé {{ bc.rdv_propose_le|relatif }}</span>{% else %}<span class="pastille pastille--attention">À faire</span>{% endif %}</div>
-    <p>{{ sur_place|length }} intervention{{ sur_place|length|pluralize }} sur place. Laissez le client choisir son créneau sur la page de prise de rendez-vous, ou fixez la date vous-même : elle s'inscrit dans le calendrier de travail Nextcloud.</p>
-    {% if lien_rdv %}<div class="lien-rdv"><input class="champ" readonly value="{{ lien_rdv }}" aria-label="Lien de réservation" onfocus="this.select()">
-      <button type="button" class="bouton bouton--petit bouton--icone" title="Copier le lien" aria-label="Copier le lien" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copié'">{% icone 'copie' 15 %}</button></div>{% endif %}
+    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>{% translate "Rendez-vous à prendre" %}</h2>
+      {% if bc.rdv_propose_le %}<span class="pastille pastille--info">{% blocktranslate with rdv_propose_le_relatif=bc.rdv_propose_le|relatif %}Lien envoyé {{ rdv_propose_le_relatif }}{% endblocktranslate %}</span>{% else %}<span class="pastille pastille--attention">{% translate "À faire" %}</span>{% endif %}</div>
+    <p>{% blocktranslate count n=sur_place|length %}{{ n }} intervention sur place. Laissez le client choisir son créneau sur la page de prise de rendez-vous, ou fixez la date vous-même : elle s'inscrit dans le calendrier de travail Nextcloud.{% plural %}{{ n }} interventions sur place. Laissez le client choisir son créneau sur la page de prise de rendez-vous, ou fixez la date vous-même : elle s'inscrit dans le calendrier de travail Nextcloud.{% endblocktranslate %}</p>
+    {% if lien_rdv %}<div class="lien-rdv"><input class="champ" readonly value="{{ lien_rdv }}" aria-label="{% translate 'Lien de réservation' %}" onfocus="this.select()">
+      <button type="button" class="bouton bouton--petit bouton--icone" title="{% translate 'Copier le lien' %}" aria-label="{% translate 'Copier le lien' %}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='{% filter escapejs %}{% translate "Copié" %}{% endfilter %}'">{% icone 'copie' 15 %}</button></div>{% endif %}
     <div class="boutons">
-      {% if lien_rdv %}<a class="bouton bouton--principal bouton--petit" href="{% url 'bon_commande_rdv_proposer' bc.pk %}">{% icone 'mail' 15 %} {% if bc.rdv_propose_le %}Renvoyer{% else %}Envoyer{% endif %} le lien au client</a>{% endif %}
-      <a class="bouton bouton--petit" href="{% url 'bon_commande_rdv_planifier' bc.pk %}">{% icone 'rdv' 15 %} Planifier moi-même</a>
+      {% if lien_rdv %}<a class="bouton bouton--principal bouton--petit" href="{% url 'bon_commande_rdv_proposer' bc.pk %}">{% icone 'mail' 15 %} {% if bc.rdv_propose_le %}{% translate "Renvoyer" %}{% else %}{% translate "Envoyer" %}{% endif %} {% translate "le lien au client" %}</a>{% endif %}
+      <a class="bouton bouton--petit" href="{% url 'bon_commande_rdv_planifier' bc.pk %}">{% icone 'rdv' 15 %} {% translate "Planifier moi-même" %}</a>
     </div>
   </section>
   {% else %}
   <section class="suite suite--faite">
-    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>Rendez-vous pris</h2><span class="pastille pastille--ok">Fait</span></div>
-    {% with r=bc.rdv_confirme %}{% if r %}<div class="rdv-date">{{ r.debut|date:"l j F" }} · {{ r.debut|date:"H:i" }}–{{ r.fin|date:"H:i" }}</div>
-    <p>{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}</p>{% else %}<p>Le rendez-vous est passé.</p>{% endif %}{% endwith %}
-    {% if bc.est_ouvert %}<div class="boutons"><a class="bouton bouton--petit" href="{% url 'bon_commande_rdv_planifier' bc.pk %}">{% icone 'plus' 15 %} Autre rendez-vous</a></div>{% endif %}
+    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'rdv' 18 %}</span><h2>{% translate "Rendez-vous pris" %}</h2><span class="pastille pastille--ok">{% translate "Fait" %}</span></div>
+    {% with r=bc.rdv_confirme %}{% if r %}<div class="rdv-date">{{ r.debut|date:_("l j F") }} · {{ r.debut|date:"TIME_FORMAT" }}–{{ r.fin|date:"TIME_FORMAT" }}</div>
+    <p>{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}</p>{% else %}<p>{% translate "Le rendez-vous est passé." %}</p>{% endif %}{% endwith %}
+    {% if bc.est_ouvert %}<div class="boutons"><a class="bouton bouton--petit" href="{% url 'bon_commande_rdv_planifier' bc.pk %}">{% icone 'plus' 15 %} {% translate "Autre rendez-vous" %}</a></div>{% endif %}
   </section>
   {% endif %}
   {% endwith %}
 
   {% with a_commander=bc.lignes_a_commander %}
   <section class="suite{% if not a_commander %} suite--faite{% endif %}">
-    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'camion' 18 %}</span><h2>Commandes fournisseurs</h2>
-      {% if a_commander %}<span class="pastille pastille--attention">{{ a_commander|length }} à commander</span>{% else %}<span class="pastille pastille--ok">Rien en attente</span>{% endif %}</div>
+    <div class="suite-tete"><span class="suite-pictogramme">{% icone 'camion' 18 %}</span><h2>{% translate "Commandes fournisseurs" %}</h2>
+      {% if a_commander %}<span class="pastille pastille--attention">{% blocktranslate with a_commander=a_commander|length %}{{ a_commander }} à commander{% endblocktranslate %}</span>{% else %}<span class="pastille pastille--ok">{% translate "Rien en attente" %}</span>{% endif %}</div>
     {% if a_commander %}
-    <p>{% for l in a_commander %}{{ l.libelle }} × {{ l.quantite|nombre }}{% if l.fournisseur %} ({{ l.fournisseur }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <p>{% for l in a_commander %}{% blocktranslate with libelle=l.libelle quantite_nombre=l.quantite|nombre %}{{ libelle }} × {{ quantite_nombre }}{% endblocktranslate %}{% if l.fournisseur %} ({{ l.fournisseur }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     <div class="boutons">
-      {% for nom, url in fournisseurs %}<a class="bouton bouton--petit" href="{{ url }}">{% icone 'recherche' 15 %} Prix et stock {{ nom }}</a>{% endfor %}
-      <a class="bouton bouton--petit{% if not fournisseurs %} bouton--principal{% endif %}" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 15 %} Noter les commandes passées</a>
+      {% for nom, url in fournisseurs %}<a class="bouton bouton--petit" href="{{ url }}">{% icone 'recherche' 15 %} {% blocktranslate %}Prix et stock {{ nom }}{% endblocktranslate %}</a>{% endfor %}
+      {% if achats %}<a class="bouton bouton--petit bouton--principal" href="{% url 'achats_besoins' %}">{% icone 'achats' 15 %} {% translate "Préparer la commande fournisseur" %}</a>
+      {% else %}<a class="bouton bouton--petit{% if not fournisseurs %} bouton--principal{% endif %}" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 15 %} {% translate "Noter les commandes passées" %}</a>{% endif %}
     </div>
-    {% else %}<p>Aucun article à acheter, ou tout est commandé. Le suivi de chaque ligne est dans le tableau ci-dessous.</p>{% endif %}
+    {% else %}<p>{% translate "Aucun article à acheter, ou tout est commandé. Le suivi de chaque ligne est dans le tableau ci-dessous." %}</p>{% endif %}
   </section>
   {% endwith %}
 </div>
@@ -76,55 +77,65 @@
 <div class="grille grille--fiche">
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Le bon de commande</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Le bon de commande" %}</h2></div>
       <div class="panneau-corps"><dl class="donnees">
-        <dt>Client</dt><dd><a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a></dd>
-        <dt>Contact</dt><dd>{% if bc.contact %}{{ bc.contact }}{% if bc.contact.mobile or bc.contact.telephone %}<br><a href="tel:{{ bc.contact.mobile|default:bc.contact.telephone|cut:' ' }}">{{ bc.contact.mobile|default:bc.contact.telephone }}</a>{% endif %}{% if bc.contact.email %}<br><a href="mailto:{{ bc.contact.email }}">{{ bc.contact.email }}</a>{% endif %}{% else %}—{% endif %}</dd>
-        <dt>Responsable</dt><dd>{{ bc.responsable|personne }}</dd>
-        <dt>Créé le</dt><dd>{{ bc.cree_le|date:"j F Y" }}</dd>
-        {% if bc.confirme_le %}<dt>Confirmé le</dt><dd>{{ bc.confirme_le|date:"j F Y" }}</dd>{% endif %}
+        <dt>{% translate "Client" %}</dt><dd><a href="{% url 'client' bc.client.pk %}">{{ bc.client }}</a></dd>
+        <dt>{% translate "Contact" %}</dt><dd>{% if bc.contact %}{{ bc.contact }}{% if bc.contact.mobile or bc.contact.telephone %}<br><a href="tel:{{ bc.contact.mobile|default:bc.contact.telephone|cut:' ' }}">{{ bc.contact.mobile|default:bc.contact.telephone }}</a>{% endif %}{% if bc.contact.email %}<br><a href="mailto:{{ bc.contact.email }}">{{ bc.contact.email }}</a>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>{% translate "Responsable" %}</dt><dd>{{ bc.responsable|personne }}</dd>
+        <dt>{% translate "Créé le" %}</dt><dd>{{ bc.cree_le|date:"DATE_FORMAT" }}</dd>
+        {% if bc.confirme_le %}<dt>{% translate "Confirmé le" %}</dt><dd>{{ bc.confirme_le|date:"DATE_FORMAT" }}</dd>{% endif %}
       </dl>
       {% if bc.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ bc.notes }}</p>{% endif %}
       </div>
     </section>
     <section class="panneau">
-      <div class="panneau-tete"><h2>Rendez-vous <span class="compteur">{{ rendez_vous|length }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Rendez-vous" %} <span class="compteur">{{ rendez_vous|length }}</span></h2></div>
       {% if rendez_vous %}<div class="tableau-cadre"><table class="tableau"><tbody>
-        {% for r in rendez_vous %}<tr><td>{{ r.debut|date:"D j M Y, H:i" }}–{{ r.fin|date:"H:i" }}
-          <div class="sous-ligne">{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.source == 'agenda' %} · {% if r.agenda_ok %}dans l'agenda Nextcloud{% else %}absent de l'agenda Nextcloud{% endif %}{% endif %}</div>{% if r.statut != 'annule' %}{% visio_rdv r %}{% endif %}</td>
-          <td>{% if r.statut == 'annule' %}<span class="pastille pastille--neutre">Annulé</span>{% elif r.debut < maintenant %}<span class="pastille pastille--neutre">Passé</span>{% else %}
-            <form method="post" action="{% url 'rdv_annuler' r.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="Annuler ce rendez-vous ?">Annuler</button></form>{% endif %}</td></tr>{% endfor %}
-      </tbody></table></div>{% else %}<div class="vide">Aucun rendez-vous.</div>{% endif %}
+        {% for r in rendez_vous %}<tr><td>{{ r.debut|date:_("D j M Y, H:i") }}–{{ r.fin|date:"TIME_FORMAT" }}
+          <div class="sous-ligne">{{ r.get_source_display }}{% if r.lieu %} · {{ r.lieu }}{% endif %}{% if r.source == 'agenda' %} · {% if r.agenda_ok %}{% translate "dans l'agenda Nextcloud" %}{% else %}{% translate "absent de l'agenda Nextcloud" %}{% endif %}{% endif %}</div>{% if r.statut != 'annule' %}{% visio_rdv r %}{% endif %}</td>
+          <td>{% if r.statut == 'annule' %}<span class="pastille pastille--neutre">{% translate "Annulé" %}</span>{% elif r.debut < maintenant %}<span class="pastille pastille--neutre">{% translate "Passé" %}</span>{% else %}
+            <form method="post" action="{% url 'rdv_annuler' r.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="{% translate 'Annuler ce rendez-vous ?' %}">{% translate "Annuler" %}</button></form>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="vide">{% translate "Aucun rendez-vous." %}</div>{% endif %}
     </section>
+    {% if achats %}
+    <section class="panneau pas-imprimer">
+      <div class="panneau-tete"><h2>Achats et livraisons</h2></div>
+      {% if achats.commandes or achats.livraisons %}<ul class="liste">
+        {% for cf in achats.commandes %}<li><div class="corps"><a class="titre" href="{% url 'achats_commande' cf.pk %}">Commande {{ cf.numero }}</a><div class="sous-ligne">{{ cf.fournisseur }} · <span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></div></div></li>{% endfor %}
+        {% for bl in achats.livraisons %}<li><div class="corps"><a class="titre" href="{% url 'achats_livraison' bl.pk %}">Livraison {{ bl.numero }}</a><div class="sous-ligne"><span class="pastille pastille--{{ bl.ton }}">{{ bl.get_statut_display }}</span>{% if bl.livre_le %} · {{ bl.livre_le|date:"d/m/Y" }}{% endif %}</div></div></li>{% endfor %}
+      </ul>{% endif %}
+      <div class="panneau-corps"><form method="post" action="{% url 'achats_livraison_depuis_bc' bc.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit">{% icone 'livraison' 15 %} Préparer un bon de livraison</button></form></div>
+    </section>
+    {% endif %}
     {% if 'projet' in modules %}
     <section class="panneau pas-imprimer">
-      <div class="panneau-tete"><h2>Projet{% with n=bc.projets.count %}{% if n > 1 %}s <span class="compteur">{{ n }}</span>{% endif %}{% endwith %}</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Projet" %}{% with n=bc.projets.count %}{% if n > 1 %}s <span class="compteur">{{ n }}</span>{% endif %}{% endwith %}</h2></div>
       {% with projets=bc.projets.all %}
       {% if projets %}<ul class="liste">{% for p in projets %}<li><div class="corps"><a class="titre" href="{% url 'projet' p.pk %}">{{ p.nom }}</a><div class="sous-ligne">{{ p.numero }} · <span class="pastille pastille--{{ p.ton }}">{{ p.get_statut_display }}</span></div></div></li>{% endfor %}</ul>
-      {% else %}<div class="panneau-corps"><p class="discret petit" style="margin:0 0 10px">Suivez la réalisation avec des tâches, à partir des lignes de ce bon de commande ou d'un modèle de tâches.</p>
-        <a class="bouton bouton--principal bouton--petit" href="{% url 'projet_nouveau' %}?bc={{ bc.pk }}">{% icone 'projet' 15 %} Créer le projet</a></div>{% endif %}
+      {% else %}<div class="panneau-corps"><p class="discret petit" style="margin:0 0 10px">{% translate "Suivez la réalisation avec des tâches, à partir des lignes de ce bon de commande ou d'un modèle de tâches." %}</p>
+        <a class="bouton bouton--principal bouton--petit" href="{% url 'projet_nouveau' %}?bc={{ bc.pk }}">{% icone 'projet' 15 %} {% translate "Créer le projet" %}</a></div>{% endif %}
       {% endwith %}
     </section>
     {% endif %}
   </div>
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Lignes <span class="compteur">{{ lignes|length }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Lignes" %} <span class="compteur">{{ lignes|length }}</span></h2></div>
       <div class="tableau-cadre">
       <table class="tableau tableau-bc">
-        <thead><tr><th>Désignation</th><th class="nombre">Qté</th><th class="nombre masque-mobile">PU HT</th><th class="nombre">Total HT</th><th class="masque-mobile">Suivi</th></tr></thead>
+        <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre masque-mobile">{% translate "PU HT" %}</th><th class="nombre">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Suivi" %}</th></tr></thead>
         <tbody>
         {% for l in lignes %}<tr>
-          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">Mensuel</span>{% endif %}
-            <div class="sous-ligne">{{ l.get_type_display }}{% if l.article %} · {{ l.article.reference }}{% endif %}{% if l.remise %} · remise {{ l.remise|nombre }} %{% endif %}</div></td>
+          <td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}
+            <div class="sous-ligne">{{ l.get_type_display }}{% if l.article %} · {{ l.article.reference }}{% endif %}{% if l.remise %} · {% blocktranslate with remise_nombre=l.remise|nombre %}remise {{ remise_nombre }} %{% endblocktranslate %}{% endif %}</div></td>
           <td class="nombre">{{ l.quantite|nombre }}</td>
           <td class="nombre masque-mobile">{{ l.prix_unitaire|euros:2 }}</td>
-          <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">/ mois</span>{% endif %}</td>
+          <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
           <td class="appro masque-mobile">{% if l.approvisionnement != 'non_requis' %}<span class="pastille pastille--{{ l.ton_appro }}">{{ l.get_approvisionnement_display }}</span>
-            <div class="sous-ligne">{{ l.fournisseur|default:"" }}{% if l.commande_fournisseur %} · n° {{ l.commande_fournisseur }}{% endif %}{% if l.commande_le %} · {{ l.commande_le|date:"d/m/Y" }}{% endif %}</div>{% else %}<span class="discret">—</span>{% endif %}</td>
-        </tr>{% empty %}<tr><td colspan="5" class="vide">Aucune ligne.</td></tr>{% endfor %}
-        <tr class="total-ligne"><td colspan="3">Total ponctuel HT</td><td class="nombre">{{ bc.total_ponctuel|euros:2 }}</td><td class="masque-mobile"></td></tr>
-        {% if bc.total_mensuel %}<tr class="total-ligne"><td colspan="3">Total récurrent HT</td><td class="nombre">{{ bc.total_mensuel|euros:2 }} / mois</td><td class="masque-mobile"></td></tr>{% endif %}
+            <div class="sous-ligne">{{ l.fournisseur|default:"" }}{% if l.commande_fournisseur %} · {% blocktranslate with commande_fournisseur=l.commande_fournisseur %}n° {{ commande_fournisseur }}{% endblocktranslate %}{% endif %}{% if l.commande_le %} · {{ l.commande_le|date:"SHORT_DATE_FORMAT" }}{% endif %}</div>{% else %}<span class="discret">—</span>{% endif %}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
+        <tr class="total-ligne"><td colspan="3">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ bc.total_ponctuel|euros:2 }}</td><td class="masque-mobile"></td></tr>
+        {% if bc.total_mensuel %}<tr class="total-ligne"><td colspan="3">{% translate "Total récurrent HT" %}</td><td class="nombre">{% blocktranslate with total_mensuel_euros=bc.total_mensuel|euros:2 %}{{ total_mensuel_euros }} / mois{% endblocktranslate %}</td><td class="masque-mobile"></td></tr>{% endif %}
         </tbody>
       </table>
       </div>

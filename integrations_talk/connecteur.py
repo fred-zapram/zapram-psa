@@ -10,6 +10,8 @@ from django.conf import settings
 from integrations.base import ErreurConfiguration, ErreurConnecteur
 from integrations.registre import enregistrer
 from visio.outils import ConnecteurVisio
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 SALLE_PUBLIQUE = 3
 ENTETES = {"OCS-APIRequest": "true"}
@@ -18,14 +20,14 @@ ENTETES = {"OCS-APIRequest": "true"}
 @enregistrer
 class Talk(ConnecteurVisio):
     code = "talk"
-    nom = "Nextcloud Talk"
+    nom = gettext_lazy("Nextcloud Talk")
     editeur = "Nextcloud"
-    description = ("Bouton « Lancer une visio » sur les tickets et les rendez-vous : crée une salle Talk sur votre "
-                   "Nextcloud et envoie le lien au client, qui rejoint depuis son navigateur.")
+    description = (_("Bouton « Lancer une visio » sur les tickets et les rendez-vous : crée une salle Talk sur votre "
+                   "Nextcloud et envoie le lien au client, qui rejoint depuis son navigateur."))
     site = "https://nextcloud.com/talk/"
-    aide = ("Rien à saisir : le PSA crée les salles avec son compte de service Nextcloud, celui des dossiers "
+    aide = (gettext_lazy("Rien à saisir : le PSA crée les salles avec son compte de service Nextcloud, celui des dossiers "
             "clients et de l'agenda. L'application Talk doit être installée sur ce Nextcloud. Chaque visio est une "
-            "salle publique : toute personne qui a le lien peut entrer, donnez-le seulement au client concerné.")
+            "salle publique : toute personne qui a le lien peut entrer, donnez-le seulement au client concerné."))
 
     @property
     def champs(self):
@@ -34,15 +36,15 @@ class Talk(ConnecteurVisio):
     def _acces(self):
         base = (settings.NEXTCLOUD_URL or "").rstrip("/")
         if not (base and settings.NEXTCLOUD_UTILISATEUR and settings.NEXTCLOUD_MOT_DE_PASSE):
-            raise ErreurConfiguration("Le compte de service Nextcloud du PSA n'est pas réglé sur ce serveur "
-                                      "(NEXTCLOUD_URL, NEXTCLOUD_UTILISATEUR, NEXTCLOUD_MOT_DE_PASSE).")
+            raise ErreurConfiguration(_("Le compte de service Nextcloud du PSA n'est pas réglé sur ce serveur "
+                                      "(NEXTCLOUD_URL, NEXTCLOUD_UTILISATEUR, NEXTCLOUD_MOT_DE_PASSE)."))
         return base, (settings.NEXTCLOUD_UTILISATEUR, settings.NEXTCLOUD_MOT_DE_PASSE)
 
     def manquants(self):
         try:
             self._acces()
         except ErreurConfiguration:
-            return ["Compte de service Nextcloud (variables NEXTCLOUD_*)"]
+            return [_("Compte de service Nextcloud (variables NEXTCLOUD_*)")]
         return super().manquants()
 
     def creer_reunion(self, sujet, debut=None, duree_min=None):
@@ -51,7 +53,7 @@ class Talk(ConnecteurVisio):
                                entetes=ENTETES, json_corps={"roomType": SALLE_PUBLIQUE, "roomName": sujet[:255]})
         jeton = ((reponse.get("ocs") or {}).get("data") or {}).get("token")
         if not jeton:
-            raise ErreurConnecteur("Nextcloud Talk n'a pas renvoyé de salle.")
+            raise ErreurConnecteur(_("Nextcloud Talk n'a pas renvoyé de salle."))
         return jeton, f"{base}/call/{jeton}"
 
     def tester_connexion(self):
@@ -61,4 +63,4 @@ class Talk(ConnecteurVisio):
         if "spreed" not in capacites:
             raise ErreurConnecteur("L'application Talk n'est pas installée sur ce Nextcloud (ou pas ouverte au "
                                    f"compte {compte[0]}).")
-        return f"Connecté à {base.split('//')[-1]} : Talk est disponible pour le compte {compte[0]}."
+        return (_("Connecté à %(serveur)s : Talk est disponible pour le compte %(compte)s.") % {"serveur": base.split('//')[-1], "compte": compte[0]})

@@ -30,13 +30,68 @@ fichier illisible arrête le démarrage avec son chemin, jamais son contenu.
 
 ## Société et apparence
 
+Ces réglages se font aussi à l'écran, dans l'assistant d'installation (*Réglages › Installation*,
+ouvert aux administrateurs au premier lancement) : nom, sigle, couleurs et logos importés y
+remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installation/assistant.md).
+
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
 | `PSA_SOCIETE_NOM` | vide | Société qui exploite l'installation : e-mails, devis, portail, PDF. **À régler.** |
 | `PSA_THEME` | `neutre` | Thème graphique. Un thème maison se range dans `PSA_THEMES_DOSSIER/<nom>/` (`theme.json`, logo, feuille de style, identité LaTeX). |
+| `PSA_LANGUE` | `fr` | Langue par défaut de l'interface et des documents envoyés aux clients : `fr`, `en-gb` ou `en-us`. Chacun peut choisir la sienne en bas du menu (voir [langues.md](langues.md)). |
+| `PSA_DEVISE` | `EUR` | Devise principale : prix de vente, devis, factures, tableaux de bord. `EUR`, `USD`, `GBP`, `CHF` ou `CAD`. Le choix fait dans l'assistant d'installation (étape Société) la remplace. Le format suit la langue : `12 345,60 $` en français, `$12,345.60` en anglais (voir [langues.md](langues.md#devise-principale)). |
 | `PSA_THEMES_DOSSIER` | vide | Dossier des thèmes maison, hors de l'image (monté en lecture seule). |
+| `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
+
+### Thème par défaut (`neutre`)
+
+Ses couleurs déclinent le Pantone 14-4812 Aqua Splash (#85CED1). Chaque couple texte et fond
+respecte le niveau AA des WCAG (contraste d'au moins 4,5:1), en mode clair comme en mode sombre.
+
+| Clé de `theme.json` | Valeur | Usage | Contraste vérifié |
+| --- | --- | --- | --- |
+| `principale` | `#157175` | Boutons, liens et accents du mode clair | 5,75:1 sous du texte blanc, 5,33:1 sur le fond de page |
+| `nuit` | `#0C3031` | Barre latérale, en-tête du portail | 14,16:1 sous du texte blanc |
+| `ciel` | `#85CED1` | Aqua Splash : repères sur la barre, boutons du mode sombre | 7,92:1 sur `nuit`, 10,67:1 sous le texte sombre des boutons |
+| `pale` | `#E1F3F4` | Fonds teintés du mode clair | 5,02:1 sous `principale` |
+| `accent_sombre` | `#85CED1` | Liens et accents du mode sombre | 9,85:1 sur les cartes sombres |
+| `accent_fond_sombre` | `#123436` | Fonds teintés du mode sombre | 7,48:1 sous `accent_sombre` |
+
+Un thème maison qui ne donne pas toutes ses couleurs reprend celles-ci pour les clés manquantes.
+
+## Options
+
+Les fonctions optionnelles sont désactivées par défaut. Une option est active si son code figure
+dans `PSA_OPTIONS` (imposée par l'exploitant) **ou** si elle est cochée dans l'assistant
+d'installation (Réglages › Installation). Une option absente masque ses écrans, son menu et ses
+tâches (adresses en 404) ; ses tables existent quand même et ses données restent en base si on la
+retire.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `PSA_OPTIONS` | vide | Options imposées, séparées par des virgules (ex. `contrats_recurrents,controle_parc`). Vide : celles cochées dans l'assistant seulement. |
+| `PSA_DOLIBARR_URL` | vide | Option `reprise_dolibarr` : adresse du Dolibarr à reprendre ([guide](reprise-dolibarr.md)). |
+| `PSA_DOLIBARR_CLE_API` | — | **Secret.** Option `reprise_dolibarr` : clé d'API d'un utilisateur Dolibarr en lecture seule. |
+
+Options disponibles :
+
+- `contrats_recurrents` : périodicités, engagement, lignes et arrondis par contrat, échéances
+  facturées (voir [contrats-recurrents.md](contrats-recurrents.md)).
+- `controle_parc` : avec `contrats_recurrents`, ne facture que les contrats dont les quantités
+  correspondent au parc remonté (Datto, Mosyle…) et alerte sur les écarts.
+- `achats_stock` : fournisseurs, commandes fournisseurs reliées aux bons de commande, réceptions,
+  stock par entrepôt, numéros de série, bons de livraison, achats en devises. Module « Achats et
+  stock » des droits d'accès (groupe de départ : Office). Voir [fonctionnalites.md](fonctionnalites.md#achats-et-stock-option-achats_stock).
+- `pennylane` : finance complète via Pennylane (trésorerie, factures fournisseurs, mandats de
+  prélèvement, alerte impayés, export FEC). Le connecteur Pennylane de base n'en a pas besoin.
+  Voir `integrations_pennylane/README.md`.
+- `reprise_dolibarr` : commande `dolibarr_reprendre` (articles, clients, contacts, contrats, parc).
+
+Dans le code : `from installation.options import option_active` puis `option_active("achats_stock")`
+(ne pas lire `settings.PSA_OPTIONS`, qui ignore l'assistant) ; un module du catalogue des droits
+déclare son option par `option="achats_stock"`.
 
 ## Application
 
@@ -156,11 +211,53 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `SUPPORT_AUTHENTIK_JETON` | — | **Secret.** Jeton du compte de service Authentik. |
 | `SUPPORT_INVITATION_DUREE` | `days=7` | Validité du lien d'invitation au portail. |
 
+## Serveur de fichiers
+
+Les dossiers des clients (pièces jointes du support, annexes des devis, PDF signés, documentation
+permanente) vont sur **un** serveur de fichiers, choisi à l'installation. Sa carte apparaît dans
+*Réglages › Intégrations*, thématique « Serveur de fichiers », avec l'état des variables et un test
+de connexion ; son interrupteur suit le choix à chaque `migrate`. `manage.py check` signale une valeur
+inconnue ou une variable manquante.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `SERVEUR_FICHIERS` | vide | `nextcloud`, `kdrive`, `dropbox`, `smb`, `google_drive`, `onedrive` ou `local`. Vide : le choix de l'assistant d'installation, sinon `nextcloud` si `NEXTCLOUD_URL` est renseigné, sinon `local` (dossier `DJANGO_MEDIA_ROOT`, pour les essais). |
+| `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs (nom historique, vaut pour tous les fournisseurs). |
+| `KDRIVE_ID` | vide | kDrive : le nombre qui suit `/drive/` dans l'adresse de kDrive. |
+| `KDRIVE_UTILISATEUR` | vide | kDrive : adresse e-mail du compte Infomaniak. |
+| `KDRIVE_MOT_DE_PASSE` | — | **Secret.** kDrive : mot de passe d'application (obligatoire avec la double authentification). |
+| `KDRIVE_DOSSIER` | vide | kDrive : dossier qui contient la racine des clients (ex. `Common documents`). Vide : racine du kDrive. |
+| `KDRIVE_URL` | `https://<KDRIVE_ID>.connect.kdrive.infomaniak.com` | kDrive : adresse WebDAV, à changer seulement si Infomaniak la change. |
+| `DROPBOX_CLE_APP` | vide | Dropbox : *App key* de l'application créée sur dropbox.com/developers. |
+| `DROPBOX_SECRET_APP` | — | **Secret.** Dropbox : *App secret*. |
+| `DROPBOX_JETON_RENOUVELLEMENT` | — | **Secret.** Dropbox : *refresh token* obtenu une fois (`token_access_type=offline`). |
+| `DROPBOX_DOSSIER` | vide | Dropbox : dossier qui contient la racine des clients. |
+| `SMB_SERVEUR` | vide | NAS : nom ou adresse (port 445 joignable depuis le PSA : réseau local, VPN, tunnel). |
+| `SMB_PARTAGE` | vide | NAS : nom du dossier partagé. |
+| `SMB_UTILISATEUR` | vide | NAS : compte dédié avec lecture/écriture sur le partage (`DOMAINE\compte` au besoin). |
+| `SMB_MOT_DE_PASSE` | — | **Secret.** NAS : mot de passe du compte. |
+| `SMB_DOSSIER` | vide | NAS : sous-dossier du partage qui contient la racine des clients. |
+| `SMB_PORT` | `445` | NAS : port SMB. |
+| `SMB_CHIFFREMENT` | `1` | NAS : exige le chiffrement SMB 3. `0` seulement sur un réseau de confiance. |
+| `GOOGLE_DRIVE_ID` | vide | Google Drive : ID du drive partagé (fin de son adresse). |
+| `GOOGLE_DRIVE_CLE_JSON` | — | **Secret.** Google Drive : contenu de la clé JSON du compte de service, membre du drive partagé (« Gestionnaire de contenu »). |
+| `GOOGLE_DRIVE_DOSSIER` | vide | Google Drive : dossier qui contient la racine des clients. |
+| `ONEDRIVE_LOCATAIRE` | vide | OneDrive : ID du locataire Entra ID. |
+| `ONEDRIVE_CLIENT_ID` | vide | OneDrive : ID de l'application (permission d'application Files.ReadWrite.All). |
+| `ONEDRIVE_SECRET_CLIENT` | — | **Secret.** OneDrive : secret client de l'application. |
+| `ONEDRIVE_UTILISATEUR` | vide | OneDrive : compte dont le OneDrive reçoit les fichiers (ex. `psa@exemple.fr`)… |
+| `ONEDRIVE_LECTEUR` | vide | …ou ID de lecteur d'une bibliothèque SharePoint (l'un des deux). |
+| `ONEDRIVE_DOSSIER` | vide | OneDrive : dossier qui contient la racine des clients. |
+
+kDrive passe par WebDAV, absent des offres kSuite Free, kSuite Standard et my kSuite. Google Drive
+exige un drive partagé (Google Workspace) : un compte de service n'a pas d'espace à lui. Nextcloud reste
+utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que soit le serveur de fichiers.
+
 ## Nextcloud, documentation, intégrations
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `NEXTCLOUD_URL` | vide | Serveur Nextcloud (pièces jointes, dossiers clients, agenda). Vide : désactivé. |
+| `NEXTCLOUD_URL` | vide | Serveur Nextcloud (dossiers clients si `SERVEUR_FICHIERS` est vide ou `nextcloud`, agenda, Talk). Vide : désactivé. |
 | `NEXTCLOUD_UTILISATEUR` | vide | Compte de service. |
 | `NEXTCLOUD_MOT_DE_PASSE` | — | **Secret.** Mot de passe d'application. |
 | `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs. |

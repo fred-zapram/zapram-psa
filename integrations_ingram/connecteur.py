@@ -10,6 +10,8 @@ from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synch
 from integrations.registre import enregistrer
 
 from .api import ClientIngram, lignes_commande, suivis, val
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 CODE_CLIENT = re.compile(r"CU\d{4}-\d{4}", re.I)
 STATUTS = {"OPEN": "ouverte", "CLOSED": "fermee", "CANCELLED": "annulee", "CANCELED": "annulee"}
@@ -18,41 +20,41 @@ STATUTS = {"OPEN": "ouverte", "CLOSED": "fermee", "CANCELLED": "annulee", "CANCE
 @enregistrer
 class Ingram(Connecteur):
     code = "ingram"
-    nom = "Ingram Micro"
-    editeur = "Ingram Micro (Xvantage)"
-    categorie = "Grossistes"
-    description = ("Catalogue, prix d'achat et stock en direct, commandes et numéros de suivi, "
-                   "rattachés aux fiches clients.")
+    nom = gettext_lazy("Ingram Micro")
+    editeur = gettext_lazy("Ingram Micro (Xvantage)")
+    categorie = gettext_lazy("Grossistes")
+    description = (_("Catalogue, prix d'achat et stock en direct, commandes et numéros de suivi, "
+                   "rattachés aux fiches clients."))
     icone = "colis"
     site = "https://developer.ingrammicro.com/reseller"
-    aide = ("Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer une application "
+    aide = (gettext_lazy("Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer une application "
             "« Zapram PSA » liée à l'API Reseller v6 : elle donne un identifiant client (Client ID) et un "
             "secret (Client Secret), d'abord pour le bac à sable puis pour la production après validation "
             "par Ingram. Ranger chacun dans votre coffre à secrets, le déclarer en "
             "variable d'environnement secrète puis redémarrer le PSA. Pour rattacher une commande à un client, mettre son code client "
-            "(CUAAMM-XXXX) dans la référence de commande.")
+            "(CUAAMM-XXXX) dans la référence de commande."))
     module = "produits"
     champs = (
-        Champ("numero_client", "Numéro de compte revendeur", obligatoire=True,
-              aide="Numéro client Ingram Micro (en-tête IM-CustomerNumber), ex. 20-222222."),
-        Champ("pays", "Pays du compte", defaut="FR", aide="Code pays à deux lettres (en-tête IM-CountryCode)."),
-        Champ("environnement", "Environnement", type="choix", defaut="production",
-              choix=(("production", "Production"), ("sandbox", "Bac à sable (données de test)"))),
-        Champ("expediteur", "Nom de l'application", defaut="Zapram-PSA",
-              aide="Envoyé à Ingram Micro dans l'en-tête IM-SenderID."),
-        Champ("pages_commandes", "Pages de commandes lues à chaque synchro", type="nombre", defaut=3,
-              aide="100 commandes par page, les plus récentes d'abord."),
+        Champ("numero_client", gettext_lazy("Numéro de compte revendeur"), obligatoire=True,
+              aide=gettext_lazy("Numéro client Ingram Micro (en-tête IM-CustomerNumber), ex. 20-222222.")),
+        Champ("pays", gettext_lazy("Pays du compte"), defaut="FR", aide=gettext_lazy("Code pays à deux lettres (en-tête IM-CountryCode).")),
+        Champ("environnement", gettext_lazy("Environnement"), type="choix", defaut="production",
+              choix=(("production", "Production"), ("sandbox", gettext_lazy("Bac à sable (données de test)")))),
+        Champ("expediteur", gettext_lazy("Nom de l'application"), defaut="Zapram-PSA",
+              aide=gettext_lazy("Envoyé à Ingram Micro dans l'en-tête IM-SenderID.")),
+        Champ("pages_commandes", gettext_lazy("Pages de commandes lues à chaque synchro"), type="nombre", defaut=3,
+              aide=gettext_lazy("100 commandes par page, les plus récentes d'abord.")),
     )
     secrets = (
-        Secret("client_id", "Identifiant de l'application (Client ID)"),
-        Secret("client_secret", "Secret de l'application (Client Secret)"),
+        Secret("client_id", gettext_lazy("Identifiant de l'application (Client ID)")),
+        Secret("client_secret", gettext_lazy("Secret de l'application (Client Secret)")),
     )
     synchros = (
-        Synchro("commandes", "Commandes et suivi", sens="entrant", intervalle=60,
-                description="Commandes récentes, statut, lignes et numéros de suivi des colis."),
+        Synchro("commandes", gettext_lazy("Commandes et suivi"), sens="entrant", intervalle=60,
+                description=_("Commandes récentes, statut, lignes et numéros de suivi des colis.")),
     )
     urls = "integrations_ingram.urls"
-    menu = (("Catalogue", "ingram_catalogue"), ("Commandes", "ingram_commandes"))
+    menu = ((gettext_lazy("Catalogue"), "ingram_catalogue"), (gettext_lazy("Commandes"), "ingram_commandes"))
     panneau_client = "integrations_ingram/panneau.html"
 
     @property
@@ -61,14 +63,14 @@ class Ingram(Connecteur):
 
     def tester_connexion(self):
         self.api.jeton(renouveler=True)
-        _, total = self.api.rechercher("apple", par_page=1)
-        lieu = "bac à sable" if self.api.bac_a_sable else "production"
-        return f"Connecté à Ingram Micro ({lieu}, compte {self.reglage('numero_client')}) : {total} produits pour « apple »."
+        _x, total = self.api.rechercher("apple", par_page=1)
+        lieu = _("bac à sable") if self.api.bac_a_sable else "production"
+        return (_("Connecté à Ingram Micro (%(lieu)s, compte %(reglage)s) : %(total)s produits pour « apple ».") % {"lieu": lieu, "reglage": self.reglage('numero_client'), "total": total})
 
     # --- Synchro des commandes ----------------------------------------------------------------
     def synchroniser(self, action, journal):
         if action != "commandes":
-            raise ErreurConnecteur(f"Synchro inconnue : {action}")
+            raise ErreurConnecteur((_("Synchro inconnue : %(action)s") % {"action": action}))
         from .models import CommandeIngram
         maintenant = timezone.now()
         try:

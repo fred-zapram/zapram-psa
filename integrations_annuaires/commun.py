@@ -12,6 +12,7 @@ from clients.models import Contact
 from integrations.base import ErreurConnecteur
 
 from .models import MembreAnnuaire
+from django.utils.translation import gettext as _, ngettext
 
 # Champ de la personne → champ du contact. L'annuaire n'efface jamais une valeur du PSA par du vide.
 CORRESPONDANCE = (("prenom", "prenom"), ("nom", "nom"), ("email", "email"), ("fonction", "role"),
@@ -38,7 +39,7 @@ class Personne:
             setattr(self, nom, (getattr(self, nom) or "").strip())
         if not self.nom:
             # Contact.nom est obligatoire : à défaut, la partie locale de l'adresse.
-            self.nom = (self.email.split("@")[0] if self.email else self.identifiant) or "Sans nom"
+            self.nom = (self.email.split("@")[0] if self.email else self.identifiant) or _("Sans nom")
         return self
 
 
@@ -52,12 +53,17 @@ class Bilan:
     inchanges: int = 0
 
     def __str__(self):
-        morceaux = [f"{self.crees} créé(s)", f"{self.mis_a_jour} mis à jour", f"{self.partis} parti(s)"]
+        morceaux = [
+            ngettext("%(n)s créé", "%(n)s créés", self.crees) % {"n": self.crees},
+            ngettext("%(n)s mis à jour", "%(n)s mis à jour", self.mis_a_jour) % {"n": self.mis_a_jour},
+            ngettext("%(n)s parti", "%(n)s partis", self.partis) % {"n": self.partis},
+        ]
         if self.revenus:
-            morceaux.append(f"{self.revenus} revenu(s)")
+            morceaux.append(ngettext("%(n)s revenu", "%(n)s revenus", self.revenus) % {"n": self.revenus})
         if self.ignores:
-            morceaux.append(f"{self.ignores} ignoré(s)")
-        return ", ".join(morceaux) + f", {self.inchanges} inchangé(s)."
+            morceaux.append(ngettext("%(n)s ignoré", "%(n)s ignorés", self.ignores) % {"n": self.ignores})
+        morceaux.append(ngettext("%(n)s inchangé", "%(n)s inchangés", self.inchanges) % {"n": self.inchanges})
+        return ", ".join(morceaux) + "."
 
     def reporter(self, journal):
         if journal is None:
@@ -168,8 +174,8 @@ def appliquer(source, personnes, journal=None):
     actifs = source.membres.filter(actif=True)
     if not any(p.actif for p in personnes) and actifs.exists():
         raise ErreurConnecteur(
-            "L'annuaire n'a renvoyé aucun compte actif : synchronisation arrêtée par précaution "
-            "(aucun contact marqué parti). Vérifier le groupe et les droits de l'application.")
+            _("L'annuaire n'a renvoyé aucun compte actif : synchronisation arrêtée par précaution "
+            "(aucun contact marqué parti). Vérifier le groupe et les droits de l'application."))
     bilan = Bilan()
     vus = set()
     with transaction.atomic():

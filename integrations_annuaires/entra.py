@@ -11,6 +11,7 @@ import urllib.parse
 from integrations.base import ErreurConfiguration, ErreurConnecteur
 
 from .commun import Personne
+from django.utils.translation import gettext as _
 
 CONNEXION = "https://login.microsoftonline.com"
 GRAPH = "https://graph.microsoft.com/v1.0"
@@ -23,14 +24,14 @@ LOCATAIRE = re.compile(r"^[A-Za-z0-9.-]{3,200}$")
 def _id_application(connecteur):
     client_id = (connecteur.reglage("entra_client_id") or "").strip()
     if not client_id:
-        raise ErreurConfiguration("ID de votre application Entra à renseigner dans Réglages › Intégrations.")
+        raise ErreurConfiguration(_("ID de votre application Entra à renseigner dans Réglages › Intégrations."))
     return client_id
 
 
 def _locataire(source):
     locataire = (source.locataire or "").strip()
     if not LOCATAIRE.match(locataire):
-        raise ErreurConnecteur("Locataire Entra ID absent ou invalide sur la fiche du client.")
+        raise ErreurConnecteur(_("Locataire Entra ID absent ou invalide sur la fiche du client."))
     return locataire
 
 
@@ -51,7 +52,7 @@ def jeton(connecteur, source):
         donnees={"client_id": _id_application(connecteur), "client_secret": connecteur.secret("entra_secret"),
                  "scope": "https://graph.microsoft.com/.default", "grant_type": "client_credentials"})
     if not reponse.get("access_token"):
-        raise ErreurConnecteur("Entra ID n'a pas délivré de jeton : consentement de l'administrateur du client à vérifier.")
+        raise ErreurConnecteur(_("Entra ID n'a pas délivré de jeton : consentement de l'administrateur du client à vérifier."))
     return reponse["access_token"]
 
 
@@ -69,7 +70,7 @@ def _id_groupe(connecteur, cle, groupe):
     url = f"{GRAPH}/groups?" + urllib.parse.urlencode({"$filter": f"displayName eq '{nom}'", "$select": "id"})
     trouves = list(_pages(connecteur, url, cle))
     if not trouves:
-        raise ErreurConnecteur(f"Groupe « {groupe} » introuvable dans l'annuaire Entra ID du client.")
+        raise ErreurConnecteur((_("Groupe « %(groupe)s » introuvable dans l'annuaire Entra ID du client.") % {"groupe": groupe}))
     return trouves[0]["id"]
 
 
@@ -103,4 +104,4 @@ def utilisateurs(connecteur, source):
 def tester(connecteur, source):
     cle = jeton(connecteur, source)
     org = connecteur.requete("GET", f"{GRAPH}/organization?$select=displayName", jeton=cle).get("value") or [{}]
-    return f"Connecté à l'annuaire Microsoft 365 de {org[0].get('displayName') or source.locataire}."
+    return (_("Connecté à l'annuaire Microsoft 365 de %(valeur)s.") % {"valeur": org[0].get('displayName') or source.locataire})

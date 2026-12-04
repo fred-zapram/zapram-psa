@@ -1,34 +1,34 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Commande {{ commande.id_externe }}{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with id_externe=commande.id_externe %}Commande {{ id_externe }}{% endblocktranslate %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'tdsynnex_commandes' %}">Commandes TD SYNNEX</a></div>
-  <h1>Commande {{ commande.id_externe }}</h1>
-  <div class="sous">{% pastille commande.statut commande.get_statut_display %}{% if commande.statut_distant %} · statut TD SYNNEX « {{ commande.statut_distant }} »{% endif %}</div></div>
+  <div><div class="surtitre"><a href="{% url 'tdsynnex_commandes' %}">{% translate "Commandes TD SYNNEX" %}</a></div>
+  <h1>{% blocktranslate with id_externe=commande.id_externe %}Commande {{ id_externe }}{% endblocktranslate %}</h1>
+  <div class="sous">{% pastille commande.statut commande.get_statut_display %}{% if commande.statut_distant %} · {% blocktranslate with statut_distant=commande.statut_distant %}statut TD SYNNEX « {{ statut_distant }} »{% endblocktranslate %}{% endif %}</div></div>
 </div>
 <div class="grille grille--fiche">
   <div class="colonne">
     <section class="panneau tableau-cadre">
-      <div class="panneau-tete"><h2>Articles <span class="compteur">{{ commande.lignes|length }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Articles" %} <span class="compteur">{{ commande.lignes|length }}</span></h2></div>
       <table class="tableau">
-        <thead><tr><th>Produit</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire HT</th><th class="nombre">Total HT</th></tr></thead>
+        <thead><tr><th>{% translate "Produit" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th><th class="nombre">{% translate "Total HT" %}</th></tr></thead>
         <tbody>{% for l in commande.lignes %}
           <tr><td>{{ l.libelle|default:l.produit }}<div class="sous-ligne"><span class="code-client">{{ l.produit }}</span></div></td>
-          <td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.prix_unitaire|euros:2 }}</td><td class="nombre">{{ l.total|euros:2 }}</td></tr>
-        {% empty %}<tr><td colspan="4" class="vide">Aucun article transmis par TD SYNNEX.</td></tr>{% endfor %}</tbody>
+          <td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.prix_unitaire|en_devise:commande.devise }}</td><td class="nombre">{{ l.total|en_devise:commande.devise }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="vide">{% translate "Aucun article transmis par TD SYNNEX." %}</td></tr>{% endfor %}</tbody>
       </table>
     </section>
   </div>
   <div class="colonne">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Suivi</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Suivi" %}</h2></div>
       <div class="panneau-corps"><dl class="donnees">
-        <dt>Client</dt><dd>{% if commande.client %}<a href="{% url 'client' commande.client.pk %}">{{ commande.client.nom }}</a>{% elif commande.client_externe %}Non rattaché · <a href="{% url 'tdsynnex_clients' %}?filtre=a_rattacher">rattacher</a>{% else %}—{% endif %}</dd>
-        <dt>Total HT</dt><dd>{% if commande.total is not None %}{{ commande.total|euros:2 }}{% else %}—{% endif %}</dd>
-        <dt>Passée le</dt><dd>{{ commande.passee_le|date:"d/m/Y H:i"|default:"—" }}</dd>
-        <dt>Modifiée chez TD SYNNEX</dt><dd>{{ commande.maj_distante_le|date:"d/m/Y H:i"|default:"—" }}</dd>
-        <dt>Dernière synchro</dt><dd>{{ commande.vu_le|date:"d/m/Y H:i" }}</dd>
-        {% if commande.note %}<dt>Note</dt><dd>{{ commande.note|linebreaksbr }}</dd>{% endif %}
+        <dt>{% translate "Client" %}</dt><dd>{% if commande.client %}<a href="{% url 'client' commande.client.pk %}">{{ commande.client.nom }}</a>{% elif commande.client_externe %}{% translate "Non rattaché" %} · <a href="{% url 'tdsynnex_clients' %}?filtre=a_rattacher">{% translate "rattacher" %}</a>{% else %}—{% endif %}</dd>
+        <dt>{% translate "Total HT" %}</dt><dd>{% if commande.total is not None %}{{ commande.total|en_devise:commande.devise }}{% else %}—{% endif %}</dd>
+        <dt>{% translate "Passée le" %}</dt><dd>{{ commande.passee_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
+        <dt>{% translate "Modifiée chez TD SYNNEX" %}</dt><dd>{{ commande.maj_distante_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
+        <dt>{% translate "Dernière synchro" %}</dt><dd>{{ commande.vu_le|date:"SHORT_DATETIME_FORMAT" }}</dd>
+        {% if commande.note %}<dt>{% translate "Note" %}</dt><dd>{{ commande.note|linebreaksbr }}</dd>{% endif %}
       </dl></div>
     </section>
   </div>

@@ -1,0 +1,46 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{{ f.nom }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'achats_fournisseurs' %}">Fournisseurs</a></div>
+    <h1>{{ f.nom }}{% if not f.actif %} <span class="pastille pastille--neutre">Inactif</span>{% endif %}</h1>
+    <div class="sous">{% if f.siren %}<span>SIREN {{ f.siren }}</span>{% endif %}<span>Achats en {{ f.devise }}</span>{% if f.delai_jours %}<span>livre en {{ f.delai_jours }} j</span>{% endif %}</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'achats_fournisseur_modifier' f.pk %}">{% icone 'crayon' 16 %} Modifier</a>
+    <a class="bouton bouton--principal" href="{% url 'achats_commande_nouvelle' %}?fournisseur={{ f.pk }}">{% icone 'plus' 16 %} Nouvelle commande</a>
+  </div>
+</div>
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Coordonnées</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>E-mail</dt><dd>{% if f.email %}<a href="mailto:{{ f.email }}">{{ f.email }}</a>{% else %}—{% endif %}</dd>
+        <dt>Téléphone</dt><dd>{{ f.telephone|default:"—" }}</dd>
+        <dt>Site web</dt><dd>{% if f.site_web %}<a href="{{ f.site_web }}" rel="noopener" target="_blank">{{ f.site_web }}</a>{% else %}—{% endif %}</dd>
+        <dt>Notre n° client</dt><dd>{{ f.numero_client|default:"—" }}</dd>
+        <dt>TVA</dt><dd>{{ f.tva_intracom|default:"—" }}</dd>
+        <dt>Adresse</dt><dd style="white-space:pre-line">{{ f.adresse|default:"—" }}</dd>
+      </dl>{% if f.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ f.notes }}</p>{% endif %}</div>
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Articles et prix d'achat <span class="compteur">{{ tarifs|length }}</span></h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for t in tarifs %}<tr><td><a href="{% url 'achats_stock_article' t.article.pk %}">{{ t.article.libelle }}</a><div class="sous-ligne">{{ t.reference|default:t.article.reference }}{% if t.principal %} · fournisseur habituel{% endif %} · prix du {{ t.mis_a_jour_le|date:"d/m/Y" }}</div></td><td class="nombre">{{ t.prix_achat|nombre }} {{ t.devise }}</td></tr>
+        {% empty %}<tr><td class="vide">Aucun prix enregistré. Ajoutez-les dans « Modifier ».</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Dernières commandes</h2></div>
+      <div class="tableau-cadre"><table class="tableau"><tbody>
+        {% for cf in commandes %}<tr><td><a href="{% url 'achats_commande' cf.pk %}">{{ cf.numero }}</a><div class="sous-ligne">{{ cf.commandee_le|date:"d/m/Y"|default:"non passée" }}</div></td><td><span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></td><td class="nombre">{{ cf.total|nombre }} {{ cf.devise }}</td></tr>
+        {% empty %}<tr><td class="vide">Aucune commande.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

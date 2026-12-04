@@ -17,9 +17,14 @@ l'exploitant, comme le reste du thème.
 Les fichiers absents sont remplacés par le nom de la société (PSA_SOCIETE_NOM). Thèmes livrés :
 `neutre` (par défaut) et `zapram`. Un thème maison s'ajoute dans un dossier déclaré par
 PSA_THEMES_DOSSIER (rangé sous `themes/` avant `collectstatic`), puis PSA_THEME=<nom>.
+
+L'assistant d'installation (Réglages › Installation) complète le thème sans toucher au serveur :
+nom, sigle et couleurs saisis à l'écran et logos importés remplacent ceux du thème et de
+l'environnement. Les logos importés sont rangés en base et servis par /installation/logo/<clé>/.
 """
 import json
 import re
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -28,8 +33,8 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 
-COULEURS_NEUTRES = {"principale": "#1F5F6B", "nuit": "#16343B", "ciel": "#7FC4CF", "pale": "#E4F1F3",
-                    "accent_sombre": "#7FC4CF", "accent_fond_sombre": "#173238"}
+COULEURS_NEUTRES = {"principale": "#157175", "nuit": "#0C3031", "ciel": "#85CED1", "pale": "#E1F3F4",
+                    "accent_sombre": "#85CED1", "accent_fond_sombre": "#123436"}
 FICHIERS = ("logo", "logo_blanc", "symbole_blanc", "icone")
 ANIMES = ("symbole_anime", "logo_blanc_anime")
 
@@ -72,14 +77,66 @@ def _svg_en_ligne(texte):
     return mark_safe(f'{tete} aria-hidden="true" focusable="false">{reste}'.strip())
 
 
-def theme_actif():
-    return _lire(settings.PSA_THEME)
+def _installation():
+    """Choix de l'assistant d'installation, ou None (jamais ouvert, ou base pas encore migrée)."""
+    from django.db import DatabaseError
+
+    from installation.models import Installation, Logo
+    try:
+        i = Installation.courante()
+        logos = dict(Logo.objects.values_list("cle", "empreinte")) if i else {}
+    except DatabaseError:
+        return None
+    if i is not None:
+        i.logos = logos
+    return i
+
+
+def societe_nom(installation=False):
+    """Nom de la société : celui de l'assistant d'installation, sinon PSA_SOCIETE_NOM."""
+    i = _installation() if installation is False else installation
+    return (i.societe_nom if i else "") or settings.PSA_SOCIETE_NOM
+
+
+def theme_actif(installation=False):
+    """Thème PSA_THEME, complété par l'assistant : couleurs, sigle et logos importés (`televerses`,
+    clé -> empreinte du fichier)."""
+    t = _lire(settings.PSA_THEME)
+    i = _installation() if installation is False else installation
+    if i is None:
+        return {**t, "televerses": {}}
+    couleurs = {**t["couleurs"], **{k: v for k, v in (i.couleurs or {}).items() if k in COULEURS_NEUTRES and v}}
+    en_ligne = dict(t["en_ligne"])
+    if "symbole_blanc" in i.logos:
+        en_ligne.pop("symbole_anime", None)
+    if "logo_blanc" in i.logos:
+        en_ligne.pop("logo_blanc_anime", None)
+    return {**t, "sigle": i.sigle or t["sigle"], "couleurs": couleurs, "en_ligne": en_ligne,
+            "televerses": dict(i.logos)}
 
 
 def chemin_local(cle):
     """Chemin sur disque d'un fichier du thème (pour les PDF), ou None s'il n'en a pas."""
-    relatif = theme_actif()["fichiers"].get(cle)
+    t = theme_actif()
+    if cle in t["televerses"]:
+        return _fichier_televerse(cle, t["televerses"][cle])
+    relatif = t["fichiers"].get(cle)
     return finders.find(relatif) if relatif else None
+
+
+def _fichier_televerse(cle, empreinte):
+    """Copie sur disque (dossier temporaire, une par empreinte) d'un logo importé dans l'assistant."""
+    from installation.models import Logo
+
+    logo = Logo.objects.filter(cle=cle).first()
+    if logo is None:
+        return None
+    dossier = Path(tempfile.gettempdir()) / "psa-logos"
+    dossier.mkdir(exist_ok=True)
+    chemin = dossier / f"{cle}-{logo.empreinte}.{logo.extension}"
+    if not chemin.exists():
+        chemin.write_bytes(bytes(logo.contenu))
+    return str(chemin)
 
 
 def dossier_latex():
@@ -94,19 +151,22 @@ def preambule_latex():
     from documentation.rendu import tex_echappe
 
     c = theme_actif()["couleurs"]
-    return [f"\\def\\psasocietenom{{{tex_echappe(settings.PSA_SOCIETE_NOM)}}}"] + [
+    return [f"\\def\\psasocietenom{{{tex_echappe(societe_nom())}}}"] + [
         f"\\def\\psacouleur{nom}{{{c[cle].lstrip('#').upper()}}}"
         for nom, cle in (("principale", "principale"), ("nuit", "nuit"), ("pale", "pale"))]
 
 
 def contexte(request):
     """Variables `theme`, `societe` et `source_url` des gabarits."""
-    t = theme_actif()
+    i = _installation()
+    t = theme_actif(i)
+    nom = societe_nom(i)
     urls = {cle: static(relatif) for cle, relatif in t["fichiers"].items()}
+    urls.update({cle: f"/installation/logo/{cle}/?v={empreinte}" for cle, empreinte in t["televerses"].items()})
     return {
-        "societe": settings.PSA_SOCIETE_NOM,
+        "societe": nom,
         "portail_pied": settings.PSA_PORTAIL_PIED,
         "source_url": settings.PSA_SOURCE_URL,
         "groupe_utilisateurs": settings.PSA_GROUPE_UTILISATEURS,
-        "theme": {**t, **urls, "sigle": t["sigle"] or settings.PSA_SOCIETE_NOM.upper()},
+        "theme": {**t, **urls, "sigle": t["sigle"] or nom.upper()},
     }

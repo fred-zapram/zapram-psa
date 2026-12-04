@@ -10,6 +10,7 @@ from espace.views import ecran
 from integrations.models import LienExterne
 
 from .models import ProduitInfomaniak
+from django.utils.translation import gettext as _
 
 
 @ecran
@@ -53,7 +54,9 @@ def rattacher(request, pk):
     lien.donnees = {**(lien.donnees or {}), "manuel": True}
     lien.save(update_fields=["client", "donnees", "modifie_le"])
     ProduitInfomaniak.objects.filter(compte_externe=lien.id_externe).update(client=lien.client)
-    messages.success(request, f"{lien.libelle} " + (f"est rattaché à {lien.client.nom}." if lien.client
-                                                    else "n'est plus rattaché."))
+    if lien.client:
+        messages.success(request, _("%(compte)s est rattaché à %(nom)s.") % {"compte": lien.libelle, "nom": lien.client.nom})
+    else:
+        messages.success(request, _("%(compte)s n'est plus rattaché.") % {"compte": lien.libelle})
     cible = str(request.POST.get("suivant", ""))
     return redirect(cible if cible.startswith("/integrations/infomaniak/") else "infomaniak_comptes")

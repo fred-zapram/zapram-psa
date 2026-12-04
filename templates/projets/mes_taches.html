@@ -1,10 +1,10 @@
-{% extends "espace/base.html" %}{% load static espace projets %}
-{% block titre %}Mes tâches{% endblock %}
+{% extends "espace/base.html" %}{% load static espace projets i18n %}
+{% block titre %}{% translate "Mes tâches" %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'projets' %}">Projets</a></div>
-    <h1>Mes tâches</h1><div class="sous">{{ nombre }} tâche{{ nombre|pluriel }} ouverte{{ nombre|pluriel }} qui vous {{ nombre|pluralize:"est,sont" }} assignée{{ nombre|pluriel }}, dans les projets en cours.</div></div>
+  <div><div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a></div>
+    <h1>{% translate "Mes tâches" %}</h1><div class="sous">{% blocktranslate count n=nombre %}{{ n }} tâche ouverte qui vous est assignée, dans les projets en cours.{% plural %}{{ n }} tâches ouvertes qui vous sont assignées, dans les projets en cours.{% endblocktranslate %}</div></div>
 </div>
 <div class="pile">
 {% for titre, taches in groupes %}
@@ -15,11 +15,11 @@
       <li class="tache-ligne">
         <form method="post" action="{% url 'projet_tache_statut' t.pk %}" class="tache-case">{% csrf_token %}
           <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
-          <button class="case-tache" name="statut" value="faite" title="Marquer comme faite" aria-label="Marquer « {{ t.titre }} » comme faite"></button>
+          <button class="case-tache" name="statut" value="faite" title="{% translate 'Marquer comme faite' %}" aria-label="{% blocktranslate with titre=t.titre %}Marquer « {{ titre }} » comme faite{% endblocktranslate %}"></button>
         </form>
         <div class="corps">
           <a class="titre" href="{% url 'projet_tache' t.pk %}">{{ t.titre }}</a>
-          <div class="sous-ligne"><a href="{% url 'projet' t.projet.pk %}">{{ t.projet.nom }}</a> · {{ t.projet.client }}{% if t.echeance %} · <span{% if t.en_retard %} class="echeance--retard"{% endif %}>{{ t.echeance|date:"l j F" }}</span>{% endif %}
+          <div class="sous-ligne"><a href="{% url 'projet' t.projet.pk %}">{{ t.projet.nom }}</a> · {{ t.projet.client }}{% if t.echeance %} · <span{% if t.en_retard %} class="echeance--retard"{% endif %}>{{ t.echeance|date:_("l j F") }}</span>{% endif %}
             {% if t.statut != 'a_faire' %} · <span class="pastille pastille--{{ t.ton }}">{{ t.get_statut_display }}</span>{% endif %}</div>
         </div>
       </li>
@@ -27,7 +27,7 @@
     </ul>
   </section>
 {% empty %}
-  <div class="panneau vide">Aucune tâche ouverte ne vous est assignée.</div>
+  <div class="panneau vide">{% translate "Aucune tâche ouverte ne vous est assignée." %}</div>
 {% endfor %}
 </div>
 {% endblock %}

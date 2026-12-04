@@ -1,25 +1,25 @@
-{% extends "espace/base.html" %}{% load espace pennylane docuseal facturation envois %}
-{% block titre %}Devis {{ prop.numero }}{% endblock %}
+{% extends "espace/base.html" %}{% load espace pennylane docuseal facturation envois i18n %}
+{% block titre %}{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
     <div class="surtitre"><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a></div>
-    <h1>Devis {{ prop.numero }} <span class="discret" style="font-weight:500">v{{ prop.version }}</span> {% pastille prop.statut prop.get_statut_display %}</h1>
-    <div class="sous"><span>{{ prop.objet }}</span><span>valable jusqu'au {{ prop.validite|date:"j F Y" }}</span>{% if prop.envoyee_le %}<span>envoyée le {{ prop.envoyee_le|date:"j F Y" }}</span>{% endif %}</div>
+    <h1>{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %} <span class="discret" style="font-weight:500">v{{ prop.version }}</span> {% pastille prop.statut prop.get_statut_display %}</h1>
+    <div class="sous"><span>{{ prop.objet }}</span><span>{% blocktranslate with validite_date=prop.validite|date:"DATE_FORMAT" %}valable jusqu'au {{ validite_date }}{% endblocktranslate %}</span>{% if prop.envoyee_le %}<span>{% blocktranslate with envoyee_le_date=prop.envoyee_le|date:"DATE_FORMAT" %}envoyée le {{ envoyee_le_date }}{% endblocktranslate %}</span>{% endif %}</div>
   </div>
   <div class="boutons">
     <a class="bouton" href="{% url 'proposition_pdf' prop.pk %}" target="_blank" rel="noopener">{% icone 'imprimer' 16 %} PDF</a>
     {% pennylane_proposition prop %}
-    {% if prop.lignes.exists %}<a class="bouton{% if prop.statut == 'brouillon' %} bouton--principal{% endif %}" href="{% url 'devis_envoyer' prop.pk %}">{% icone 'mail' 16 %} {% if prop.envois.exists %}Renvoyer par e-mail{% else %}Envoyer par e-mail{% endif %}</a>{% endif %}
+    {% if prop.lignes.exists %}<a class="bouton{% if prop.statut == 'brouillon' %} bouton--principal{% endif %}" href="{% url 'devis_envoyer' prop.pk %}">{% icone 'mail' 16 %} {% if prop.envois.exists %}{% translate "Renvoyer par e-mail" %}{% else %}{% translate "Envoyer par e-mail" %}{% endif %}</a>{% endif %}
     {% if prop.statut == 'brouillon' %}
-      <a class="bouton" href="{% url 'proposition_modifier' prop.pk %}">{% icone 'crayon' 16 %} Modifier</a>
-      <form method="post" action="{% url 'proposition_statut' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" name="statut" value="envoyee" title="Déjà envoyé autrement (remis en main propre, autre messagerie)">Marquer envoyé</button></form>
+      <a class="bouton" href="{% url 'proposition_modifier' prop.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
+      <form method="post" action="{% url 'proposition_statut' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" name="statut" value="envoyee" title="{% translate 'Déjà envoyé autrement (remis en main propre, autre messagerie)' %}">{% translate "Marquer envoyé" %}</button></form>
     {% else %}
-      <form method="post" action="{% url 'proposition_version' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton">{% icone 'copie' 16 %} Nouvelle version</button></form>
+      <form method="post" action="{% url 'proposition_version' prop.pk %}" style="margin:0">{% csrf_token %}<button class="bouton">{% icone 'copie' 16 %} {% translate "Nouvelle version" %}</button></form>
       {% if prop.statut == 'envoyee' %}
       <form method="post" action="{% url 'proposition_statut' prop.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
-        <button class="bouton bouton--danger" name="statut" value="refusee">Refusé</button>
-        <button class="bouton bouton--principal" name="statut" value="acceptee">Accepté</button></form>
+        <button class="bouton bouton--danger" name="statut" value="refusee">{% translate "Refusé" %}</button>
+        <button class="bouton bouton--principal" name="statut" value="acceptee">{% translate "Accepté" %}</button></form>
       {% endif %}
     {% endif %}
   </div>
@@ -29,13 +29,13 @@
 <section class="panneau" style="max-width:920px">
   <div class="tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Prestation</th><th class="nombre">Quantité</th><th class="nombre">Prix unitaire HT</th>{% if remises %}<th class="nombre">Remise</th>{% endif %}<th class="nombre">Total HT</th></tr></thead>
+    <thead><tr><th>{% translate "Prestation" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% translate "Total HT" %}</th></tr></thead>
     <tbody>
-    {% for l in prop.lignes.all %}<tr><td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">Mensuel</span>{% endif %}</td>
-      <td class="nombre">{{ l.quantite|nombre }}</td><td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>{% if remises %}<td class="nombre">{% if l.remise %}{{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}<td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">/ mois</span>{% endif %}</td></tr>
-    {% empty %}<tr><td colspan="{% if remises %}5{% else %}4{% endif %}" class="vide">Aucune ligne. <a href="{% url 'proposition_modifier' prop.pk %}">Ajouter des prestations</a></td></tr>{% endfor %}
-    <tr class="total-ligne"><td colspan="{% if remises %}4{% else %}3{% endif %}">Total ponctuel HT</td><td class="nombre">{{ prop.total_ponctuel|euros:2 }}</td></tr>
-    {% if prop.total_mensuel %}<tr class="total-ligne"><td colspan="{% if remises %}4{% else %}3{% endif %}">Total récurrent HT</td><td class="nombre">{{ prop.total_mensuel|euros:2 }} / mois</td></tr>{% endif %}
+    {% for l in prop.lignes.all %}<tr><td>{{ l.libelle }}{% if l.recurrent %} <span class="pastille pastille--info">{% translate "Mensuel" %}</span>{% endif %}</td>
+      <td class="nombre">{{ l.quantite|nombre }}</td><td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>{% if remises %}<td class="nombre">{% if l.remise %}{{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}<td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="{% if remises %}5{% else %}4{% endif %}" class="vide">{% translate "Aucune ligne." %} <a href="{% url 'proposition_modifier' prop.pk %}">{% translate "Ajouter des prestations" %}</a></td></tr>{% endfor %}
+    <tr class="total-ligne"><td colspan="{% if remises %}4{% else %}3{% endif %}">{% translate "Total ponctuel HT" %}</td><td class="nombre">{{ prop.total_ponctuel|euros:2 }}</td></tr>
+    {% if prop.total_mensuel %}<tr class="total-ligne"><td colspan="{% if remises %}4{% else %}3{% endif %}">{% translate "Total récurrent HT" %}</td><td class="nombre">{% blocktranslate with total_mensuel_euros=prop.total_mensuel|euros:2 %}{{ total_mensuel_euros }} / mois{% endblocktranslate %}</td></tr>{% endif %}
     </tbody>
   </table>
   </div>

@@ -1,0 +1,23 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Fournisseurs{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Fournisseurs</h1><div class="sous">Grossistes, éditeurs et distributeurs : coordonnées, devise, références et prix d'achat par article.</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'achats_fournisseur_nouveau' %}">{% icone 'plus' 16 %} Nouveau fournisseur</a></div>
+</div>
+{% include "achats/_onglets_achats.html" with section="fournisseurs" %}
+<form class="filtres" method="get"><input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Nom, SIREN, e-mail…" aria-label="Filtrer les fournisseurs"></form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Fournisseur</th><th class="masque-mobile">SIREN</th><th>Devise</th><th class="masque-mobile">Contact</th></tr></thead>
+    <tbody>
+    {% for f in fournisseurs %}<tr>
+      <td><a class="lien-ligne" href="{% url 'achats_fournisseur' f.pk %}">{{ f.nom }}</a>{% if not f.actif %} <span class="pastille pastille--neutre">Inactif</span>{% endif %}</td>
+      <td class="masque-mobile">{{ f.siren|default:"—" }}</td>
+      <td>{{ f.devise }}</td>
+      <td class="masque-mobile">{{ f.email|default:"" }}{% if f.email and f.telephone %} · {% endif %}{{ f.telephone|default:"" }}</td>
+    </tr>{% empty %}<tr><td colspan="4" class="vide">Aucun fournisseur.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

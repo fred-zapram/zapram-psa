@@ -9,6 +9,7 @@ from clients.models import Client
 from espace.views import ecran
 
 from .models import AlerteDatto, sites
+from django.utils.translation import gettext as _
 
 
 @ecran
@@ -18,7 +19,7 @@ def sites_vue(request):
                             alertes=Count("alertes_datto", filter=Q(alertes_datto__resolue_le__isnull=True),
                                           distinct=True))
     filtres = {"": Q(), "a_rattacher": Q(client__isnull=True), "rattaches": Q(client__isnull=False)}
-    noms = {"": "Tous", "a_rattacher": "À rattacher", "rattaches": "Rattachés"}
+    noms = {"": _("Tous"), "a_rattacher": _("À rattacher"), "rattaches": _("Rattachés")}
     onglets = [(k, noms[k], tous.filter(f).count()) for k, f in filtres.items()]
     liste = tous.filter(filtres.get(vue, Q())).select_related("client").annotate(
         sans_client=ExpressionWrapper(Q(client__isnull=True), output_field=BooleanField())).order_by("-sans_client", "libelle")
@@ -37,10 +38,9 @@ def rattacher(request, pk):
     lien.donnees = {**(lien.donnees or {}), "manuel": True}
     lien.save(update_fields=["client", "donnees", "modifie_le"])
     if lien.client:
-        messages.success(request, f"Site « {lien.libelle} » rattaché à {lien.client.nom}. Ses alertes ouvriront "
-                                  "des tickets à la prochaine synchronisation.")
+        messages.success(request, (_("Site « %(libelle)s » rattaché à %(nom)s. Ses alertes ouvriront des tickets à la prochaine synchronisation.") % {"libelle": lien.libelle, "nom": lien.client.nom}))
     else:
-        messages.success(request, f"Site « {lien.libelle} » détaché.")
+        messages.success(request, (_("Site « %(libelle)s » détaché.") % {"libelle": lien.libelle}))
     vue = request.POST.get("vue") or ""
     return redirect(reverse("datto_sites") + (f"?vue={vue}" if vue in ("a_rattacher", "rattaches") else ""))
 
@@ -51,7 +51,7 @@ def alertes_vue(request):
     base = AlerteDatto.objects.select_related("site__client", "appareil", "ticket")
     filtres = {"ouvertes": Q(resolue_le__isnull=True), "sans_ticket": Q(resolue_le__isnull=True, ticket__isnull=True),
                "resolues": Q(resolue_le__isnull=False)}
-    noms = {"ouvertes": "Ouvertes", "sans_ticket": "Sans ticket", "resolues": "Résolues"}
+    noms = {"ouvertes": _("Ouvertes"), "sans_ticket": _("Sans ticket"), "resolues": _("Résolues")}
     onglets = [(k, noms[k], base.filter(f).count()) for k, f in filtres.items()]
     alertes = base.filter(filtres.get(vue, filtres["ouvertes"]))
     if vue == "resolues":

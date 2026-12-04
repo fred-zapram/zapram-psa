@@ -11,6 +11,7 @@ from django.utils.text import get_valid_filename
 
 from . import latex
 from .models import TAILLE_MAX, PieceJointeDevis, PropositionCommerciale
+from django.utils.translation import gettext as _
 
 EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".csv", ".xlsx", ".docx", ".pptx", ".zip", ".txt"}
 
@@ -24,9 +25,9 @@ def ajouter_fichiers(devis, fichiers, origine, utilisateur=None, lien=""):
     for f in fichiers:
         ext = posixpath.splitext(f.name)[1].lower()
         if ext not in EXTENSIONS:
-            raise ValidationError(f"« {f.name} » : format non accepté ({', '.join(sorted(EXTENSIONS))}).")
+            raise ValidationError((_("« %(name)s » : format non accepté (%(join)s).") % {"name": f.name, "join": ', '.join(sorted(EXTENSIONS))}))
         if f.size > TAILLE_MAX:
-            raise ValidationError(f"« {f.name} » dépasse {TAILLE_MAX // (1024 * 1024)} Mo.")
+            raise ValidationError((_("« %(name)s » dépasse %(valeur)s Mo.") % {"name": f.name, "valeur": TAILLE_MAX // (1024 * 1024)}))
     pieces = []
     for f in fichiers:
         type_mime = f.content_type or mimetypes.guess_type(f.name)[0] or ""
@@ -70,7 +71,7 @@ def generer_pdf(pc, finale=False, utilisateur=None):
         with pj.fichier.open("rb") as f:
             images.append((nom, f.read()))
     octets = latex.compiler(source_tex(pc, finale=finale), images)
-    nom = get_valid_filename(f"{devis.numero} - Proposition commerciale.pdf")
+    nom = get_valid_filename((_("%(numero)s - Proposition commerciale.pdf") % {"numero": devis.numero}))
     with transaction.atomic():
         ancien = pc.pdf
         pj = PieceJointeDevis(devis=devis, origine=PieceJointeDevis.Origine.PROPOSITION, nom=nom,

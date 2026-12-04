@@ -11,6 +11,7 @@ from espace.views import ecran, suivant
 from . import services
 from .forms import AppareilForm, ServiceForm
 from .models import Appareil, Perimetre, ServiceCouvert, UtilisateurCouvert, perimetre_de
+from django.utils.translation import gettext as _, ngettext
 
 
 # --- Parc d'un client -------------------------------------------------------------------
@@ -26,8 +27,8 @@ def parc_client(request, pk):
     a_relier = [a for a in actifs if not a.contact_id and (a.utilisateur_email or a.utilisateur)]
     liste = {"actifs": actifs, "retires": retires, "a_relier": a_relier}.get(vue, actifs)
     contrats_msp = [c for c in Contrat.objects.filter(client=client, perimetre__isnull=False) if c.en_cours()]
-    onglets = [("actifs", "En service", len(actifs)), ("a_relier", "Utilisateur à relier", len(a_relier)),
-               ("retires", "Retirés", len(retires))]
+    onglets = [("actifs", _("En service"), len(actifs)), ("a_relier", _("Utilisateur à relier"), len(a_relier)),
+               ("retires", _("Retirés"), len(retires))]
     return render(request, "parc/parc_client.html", {
         "client": client, "appareils": liste, "vue": vue, "onglets": onglets,
         "par_type": _par_type(actifs), "contrats_msp": contrats_msp,
@@ -48,7 +49,7 @@ def _par_type(appareils):
 def parc_actualiser(request, pk):
     client = get_object_or_404(Client, pk=pk)
     bilan = services.consolider([client])
-    messages.success(request, f"Parc relu : {bilan['ajoutes']} nouveau(x), {bilan['retires']} retiré(s).")
+    messages.success(request, (_("Parc relu : %(valeur)s nouveau(x), %(valeur2)s retiré(s).") % {"valeur": bilan['ajoutes'], "valeur2": bilan['retires']}))
     return redirect(suivant(request, f"/clients/{client.pk}/parc/"))
 
 
@@ -61,19 +62,19 @@ def appareil_formulaire(request, pk, appareil_pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and appareil and appareil.saisi_a_la_main:
             appareil.delete()
-            messages.success(request, "Appareil supprimé.")
+            messages.success(request, _("Appareil supprimé."))
             return redirect(retour)
         if form.is_valid():
             a = form.save()
             services.rattacher_aux_contrats(client)
-            messages.success(request, f"{a} enregistré.")
+            messages.success(request, (_("%(a)s enregistré.") % {"a": a}))
             return redirect(retour)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": str(appareil) if appareil else "Ajouter un appareil",
-        "sous_titre": (", ".join(appareil.libelles_sources) and "Remonté par " + ", ".join(appareil.libelles_sources))
-        if appareil else "Un appareil qu'aucun outil ne remonte : imprimante, NAS, borne Wi-Fi…",
+        "form": form, "titre": str(appareil) if appareil else _("Ajouter un appareil"),
+        "sous_titre": (", ".join(appareil.libelles_sources) and _("Remonté par ") + ", ".join(appareil.libelles_sources))
+        if appareil else _("Un appareil qu'aucun outil ne remonte : imprimante, NAS, borne Wi-Fi…"),
         "retour": retour, "supprimable": bool(appareil and appareil.saisi_a_la_main),
-        "fil": [("Clients", "/clients/"), (client.nom, f"/clients/{client.pk}/"), ("Parc", f"/clients/{client.pk}/parc/")],
+        "fil": [(_("Clients"), "/clients/"), (client.nom, f"/clients/{client.pk}/"), (_("Parc"), f"/clients/{client.pk}/parc/")],
     })
 
 
@@ -90,7 +91,7 @@ def appareil_creer_contact(request, pk, appareil_pk):
         prenom, nom = (morceaux[0], morceaux[1]) if len(morceaux) == 2 else ("", morceaux[0])
         contact = Contact.objects.create(prenom=prenom[:100], nom=(nom or email)[:100], email=email)
         contact.clients.add(client)
-        messages.success(request, f"Contact {contact} créé.")
+        messages.success(request, (_("Contact %(contact)s créé.") % {"contact": contact}))
     a.contact, a.contact_choisi = contact, False
     a.save(update_fields=["contact", "contact_choisi", "modifie_le"])
     services.rattacher_aux_contrats(client)
@@ -142,7 +143,7 @@ def _action(request, contrat, p):
         if not p:
             Perimetre.objects.create(contrat=contrat)
             services.rattacher_aux_contrats(client)
-            messages.success(request, "Contrat MSP : les appareils du client sont rattachés.")
+            messages.success(request, _("Contrat MSP : les appareils du client sont rattachés."))
         return retour
     if not p:
         return retour
@@ -151,32 +152,32 @@ def _action(request, contrat, p):
         contrat.utilisateurs_couverts.all().delete()
         contrat.services_couverts.all().delete()
         p.delete()
-        messages.success(request, "Ce contrat ne couvre plus d'appareils, d'utilisateurs ni de services.")
+        messages.success(request, _("Ce contrat ne couvre plus d'appareils, d'utilisateurs ni de services."))
         return redirect(f"/contrats/{contrat.pk}/perimetre/")
     if action == "reglages":
         p.auto_appareils = request.POST.get("auto_appareils") == "1"
         p.auto_utilisateurs = request.POST.get("auto_utilisateurs") == "1"
         p.save()
         services.rattacher_aux_contrats(client)
-        messages.success(request, "Réglages du périmètre enregistrés.")
+        messages.success(request, _("Réglages du périmètre enregistrés."))
     elif action == "rattacher":
         n = Appareil.objects.filter(client=client, pk__in=_ids(request)).update(contrat=contrat, exclu=False)
         if p.auto_utilisateurs:
             services.compter_utilisateurs(contrat)
-        messages.success(request, f"{n} appareil{'s' if n > 1 else ''} rattaché{'s' if n > 1 else ''} au contrat.")
+        messages.success(request, (ngettext("%(n)s appareil rattaché au contrat.", "%(n)s appareils rattachés au contrat.", n) % {"n": n}))
     elif action == "retirer":
         # Retiré à la main : marqué « hors contrat » pour ne pas revenir à la prochaine synchronisation.
         n = Appareil.objects.filter(contrat=contrat, pk__in=_ids(request)).update(contrat=None, exclu=True)
         if p.auto_utilisateurs:
             services.compter_utilisateurs(contrat)
-        messages.success(request, f"{n} appareil{'s' if n > 1 else ''} sorti{'s' if n > 1 else ''} du contrat.")
+        messages.success(request, (ngettext("%(n)s appareil sorti du contrat.", "%(n)s appareils sortis du contrat.", n) % {"n": n}))
     elif action == "ajouter_utilisateur":
         contact = get_object_or_404(Contact, pk=request.POST.get("contact"), clients=client)
         u, cree = UtilisateurCouvert.objects.get_or_create(contrat=contrat, contact=contact)
         if not cree:
             u.exclu, u.origine = False, UtilisateurCouvert.Origine.MANUEL
             u.save()
-        messages.success(request, f"{contact} est couvert par le contrat.")
+        messages.success(request, (_("%(contact)s est couvert par le contrat.") % {"contact": contact}))
     elif action == "retirer_utilisateur":
         u = get_object_or_404(UtilisateurCouvert, pk=request.POST.get("utilisateur"), contrat=contrat)
         if u.origine == UtilisateurCouvert.Origine.AUTO:
@@ -184,16 +185,16 @@ def _action(request, contrat, p):
             u.save()
         else:
             u.delete()
-        messages.success(request, f"{u.contact} n'est plus compté.")
+        messages.success(request, (_("%(contact)s n'est plus compté.") % {"contact": u.contact}))
     elif action == "ajouter_service":
         form = ServiceForm(request.POST)
         if form.is_valid():
             s = form.save(commit=False)
             s.contrat = contrat
             s.save()
-            messages.success(request, f"Service « {s.libelle} » ajouté.")
+            messages.success(request, (_("Service « %(libelle)s » ajouté.") % {"libelle": s.libelle}))
         else:
-            messages.error(request, "Service non ajouté : indiquez son nom et une quantité.")
+            messages.error(request, _("Service non ajouté : indiquez son nom et une quantité."))
     elif action == "quantite_service":
         s = get_object_or_404(ServiceCouvert, pk=request.POST.get("service"), contrat=contrat)
         q = request.POST.get("quantite", "")
@@ -202,5 +203,5 @@ def _action(request, contrat, p):
             s.save(update_fields=["quantite"])
     elif action == "supprimer_service":
         ServiceCouvert.objects.filter(pk=request.POST.get("service"), contrat=contrat).delete()
-        messages.success(request, "Service retiré.")
+        messages.success(request, _("Service retiré."))
     return retour

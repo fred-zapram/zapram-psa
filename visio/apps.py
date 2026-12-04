@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class VisioConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "visio"
-    verbose_name = "Visioconférence"
+    verbose_name = _("Visioconférence")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

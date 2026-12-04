@@ -19,6 +19,7 @@ from clients.models import Client, Contact, Site
 
 from .champs import TYPES, cibles, normaliser, par_code
 from .models import Correspondance, Importation
+from django.utils.translation import gettext as _
 
 TAILLE_MAX = 5 * 1024 * 1024
 LIGNES_MAX = 5000
@@ -34,7 +35,7 @@ class FichierIllisible(Exception):
 def lire_csv(contenu):
     """Octets d'un CSV → (entêtes, [[n° de ligne, valeurs]], séparateur, encodage)."""
     if len(contenu) > TAILLE_MAX:
-        raise FichierIllisible("Le fichier dépasse 5 Mo. Découpez-le en plusieurs imports.")
+        raise FichierIllisible(_("Le fichier dépasse 5 Mo. Découpez-le en plusieurs imports."))
     for encodage in ("utf-8-sig", "cp1252"):
         try:
             texte = contenu.decode(encodage)
@@ -42,7 +43,7 @@ def lire_csv(contenu):
         except UnicodeDecodeError:
             continue
     else:
-        raise FichierIllisible("Encodage du fichier non reconnu. Enregistrez-le en CSV UTF-8.")
+        raise FichierIllisible(_("Encodage du fichier non reconnu. Enregistrez-le en CSV UTF-8."))
     texte = texte.replace("\r\n", "\n").replace("\r", "\n")
     debut = 0
     if texte[:4].lower() == "sep=":  # première ligne « sep=; » ajoutée par Excel
@@ -57,13 +58,13 @@ def lire_csv(contenu):
     try:
         rangs = list(lecteur)
     except csv.Error as e:
-        raise FichierIllisible(f"CSV mal formé : {e}.")
+        raise FichierIllisible((_("CSV mal formé : %(e)s.") % {"e": e}))
     numero_entete = 1 + (1 if debut else 0)
     while rangs and not any(c.strip() for c in rangs[0]):
         rangs.pop(0)
         numero_entete += 1
     if not rangs:
-        raise FichierIllisible("Le fichier est vide.")
+        raise FichierIllisible(_("Le fichier est vide."))
     entetes = [c.strip() or f"Colonne {i + 1}" for i, c in enumerate(rangs[0])]
     lignes = []
     for i, rang in enumerate(rangs[1:]):
@@ -73,9 +74,9 @@ def lire_csv(contenu):
         valeurs += [""] * (len(entetes) - len(valeurs))
         lignes.append([numero_entete + i + 1, valeurs])
     if not lignes:
-        raise FichierIllisible("Le fichier ne contient que la ligne d'en-têtes.")
+        raise FichierIllisible(_("Le fichier ne contient que la ligne d'en-têtes."))
     if len(lignes) > LIGNES_MAX:
-        raise FichierIllisible(f"{len(lignes)} lignes : l'import se limite à {LIGNES_MAX} lignes par fichier.")
+        raise FichierIllisible((_("%(len)s lignes : l'import se limite à %(LIGNES_MAX)s lignes par fichier.") % {"len": len(lignes), "LIGNES_MAX": LIGNES_MAX}))
     return entetes, lignes, separateur, encodage.replace("-sig", "")
 
 
@@ -109,11 +110,11 @@ def verifier_mappage(type_, correspondances):
     codes = par_code(type_)
     for i, champ in correspondances.items():
         if champ and champ in vus:
-            problemes.append(f"« {codes[champ].libelle} » est choisi pour deux colonnes.")
+            problemes.append((_("« %(libelle)s » est choisi pour deux colonnes.") % {"libelle": codes[champ].libelle}))
         vus[champ] = i
     for c in cibles(type_):
         if c.obligatoire and c.code not in vus:
-            problemes.append(f"Choisissez la colonne qui donne « {c.libelle} » (obligatoire).")
+            problemes.append((_("Choisissez la colonne qui donne « %(libelle)s » (obligatoire).") % {"libelle": c.libelle}))
     return problemes
 
 
@@ -227,7 +228,7 @@ def _texte(ligne, modele, code, valeur):
     except Exception:
         longueur = None
     if longueur and len(valeur) > longueur:
-        ligne.avertissements.append(f"{code.replace('_', ' ')} tronqué à {longueur} caractères")
+        ligne.avertissements.append((_("%(champ)s tronqué à %(longueur)s caractères") % {"champ": code.replace('_', ' '), "longueur": longueur}))
         valeur = valeur[:longueur]
     return valeur
 
@@ -256,13 +257,13 @@ def _convertir_client(ligne, brut_par_champ, defaut_statut):
                 if len(chiffres) == 14:
                     chiffres = chiffres[:9]
                 if len(chiffres) != 9:
-                    ligne.erreurs.append(f"SIREN « {texte} » : 9 chiffres attendus (ou un SIRET de 14)")
+                    ligne.erreurs.append((_("SIREN « %(texte)s » : 9 chiffres attendus (ou un SIRET de 14)") % {"texte": texte}))
                     continue
                 v[code] = chiffres
             elif code == "duns":
                 chiffres = re.sub(r"\D", "", texte)
                 if len(chiffres) != 9:
-                    ligne.avertissements.append(f"D-U-N-S « {texte} » ignoré : 9 chiffres attendus")
+                    ligne.avertissements.append((_("D-U-N-S « %(texte)s » ignoré : 9 chiffres attendus") % {"texte": texte}))
                     continue
                 v[code] = chiffres
             elif code == "effectif":
@@ -274,7 +275,7 @@ def _convertir_client(ligne, brut_par_champ, defaut_statut):
                 try:
                     validate_email(texte)
                 except ValidationError:
-                    ligne.avertissements.append(f"e-mail « {texte} » ignoré : adresse invalide")
+                    ligne.avertissements.append((_("e-mail « %(texte)s » ignoré : adresse invalide") % {"texte": texte}))
                     continue
                 v[code] = texte.lower()
             elif code in CHAMPS_CONTACT:
@@ -287,20 +288,20 @@ def _convertir_client(ligne, brut_par_champ, defaut_statut):
                 v[code] = _texte(ligne, Client, code, texte)
         except ValueError:
             cible = par_code("clients")[code]
-            message = f"{cible.libelle} « {texte} » non reconnu"
+            message = (_("%(libelle)s « %(texte)s » non reconnu") % {"libelle": cible.libelle, "texte": texte})
             if code in ("categorie", "statut"):
                 ligne.erreurs.append(f"{message} ({cible.aide.split('.')[0]})")
             else:
-                ligne.avertissements.append(f"{message}, ignoré")
+                ligne.avertissements.append((_("%(message)s, ignoré") % {"message": message}))
     if not v.get("nom"):
-        ligne.erreurs.append("Raison sociale ou nom vide")
+        ligne.erreurs.append(_("Raison sociale ou nom vide"))
     v.setdefault("statut", defaut_statut)
     if v.get("categorie") == "particulier" and v.get("prenom"):
         v["nom"] = _texte(ligne, Client, "nom", f"{v['nom'].upper()} {v['prenom']}")
     elif v.get("prenom") and v.get("nom"):
-        ligne.avertissements.append("prénom ignoré : le client n'est pas un particulier")
+        ligne.avertissements.append(_("prénom ignoré : le client n'est pas un particulier"))
     if v.get("categorie") == "particulier" and v.get("siren"):
-        ligne.erreurs.append("Un particulier n'a pas de SIREN")
+        ligne.erreurs.append(_("Un particulier n'a pas de SIREN"))
 
 
 def _index_clients():
@@ -317,7 +318,7 @@ def _index_clients():
 
 
 def _cles_client(v):
-    return [("ref", "ancien numéro", normaliser(v.get("reference_externe", ""))),
+    return [("ref", _("ancien numéro"), normaliser(v.get("reference_externe", ""))),
             ("siren", "SIREN", v.get("siren", "")),
             ("email", "e-mail", v.get("email", "")),
             ("nom", "nom", normaliser(v.get("nom", "")))]
@@ -326,7 +327,7 @@ def _cles_client(v):
 def _cles_article(v):
     fabricant = normaliser(v.get("reference_fabricant", ""))
     return [("ref", "référence", normaliser(v.get("reference", ""))),
-            ("fabricant", "référence fabricant", fabricant),
+            ("fabricant", _("référence fabricant"), fabricant),
             ("ean", "EAN", v.get("ean", "")),
             ("libelle", "libellé", normaliser(v.get("libelle", "")))]
 
@@ -357,7 +358,7 @@ def _convertir_article(ligne, brut_par_champ, defaut_type):
             elif code == "ean":
                 chiffres = re.sub(r"\D", "", texte)
                 if len(chiffres) not in (8, 12, 13, 14):
-                    ligne.avertissements.append(f"EAN « {texte} » ignoré : 8, 12, 13 ou 14 chiffres attendus")
+                    ligne.avertissements.append((_("EAN « %(texte)s » ignoré : 8, 12, 13 ou 14 chiffres attendus") % {"texte": texte}))
                     continue
                 v[code] = chiffres
             elif code == "reference":
@@ -366,13 +367,13 @@ def _convertir_article(ligne, brut_par_champ, defaut_type):
                 v[code] = _texte(ligne, Article, code, texte)
         except ValueError:
             cible = par_code("articles")[code]
-            message = f"{cible.libelle} « {texte} » non reconnu"
+            message = (_("%(libelle)s « %(texte)s » non reconnu") % {"libelle": cible.libelle, "texte": texte})
             if code in ("type", "prix_vente_ht", "prix_achat_ht", "prix_vente_ttc", "taux_tva"):
                 ligne.erreurs.append(message)
             else:
-                ligne.avertissements.append(f"{message}, ignoré")
+                ligne.avertissements.append((_("%(message)s, ignoré") % {"message": message}))
     if not v.get("libelle"):
-        ligne.erreurs.append("Libellé vide")
+        ligne.erreurs.append(_("Libellé vide"))
     v.setdefault("type", defaut_type)
     ttc = v.pop("prix_vente_ttc", None)
     if ttc is not None and v.get("prix_vente_ht") is None:
@@ -417,15 +418,15 @@ def analyser(imp):
                 continue
             if cle in vus_fichier[categorie]:
                 ligne.action, ligne.motif = "ignorer", (
-                    f"même {libelle} que la ligne {vus_fichier[categorie][cle]} du fichier")
+                    (_("même %(libelle)s que la ligne %(valeur)s du fichier") % {"libelle": libelle, "valeur": vus_fichier[categorie][cle]}))
                 break
             if cle in index[categorie]:
                 ligne.existant = index[categorie][cle]
-                ligne.motif = f"même {libelle} que {_nom_existant(ligne.existant)}"
+                ligne.motif = (_("même %(libelle)s que %(nom_existant)s") % {"libelle": libelle, "nom_existant": _nom_existant(ligne.existant)})
                 ligne.action = {"ignorer": "ignorer", "completer": "completer", "maj": "maj"}[imp.doublons]
                 break
         if ligne.action != "ignorer" or ligne.existant is not None:
-            for categorie, _, cle in cles(ligne.valeurs):
+            for categorie, _x, cle in cles(ligne.valeurs):
                 if cle:
                     vus_fichier[categorie].setdefault(cle, numero)
         resultat.append(ligne)
@@ -541,7 +542,7 @@ def executer(imp, user):
             cle = "erreurs" if ligne.action == "erreur" else "ignores"
             compte[cle] += 1
             details.append({"ligne": ligne.numero, "action": ligne.action, "titre": ligne.titre,
-                            "message": "; ".join(ligne.erreurs) or f"Doublon : {ligne.motif}"})
+                            "message": "; ".join(ligne.erreurs) or (_("Doublon : %(motif)s") % {"motif": ligne.motif})})
             continue
         try:
             with transaction.atomic():
@@ -554,7 +555,7 @@ def executer(imp, user):
         except Exception as e:  # une ligne fautive ne doit pas bloquer les autres
             compte["erreurs"] += 1
             details.append({"ligne": ligne.numero, "action": "erreur", "titre": ligne.titre,
-                            "message": f"Écriture impossible ({e.__class__.__name__})"})
+                            "message": (_("Écriture impossible (%(erreur)s)") % {"erreur": e.__class__.__name__})})
             continue
         if ligne.existant is None:
             compte["crees"] += 1
@@ -591,7 +592,7 @@ def modele_csv(type_):
 def lignes_rejetees_csv(imp):
     motifs = {d["ligne"]: d["message"] for d in imp.rapport.get("details", [])
               if d["action"] in ("erreur", "ignorer")}
-    rangs = [imp.entetes + ["Motif du rejet"]]
+    rangs = [imp.entetes + [_("Motif du rejet")]]
     rangs += [valeurs + [motifs[numero]] for numero, valeurs in imp.lignes if numero in motifs]
     return _csv(rangs)
 

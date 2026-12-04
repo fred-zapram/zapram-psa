@@ -1,15 +1,15 @@
-{% autoescape off %}Bonjour{% if contact.prenom %} {{ contact.prenom }}{% endif %},
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if contact.prenom %} {{ contact.prenom }}{% endif %},
 
-{{ societe }} vous ouvre un accès à son espace support. Vous pourrez y déposer vos demandes d'assistance et suivre leur avancement.
+{% blocktranslate %}{{ societe }} vous ouvre un accès à son espace support. Vous pourrez y déposer vos demandes d'assistance et suivre leur avancement.{% endblocktranslate %}
 
-Pour activer votre accès, choisissez votre mot de passe en ouvrant ce lien :
+{% translate "Pour activer votre accès, choisissez votre mot de passe en ouvrant ce lien :" %}
 {{ lien }}
 
-Ce lien est personnel et ne sert qu'une fois. Votre identifiant est votre adresse mail : {{ contact.email }}
-Vous vous connecterez ensuite sur {{ portail }}
+{% blocktranslate with email=contact.email %}Ce lien est personnel et ne sert qu'une fois. Votre identifiant est votre adresse mail : {{ email }}{% endblocktranslate %}
+{% blocktranslate %}Vous vous connecterez ensuite sur {{ portail }}{% endblocktranslate %}
 
-Si le lien a expiré ou si vous n'attendiez pas ce message, répondez simplement à ce mail.
+{% translate "Si le lien a expiré ou si vous n'attendiez pas ce message, répondez simplement à ce mail." %}
 
 --
-Support {{ societe }} · {{ portail }}
+{% blocktranslate %}Support {{ societe }} · {{ portail }}{% endblocktranslate %}
 {% endautoescape %}

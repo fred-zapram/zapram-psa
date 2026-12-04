@@ -18,6 +18,7 @@ from support.models import Ticket
 from . import outils, services
 from .forms import PosteForm
 from .models import Poste
+from django.utils.translation import gettext as _
 
 
 def logiciel_actif(vue):
@@ -45,8 +46,8 @@ def postes(request):
         vue = "tous"
     return render(request, "prise_en_main/postes.html", {
         "postes": filtres[vue][:500], "vue": vue, "q": q, "plusieurs_outils": len(outils.actifs()) > 1,
-        "onglets": [("tous", "Tous", filtres["tous"].count()),
-                    ("a_verifier", "À vérifier", filtres["a_verifier"].count())]})
+        "onglets": [("tous", _("Tous"), filtres["tous"].count()),
+                    ("a_verifier", _("À vérifier"), filtres["a_verifier"].count())]})
 
 
 @ecran
@@ -61,11 +62,11 @@ def poste_formulaire(request, pk=None):
     form = PosteForm(request.POST or None, instance=poste, client=client, prefix=prefixe)
     if request.method == "POST" and form.is_valid():
         p = form.save()
-        messages.success(request, f"Poste {p} enregistré.")
+        messages.success(request, (_("Poste %(p)s enregistré.") % {"p": p}))
         return redirect(suivant(request, "postes_distance"))
     if request.method == "POST" and prefixe:
         erreurs = " ".join(e for liste in form.errors.values() for e in liste)
-        messages.error(request, f"Poste non enregistré : {erreurs}")
+        messages.error(request, (_("Poste non enregistré : %(erreurs)s") % {"erreurs": erreurs}))
         return redirect(suivant(request, "postes_distance"))
     return render(request, "prise_en_main/poste_formulaire.html", {"form": form, "poste": poste})
 
@@ -76,7 +77,7 @@ def poste_formulaire(request, pk=None):
 def poste_supprimer(request, pk):
     poste = get_object_or_404(Poste, pk=pk)
     poste.delete()
-    messages.success(request, f"Poste {poste} retiré de la liste.")
+    messages.success(request, (_("Poste %(poste)s retiré de la liste.") % {"poste": poste}))
     return redirect(suivant(request, "postes_distance"))
 
 
@@ -93,7 +94,7 @@ def prendre_la_main(request, numero):
         code = request.POST.get("outil") or outils.actifs()[0].code
     connecteur = outils.actif(code)
     if connecteur is None:
-        messages.error(request, "Ce logiciel de prise en main n'est pas activé.")
+        messages.error(request, _("Ce logiciel de prise en main n'est pas activé."))
         return redirect("ticket", numero=numero)
     try:
         poste, lien = services.prendre_la_main(

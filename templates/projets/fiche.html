@@ -1,26 +1,26 @@
-{% extends "espace/base.html" %}{% load static espace projets %}
+{% extends "espace/base.html" %}{% load static espace projets i18n %}
 {% block titre %}{{ projet.nom }}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'projets' %}">Projets</a> <span>›</span> <a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a>{% if projet.bon_commande and 'commandes' in modules %} <span>›</span> <a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% endif %}</div>
+    <div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a> <span>›</span> <a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a>{% if projet.bon_commande and 'commandes' in modules %} <span>›</span> <a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% endif %}</div>
     <h1>{{ projet.nom }} <span class="pastille pastille--{{ projet.ton }}">{{ projet.get_statut_display }}</span></h1>
     <div class="resume">
       <span>{{ projet.numero }}</span>
-      <span><b>{{ projet.avancement }} %</b> fait ({{ projet.nb_faites }}/{{ projet.nb_taches }})</span>
-      <span><b{% if depassement %} class="echeance--retard"{% endif %}>{{ temps_texte }}</b> passées{% if estimation_texte %} sur {{ estimation_texte }} estimées{% endif %}</span>
-      {% if projet.date_fin_prevue %}<span{% if projet.en_retard %} class="echeance--retard"{% endif %}>fin prévue le <b>{{ projet.date_fin_prevue|date:"j F" }}</b></span>{% endif %}
+      <span><b>{{ projet.avancement }} %</b> {% blocktranslate with nb_faites=projet.nb_faites nb_taches=projet.nb_taches %}fait ({{ nb_faites }}/{{ nb_taches }}){% endblocktranslate %}</span>
+      <span><b{% if depassement %} class="echeance--retard"{% endif %}>{{ temps_texte }}</b> {% translate "passées" %}{% if estimation_texte %} {% blocktranslate %}sur {{ estimation_texte }} estimées{% endblocktranslate %}{% endif %}</span>
+      {% if projet.date_fin_prevue %}<span{% if projet.en_retard %} class="echeance--retard"{% endif %}>{% translate "fin prévue le" %} <b>{{ projet.date_fin_prevue|date:_("j F") }}</b></span>{% endif %}
     </div>
   </div>
   <div class="boutons">
-    <a class="bouton" href="{% url 'projet_modifier' projet.pk %}">{% icone 'crayon' 16 %} Modifier</a>
+    <a class="bouton" href="{% url 'projet_modifier' projet.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
     <form method="post" action="{% url 'projet_statut' projet.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
-      {% if projet.statut == 'a_demarrer' %}<button class="bouton bouton--principal" name="statut" value="en_cours">Démarrer</button>
-      {% elif projet.statut == 'en_cours' %}<button class="bouton" name="statut" value="en_pause">Mettre en pause</button><button class="bouton bouton--principal" name="statut" value="termine">{% icone 'coche' 16 %} Terminer</button>
-      {% elif projet.statut == 'en_pause' %}<button class="bouton bouton--principal" name="statut" value="en_cours">Reprendre</button>
-      {% else %}<button class="bouton" name="statut" value="en_cours">Rouvrir</button>{% endif %}
-      {% if projet.est_ouvert %}<button class="bouton bouton--discret bouton--danger" name="statut" value="annule" data-confirmer="Annuler le projet {{ projet.numero }} ?">Annuler</button>{% endif %}
+      {% if projet.statut == 'a_demarrer' %}<button class="bouton bouton--principal" name="statut" value="en_cours">{% translate "Démarrer" %}</button>
+      {% elif projet.statut == 'en_cours' %}<button class="bouton" name="statut" value="en_pause">{% translate "Mettre en pause" %}</button><button class="bouton bouton--principal" name="statut" value="termine">{% icone 'coche' 16 %} {% translate "Terminer" %}</button>
+      {% elif projet.statut == 'en_pause' %}<button class="bouton bouton--principal" name="statut" value="en_cours">{% translate "Reprendre" %}</button>
+      {% else %}<button class="bouton" name="statut" value="en_cours">{% translate "Rouvrir" %}</button>{% endif %}
+      {% if projet.est_ouvert %}<button class="bouton bouton--discret bouton--danger" name="statut" value="annule" data-confirmer="{% translate 'Annuler le projet' %} {{ projet.numero }} ?">{% translate "Annuler" %}</button>{% endif %}
     </form>
   </div>
 </div>
@@ -29,40 +29,40 @@
 
 <form method="post" action="{% url 'projet_tache_ajouter' projet.pk %}" class="ajout-tache panneau">{% csrf_token %}
   {{ form_tache.titre }}{{ form_tache.etape }}{{ form_tache.assigne }}{{ form_tache.echeance }}
-  <button class="bouton bouton--principal">{% icone 'plus' 16 %} Ajouter</button>
+  <button class="bouton bouton--principal">{% icone 'plus' 16 %} {% translate "Ajouter" %}</button>
 </form>
 <datalist id="etapes">{% for e in etapes_connues %}<option value="{{ e }}">{% endfor %}</datalist>
 
 <div class="barre-vue">
   <div class="onglets" role="tablist">
-    <a href="?vue=tableau" {% if vue != 'liste' %}aria-current="true"{% endif %}>{% icone 'colonnes' 14 %} Tableau</a>
-    <a href="?vue=liste" {% if vue == 'liste' %}aria-current="true"{% endif %}>{% icone 'liste' 14 %} Liste par étape</a>
+    <a href="?vue=tableau" {% if vue != 'liste' %}aria-current="true"{% endif %}>{% icone 'colonnes' 14 %} {% translate "Tableau" %}</a>
+    <a href="?vue=liste" {% if vue == 'liste' %}aria-current="true"{% endif %}>{% icone 'liste' 14 %} {% translate "Liste par étape" %}</a>
   </div>
-  {% if annulees %}<span class="discret petit">{{ annulees }} tâche{{ annulees|pluriel }} annulée{{ annulees|pluriel }} masquée{{ annulees|pluriel }}{% if vue != 'liste' %} (visibles dans la liste){% endif %}</span>{% endif %}
+  {% if annulees %}<span class="discret petit">{% blocktranslate count n=annulees %}{{ n }} tâche annulée masquée{% plural %}{{ n }} tâches annulées masquées{% endblocktranslate %}{% if vue != 'liste' %} {% translate "(visibles dans la liste)" %}{% endif %}</span>{% endif %}
 </div>
 
 {% if vue == 'liste' %}
 <div class="pile">
   {% for e in etapes %}
   <section class="panneau">
-    <div class="panneau-tete"><h2>{{ e.nom|default:"Sans étape" }} <span class="compteur">{{ e.taches|length }}</span></h2></div>
+    <div class="panneau-tete"><h2>{{ e.nom|default:_("Sans étape") }} <span class="compteur">{{ e.taches|length }}</span></h2></div>
     <ul class="liste liste-taches">
       {% for t in e.taches %}
       <li class="tache-ligne tache-ligne--{{ t.statut }}">
         <form method="post" action="{% url 'projet_tache_statut' t.pk %}" class="tache-case">{% csrf_token %}
           <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
-          {% if t.statut == 'faite' %}<button class="case-tache case-tache--faite" name="statut" value="a_faire" title="Rouvrir" aria-label="Rouvrir « {{ t.titre }} »">{% icone 'coche' 14 %}</button>
-          {% elif t.statut == 'annulee' %}<button class="case-tache" name="statut" value="a_faire" title="Rétablir" aria-label="Rétablir « {{ t.titre }} »"></button>
-          {% else %}<button class="case-tache" name="statut" value="faite" title="Marquer comme faite" aria-label="Marquer « {{ t.titre }} » comme faite"></button>{% endif %}
+          {% if t.statut == 'faite' %}<button class="case-tache case-tache--faite" name="statut" value="a_faire" title="{% translate 'Rouvrir' %}" aria-label="{% blocktranslate with titre=t.titre %}Rouvrir « {{ titre }} »{% endblocktranslate %}">{% icone 'coche' 14 %}</button>
+          {% elif t.statut == 'annulee' %}<button class="case-tache" name="statut" value="a_faire" title="{% translate 'Rétablir' %}" aria-label="{% blocktranslate with titre=t.titre %}Rétablir « {{ titre }} »{% endblocktranslate %}"></button>
+          {% else %}<button class="case-tache" name="statut" value="faite" title="{% translate 'Marquer comme faite' %}" aria-label="{% blocktranslate with titre=t.titre %}Marquer « {{ titre }} » comme faite{% endblocktranslate %}"></button>{% endif %}
         </form>
         <div class="corps">
           <a class="titre" href="{% url 'projet_tache' t.pk %}">{{ t.titre }}</a>
           <div class="sous-ligne">
             <span class="pastille pastille--{{ t.ton }}">{{ t.get_statut_display }}</span>
-            {% if t.priorite == 'haute' %}<span class="pastille pastille--alerte">Prioritaire</span>{% endif %}
+            {% if t.priorite == 'haute' %}<span class="pastille pastille--alerte">{% translate "Prioritaire" %}</span>{% endif %}
             {% if t.assigne %} · {{ t.assigne|personne }}{% endif %}
-            {% if t.echeance %} · <span{% if t.en_retard %} class="echeance--retard"{% endif %}>{{ t.echeance|date:"j b" }}</span>{% endif %}
-            {% if t.temps_passe_min %} · {% icone 'horloge' 12 %} {{ t.temps_passe_min|duree }}{% if t.estimation_min %} sur {{ t.estimation_min|duree }}{% endif %}{% elif t.estimation_min %} · <span class="discret">estimée à {{ t.estimation_min|duree }}</span>{% endif %}
+            {% if t.echeance %} · <span{% if t.en_retard %} class="echeance--retard"{% endif %}>{{ t.echeance|date:_("j b") }}</span>{% endif %}
+            {% if t.temps_passe_min %} · {% icone 'horloge' 12 %} {{ t.temps_passe_min|duree }}{% if t.estimation_min %} {% blocktranslate with estimation_min_duree=t.estimation_min|duree %}sur {{ estimation_min_duree }}{% endblocktranslate %}{% endif %}{% elif t.estimation_min %} · <span class="discret">{% blocktranslate with estimation_min_duree=t.estimation_min|duree %}estimée à {{ estimation_min_duree }}{% endblocktranslate %}</span>{% endif %}
           </div>
         </div>
       </li>
@@ -70,7 +70,7 @@
     </ul>
   </section>
   {% empty %}
-  <div class="panneau vide">Aucune tâche. Ajoutez-en une ci-dessus, ou appliquez un modèle de tâches.</div>
+  <div class="panneau vide">{% translate "Aucune tâche. Ajoutez-en une ci-dessus, ou appliquez un modèle de tâches." %}</div>
   {% endfor %}
 </div>
 {% else %}
@@ -84,13 +84,13 @@
         <a class="titre" href="{% url 'projet_tache' t.pk %}" draggable="false">{{ t.titre }}</a>
         {% if t.etape %}<div class="societe">{{ t.etape }}</div>{% endif %}
         <div class="bas">
-          <span class="qui">{% if t.assigne %}{{ t.assigne|personne }}{% else %}<span class="discret">Personne</span>{% endif %}</span>
-          {% if t.priorite == 'haute' %}<span class="pastille pastille--alerte">Prioritaire</span>{% endif %}
-          {% if t.echeance %}<span class="quand{% if t.en_retard %} echeance--retard{% endif %}">{% icone 'rdv' 13 %}{{ t.echeance|date:"j b" }}</span>{% endif %}
+          <span class="qui">{% if t.assigne %}{{ t.assigne|personne }}{% else %}<span class="discret">{% translate "Personne" %}</span>{% endif %}</span>
+          {% if t.priorite == 'haute' %}<span class="pastille pastille--alerte">{% translate "Prioritaire" %}</span>{% endif %}
+          {% if t.echeance %}<span class="quand{% if t.en_retard %} echeance--retard{% endif %}">{% icone 'rdv' 13 %}{{ t.echeance|date:_("j b") }}</span>{% endif %}
         </div>
-        {% if t.temps_passe_min %}<div class="prochaine">{% icone 'horloge' 13 %}<span>{{ t.temps_passe_min|duree }}{% if t.estimation_min %} sur {{ t.estimation_min|duree }}{% endif %}</span></div>{% elif t.estimation_min %}<div class="prochaine discret">{% icone 'horloge' 13 %}<span>estimée à {{ t.estimation_min|duree }}</span></div>{% endif %}
+        {% if t.temps_passe_min %}<div class="prochaine">{% icone 'horloge' 13 %}<span>{{ t.temps_passe_min|duree }}{% if t.estimation_min %} {% blocktranslate with estimation_min_duree=t.estimation_min|duree %}sur {{ estimation_min_duree }}{% endblocktranslate %}{% endif %}</span></div>{% elif t.estimation_min %}<div class="prochaine discret">{% icone 'horloge' 13 %}<span>{% blocktranslate with estimation_min_duree=t.estimation_min|duree %}estimée à {{ estimation_min_duree }}{% endblocktranslate %}</span></div>{% endif %}
       </article>
-      {% empty %}<div class="colonne-vide">Glisser une tâche ici</div>
+      {% empty %}<div class="colonne-vide">{% translate "Glisser une tâche ici" %}</div>
       {% endfor %}
     </div>
   </section>
@@ -101,43 +101,43 @@
 <div class="grille grille--fiche" style="margin-top:18px">
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Le projet</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Le projet" %}</h2></div>
       <div class="panneau-corps"><dl class="donnees">
-        <dt>Client</dt><dd><a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a></dd>
-        <dt>Bon de commande</dt><dd>{% if projet.bon_commande %}{% if 'commandes' in modules %}<a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% else %}{{ projet.bon_commande.numero }}{% endif %}{% if projet.bon_commande.objet %} · {{ projet.bon_commande.objet }}{% endif %}{% else %}—{% endif %}</dd>
-        <dt>Responsable</dt><dd>{{ projet.responsable|personne }}</dd>
-        <dt>Début</dt><dd>{{ projet.date_debut|date:"j F Y"|default:"—" }}</dd>
-        <dt>Fin prévue</dt><dd>{{ projet.date_fin_prevue|date:"j F Y"|default:"—" }}</dd>
-        {% if projet.termine_le %}<dt>Terminé le</dt><dd>{{ projet.termine_le|date:"j F Y" }}</dd>{% endif %}
+        <dt>{% translate "Client" %}</dt><dd><a href="{% url 'client' projet.client.pk %}">{{ projet.client }}</a></dd>
+        <dt>{% translate "Bon de commande" %}</dt><dd>{% if projet.bon_commande %}{% if 'commandes' in modules %}<a href="{% url 'bon_commande' projet.bon_commande.pk %}">{{ projet.bon_commande.numero }}</a>{% else %}{{ projet.bon_commande.numero }}{% endif %}{% if projet.bon_commande.objet %} · {{ projet.bon_commande.objet }}{% endif %}{% else %}—{% endif %}</dd>
+        <dt>{% translate "Responsable" %}</dt><dd>{{ projet.responsable|personne }}</dd>
+        <dt>{% translate "Début" %}</dt><dd>{{ projet.date_debut|date:"DATE_FORMAT"|default:"—" }}</dd>
+        <dt>{% translate "Fin prévue" %}</dt><dd>{{ projet.date_fin_prevue|date:"DATE_FORMAT"|default:"—" }}</dd>
+        {% if projet.termine_le %}<dt>{% translate "Terminé le" %}</dt><dd>{{ projet.termine_le|date:"DATE_FORMAT" }}</dd>{% endif %}
       </dl>
       {% if projet.description %}<p style="margin:14px 0 0;white-space:pre-line">{{ projet.description }}</p>{% endif %}
       </div>
     </section>
     <section class="panneau">
-      <div class="panneau-tete"><h2>Ajouter des tâches types</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Ajouter des tâches types" %}</h2></div>
       <div class="panneau-corps">
         {% if modeles %}
         <form method="post" action="{% url 'projet_appliquer_modele' projet.pk %}" class="appliquer-modele">{% csrf_token %}
-          <select name="modele" class="champ" aria-label="Modèle de tâches">{% for m in modeles %}<option value="{{ m.pk }}">{{ m.nom }} ({{ m.taches.all|length }} tâche{{ m.taches.all|length|pluriel }})</option>{% endfor %}</select>
-          <button class="bouton">Appliquer</button>
+          <select name="modele" class="champ" aria-label="{% translate 'Modèle de tâches' %}">{% for m in modeles %}<option value="{{ m.pk }}">{% blocktranslate count n=m.taches.all|length with nom=m.nom %}{{ nom }} ({{ n }} tâche){% plural %}{{ nom }} ({{ n }} tâches){% endblocktranslate %}</option>{% endfor %}</select>
+          <button class="bouton">{% translate "Appliquer" %}</button>
         </form>
-        {% else %}<p class="discret petit" style="margin:0">Aucun modèle de tâches. <a href="{% url 'projets_modele_nouveau' %}">Créer un modèle</a>.</p>{% endif %}
+        {% else %}<p class="discret petit" style="margin:0">{% translate "Aucun modèle de tâches." %} <a href="{% url 'projets_modele_nouveau' %}">{% translate "Créer un modèle" %}</a>.</p>{% endif %}
         {% if projet.bon_commande %}
         <form method="post" action="{% url 'projet_importer_lignes' projet.pk %}" style="margin:12px 0 0">{% csrf_token %}
-          <button class="bouton bouton--petit bouton--discret">{% icone 'bon_commande' 15 %} Reprendre les lignes du bon de commande</button>
+          <button class="bouton bouton--petit bouton--discret">{% icone 'bon_commande' 15 %} {% translate "Reprendre les lignes du bon de commande" %}</button>
         </form>
         {% endif %}
-        <p class="discret petit" style="margin:10px 0 0"><a href="{% url 'projets_modeles' %}">Gérer les modèles de tâches</a></p>
+        <p class="discret petit" style="margin:10px 0 0"><a href="{% url 'projets_modeles' %}">{% translate "Gérer les modèles de tâches" %}</a></p>
       </div>
     </section>
   </div>
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Temps passé <span class="compteur">{{ temps_texte }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Temps passé" %} <span class="compteur">{{ temps_texte }}</span></h2></div>
       {% if saisies %}<div class="tableau-cadre"><table class="tableau"><tbody>
-        {% for s in saisies %}<tr><td>{{ s.date|date:"j b" }}</td><td><a href="{% url 'projet_tache' s.tache.pk %}">{{ s.tache.titre }}</a>{% if s.description %}<div class="sous-ligne">{{ s.description }}</div>{% endif %}</td><td class="masque-mobile">{{ s.intervenant|personne }}</td><td class="nombre">{{ s.duree_texte }}</td></tr>{% endfor %}
+        {% for s in saisies %}<tr><td>{{ s.date|date:_("j b") }}</td><td><a href="{% url 'projet_tache' s.tache.pk %}">{{ s.tache.titre }}</a>{% if s.description %}<div class="sous-ligne">{{ s.description }}</div>{% endif %}</td><td class="masque-mobile">{{ s.intervenant|personne }}</td><td class="nombre">{{ s.duree_texte }}</td></tr>{% endfor %}
       </tbody></table></div>
-      {% else %}<div class="vide">Rien de saisi. Le temps se note sur chaque tâche.</div>{% endif %}
+      {% else %}<div class="vide">{% translate "Rien de saisi. Le temps se note sur chaque tâche." %}</div>{% endif %}
     </section>
   </div>
 </div>

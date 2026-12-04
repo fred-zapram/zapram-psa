@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _
 
 TAILLE_PAGE = 100
 
@@ -28,7 +29,7 @@ class ClientJamf:
                 "grant_type": "client_credentials"})
             self._jeton = reponse.get("access_token")
             if not self._jeton:
-                raise ErreurConnecteur("Jamf Pro n'a pas donné de jeton : client API à vérifier.")
+                raise ErreurConnecteur(_("Jamf Pro n'a pas donné de jeton : client API à vérifier."))
         return self._jeton
 
     def get(self, chemin, params=None):

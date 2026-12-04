@@ -1,33 +1,33 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}{% if prop %}Devis {{ prop.numero }}{% else %}Nouveau devis{% endif %}{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% if prop %}{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}{% else %}{% translate "Nouveau devis" %}{% endif %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
   <div class="surtitre"><a href="{% url 'client' o.client.pk %}">{{ o.client }}</a> <span>›</span> <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a></div>
-  <h1>{% if prop %}Devis {{ prop.numero }}{% else %}Nouveau devis{% endif %}</h1>
+  <h1>{% if prop %}{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}{% else %}{% translate "Nouveau devis" %}{% endif %}</h1>
 </div></div>
 <form method="post" class="panneau" novalidate style="max-width:1040px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-left:0;padding-right:0">
-    <h2 style="padding:0 22px">Lignes</h2>
+    <h2 style="padding:0 22px">{% translate "Lignes" %}</h2>
     {{ lignes.management_form }}
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre">
     <table class="tableau" data-lignes>
-      <thead><tr><th>Du catalogue</th><th>Libellé</th><th>Quantité</th><th>Prix unitaire HT</th><th>Remise %</th><th>Mensuel</th><th class="nombre">Total HT</th><th>Retirer</th></tr></thead>
+      <thead><tr><th>{% translate "Du catalogue" %}</th><th>{% translate "Libellé" %}</th><th>{% translate "Quantité" %}</th><th>{% translate "Prix unitaire HT" %}</th><th>{% translate "Remise %" %}</th><th>{% translate "Mensuel" %}</th><th class="nombre">{% translate "Total HT" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for f in lignes %}{% include "commercial/_ligne.html" %}{% endfor %}</tbody>
       <tfoot>
-        <tr class="total-ligne"><td colspan="6">Total ponctuel HT</td><td class="nombre" data-total-ponctuel></td><td></td></tr>
-        <tr class="total-ligne"><td colspan="6">Total récurrent HT</td><td class="nombre" data-total-mensuel></td><td></td></tr>
+        <tr class="total-ligne"><td colspan="6">{% translate "Total ponctuel HT" %}</td><td class="nombre" data-total-ponctuel></td><td></td></tr>
+        <tr class="total-ligne"><td colspan="6">{% translate "Total récurrent HT" %}</td><td class="nombre" data-total-mensuel></td><td></td></tr>
       </tfoot>
     </table>
     </div>
-    <p class="discret petit" style="padding:10px 22px 0;margin:0">Les totaux du dernier devis non refusé deviennent le montant de l'affaire dans le pipeline.</p>
-    <div style="padding:12px 22px 4px"><button type="button" class="bouton bouton--petit" data-ajouter-ligne>{% icone 'plus' 15 %} Ajouter une ligne</button>
-      {% if not catalogue %}<span class="discret petit" style="margin-left:10px">Le catalogue est vide : {% if user.is_superuser %}<a href="/admin/commercial/prestation/">ajouter des prestations</a>{% else %}saisir les lignes à la main{% endif %}.</span>{% endif %}</div>
+    <p class="discret petit" style="padding:10px 22px 0;margin:0">{% translate "Les totaux du dernier devis non refusé deviennent le montant de l'affaire dans le pipeline." %}</p>
+    <div style="padding:12px 22px 4px"><button type="button" class="bouton bouton--petit" data-ajouter-ligne>{% icone 'plus' 15 %} {% translate "Ajouter une ligne" %}</button>
+      {% if not catalogue %}<span class="discret petit" style="margin-left:10px">{% translate "Le catalogue est vide :" %} {% if user.is_superuser %}<a href="/admin/commercial/prestation/">{% translate "ajouter des prestations" %}</a>{% else %}{% translate "saisir les lignes à la main" %}{% endif %}.</span>{% endif %}</div>
   </div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer</button>
-    <a class="bouton bouton--discret" href="{% if prop %}{% url 'proposition' prop.pk %}{% else %}{% url 'affaire' o.pk %}{% endif %}">Annuler</a>
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% if prop %}{% url 'proposition' prop.pk %}{% else %}{% url 'affaire' o.pk %}{% endif %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 <template id="ligne-vide">{% include "commercial/_ligne.html" with f=lignes.empty_form %}</template>

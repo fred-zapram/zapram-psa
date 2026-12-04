@@ -13,14 +13,15 @@ import urllib.request
 from datetime import UTC, datetime
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _, gettext_lazy
 
 PLATEFORMES = {
-    "merlot": "Merlot (Europe, Irlande)",
-    "pinotage": "Pinotage (Europe, Irlande)",
-    "concord": "Concord (États-Unis Est)",
-    "vidal": "Vidal (États-Unis Est)",
-    "zinfandel": "Zinfandel (États-Unis Ouest)",
-    "syrah": "Syrah (Asie-Pacifique)",
+    "merlot": gettext_lazy("Merlot (Europe, Irlande)"),
+    "pinotage": gettext_lazy("Pinotage (Europe, Irlande)"),
+    "concord": gettext_lazy("Concord (États-Unis Est)"),
+    "vidal": gettext_lazy("Vidal (États-Unis Est)"),
+    "zinfandel": gettext_lazy("Zinfandel (États-Unis Ouest)"),
+    "syrah": gettext_lazy("Syrah (Asie-Pacifique)"),
 }
 
 # Client OAuth public documenté par Datto pour l'API (pas un secret).
@@ -43,7 +44,7 @@ class TropDeRequetes(ErreurDatto):
 
 def url_plateforme(plateforme):
     if plateforme not in PLATEFORMES:
-        raise ErreurDatto(f"Plateforme Datto RMM inconnue : {plateforme}")
+        raise ErreurDatto((_("Plateforme Datto RMM inconnue : %(plateforme)s") % {"plateforme": plateforme}))
     return f"https://{plateforme}-api.centrastage.net"
 
 
@@ -79,25 +80,24 @@ class ClientDatto:
                 corps = rep.read()
         except urllib.error.HTTPError as e:
             if e.code == 429:
-                raise TropDeRequetes("Datto RMM limite le nombre de requêtes (HTTP 429).") from e
+                raise TropDeRequetes(_("Datto RMM limite le nombre de requêtes (HTTP 429).")) from e
             if e.code in (400, 401, 403):
-                raise AccesRefuse(f"Datto RMM refuse l'accès (HTTP {e.code}) : vérifiez la clé, le secret "
-                                  "et que l'accès API est activé pour cet utilisateur.") from e
-            raise ErreurDatto(f"Datto RMM a répondu HTTP {e.code}.") from e
+                raise AccesRefuse((_("Datto RMM refuse l'accès (HTTP %(code)s) : vérifiez la clé, le secret et que l'accès API est activé pour cet utilisateur.") % {"code": e.code})) from e
+            raise ErreurDatto((_("Datto RMM a répondu HTTP %(code)s.") % {"code": e.code})) from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            raise ErreurDatto(f"Datto RMM injoignable : {getattr(e, 'reason', e)}") from e
+            raise ErreurDatto((_("Datto RMM injoignable : %(erreur)s") % {"erreur": getattr(e, 'reason', e)})) from e
         if not corps:
             return {}
         try:
             return json.loads(corps)
         except ValueError as e:
-            raise ErreurDatto("Réponse illisible de Datto RMM.") from e
+            raise ErreurDatto(_("Réponse illisible de Datto RMM.")) from e
 
     def jeton(self):
         if self._jeton and time.time() < self._jeton_expire:
             return self._jeton
         if not self.cle or not self.secret:
-            raise AccesRefuse("Clé ou secret d'API Datto RMM manquant.")
+            raise AccesRefuse(_("Clé ou secret d'API Datto RMM manquant."))
         donnees = urllib.parse.urlencode(
             {"grant_type": "password", "username": self.cle, "password": self.secret}).encode()
         auth = base64.b64encode(":".join(CLIENT_PUBLIC).encode()).decode()
@@ -107,7 +107,7 @@ class ClientDatto:
                      "Accept": "application/json"})
         rep = self._envoyer(req)
         if not rep.get("access_token"):
-            raise AccesRefuse("Datto RMM n'a pas délivré de jeton.")
+            raise AccesRefuse(_("Datto RMM n'a pas délivré de jeton."))
         self._jeton = rep["access_token"]
         self._jeton_expire = time.time() + min(int(rep.get("expires_in") or DUREE_JETON), DUREE_JETON)
         return self._jeton
@@ -117,7 +117,7 @@ class ClientDatto:
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         if not url.startswith(self.racine + "/"):
-            raise ErreurDatto("Adresse de pagination inattendue.")
+            raise ErreurDatto(_("Adresse de pagination inattendue."))
         for essai in range(essais):
             req = urllib.request.Request(url, method=methode, data=b"" if methode == "POST" else None,
                                          headers={"Authorization": f"Bearer {self.jeton()}",
@@ -135,12 +135,12 @@ class ClientDatto:
                     self._jeton = None  # jeton révoqué ou expiré : on en redemande un
                     continue
                 raise
-        raise ErreurDatto("Datto RMM limite le nombre de requêtes ; nouvel essai à la prochaine synchronisation.")
+        raise ErreurDatto(_("Datto RMM limite le nombre de requêtes ; nouvel essai à la prochaine synchronisation."))
 
     def pages(self, chemin, cle_liste):
         """Parcourt une liste paginée (pageDetails.nextPageUrl)."""
         url, params = chemin, {"max": TAILLE_PAGE}
-        for _ in range(1000):
+        for _x in range(1000):
             rep = self.requete(url, params=params)
             yield from rep.get(cle_liste) or []
             suivante = (rep.get("pageDetails") or {}).get("nextPageUrl")

@@ -16,8 +16,9 @@ from integrations.base import ErreurConnecteur
 from integrations.models import JournalSynchro
 from integrations.registre import connecteur as trouver
 
-from . import services
+from . import finance, services
 from .models import Document
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def _connecteur():
@@ -36,10 +37,10 @@ def _journaliser(c, action, libelle, par, ok, message):
 
 
 ONGLETS = (
-    ("a_encaisser", "À encaisser"),
-    ("retard", "En retard"),
-    ("factures", "Toutes les factures"),
-    ("devis", "Devis"),
+    ("a_encaisser", gettext_lazy("À encaisser")),
+    ("retard", gettext_lazy("En retard")),
+    ("factures", gettext_lazy("Toutes les factures")),
+    ("devis", gettext_lazy("Devis")),
 )
 
 
@@ -75,6 +76,7 @@ def factures(request):
         "devis_attente": sum((d.montant_ht or Decimal("0") for d in devis_attente), Decimal("0")),
         "nb_devis_attente": len(devis_attente),
         "derniere": c.integration.synchro_le,
+        "finance": finance.option_active(),
     })
 
 
@@ -97,17 +99,17 @@ def rattacher(request, lien_pk):
     if request.POST.get("client"):
         client = get_object_or_404(Client, pk=request.POST["client"])
         if services.liens().filter(client=client).exclude(pk=lien.pk).exists():
-            messages.error(request, f"{client.nom} est déjà rattaché à un autre client Pennylane.")
+            messages.error(request, (_("%(nom)s est déjà rattaché à un autre client Pennylane.") % {"nom": client.nom}))
             return redirect("pennylane_clients")
         lien.client = client
         lien.save(update_fields=["client", "modifie_le"])
         Document.objects.filter(pennylane_client_id=int(lien.id_externe)).update(client=client)
-        messages.success(request, f"« {lien.libelle} » rattaché à {client.nom} ({client.code_client}).")
+        messages.success(request, (_("« %(libelle)s » rattaché à %(nom)s (%(code_client)s).") % {"libelle": lien.libelle, "nom": client.nom, "code_client": client.code_client}))
     else:
         lien.client = None
         lien.save(update_fields=["client", "modifie_le"])
         Document.objects.filter(pennylane_client_id=int(lien.id_externe)).update(client=None)
-        messages.success(request, f"« {lien.libelle} » détaché.")
+        messages.success(request, (_("« %(libelle)s » détaché.") % {"libelle": lien.libelle}))
     return redirect("pennylane_clients")
 
 
@@ -120,12 +122,12 @@ def envoyer_client(request, pk):
     try:
         lien, cree = services.pousser_client(c.api(), client)
     except ErreurConnecteur as e:
-        _journaliser(c, "envoi_client", f"Envoi de {client.code_client}", request.user, False, str(e))
+        _journaliser(c, "envoi_client", (_("Envoi de %(code_client)s") % {"code_client": client.code_client}), request.user, False, str(e))
         messages.error(request, str(e))
         return redirect(retour)
-    texte = (f"{client.nom} créé dans Pennylane (référence {client.code_client})." if cree
-             else f"Coordonnées de {client.nom} mises à jour dans Pennylane.")
-    _journaliser(c, "envoi_client", f"Envoi de {client.code_client}", request.user, True, texte)
+    texte = ((_("%(nom)s créé dans Pennylane (référence %(code_client)s).") % {"nom": client.nom, "code_client": client.code_client}) if cree
+             else (_("Coordonnées de %(nom)s mises à jour dans Pennylane.") % {"nom": client.nom}))
+    _journaliser(c, "envoi_client", (_("Envoi de %(code_client)s") % {"code_client": client.code_client}), request.user, True, texte)
     messages.success(request, texte)
     return redirect(retour)
 
@@ -140,12 +142,12 @@ def envoyer_proposition(request, pk):
             c.api(), prop, taux_tva=c.reglage("tva") or "FR_200",
             creer_client=bool(c.reglage("envoi_auto_clients", True)))
     except ErreurConnecteur as e:
-        _journaliser(c, "envoi_devis", f"Devis depuis {prop.numero}", request.user, False, str(e))
+        _journaliser(c, "envoi_devis", (_("Devis depuis %(numero)s") % {"numero": prop.numero}), request.user, False, str(e))
         messages.error(request, str(e))
         return redirect("proposition", pk=prop.pk)
-    texte = f"Devis créé dans Pennylane{f' ({document.numero})' if document.numero else ''}."
-    _journaliser(c, "envoi_devis", f"Devis depuis {prop.numero}", request.user, True, texte)
-    messages.success(request, texte + " Il s'envoie au client depuis Pennylane.")
+    texte = (_("Devis créé dans Pennylane%(valeur)s.") % {"valeur": f' ({document.numero})' if document.numero else ''})
+    _journaliser(c, "envoi_devis", (_("Devis depuis %(numero)s") % {"numero": prop.numero}), request.user, True, texte)
+    messages.success(request, texte + _(" Il s'envoie au client depuis Pennylane."))
     return redirect("proposition", pk=prop.pk)
 
 

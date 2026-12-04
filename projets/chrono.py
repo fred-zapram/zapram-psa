@@ -3,10 +3,11 @@ from django import forms
 from django.urls import reverse
 
 from espace.forms import Disposition
+from django.utils.translation import gettext_lazy as _
 
 
 class FormulaireArret(Disposition, forms.Form):
-    description = forms.CharField(label="Ce qui a été fait", max_length=300, required=False)
+    description = forms.CharField(label=_("Ce qui a été fait"), max_length=300, required=False)
     rangs = ["description"]
 
 

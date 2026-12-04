@@ -29,6 +29,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Tests
         run: DJANGO_DEBUG=1 python manage.py test --parallel 4
+      - name: Traductions à jour (textes marqués présents dans les catalogues)
+        run: |
+          sudo apt-get install -y --no-install-recommends gettext >/dev/null
+          DJANGO_DEBUG=1 python manage.py makemessages -l en -l en_GB --no-obsolete --no-location -i "staticfiles/*" -i "media/*" -i "docs/*"
+          git diff --exit-code -I '^"POT-Creation-Date' -- locale/
       - name: Migrations à jour
         run: DJANGO_DEBUG=1 python manage.py makemigrations --check --dry-run
       - name: Contrôles de déploiement

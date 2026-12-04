@@ -1,9 +1,9 @@
-{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.get_canal_display }}
-Client : {{ ticket.client|default:"à qualifier" }}
-Demandeur : {{ ticket.demandeur|default:ticket.demandeur_email }}
+{% load i18n %}{% autoescape off %}{{ ticket.reference }} · {{ ticket.get_priorite_display }} · {{ ticket.get_canal_display }}
+{% blocktranslate with client_default=ticket.client|default:"à qualifier" %}Client : {{ client_default }}{% endblocktranslate %}
+{% blocktranslate with demandeur_default=ticket.demandeur|default:ticket.demandeur_email %}Demandeur : {{ demandeur_default }}{% endblocktranslate %}
 
 {{ ticket.sujet }}
 
 {{ ticket.description }}
 
-{{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}
+{% blocktranslate with numero=ticket.numero %}{{ crm }}/support/{{ numero }}/{% endblocktranslate %}{% endautoescape %}

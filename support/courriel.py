@@ -17,6 +17,7 @@ from clients.models import Contact
 
 from . import services
 from .models import REF_TICKET, Message, Ticket
+from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
 REF = REF_TICKET  # [ASK-0001], et [ZAP-0001] pour les fils ouverts avant le changement
@@ -98,11 +99,11 @@ def traiter(brut):
     if ticket:
         return services.message_client(ticket, texte=sans_citation(texte) or texte, contact=contact, email=adresse,
                                        fichiers=fichiers, message_id=message_id)
-    sujet = REF.sub("", msg.get("Subject", "") or "").strip() or "(sans objet)"
+    sujet = REF.sub("", msg.get("Subject", "") or "").strip() or _("(sans objet)")
     client = contact.clients.first() if contact else None
     if not contact and nom:
         texte = f"{nom} <{adresse}>\n\n{texte}"
-    copie = [a for _, a in getaddresses(msg.get_all("Cc", [])) if a]
+    copie = [a for _x, a in getaddresses(msg.get_all("Cc", [])) if a]
     if copie:
         texte += "\n\nEn copie : " + ", ".join(copie)
     t = services.creer_ticket(sujet=sujet, description=texte, client=client, demandeur=contact,

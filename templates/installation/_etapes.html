@@ -1,0 +1,3 @@
+<ol class="assistant-etapes" aria-label="Étapes de l'installation">
+  {% for x in etapes %}<li class="{{ x.etat }}{% if x.courante %} courante{% endif %}"><a href="{% url 'installation_etape' x.e.code %}{% if retour %}?retour={{ retour }}{% endif %}"{% if x.courante %} aria-current="step"{% endif %}>{{ x.e.titre }}{% if x.etat == 'fait' %} <span class="visuel-masque">(fait)</span>{% elif x.etat == 'passe' %} <span class="visuel-masque">(passé)</span>{% endif %}</a></li>{% endfor %}
+</ol>

@@ -13,6 +13,7 @@ from integrations.models import LienExterne
 from integrations.registre import connecteur
 
 from .models import CommandeIngram
+from django.utils.translation import gettext as _
 
 PAR_PAGE = 25
 
@@ -84,14 +85,14 @@ def rattacher(request, numero):
     cmd.save(update_fields=["client", "modifie_le"])
     n = 0
     if cmd.client_final:
-        lien, _ = LienExterne.objects.update_or_create(
+        lien, _x = LienExterne.objects.update_or_create(
             integration="ingram", genre="client", id_externe=cmd.client_final.upper()[:200],
             defaults={"libelle": cmd.client_final[:255], "client": client, "vu_le": timezone.now()})
         if client:
             n = CommandeIngram.objects.filter(client__isnull=True, client_final__iexact=cmd.client_final).update(client=client)
     if client:
-        suite = f" et {n} autre(s) commande(s) de « {cmd.client_final} »" if n else ""
-        messages.success(request, f"Commande {cmd.numero}{suite} rattachée à {client.nom}.")
+        suite = (_(" et %(n)s autre(s) commande(s) de « %(client_final)s »") % {"n": n, "client_final": cmd.client_final}) if n else ""
+        messages.success(request, (_("Commande %(numero)s%(suite)s rattachée à %(nom)s.") % {"numero": cmd.numero, "suite": suite, "nom": client.nom}))
     else:
-        messages.success(request, f"Commande {cmd.numero} détachée.")
+        messages.success(request, (_("Commande %(numero)s détachée.") % {"numero": cmd.numero}))
     return redirect("ingram_commande", numero=cmd.numero)

@@ -1,95 +1,100 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Tableau de bord{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Tableau de bord" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre">{{ aujourdhui|date:"l j F Y"|capfirst }}</div>
-    <h1>Bonjour{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
+    <div class="surtitre">{{ aujourdhui|date:_("l j F Y")|capfirst }}</div>
+    <h1>{% translate "Bonjour" %}{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
   </div>
 </div>
+
+{% if installation_a_reprendre %}
+<div class="reserve installation-rappel">{% icone 'reglages' %}<span><b>Installation à terminer.</b> Nom, charte, identité, agenda, fichiers et options se règlent dans l'assistant.</span>
+  <a class="bouton bouton--petit a-droite" href="{% url 'installation' %}">Reprendre l'assistant</a></div>
+{% endif %}
 
 {% if 'commercial' in modules %}
 <div class="indicateurs">
   <a class="indicateur" href="{% url 'pipeline' %}">
-    <div class="libelle">Pipeline en cours</div>
+    <div class="libelle">{% translate "Pipeline en cours" %}</div>
     <div class="valeur">{{ pipeline_total|euros }}</div>
-    <div class="detail">{{ ouvertes_nb }} affaire{{ ouvertes_nb|pluriel }} · sur 12 mois</div>
+    <div class="detail">{% blocktranslate count n=ouvertes_nb %}{{ n }} affaire · sur 12 mois{% plural %}{{ n }} affaires · sur 12 mois{% endblocktranslate %}</div>
   </a>
   <a class="indicateur" href="{% url 'pipeline' %}">
-    <div class="libelle">Prévision pondérée</div>
+    <div class="libelle">{% translate "Prévision pondérée" %}</div>
     <div class="valeur">{{ pipeline_pondere|euros }}</div>
-    <div class="detail">selon la probabilité de chaque étape</div>
+    <div class="detail">{% translate "selon la probabilité de chaque étape" %}</div>
   </a>
   <a class="indicateur" href="{% url 'pipeline' %}">
-    <div class="libelle">Gagné ce mois-ci</div>
+    <div class="libelle">{% translate "Gagné ce mois-ci" %}</div>
     <div class="valeur">{{ gagne_mois|euros }}</div>
-    <div class="detail">{{ nb_clients }} client{{ nb_clients|pluriel }} · {{ nb_prospects }} prospect{{ nb_prospects|pluriel }}</div>
+    <div class="detail">{% blocktranslate count n=nb_clients %}{{ n }} client{% plural %}{{ n }} clients{% endblocktranslate %} · {% blocktranslate count n=nb_prospects %}{{ n }} prospect{% plural %}{{ n }} prospects{% endblocktranslate %}</div>
   </a>
   <a class="indicateur{% if relances %} indicateur--alerte{% endif %}" href="{% url 'relances' %}">
-    <div class="libelle">Relances à faire</div>
+    <div class="libelle">{% translate "Relances à faire" %}</div>
     <div class="valeur">{{ relances|length }}</div>
-    <div class="detail">aujourd'hui ou en retard</div>
+    <div class="detail">{% translate "aujourd'hui ou en retard" %}</div>
   </a>
 </div>
 {% elif 'relation_client' in modules or 'support' in modules %}
 <div class="indicateurs indicateurs--reduits">
   {% if 'relation_client' in modules %}
   <a class="indicateur" href="{% url 'clients' %}?statut=client">
-    <div class="libelle">Clients</div>
+    <div class="libelle">{% translate "Clients" %}</div>
     <div class="valeur">{{ nb_clients }}</div>
-    <div class="detail">{{ nb_prospects }} prospect{{ nb_prospects|pluriel }}</div>
+    <div class="detail">{% blocktranslate count n=nb_prospects %}{{ n }} prospect{% plural %}{{ n }} prospects{% endblocktranslate %}</div>
   </a>
   {% endif %}
   {% if 'commercial' in modules %}
   <a class="indicateur" href="{% url 'contrats' %}">
-    <div class="libelle">Contrats à échéance</div>
+    <div class="libelle">{% translate "Contrats à échéance" %}</div>
     <div class="valeur">{{ contrats_fin|length }}</div>
-    <div class="detail">dans les 60 jours</div>
+    <div class="detail">{% translate "dans les 60 jours" %}</div>
   </a>
   {% endif %}
   {% if 'support' in modules %}
   <a class="indicateur{% if nav_tickets_retard %} indicateur--alerte{% endif %}" href="{% url 'tickets' %}">
-    <div class="libelle">Tickets en cours</div>
+    <div class="libelle">{% translate "Tickets en cours" %}</div>
     <div class="valeur">{{ nav_tickets|default:0 }}</div>
-    <div class="detail">{% if nav_tickets_retard %}dont en retard sur le SLA{% else %}aucun en retard{% endif %}</div>
+    <div class="detail">{% if nav_tickets_retard %}{% translate "dont en retard sur le SLA" %}{% else %}{% translate "aucun en retard" %}{% endif %}</div>
   </a>
   {% endif %}
 </div>
 {% else %}
-<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'cadenas' %}<span><b>Aucun module ne vous est encore ouvert.</b><br>Demandez à un administrateur de vous ajouter au bon groupe dans Authentik.</span></div></div></section>
+<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'cadenas' %}<span><b>{% translate "Aucun module ne vous est encore ouvert." %}</b><br>{% translate "Demandez à un administrateur de vous ajouter au bon groupe dans Authentik." %}</span></div></div></section>
 {% endif %}
 
 <div class="grille grille--tdb">
   <div class="pile">
     {% if 'commercial' in modules %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>À faire <span class="compteur">{{ relances|length }}</span></h2><a href="{% url 'relances' %}" class="petit">Toutes les relances</a></div>
+      <div class="panneau-tete"><h2>{% translate "À faire" %} <span class="compteur">{{ relances|length }}</span></h2><a href="{% url 'relances' %}" class="petit">{% translate "Toutes les relances" %}</a></div>
       <div class="panneau-corps panneau-corps--plein">
         {% for a in relances %}{% include "espace/_action.html" %}{% empty %}
-        <div class="vide">Rien en retard, rien pour aujourd'hui.</div>{% endfor %}
-        {% if a_venir %}<div class="groupe-titre">Dans les 7 jours</div>{% for a in a_venir %}{% include "espace/_action.html" %}{% endfor %}{% endif %}
+        <div class="vide">{% translate "Rien en retard, rien pour aujourd'hui." %}</div>{% endfor %}
+        {% if a_venir %}<div class="groupe-titre">{% translate "Dans les 7 jours" %}</div>{% for a in a_venir %}{% include "espace/_action.html" %}{% endfor %}{% endif %}
       </div>
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Prévision par mois</h2><span class="petit discret">valeur pondérée, selon la clôture prévue</span></div>
+      <div class="panneau-tete"><h2>{% translate "Prévision par mois" %}</h2><span class="petit discret">{% translate "valeur pondérée, selon la clôture prévue" %}</span></div>
       {% if ouvertes_nb %}
-      <div class="barres" role="img" aria-label="Prévision pondérée sur six mois">
+      <div class="barres" role="img" aria-label="{% translate 'Prévision pondérée sur six mois' %}">
         {% for p in prevision %}<div class="col"><span class="val">{% if p.valeur %}{{ p.valeur|euros }}{% endif %}</span><div class="barre-v" style="height:{{ p.hauteur }}%"></div></div>{% endfor %}
       </div>
       <div class="barres-legende">{% for p in prevision %}<span>{{ p.mois }}</span>{% endfor %}</div>
-      {% else %}<div class="vide">Aucune affaire en cours. <a href="{% url 'affaire_nouvelle' %}">Ouvrir une affaire</a></div>{% endif %}
+      {% else %}<div class="vide">{% translate "Aucune affaire en cours." %} <a href="{% url 'affaire_nouvelle' %}">{% translate "Ouvrir une affaire" %}</a></div>{% endif %}
     </section>
     {% endif %}
 
     {% if 'relation_client' in modules %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Derniers échanges</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Derniers échanges" %}</h2></div>
       {% if notes %}<ul class="frise">
         {% for n in notes %}<li><span class="puce">{% icone n.type 15 %}</span>
           <div><div class="quoi"><a href="{% url 'client' n.client.pk %}"><b>{{ n.client }}</b></a> · {{ n.get_type_display }} · {{ n.date|relatif }}</div>
           <div class="texte">{{ n.texte|truncatechars:160 }}</div></div></li>{% endfor %}
-      </ul>{% else %}<div class="vide">Les appels, mails et visites notés sur les fiches apparaîtront ici.</div>{% endif %}
+      </ul>{% else %}<div class="vide">{% translate "Les appels, mails et visites notés sur les fiches apparaîtront ici." %}</div>{% endif %}
     </section>
     {% endif %}
   </div>
@@ -97,7 +102,7 @@
   <div class="pile">
     {% if 'commercial' in modules %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Pipeline par étape</h2><a href="{% url 'pipeline' %}" class="petit">Ouvrir</a></div>
+      <div class="panneau-tete"><h2>{% translate "Pipeline par étape" %}</h2><a href="{% url 'pipeline' %}" class="petit">{% translate "Ouvrir" %}</a></div>
       <ul class="entonnoir">
         {% for e in etapes %}<li>
           <div class="ligne-haut"><span>{{ e.etape.nom }} <span class="discret">· {{ e.nombre }}</span></span><span>{{ e.valeur|euros }}</span></div>
@@ -107,17 +112,17 @@
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Nouvelles pistes <span class="compteur">{{ pistes|length }}</span></h2><a href="{% url 'pistes' %}" class="petit">Toutes</a></div>
+      <div class="panneau-tete"><h2>{% translate "Nouvelles pistes" %} <span class="compteur">{{ pistes|length }}</span></h2><a href="{% url 'pistes' %}" class="petit">{% translate "Toutes" %}</a></div>
       {% if pistes %}<ul class="liste">
         {% for p in pistes %}<li><div class="corps"><a class="titre" href="{% url 'piste' p.pk %}">{{ p.nom }}</a>
           <div class="meta">{{ p.nom_societe|default:p.contact_nom }}{% if p.source %} · {{ p.get_source_display }}{% endif %} · {{ p.cree_le|relatif }}</div></div>
           <div class="droite score"><span class="piste-barre"><i style="width:{{ p.score }}%"></i></span>{{ p.score }}</div></li>{% endfor %}
-      </ul>{% else %}<div class="vide">Aucune piste à trier.</div>{% endif %}
+      </ul>{% else %}<div class="vide">{% translate "Aucune piste à trier." %}</div>{% endif %}
     </section>
 
     {% if endormies %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Affaires endormies</h2><span class="petit discret">aucune relance prévue</span></div>
+      <div class="panneau-tete"><h2>{% translate "Affaires endormies" %}</h2><span class="petit discret">{% translate "aucune relance prévue" %}</span></div>
       <ul class="liste">
         {% for o in endormies %}<li><div class="corps"><a class="titre" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a>
           <div class="meta">{{ o.client }} · {{ o.etape }}</div></div><div class="droite montant">{{ o.valeur|euros }}</div></li>{% endfor %}
@@ -127,10 +132,10 @@
 
     {% if sources %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Transformation par source</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Transformation par source" %}</h2></div>
       <ul class="entonnoir">
         {% for s in sources %}<li>
-          <div class="ligne-haut"><span>{{ s.nom }}</span><span>{{ s.gagnees }} sur {{ s.recues }} piste{{ s.recues|pluriel }} · {{ s.taux }} %</span></div>
+          <div class="ligne-haut"><span>{{ s.nom }}</span><span>{% blocktranslate count n=s.recues with gagnees=s.gagnees taux=s.taux %}{{ gagnees }} sur {{ n }} piste · {{ taux }} %{% plural %}{{ gagnees }} sur {{ n }} pistes · {{ taux }} %{% endblocktranslate %}</span></div>
           <div class="piste-barre">{% if s.taux %}<i style="width:{{ s.taux }}%"></i>{% endif %}</div>
         </li>{% endfor %}
       </ul>
@@ -140,7 +145,7 @@
 
     {% if contrats_fin %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Contrats bientôt à échéance</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Contrats bientôt à échéance" %}</h2></div>
       <ul class="liste">
         {% for c in contrats_fin %}<li><div class="corps"><a class="titre" href="{% url 'client' c.client.pk %}">{{ c.client }}</a>
           <div class="meta">{{ c.intitule|default:c.get_type_display }}</div></div><div class="droite petit echeance--jour">{{ c.fin|relatif }}</div></li>{% endfor %}

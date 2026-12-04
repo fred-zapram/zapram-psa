@@ -1,0 +1,23 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Fin · Installation{% endblock %}
+{% block tete %}{% include "installation/_style.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'installation' %}">Installation</a></div>
+    <h1>C'est prêt</h1>
+    <div class="sous">{% if passees %}Il reste des étapes passées : complétez-les quand vous aurez les éléments, depuis Réglages › Installation.{% else %}Toutes les étapes sont faites.{% endif %}</div>
+  </div>
+</div>
+<section class="panneau">
+  <ul class="liste">
+    {% for l in lignes %}<li>
+      <div class="corps"><div class="titre">{{ l.e.titre }}</div></div>
+      <div class="droite">{% if l.etat == 'fait' %}<span class="pastille pastille--ok">Fait</span>{% else %}<a class="pastille pastille--attention" href="{% url 'installation_etape' l.e.code %}?retour=recap">Passé · compléter</a>{% endif %}</div>
+    </li>{% endfor %}
+  </ul>
+  <form method="post" class="form-pied">{% csrf_token %}
+    <button class="bouton bouton--principal">{% icone 'coche' 16 %} Ouvrir le PSA</button>
+  </form>
+</section>
+{% endblock %}

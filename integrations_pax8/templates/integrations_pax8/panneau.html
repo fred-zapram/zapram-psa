@@ -1,11 +1,11 @@
-{% load espace %}<section class="panneau">
-  <div class="panneau-tete"><h2>{% icone 'colis' 16 %} Abonnements Pax8 <span class="compteur">{{ abonnements|length }}</span></h2>
-    <a class="bouton bouton--petit bouton--discret" href="{% url 'pax8_abonnements' %}?vue=tous&q={{ client.nom|urlencode }}">Tout voir</a></div>
+{% load espace i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'colis' 16 %} {% translate "Abonnements Pax8" %} <span class="compteur">{{ abonnements|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'pax8_abonnements' %}?vue=tous&q={{ client.nom|urlencode }}">{% translate "Tout voir" %}</a></div>
   {% if abonnements %}<ul class="liste">
     {% for a in abonnements %}<li><div class="corps">
       <span class="titre">{{ a.produit }}</span>
-      <div class="meta">{{ a.quantite|floatformat:"-2" }} × {{ a.terme_affiche|lower }}{% if a.fin_engagement %} · engagé jusqu'au {{ a.fin_engagement|date:"d/m/Y" }}{% endif %}</div>
+      <div class="meta">{% blocktranslate with quantite_floatformat=a.quantite|floatformat:"-2" terme_affiche=a.terme_affiche|lower %}{{ quantite_floatformat }} × {{ terme_affiche }}{% endblocktranslate %}{% if a.fin_engagement %} · {% blocktranslate with fin_engagement_date=a.fin_engagement|date:"SHORT_DATE_FORMAT" %}engagé jusqu'au {{ fin_engagement_date }}{% endblocktranslate %}{% endif %}</div>
     </div><div class="droite">{% if a.cout_total is not None %}<span class="montant">{{ a.cout_total|euros:2 }}</span>{% endif %}{% if a.statut != 'Active' %}<div><span class="pastille pastille--{{ a.statut_affiche.0 }}">{{ a.statut_affiche.1 }}</span></div>{% endif %}</div></li>{% endfor %}
-  </ul>{% else %}<div class="vide">Aucun abonnement actif chez Pax8.</div>{% endif %}
-  {% if mensuel is not None %}<div class="panneau-corps petit discret">Coût d'achat mensuel : {{ mensuel|euros:2 }} HT</div>{% endif %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun abonnement actif chez Pax8." %}</div>{% endif %}
+  {% if mensuel is not None %}<div class="panneau-corps petit discret">{% blocktranslate with mensuel_euros=mensuel|euros:2 %}Coût d'achat mensuel : {{ mensuel_euros }} HT{% endblocktranslate %}</div>{% endif %}
 </section>

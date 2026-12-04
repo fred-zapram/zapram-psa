@@ -9,6 +9,7 @@ from espace.views import ecran
 from . import problemes as prb
 from .forms import ProblemeForm, ResolutionProblemeForm, SuiviProblemeForm
 from .models import Probleme, Ticket, duree_lisible, numero_de_probleme, numero_de_reference
+from django.utils.translation import gettext as _, ngettext
 
 P = Probleme.Statut
 
@@ -23,10 +24,10 @@ def _avec_compteurs(qs):
 @ecran
 def problemes(request):
     vues = {
-        "ouverts": ("En cours", Probleme.objects.exclude(statut=P.RESOLU)),
-        "erreurs": ("Erreurs connues", Probleme.objects.filter(statut=P.ERREUR_CONNUE)),
-        "resolus": ("Résolus", Probleme.objects.filter(statut=P.RESOLU)),
-        "tous": ("Tous", Probleme.objects.all()),
+        "ouverts": (_("En cours"), Probleme.objects.exclude(statut=P.RESOLU)),
+        "erreurs": (_("Erreurs connues"), Probleme.objects.filter(statut=P.ERREUR_CONNUE)),
+        "resolus": (_("Résolus"), Probleme.objects.filter(statut=P.RESOLU)),
+        "tous": (_("Tous"), Probleme.objects.all()),
     }
     vue = request.GET.get("vue") if request.GET.get("vue") in vues else "ouverts"
     liste = _avec_compteurs(vues[vue][1]).order_by("-priorite", "-numero") if vue != "resolus" \
@@ -59,8 +60,9 @@ def probleme_nouveau(request):
         p = prb.creer(titre=d["titre"], auteur=request.user, tickets=d.get("tickets") or [],
                       symptome=d["symptome"], priorite=d["priorite"], categorie=d["categorie"],
                       responsable=d["responsable"])
-        messages.success(request, f"Problème {p.reference} créé"
-                         + (f", {p.incidents.count()} incident(s) rattaché(s)." if p.incidents.exists() else "."))
+        messages.success(request, (_("Problème %(reference)s créé") % {"reference": p.reference})
+                         + ((ngettext(", %(n)s incident rattaché.", ", %(n)s incidents rattachés.", p.incidents.count())
+                            % {"n": p.incidents.count()}) if p.incidents.exists() else "."))
         return redirect("probleme", numero=p.numero)
     return render(request, "support/probleme_formulaire.html", {
         "form": form, "candidats": ",".join(str(t.pk) for t in candidats)})
@@ -74,9 +76,9 @@ def probleme(request, numero):
         if form.is_valid():
             avant = Probleme.objects.get(pk=p.pk).statut
             p = form.save()
-            texte = "Problème enregistré."
+            texte = _("Problème enregistré.")
             if p.statut == P.ERREUR_CONNUE and avant != P.ERREUR_CONNUE:
-                texte = "Problème enregistré : c'est maintenant une erreur connue."
+                texte = _("Problème enregistré : c'est maintenant une erreur connue.")
             messages.success(request, texte)
             return redirect("probleme", numero=numero)
     else:
@@ -113,11 +115,12 @@ def probleme_rattacher(request, numero):
         if t:
             tickets.append(t)
     if not tickets:
-        messages.error(request, "Ticket introuvable.")
+        messages.error(request, _("Ticket introuvable."))
     else:
         n = prb.rattacher(p, tickets, request.user)
-        messages.success(request, f"{n} incident(s) rattaché(s) à {p.reference}." if n
-                         else "Déjà rattaché à ce problème.")
+        messages.success(request, (ngettext("%(n)s incident rattaché à %(reference)s.", "%(n)s incidents rattachés à %(reference)s.", n)
+                                           % {"n": n, "reference": p.reference}) if n
+                         else _("Déjà rattaché à ce problème."))
     return redirect("probleme", numero=numero)
 
 
@@ -127,7 +130,7 @@ def probleme_detacher(request, numero, ticket):
     p = get_object_or_404(Probleme, numero=numero)
     t = get_object_or_404(Ticket, numero=ticket)
     if prb.detacher(p, t, request.user):
-        messages.success(request, f"{t.reference} détaché de {p.reference}.")
+        messages.success(request, (_("%(reference)s détaché de %(reference2)s.") % {"reference": t.reference, "reference2": p.reference}))
     return redirect(request.POST.get("suivant") if request.POST.get("suivant", "").startswith("/support/")
                     else f"/support/problemes/{numero}/")
 
@@ -138,13 +141,14 @@ def probleme_resoudre(request, numero):
     p = get_object_or_404(Probleme, numero=numero)
     form = ResolutionProblemeForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Décrivez la correction appliquée pour résoudre le problème.")
+        messages.error(request, _("Décrivez la correction appliquée pour résoudre le problème."))
         return redirect("probleme", numero=numero)
     d = form.cleaned_data
     resolus = prb.resoudre(p, auteur=request.user, resolution=d["resolution"], resoudre_incidents=d["incidents"],
                            message=d["message"] if d["incidents"] else "")
     messages.success(request, f"{p.reference} résolu"
-                     + (f" avec {len(resolus)} incident(s), clients prévenus." if resolus else "."))
+                     + ((ngettext(" avec %(n)s incident, client prévenu.", " avec %(n)s incidents, clients prévenus.", len(resolus))
+                            % {"n": len(resolus)}) if resolus else "."))
     return redirect("probleme", numero=numero)
 
 
@@ -154,7 +158,7 @@ def probleme_rouvrir(request, numero):
     p = get_object_or_404(Probleme, numero=numero)
     p.statut = P.ERREUR_CONNUE if p.cause.strip() else P.OUVERT
     p.save()
-    messages.success(request, f"{p.reference} rouvert.")
+    messages.success(request, (_("%(reference)s rouvert.") % {"reference": p.reference}))
     return redirect("probleme", numero=numero)
 
 
@@ -166,14 +170,14 @@ def ticket_probleme(request, numero):
     if request.POST.get("action") == "detacher" and t.probleme_id:
         ref = t.probleme.reference
         prb.detacher(t.probleme, t, request.user)
-        messages.success(request, f"Ticket détaché de {ref}.")
+        messages.success(request, (_("Ticket détaché de %(ref)s.") % {"ref": ref}))
         return redirect("ticket", numero=numero)
     n = numero_de_probleme(request.POST.get("probleme"))
     p = Probleme.objects.filter(numero=n).first() if n else None
     if not p:
-        messages.error(request, "Problème introuvable.")
+        messages.error(request, _("Problème introuvable."))
     else:
         prb.rattacher(p, [t], request.user)
-        messages.success(request, f"Ticket rattaché au problème {p.reference}."
-                         + (" Son contournement est disponible dans le panneau Problème." if p.contournement else ""))
+        messages.success(request, (_("Ticket rattaché au problème %(reference)s.") % {"reference": p.reference})
+                         + (_(" Son contournement est disponible dans le panneau Problème.") if p.contournement else ""))
     return redirect("ticket", numero=numero)

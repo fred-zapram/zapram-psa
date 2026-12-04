@@ -1,34 +1,34 @@
-{% load espace support %}{% if probleme %}
+{% load espace support i18n %}{% if probleme %}
 <section class="panneau panneau-probleme">
-  <div class="panneau-tete"><h2>{% icone 'probleme' 17 %} Problème</h2>{% statut_probleme probleme %}</div>
+  <div class="panneau-tete"><h2>{% icone 'probleme' 17 %} {% translate "Problème" %}</h2>{% statut_probleme probleme %}</div>
   <div class="panneau-corps">
     <a class="titre-probleme" href="{% url 'probleme' probleme.numero %}">{{ probleme.reference }} · {{ probleme.titre }}</a>
     {% if probleme.contournement %}
-    <div class="contournement-texte"><b>Contournement</b>{{ probleme.contournement|linebreaksbr }}</div>
-    {% if t.est_ouvert %}<button type="button" class="bouton bouton--petit" data-inserer="{{ probleme.contournement }}">Insérer dans la réponse</button>{% endif %}
-    {% elif probleme.est_ouvert %}<p class="discret petit">Pas encore de contournement : la cause est en analyse.</p>{% endif %}
+    <div class="contournement-texte"><b>{% translate "Contournement" %}</b>{{ probleme.contournement|linebreaksbr }}</div>
+    {% if t.est_ouvert %}<button type="button" class="bouton bouton--petit" data-inserer="{{ probleme.contournement }}">{% translate "Insérer dans la réponse" %}</button>{% endif %}
+    {% elif probleme.est_ouvert %}<p class="discret petit">{% translate "Pas encore de contournement : la cause est en analyse." %}</p>{% endif %}
     <form method="post" action="{% url 'ticket_probleme' t.numero %}" style="margin-top:8px">{% csrf_token %}
-      <button class="bouton bouton--petit bouton--discret" name="action" value="detacher">Détacher de ce problème</button></form>
+      <button class="bouton bouton--petit bouton--discret" name="action" value="detacher">{% translate "Détacher de ce problème" %}</button></form>
   </div>
 </section>
 {% elif repetitions or problemes_proches or problemes_ouverts %}
 <section class="panneau panneau-probleme{% if repetitions %} panneau-probleme--alerte{% endif %}">
-  <div class="panneau-tete"><h2>{% icone 'probleme' 17 %} Problème ?</h2></div>
+  <div class="panneau-tete"><h2>{% icone 'probleme' 17 %} {% translate "Problème ?" %}</h2></div>
   {% if repetitions %}{% with r=repetitions.0 %}
   <div class="panneau-corps">
-    <p class="repetition-texte"><b>{{ r.tickets|length }} incidents semblables en {{ jours_problemes|default:7 }} jours</b> ({{ r.motif|lower }}{% if r.nb_clients > 1 %}, {{ r.nb_clients }} clients{% endif %}) :
+    <p class="repetition-texte"><b>{% blocktranslate with tickets=r.tickets|length jours_problemes_default=jours_problemes|default:7 %}{{ tickets }} incidents semblables en {{ jours_problemes_default }} jours{% endblocktranslate %}</b> ({{ r.motif|lower }}{% if r.nb_clients > 1 %}{% blocktranslate with nb_clients=r.nb_clients %}, {{ nb_clients }} clients{% endblocktranslate %}{% endif %}) :
       {% for x in r.tickets %}{% if x.pk != t.pk %}<a href="{% url 'ticket' x.numero %}">{{ x.reference }}</a>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</p>
-    <a class="bouton bouton--petit bouton--principal" href="{% url 'probleme_nouveau' %}?tickets={{ r.ids }}">Créer un problème</a>
+    <a class="bouton bouton--petit bouton--principal" href="{% url 'probleme_nouveau' %}?tickets={{ r.ids }}">{% translate "Créer un problème" %}</a>
   </div>{% endwith %}{% endif %}
   {% if problemes_proches or problemes_ouverts %}
   <form class="panneau-corps ligne-saisie" method="post" action="{% url 'ticket_probleme' t.numero %}">{% csrf_token %}
-    <span class="grandit"><select class="champ" name="probleme" aria-label="Problème auquel rattacher ce ticket" required>
-      <option value="">Problème existant…</option>
+    <span class="grandit"><select class="champ" name="probleme" aria-label="{% translate 'Problème auquel rattacher ce ticket' %}" required>
+      <option value="">{% translate "Problème existant…" %}</option>
       {% if problemes_proches %}<optgroup label="Proches de ce ticket">{% for p in problemes_proches %}<option value="{{ p.reference }}">{{ p.reference }} · {{ p.titre|truncatechars:40 }}</option>{% endfor %}</optgroup>{% endif %}
       {% if problemes_ouverts %}<optgroup label="Autres problèmes en cours">{% for p in problemes_ouverts %}<option value="{{ p.reference }}">{{ p.reference }} · {{ p.titre|truncatechars:40 }}</option>{% endfor %}</optgroup>{% endif %}
     </select></span>
-    <button class="bouton bouton--petit">Rattacher</button>
+    <button class="bouton bouton--petit">{% translate "Rattacher" %}</button>
   </form>{% endif %}
-  {% if not repetitions %}<div class="panneau-corps petit"><a href="{% url 'probleme_nouveau' %}?tickets={{ t.pk }}">Créer un problème à partir de ce ticket</a></div>{% endif %}
+  {% if not repetitions %}<div class="panneau-corps petit"><a href="{% url 'probleme_nouveau' %}?tickets={{ t.pk }}">{% translate "Créer un problème à partir de ce ticket" %}</a></div>{% endif %}
 </section>
 {% endif %}

@@ -1,0 +1,33 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Stock{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Stock</h1><div class="sous">Quantités par article, calculées depuis les réceptions, livraisons, transferts et inventaires. Valeur au coût moyen pondéré : <b>{{ valeur|euros:2 }}</b>.</div></div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'achats_mouvements' %}">Mouvements</a>
+    <a class="bouton" href="{% url 'achats_entrepots' %}">Entrepôts</a>
+  </div>
+</div>
+{% include "achats/_onglets_achats.html" with section="stock" %}
+<form class="filtres" method="get" style="gap:10px;flex-wrap:wrap">
+  <select class="champ" name="entrepot" aria-label="Entrepôt" onchange="this.form.submit()" style="max-width:220px"><option value="">Tous les entrepôts</option>{% for e in entrepots %}<option value="{{ e.pk }}" {% if entrepot.pk == e.pk %}selected{% endif %}>{{ e.nom }}</option>{% endfor %}</select>
+  <label class="petit"><input type="checkbox" class="case" name="alertes" value="1" {% if alertes %}checked{% endif %} onchange="this.form.submit()"> Sous le stock minimum</label>
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Libellé, référence, EAN…" aria-label="Filtrer le stock">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Article</th><th class="nombre">En stock</th><th class="nombre masque-mobile">Minimum</th><th class="nombre masque-mobile">À commander (clients)</th><th class="nombre masque-mobile">Coût moyen</th><th class="nombre">Valeur</th></tr></thead>
+    <tbody>
+    {% for a in articles %}<tr>
+      <td><a class="lien-ligne" href="{% url 'achats_stock_article' a.pk %}">{{ a.libelle }}</a><div class="sous-ligne">{{ a.reference }}{% if a.reglage_stock.emplacement %} · {{ a.reglage_stock.emplacement }}{% endif %}</div></td>
+      <td class="nombre">{% if a.alerte %}<span class="pastille pastille--alerte">{{ a.en_stock|nombre }}</span>{% else %}{{ a.en_stock|nombre }}{% endif %}</td>
+      <td class="nombre masque-mobile">{% if a.minimum %}{{ a.minimum|nombre }}{% else %}<span class="discret">—</span>{% endif %}</td>
+      <td class="nombre masque-mobile">{% if a.reserve %}{{ a.reserve|nombre }}{% else %}<span class="discret">—</span>{% endif %}</td>
+      <td class="nombre masque-mobile">{{ a.cout|euros:2 }}</td>
+      <td class="nombre">{{ a.valeur|euros:2 }}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="vide">Aucun article en stock. Le stock se remplit à la réception des commandes fournisseurs, ou par un inventaire depuis la fiche stock d'un article.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="discret petit" style="margin-top:10px">Premier inventaire d'un article jamais reçu : cherchez-le ci-dessus par son libellé ou sa référence, puis ouvrez sa fiche stock.</p>
+{% endblock %}

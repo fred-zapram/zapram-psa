@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _, gettext_lazy
 
 URL_DEFAUT = "https://app.pennylane.com/api/external/v2"
 LIMITE_PAGE = 100
@@ -30,12 +31,12 @@ class ErreurPennylane(ErreurConnecteur):
 
 
 TEXTES = {
-    400: "Pennylane a refusé la demande",
-    401: "Jeton Pennylane refusé (expiré ou révoqué) : en générer un nouveau",
-    403: "Le jeton Pennylane n'a pas les droits nécessaires (choisir « Read and write » pour l'API V2)",
-    404: "Élément introuvable dans Pennylane",
-    409: "Pennylane a déjà un élément avec cette référence",
-    422: "Pennylane a refusé les données",
+    400: gettext_lazy("Pennylane a refusé la demande"),
+    401: gettext_lazy("Jeton Pennylane refusé (expiré ou révoqué) : en générer un nouveau"),
+    403: gettext_lazy("Le jeton Pennylane n'a pas les droits nécessaires (choisir « Read and write » pour l'API V2)"),
+    404: gettext_lazy("Élément introuvable dans Pennylane"),
+    409: gettext_lazy("Pennylane a déjà un élément avec cette référence"),
+    422: gettext_lazy("Pennylane a refusé les données"),
 }
 
 
@@ -70,7 +71,7 @@ def filtre(*conditions):
 class Api:
     def __init__(self, jeton, url=URL_DEFAUT):
         if not jeton:
-            raise ErreurPennylane("Jeton Pennylane absent.")
+            raise ErreurPennylane(_("Jeton Pennylane absent."))
         self.jeton = jeton
         self.url = (url or URL_DEFAUT).rstrip("/")
 
@@ -99,18 +100,18 @@ class Api:
                         _attendre(5)
                     continue
                 if e.code == 429:
-                    raise ErreurPennylane("Pennylane limite les appels (25 toutes les 5 secondes) : "
-                                          "réessayer dans une minute.", statut=429) from None
+                    raise ErreurPennylane(_("Pennylane limite les appels (25 toutes les 5 secondes) : "
+                                          "réessayer dans une minute."), statut=429) from None
                 message, details = _message_erreur(e.code, corps_erreur)
                 raise ErreurPennylane(message, statut=e.code, details=details) from None
             except (urllib.error.URLError, TimeoutError, OSError) as e:
-                raise ErreurPennylane(f"Pennylane ne répond pas ({getattr(e, 'reason', e)}).") from None
+                raise ErreurPennylane((_("Pennylane ne répond pas (%(erreur)s).") % {"erreur": getattr(e, 'reason', e)})) from None
             if not brut:
                 return {}
             try:
                 return json.loads(brut)
             except ValueError:
-                raise ErreurPennylane("Pennylane a renvoyé une réponse illisible (pas du JSON).") from None
+                raise ErreurPennylane(_("Pennylane a renvoyé une réponse illisible (pas du JSON).")) from None
 
     def parcourir(self, chemin, filtres=None, limite=None):
         """Tous les éléments d'une liste, page après page."""
@@ -181,3 +182,44 @@ class Api:
     def finaliser_facture(self, pennylane_id):
         """Brouillon → facture finalisée et numérotée (ne se modifie plus ensuite)."""
         return self.appel("PUT", f"customer_invoices/{int(pennylane_id)}/finalize")
+
+    # --- Finance (option « pennylane » de PSA_OPTIONS) -----------------------------------------
+    # Portées du jeton : bank_accounts, transactions, suppliers, supplier_invoices, customer_mandates,
+    # exports:fec (lecture seule suffit, sauf customer_mandates:all pour demander un mandat GoCardless).
+    def comptes_bancaires(self):
+        return self.parcourir("bank_accounts")
+
+    def transactions(self, depuis=None):
+        """Transactions bancaires comptabilisées, éventuellement depuis une date (incluse)."""
+        filtres = filtre(("date", "gteq", depuis.isoformat())) if depuis else None
+        return self.parcourir("transactions", filtres=filtres)
+
+    def fournisseurs(self):
+        return self.parcourir("suppliers")
+
+    def factures_fournisseurs(self, depuis=None):
+        filtres = filtre(("date", "gteq", depuis.isoformat())) if depuis else None
+        return self.parcourir("supplier_invoices", filtres=filtres)
+
+    def une_facture_fournisseur(self, pennylane_id):
+        return self.appel("GET", f"supplier_invoices/{int(pennylane_id)}")
+
+    def mandats_sepa(self):
+        return self.parcourir("sepa_mandates")
+
+    def mandats_gocardless(self):
+        return self.parcourir("gocardless_mandates")
+
+    def demander_mandat_gocardless(self, client_id, destinataires, objet=None, texte=None):
+        """Pennylane envoie au client l'e-mail de mise en place du prélèvement GoCardless (réponse 204)."""
+        return self.appel("POST", "gocardless_mandates/mail_requests", corps={
+            "customer_id": int(client_id),
+            "email": {"subject": objet, "body": texte, "recipients": list(destinataires)}})
+
+    def demander_fec(self, debut, fin):
+        return self.appel("POST", "exports/fecs", corps={"period_start": debut.isoformat(),
+                                                         "period_end": fin.isoformat()})
+
+    def export_fec(self, pennylane_id):
+        """État de l'export ; « file_url » (valable 30 minutes) quand il est prêt."""
+        return self.appel("GET", f"exports/fecs/{int(pennylane_id)}")

@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ titre }}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
@@ -9,11 +9,11 @@
 <section class="panneau formulaire annuaire" data-annuaire="{% url 'client_annuaire' %}" style="margin-bottom:18px">
   <div class="form-section" style="padding-bottom:16px">
     <div class="zone">
-      <label for="annuaire-q">Rechercher dans l'annuaire officiel des entreprises</label>
+      <label for="annuaire-q">{% translate "Rechercher dans l'annuaire officiel des entreprises" %}</label>
       <div class="cherche" style="max-width:none">{% icone 'recherche' 17 %}
-        <input id="annuaire-q" type="search" autocomplete="off" placeholder="Nom de l'entreprise ou SIREN" autofocus>
+        <input id="annuaire-q" type="search" autocomplete="off" placeholder="{% translate "Nom de l'entreprise ou SIREN" %}" autofocus>
       </div>
-      <div class="aide">Remplit la raison sociale, le SIREN, le secteur, l'effectif et l'adresse du siège. Pour un particulier, saisir directement ci-dessous.</div>
+      <div class="aide">{% translate "Remplit la raison sociale, le SIREN, le secteur, l'effectif et l'adresse du siège. Pour un particulier, saisir directement ci-dessous." %}</div>
     </div>
     <div class="annuaire-etat discret petit" data-etat hidden></div>
     <ul class="liste annuaire-resultats" data-resultats hidden></ul>
@@ -23,8 +23,8 @@
 <form method="post" class="panneau formulaire" novalidate>{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer</button>
-    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

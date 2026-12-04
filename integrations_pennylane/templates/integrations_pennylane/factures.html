@@ -1,42 +1,45 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Factures et devis{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Factures et devis" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre">Pennylane</div><h1>Factures et devis</h1>
-    <div class="sous"><span>Pennylane fait foi : les devis et factures s'y créent et s'y envoient.</span>{% if derniere %}<span>dernière lecture {{ derniere|relatif }}</span>{% endif %}</div></div>
+  <div><div class="surtitre">Pennylane</div><h1>{% translate "Factures et devis" %}</h1>
+    <div class="sous"><span>{% translate "Pennylane fait foi : les devis et factures s'y créent et s'y envoient." %}</span>{% if derniere %}<span>{% blocktranslate with derniere_relatif=derniere|relatif %}dernière lecture {{ derniere_relatif }}{% endblocktranslate %}</span>{% endif %}</div></div>
   <div class="boutons">
-    <a class="bouton" href="{% url 'pennylane_clients' %}">{% icone 'clients' 16 %} Clients à rattacher</a>
-    {% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/pennylane/">{% icone 'reglages' 16 %} Réglages</a>{% endif %}
+    {% if finance %}<a class="bouton" href="{% url 'pennylane_tresorerie' %}">{% icone 'facture' 16 %} Trésorerie</a>
+    <a class="bouton" href="{% url 'pennylane_achats' %}">{% icone 'facture' 16 %} Factures fournisseurs</a>
+    {% if user.is_superuser %}<a class="bouton" href="{% url 'pennylane_comptabilite' %}">{% icone 'facture' 16 %} Export comptable</a>{% endif %}{% endif %}
+    <a class="bouton" href="{% url 'pennylane_clients' %}">{% icone 'clients' 16 %} {% translate "Clients à rattacher" %}</a>
+    {% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/pennylane/">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a>{% endif %}
   </div>
 </div>
 <div class="indicateurs">
-  <a class="indicateur" href="?vue=a_encaisser"><div class="libelle">À encaisser</div><div class="valeur">{{ a_encaisser|euros }}</div><div class="detail">reste à payer TTC des factures émises</div></a>
-  <a class="indicateur{% if nb_retard %} indicateur--alerte{% endif %}" href="?vue=retard"><div class="libelle">En retard</div><div class="valeur">{{ en_retard|euros }}</div><div class="detail">{{ nb_retard }} facture{{ nb_retard|pluralize }} après échéance</div></a>
-  <a class="indicateur" href="?vue=devis"><div class="libelle">Devis en attente</div><div class="valeur">{{ devis_attente|euros }}</div><div class="detail">{{ nb_devis_attente }} devis HT sans réponse</div></a>
-  <a class="indicateur{% if a_rattacher %} indicateur--alerte{% endif %}" href="{% url 'pennylane_clients' %}"><div class="libelle">Clients à rattacher</div><div class="valeur">{{ a_rattacher }}</div><div class="detail">{% if sans_client %}{{ sans_client }} document{{ sans_client|pluralize }} sans fiche{% else %}clients Pennylane sans fiche{% endif %}</div></a>
+  <a class="indicateur" href="?vue=a_encaisser"><div class="libelle">{% translate "À encaisser" %}</div><div class="valeur">{{ a_encaisser|euros }}</div><div class="detail">{% translate "reste à payer TTC des factures émises" %}</div></a>
+  <a class="indicateur{% if nb_retard %} indicateur--alerte{% endif %}" href="?vue=retard"><div class="libelle">{% translate "En retard" %}</div><div class="valeur">{{ en_retard|euros }}</div><div class="detail">{% blocktranslate count n=nb_retard %}{{ n }} facture après échéance{% plural %}{{ n }} factures après échéance{% endblocktranslate %}</div></a>
+  <a class="indicateur" href="?vue=devis"><div class="libelle">{% translate "Devis en attente" %}</div><div class="valeur">{{ devis_attente|euros }}</div><div class="detail">{% blocktranslate %}{{ nb_devis_attente }} devis HT sans réponse{% endblocktranslate %}</div></a>
+  <a class="indicateur{% if a_rattacher %} indicateur--alerte{% endif %}" href="{% url 'pennylane_clients' %}"><div class="libelle">{% translate "Clients à rattacher" %}</div><div class="valeur">{{ a_rattacher }}</div><div class="detail">{% if sans_client %}{% blocktranslate count n=sans_client %}{{ n }} document sans fiche{% plural %}{{ n }} documents sans fiche{% endblocktranslate %}{% else %}{% translate "clients Pennylane sans fiche" %}{% endif %}</div></a>
 </div>
 <form class="filtres" method="get">
   {% include "espace/_onglets.html" with param="vue" actif=vue reste="&q="|add:q %}
   <input type="hidden" name="vue" value="{{ vue }}">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Numéro, client, code client…" aria-label="Filtrer">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Numéro, client, code client…' %}" aria-label="{% translate 'Filtrer' %}">
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>{% if vue == 'devis' %}Devis{% else %}Facture{% endif %}</th><th>Client</th><th>Statut</th><th class="masque-mobile">Date</th><th class="masque-mobile">Échéance</th><th class="nombre">Montant TTC</th>{% if vue != 'devis' %}<th class="nombre">Reste dû</th>{% endif %}</tr></thead>
+    <thead><tr><th>{% if vue == 'devis' %}{% translate "Devis" %}{% else %}{% translate "Facture" %}{% endif %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Date" %}</th><th class="masque-mobile">{% translate "Échéance" %}</th><th class="nombre">{% translate "Montant TTC" %}</th>{% if vue != 'devis' %}<th class="nombre">{% translate "Reste dû" %}</th>{% endif %}</tr></thead>
     <tbody>
     {% for d in documents %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'pennylane_pdf' d.pk %}?suivant={{ request.get_full_path|urlencode }}" target="_blank" rel="noopener" title="Ouvrir le PDF dans Pennylane">{{ d.numero|default:"Sans numéro" }}</a>
+        <td><a class="lien-ligne" href="{% url 'pennylane_pdf' d.pk %}?suivant={{ request.get_full_path|urlencode }}" target="_blank" rel="noopener" title="{% translate 'Ouvrir le PDF dans Pennylane' %}">{{ d.numero|default:_("Sans numéro") }}</a>
           <div class="sous-ligne">{{ d.libelle }}{% if d.proposition %} · <a href="{% url 'proposition' d.proposition.pk %}">{{ d.proposition.numero }}</a>{% endif %}</div></td>
-        <td>{% if d.client %}<a href="{% url 'client' d.client.pk %}">{{ d.client }}</a><div class="sous-ligne">{{ d.client.code_client }}</div>{% else %}<span class="discret">Non rattaché</span>{% endif %}</td>
+        <td>{% if d.client %}<a href="{% url 'client' d.client.pk %}">{{ d.client }}</a><div class="sous-ligne">{{ d.client.code_client }}</div>{% else %}<span class="discret">{% translate "Non rattaché" %}</span>{% endif %}</td>
         <td><span class="pastille pastille--{{ d.statut_ton }}">{{ d.statut_lisible }}</span></td>
-        <td class="masque-mobile">{{ d.date|date:"d/m/Y" }}</td>
-        <td class="masque-mobile{% if d.en_retard %} echeance--retard{% endif %}">{{ d.echeance|date:"d/m/Y" }}</td>
+        <td class="masque-mobile">{{ d.date|date:"SHORT_DATE_FORMAT" }}</td>
+        <td class="masque-mobile{% if d.en_retard %} echeance--retard{% endif %}">{{ d.echeance|date:"SHORT_DATE_FORMAT" }}</td>
         <td class="nombre">{{ d.montant_ttc|euros:2 }}</td>
         {% if vue != 'devis' %}<td class="nombre">{% if d.payee %}<span class="discret">—</span>{% else %}{{ d.reste_ttc|euros:2 }}{% endif %}</td>{% endif %}
       </tr>
     {% empty %}
-      <tr><td colspan="7" class="vide">{% if q %}Aucun résultat pour « {{ q }} ».{% elif vue == 'a_encaisser' or vue == 'retard' %}Rien à encaisser.{% else %}Rien pour l'instant : la lecture se fait toutes les 30 minutes, ou depuis les réglages du connecteur.{% endif %}</td></tr>
+      <tr><td colspan="7" class="vide">{% if q %}{% blocktranslate %}Aucun résultat pour « {{ q }} ».{% endblocktranslate %}{% elif vue == 'a_encaisser' or vue == 'retard' %}{% translate "Rien à encaisser." %}{% else %}{% translate "Rien pour l'instant : la lecture se fait toutes les 30 minutes, ou depuis les réglages du connecteur." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

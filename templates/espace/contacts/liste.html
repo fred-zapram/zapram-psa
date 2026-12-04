@@ -1,16 +1,16 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Contacts{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Contacts" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Contacts</h1><div class="sous">Les personnes, rattachées à un ou plusieurs clients.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contact_nouveau' %}">{% icone 'plus' 17 %} Nouveau contact</a></div>
+  <div><h1>{% translate "Contacts" %}</h1><div class="sous">{% translate "Les personnes, rattachées à un ou plusieurs clients." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contact_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau contact" %}</a></div>
 </div>
 <form class="filtres" method="get">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Nom, client, rôle, téléphone…" aria-label="Filtrer les contacts">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom, client, rôle, téléphone…' %}" aria-label="{% translate 'Filtrer les contacts' %}">
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Contact</th><th>Client</th><th class="masque-mobile">Téléphone</th><th class="masque-mobile">E-mail</th></tr></thead>
+    <thead><tr><th>{% translate "Contact" %}</th><th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Téléphone" %}</th><th class="masque-mobile">{% translate "E-mail" %}</th></tr></thead>
     <tbody>
     {% for p in page %}
       <tr>
@@ -21,7 +21,7 @@
         <td class="masque-mobile">{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="4" class="vide">{% if q %}Aucun contact ne correspond.{% else %}Pas encore de contact.{% endif %}</td></tr>
+      <tr><td colspan="4" class="vide">{% if q %}{% translate "Aucun contact ne correspond." %}{% else %}{% translate "Pas encore de contact." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

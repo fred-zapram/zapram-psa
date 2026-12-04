@@ -1,8 +1,8 @@
-{% extends "support/portail/base.html" %}{% load espace %}
-{% block titre %}Signaler un incident{% endblock %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Signaler un incident" %}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
-<div class="entete" style="margin-top:0"><div><h1>Signaler un incident</h1><div class="sous">Quelque chose ne marche pas ou plus. Plus vous êtes précis, plus vite nous le réglons.</div></div></div>
+<div class="entete" style="margin-top:0"><div><h1>{% translate "Signaler un incident" %}</h1><div class="sous">{% translate "Quelque chose ne marche pas ou plus. Plus vous êtes précis, plus vite nous le réglons." %}</div></div></div>
 <form method="post" enctype="multipart/form-data" class="panneau formulaire" novalidate data-suggestions="{% url 'portail_suggestions' %}">{% csrf_token %}
   {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   <div class="form-section">
@@ -10,7 +10,7 @@
     <div class="rang"><div class="zone{% if form.client.errors %} erreur{% endif %}"><label for="id_client">{{ form.client.label }}</label>{{ form.client }}{% for e in form.client.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</div></div>{% endif %}
     {% include "support/portail/_incident_champs.html" with suggestions=True %}
   </div>
-  <div class="form-pied"><button class="bouton bouton--principal">Envoyer la demande</button><a class="bouton bouton--discret" href="{% url 'portail_accueil' %}">Annuler</a></div>
+  <div class="form-pied"><button class="bouton bouton--principal">{% translate "Envoyer la demande" %}</button><a class="bouton bouton--discret" href="{% url 'portail_accueil' %}">{% translate "Annuler" %}</a></div>
 </form>
 {% endblock %}
 {% block scripts %}<script>

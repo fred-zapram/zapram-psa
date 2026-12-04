@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
 
@@ -37,10 +38,10 @@ def _appel(methode, chemin, corps=None, **parametres):
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:300]
         if e.code in (401, 403):
-            raise ErreurAuthentik("Authentik refuse le jeton du CRM (droits insuffisants ou jeton expiré).") from e
-        raise ErreurAuthentik(f"Authentik a répondu {e.code} : {detail}") from e
+            raise ErreurAuthentik(_("Authentik refuse le jeton du CRM (droits insuffisants ou jeton expiré).")) from e
+        raise ErreurAuthentik((_("Authentik a répondu %(code)s : %(detail)s") % {"code": e.code, "detail": detail})) from e
     except (urllib.error.URLError, TimeoutError) as e:
-        raise ErreurAuthentik("Authentik ne répond pas. Réessayez dans un instant.") from e
+        raise ErreurAuthentik(_("Authentik ne répond pas. Réessayez dans un instant.")) from e
     return json.loads(brut) if brut else {}
 
 
@@ -54,7 +55,7 @@ def _groupe():
     trouves = _appel("GET", "/core/groups/", name=nom).get("results", [])
     groupe = next((g for g in trouves if g.get("name") == nom), None)
     if not groupe:
-        raise ErreurAuthentik(f"Le groupe « {nom} » n'existe pas dans Authentik.")
+        raise ErreurAuthentik((_("Le groupe « %(nom)s » n'existe pas dans Authentik.") % {"nom": nom}))
     return groupe
 
 
@@ -108,14 +109,14 @@ def ranger_dans_groupes_clients(compte_pk, clients):
 def inviter(contact):
     """Crée (ou retrouve) le compte du contact, l'ajoute au groupe et renvoie (identifiant, lien)."""
     if not configure():
-        raise ErreurAuthentik("L'invitation n'est pas encore réglée : il manque le jeton Authentik du CRM.")
+        raise ErreurAuthentik(_("L'invitation n'est pas encore réglée : il manque le jeton Authentik du CRM."))
     email = (contact.email or "").strip()
     if not email:
-        raise ErreurAuthentik("Ce contact n'a pas d'adresse mail.")
+        raise ErreurAuthentik(_("Ce contact n'a pas d'adresse mail."))
     compte = _compte(email)
     if compte and compte.get("type") not in (None, "external"):
         # Jamais de lien de mot de passe pour un compte de l'équipe ou un compte de service.
-        raise ErreurAuthentik("Cette adresse est déjà celle d'un compte interne d'Authentik.")
+        raise ErreurAuthentik(_("Cette adresse est déjà celle d'un compte interne d'Authentik."))
     if not compte:
         compte = _appel("POST", "/core/users/", {
             "username": email, "name": str(contact), "email": email, "is_active": True,
@@ -132,8 +133,8 @@ def inviter(contact):
             raise
         lien = _appel("GET", f"/core/users/{compte['pk']}/recovery/").get("link")  # anciennes versions
     if not lien:
-        raise ErreurAuthentik("Authentik n'a pas fourni de lien : vérifiez qu'un parcours de récupération "
-                              "est réglé sur la marque.")
+        raise ErreurAuthentik(_("Authentik n'a pas fourni de lien : vérifiez qu'un parcours de récupération "
+                              "est réglé sur la marque."))
     return compte["pk"], lien
 
 

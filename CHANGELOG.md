@@ -5,6 +5,71 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+- Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
+  (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
+- README bilingue français et anglais (US), avec des captures dans les deux langues.
+- Une seule lecture des options (`installation.options.option_active`) : une option cochée dans
+  l'assistant active aussi les contrats récurrents, le contrôle par le parc, les achats et le
+  stock, la finance Pennylane et la reprise Dolibarr.
+
+### Corrigé
+- La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
+
+### Ajouté
+- Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
+  lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
+  d'identité, proxy, prise de rendez-vous et agenda, serveur de fichiers (Nextcloud, kDrive, Dropbox,
+  NAS Synology en SMB, Google Drive, OneDrive) et options. Chaque étape peut être passée et reprise
+  plus tard. Les choix sont rangés en base ; les secrets restent dans l'environnement. Une option est
+  active si elle est cochée dans l'assistant ou déclarée dans `PSA_OPTIONS`
+  (`installation.options.option_active`). `PSA_ASSISTANT=0` coupe l'ouverture au lancement.
+- Interface multilingue : français, anglais britannique (`en-gb`) et anglais américain (`en-us`),
+  avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
+  par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion
+  ([docs/langues.md](docs/langues.md)). Premiers écrans traduits : menu et connexion.
+- Devise principale de l'installation (EUR, USD, GBP, CHF, CAD), choisie dans l'assistant
+  d'installation (étape Société) ou par `PSA_DEVISE`, et modifiable ensuite dans
+  *Réglages › Installation*. Les montants s'écrivent selon la langue : `12 345,60 $` en français,
+  `$12,345.60` en anglais. Les prix des distributeurs (TD SYNNEX) s'affichent dans leur propre devise.
+- Écrans Commerce et Relation client en anglais : clients, contacts, contrats, pipeline, pistes,
+  devis, relances, catalogue, bons de commande, facturation, envois et proposition commerciale.
+  Les documents et mails aux clients suivent la langue de l'installation.
+- Support, portail client, parc et contrats MSP, prise en main à distance, visio, chrono,
+  documentation et projets en anglais, mails aux clients compris. Les noms des champs des
+  formulaires se traduisent aussi, sans migration.
+- Réglages en anglais : droits d'accès, importation CSV et les 18 intégrations (fiches,
+  écrans, messages de test et de synchronisation, panneaux des fiches clients). Les textes des
+  scripts suivent aussi la langue choisie.
+- Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS` ou l'assistant d'installation) :
+  Nextcloud, kDrive d'Infomaniak (WebDAV), Dropbox, NAS Synology ou autre partage SMB
+  (`smbprotocol`), Google Drive (drive partagé) ou OneDrive / SharePoint (Microsoft Graph), avec une carte par fournisseur dans *Réglages › Intégrations*
+  (thématique « Serveur de fichiers ») et une vérification au démarrage. Les installations qui
+  renseignent `NEXTCLOUD_URL` sans `SERVEUR_FICHIERS` restent sur Nextcloud.
+- Option `contrats_recurrents` : conditions de facturation par contrat (périodicité mensuelle,
+  trimestrielle, semestrielle ou annuelle, à échoir ou échu, prorata de la dernière période),
+  durée d'engagement, reconduction tacite et préavis, lignes multiples à prix mensuel et dates
+  communes, reprise des lignes mensuelles d'un bon de commande, règles d'arrondi du temps par
+  contrat (pas de 5 min, minimum à distance, première heure indivisible sur place). Les échéances
+  sont préparées et émises par la tâche planifiée Pennylane, comme les mensualités des devis.
+- Option `controle_parc` : une ligne de contrat peut être liée à un compteur du périmètre
+  (appareils, ordinateurs, utilisateurs, services…). Seuls les contrats sans écart avec le parc
+  remonté sont facturés automatiquement ; les autres sont signalés (alignement ou facturation
+  forcée à la main). Détail du périmètre en option dans le texte libre de la facture.
+- Option `achats_stock` : fournisseurs et prix d'achat par fournisseur, commandes fournisseurs
+  reliées à plusieurs bons de commande, achats en devises avec taux de change, réceptions partielles,
+  stock multi-entrepôts valorisé au coût moyen pondéré, numéros de série, inventaires et transferts,
+  bons de livraison.
+- Option `pennylane` : finance complète via Pennylane, en lecture seule (Pennylane fait foi) :
+  trésorerie (soldes des comptes, opérations des 4 derniers mois, opérations à justifier),
+  factures fournisseurs (reste à payer, échéance, statut de paiement), mandats de prélèvement
+  SEPA et GoCardless sur la fiche client avec demande de mandat envoyée par Pennylane, alerte
+  impayés sur les tickets et les propositions, export FEC pour le cabinet (administrateurs),
+  TVA intracommunautaire et contacts de facturation envoyés avec le client.
+- Option `reprise_dolibarr` : commande `dolibarr_reprendre` qui reprend d'un Dolibarr les produits,
+  clients (codes CUAAMM-XXXX gardés), contacts, contrats et le parc (CSV), avec essai à blanc,
+  rapport CSV, export JSON et relance sans doublon.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class AnnexesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "annexes"
-    verbose_name = "Annexes des devis"
+    verbose_name = _("Annexes des devis")
 
     def ready(self):
         from . import signaux  # noqa: F401  (reprise des annexes d'une version à l'autre)

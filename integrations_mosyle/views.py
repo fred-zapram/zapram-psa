@@ -13,6 +13,7 @@ from integrations.registre import connecteur
 
 from .forms import LienMosyleForm
 from .models import LienMosyle
+from django.utils.translation import gettext as _
 
 
 def _synchroniser(request, client):
@@ -22,11 +23,11 @@ def _synchroniser(request, client):
     journal = lancer(c, "appareils", par=request.user)
     lien = LienMosyle.objects.filter(client=client).first()
     if journal.statut == "erreur" and not (lien and lien.en_erreur):
-        messages.error(request, f"Mosyle : {journal.message}")
+        messages.error(request, (_("Mosyle : %(message)s") % {"message": journal.message}))
     elif lien and lien.en_erreur:
-        messages.error(request, f"Mosyle : {lien.dernier_resultat}")
+        messages.error(request, (_("Mosyle : %(dernier_resultat)s") % {"dernier_resultat": lien.dernier_resultat}))
     elif lien:
-        messages.success(request, f"Mosyle : {lien.dernier_resultat}")
+        messages.success(request, (_("Mosyle : %(dernier_resultat)s") % {"dernier_resultat": lien.dernier_resultat}))
 
 
 @ecran
@@ -38,11 +39,11 @@ def lien(request, pk):
         if instance.pk:
             instance.delete()
         client.appareils_mosyle.all().delete()
-        messages.success(request, "Lien Mosyle retiré, appareils effacés de la fiche.")
+        messages.success(request, _("Lien Mosyle retiré, appareils effacés de la fiche."))
         return redirect("client", client.pk)
     form = LienMosyleForm(request.POST, instance=instance)
     if not form.is_valid():
-        messages.error(request, "Lien Mosyle non enregistré : vérifiez les champs.")
+        messages.error(request, _("Lien Mosyle non enregistré : vérifiez les champs."))
         return redirect("client", client.pk)
     form.save()
     _synchroniser(request, client)
