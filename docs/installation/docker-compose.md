@@ -63,7 +63,7 @@ votre proxy vers `127.0.0.1:8000` (ou réglez `PSA_PORT`) en transmettant `X-For
 
 ```sh
 sudo mkdir -p /opt/zapram-psa && sudo chown "$USER": /opt/zapram-psa
-git clone --branch v1.0.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa    # une version précise, jamais main
+git clone --branch v1.1.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa    # une version précise, jamais main
 cd /opt/zapram-psa
 ```
 
