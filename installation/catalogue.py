@@ -191,8 +191,11 @@ OPTIONS = (
            "Ne facture que les contrats dont les quantités correspondent au parc remonté (Datto, Mosyle…) "
            "et alerte sur les écarts.", requiert=("contrats_recurrents",)),
     Option("achats_stock", "Achats et stock", "Commandes fournisseurs, réceptions et stock."),
-    Option("pennylane", "Pennylane", "Envoi des factures et suivi des règlements dans Pennylane."),
-    Option("reprise_dolibarr", "Reprise d'un Dolibarr", "Reprise des clients, devis et factures d'un Dolibarr."),
+    Option("pennylane", "Finance Pennylane",
+           "Trésorerie, factures fournisseurs, mandats de prélèvement, alerte impayés et export FEC "
+           "(le connecteur Pennylane de base n'en a pas besoin)."),
+    Option("reprise_dolibarr", "Reprise d'un Dolibarr",
+           "Commande dolibarr_reprendre : articles, clients, contacts, contrats et parc d'un Dolibarr."),
 )
 OPTIONS_PAR_CODE = {o.code: o for o in OPTIONS}
 

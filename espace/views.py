@@ -20,6 +20,7 @@ from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacem
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 
 from clients import annuaire
+from installation.options import option_active
 from integrations.panneaux import panneaux_client
 
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
@@ -541,7 +542,7 @@ def contrats_liste(request):
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
     return render(request, "espace/contrats/liste.html", {
         "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
-        "contrats_recurrents": "contrats_recurrents" in settings.PSA_OPTIONS})
+        "contrats_recurrents": option_active("contrats_recurrents")})
 
 
 @ecran

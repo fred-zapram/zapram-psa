@@ -8,7 +8,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from django.apps import apps
-from django.conf import settings
 from django.db import transaction as transaction_db
 from django.utils import timezone
 
@@ -23,7 +22,9 @@ JOURS_ACHATS = 400         # fenêtre des factures fournisseurs copiées (date d
 
 
 def option_active():
-    return OPTION in getattr(settings, "PSA_OPTIONS", frozenset())
+    """Option « pennylane » active (PSA_OPTIONS ou case cochée dans l'assistant)."""
+    from installation.options import option_active as active
+    return active(OPTION)
 
 
 def _clients_par_id():

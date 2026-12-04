@@ -54,8 +54,9 @@ ADRESSES_ADMIN = ("/admin/", "/reglages/")
 
 
 def option_active(code_option):
-    from django.conf import settings
-    return code_option in getattr(settings, "PSA_OPTIONS", frozenset())
+    """Option d'installation active (PSA_OPTIONS ou case cochée dans l'assistant)."""
+    from installation.options import option_active as active
+    return active(code_option)
 
 
 def disponibles():

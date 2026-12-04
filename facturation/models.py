@@ -316,8 +316,9 @@ class LigneFacture(models.Model):
 # --- Contrats récurrents (option « contrats_recurrents ») ----------------------------------------
 
 def option_active(code):
-    """Option activée à l'installation (variable PSA_OPTIONS)."""
-    return code in getattr(settings, "PSA_OPTIONS", ())
+    """Option activée à l'installation (PSA_OPTIONS ou case cochée dans l'assistant)."""
+    from installation.options import option_active as active
+    return active(code)
 
 
 class ConditionsContrat(models.Model):

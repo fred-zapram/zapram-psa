@@ -13,12 +13,12 @@ l'historique du shell), l'adresse dans --url ou PSA_DOLIBARR_URL.
 import os
 from pathlib import Path
 
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from clients.models import Contrat
 from importation import dolibarr
 from importation.moteur import FichierIllisible
+from installation.options import option_active
 
 LIBELLES = {"crees": "créés", "completes": "complétés", "inchanges": "inchangés", "ignores": "ignorés",
             "erreurs": "en erreur"}
@@ -45,8 +45,9 @@ class Command(BaseCommand):
                             help="Type donné aux contrats repris (défaut : maintenance).")
 
     def handle(self, *args, **o):
-        if dolibarr.OPTION not in settings.PSA_OPTIONS:
-            raise CommandError("Option désactivée : ajoutez reprise_dolibarr à PSA_OPTIONS pour la reprise Dolibarr.")
+        if not option_active(dolibarr.OPTION):
+            raise CommandError("Option désactivée : cochez « Reprise d'un Dolibarr » dans l'assistant "
+                               "d'installation, ou ajoutez reprise_dolibarr à PSA_OPTIONS.")
         try:
             if o["dossier"]:
                 if o["exporter"]:
