@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Options activées à l'installation par `PSA_OPTIONS` (aucune par défaut).
+- Option `reprise_dolibarr` : commande `dolibarr_reprendre` qui reprend d'un Dolibarr les produits,
+  clients, contacts, contrats et le parc (CSV), avec essai à blanc, export JSON et relance sans doublon.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté
