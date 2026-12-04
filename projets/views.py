@@ -14,6 +14,7 @@ from espace.views import ecran, suivant
 from .forms import (ModeleProjetForm, ModeleTachesFormSet, ProjetForm, SaisieTempsForm, TacheForm,
                     TacheRapideForm)
 from .models import ModeleProjet, Projet, SaisieTempsTache, Tache, duree_lisible
+from django.utils.translation import gettext as _, ngettext
 
 OUVERTS = [Projet.Statut.A_DEMARRER, Projet.Statut.EN_COURS, Projet.Statut.EN_PAUSE]
 
@@ -22,7 +23,7 @@ def etapes_connues():
     from .models import ModeleTache
     vues = set(Tache.objects.exclude(etape="").values_list("etape", flat=True).distinct()[:100])
     vues |= set(ModeleTache.objects.exclude(etape="").values_list("etape", flat=True).distinct()[:100])
-    return sorted(vues | {"Préparation", "Installation", "Configuration", "Recette", "Formation"})
+    return sorted(vues | {_("Préparation"), _("Installation"), _("Configuration"), _("Recette"), _("Formation")})
 
 
 # --- Projets -------------------------------------------------------------------
@@ -40,7 +41,7 @@ def liste(request):
         "termines": base.filter(statut=Projet.Statut.TERMINE),
         "tous": base,
     }
-    noms = {"ouverts": "En cours", "miens": "Les miens", "retard": "En retard", "termines": "Terminés", "tous": "Tous"}
+    noms = {"ouverts": _("En cours"), "miens": _("Les miens"), "retard": _("En retard"), "termines": _("Terminés"), "tous": _("Tous")}
     onglets = [(k, noms[k], q.count()) for k, q in filtres.items()]
     return render(request, "projets/liste.html", {
         "projets": filtres.get(filtre, filtres["ouverts"]), "onglets": onglets, "filtre": filtre})
@@ -67,7 +68,7 @@ def nouveau(request):
                 n += len(projet.importer_lignes_bc())
             for modele in form.cleaned_data.get("modeles") or ():
                 n += len(modele.appliquer(projet))
-        messages.success(request, f"Projet {projet.numero} créé{f' avec {n} tâche' + ('s' if n > 1 else '') if n else ''}.")
+        messages.success(request, ((ngettext("Projet %(numero)s créé avec %(n)s tâche.", "Projet %(numero)s créé avec %(n)s tâches.", n) if n else _("Projet %(numero)s créé.")) % {"numero": projet.numero, "n": n}))
         return redirect("projet", pk=projet.pk)
     return render(request, "projets/formulaire.html", {"form": form, "bc": bc})
 
@@ -106,7 +107,7 @@ def modifier(request, pk):
     form = ProjetForm(request.POST or None, instance=projet)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Projet enregistré.")
+        messages.success(request, _("Projet enregistré."))
         return redirect("projet", pk=pk)
     return render(request, "projets/formulaire.html", {"form": form, "projet": projet})
 
@@ -122,11 +123,10 @@ def changer_statut(request, pk):
         restantes = projet.taches.filter(statut__in=[Tache.Statut.A_FAIRE, Tache.Statut.EN_COURS,
                                                      Tache.Statut.EN_ATTENTE]).count()
         if restantes and not request.POST.get("forcer"):
-            messages.error(request, f"Il reste {restantes} tâche{'s' if restantes > 1 else ''} ouverte{'s' if restantes > 1 else ''}. "
-                                    "Les terminer ou les annuler d'abord.")
+            messages.error(request, (ngettext("Il reste %(restantes)s tâche ouverte. La terminer ou l'annuler d'abord.", "Il reste %(restantes)s tâches ouvertes. Les terminer ou les annuler d'abord.", restantes) % {"restantes": restantes}))
             return redirect("projet", pk=pk)
     projet.changer_statut(statut)
-    messages.success(request, f"Projet {projet.numero} : {projet.get_statut_display().lower()}.")
+    messages.success(request, (_("Projet %(numero)s : %(statut)s.") % {"numero": projet.numero, "statut": projet.get_statut_display().lower()}))
     return redirect("projet", pk=pk)
 
 
@@ -136,7 +136,7 @@ def appliquer_modele(request, pk):
     projet = get_object_or_404(Projet, pk=pk)
     modele = get_object_or_404(ModeleProjet, pk=request.POST.get("modele"), actif=True)
     creees = modele.appliquer(projet)
-    messages.success(request, f"{len(creees)} tâche{'s' if len(creees) > 1 else ''} ajoutée{'s' if len(creees) > 1 else ''} depuis « {modele.nom} ».")
+    messages.success(request, (ngettext("%(len)s tâche ajoutée depuis « %(nom)s ».", "%(len)s tâches ajoutées depuis « %(nom)s ».", len(creees)) % {"len": len(creees), "nom": modele.nom}))
     return redirect("projet", pk=pk)
 
 
@@ -150,8 +150,8 @@ def importer_lignes(request, pk):
     for t in doublons:
         t.delete()
     n = len(creees) - len(doublons)
-    messages.success(request, f"{n} tâche{'s' if n > 1 else ''} reprise{'s' if n > 1 else ''} du bon de commande." if n
-                     else "Toutes les lignes du bon de commande ont déjà leur tâche.")
+    messages.success(request, (ngettext("%(n)s tâche reprise du bon de commande.", "%(n)s tâches reprises du bon de commande.", n) % {"n": n}) if n
+                     else _("Toutes les lignes du bon de commande ont déjà leur tâche."))
     return redirect("projet", pk=pk)
 
 
@@ -168,7 +168,7 @@ def tache_ajouter(request, pk):
         tache.ordre = (projet.taches.aggregate(m=Max("ordre"))["m"] or 0) + 1
         tache.save()
     else:
-        messages.error(request, "Tâche non ajoutée : " + " ".join(e for l in form.errors.values() for e in l))
+        messages.error(request, _("Tâche non ajoutée : ") + " ".join(e for l in form.errors.values() for e in l))
     return redirect(suivant(request, f"/projets/{pk}/"))
 
 
@@ -178,7 +178,7 @@ def tache(request, pk):
     form = TacheForm(request.POST or None, instance=t, prefix="tache")
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Tâche enregistrée.")
+        messages.success(request, _("Tâche enregistrée."))
         return redirect(suivant(request, f"/projets/{t.projet_id}/"))
     saisies = t.saisies_temps.select_related("intervenant")
     return render(request, "projets/tache.html", {
@@ -217,10 +217,10 @@ def tache_supprimer(request, pk):
     if t.saisies_temps.exists():
         t.statut = Tache.Statut.ANNULEE
         t.save(update_fields=["statut"])
-        messages.success(request, "Du temps est saisi sur cette tâche : elle est annulée, pas supprimée.")
+        messages.success(request, _("Du temps est saisi sur cette tâche : elle est annulée, pas supprimée."))
     else:
         t.delete()
-        messages.success(request, "Tâche supprimée.")
+        messages.success(request, _("Tâche supprimée."))
     return redirect("projet", pk=projet_id)
 
 
@@ -237,9 +237,9 @@ def temps_ajouter(request, pk):
         if t.statut == Tache.Statut.A_FAIRE:
             t.statut = Tache.Statut.EN_COURS
             t.save(update_fields=["statut"])
-        messages.success(request, f"{saisie.duree_texte} ajoutées sur « {t.titre} ».")
+        messages.success(request, (_("%(duree_texte)s ajoutées sur « %(titre)s ».") % {"duree_texte": saisie.duree_texte, "titre": t.titre}))
     else:
-        messages.error(request, "Temps non enregistré : " + " ".join(e for l in form.errors.values() for e in l))
+        messages.error(request, _("Temps non enregistré : ") + " ".join(e for l in form.errors.values() for e in l))
     return redirect(suivant(request, f"/projets/taches/{pk}/"))
 
 
@@ -249,7 +249,7 @@ def temps_supprimer(request, pk):
     s = get_object_or_404(SaisieTempsTache, pk=pk)
     tache_id = s.tache_id
     s.delete()
-    messages.success(request, "Saisie de temps supprimée.")
+    messages.success(request, _("Saisie de temps supprimée."))
     return redirect(suivant(request, f"/projets/taches/{tache_id}/"))
 
 
@@ -293,7 +293,7 @@ def modele(request, pk=None):
             m = form.save()
             taches.instance = m
             taches.save()
-        messages.success(request, f"Modèle « {m.nom} » enregistré.")
+        messages.success(request, (_("Modèle « %(nom)s » enregistré.") % {"nom": m.nom}))
         if "continuer" in request.POST:
             return redirect("projets_modele", pk=m.pk)
         return redirect("projets_modeles")

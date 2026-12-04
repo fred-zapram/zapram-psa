@@ -21,6 +21,8 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from langues.services import en_langue_documents
 
 
 def domaine_uid():
@@ -38,7 +40,7 @@ def lien_reservation(bc):
         return ""
     contact = bc.contact
     nom = (f"{contact.prenom} {contact.nom}".strip() if contact else "") or bc.client.nom
-    params = {"name": nom, "notes": f"Bon de commande {bc.numero} · {bc.objet}".strip(" ·"),
+    params = {"name": nom, "notes": (_("Bon de commande %(numero)s · %(objet)s") % {"numero": bc.numero, "objet": bc.objet}).strip(" ·"),
               "metadata[bon_commande]": bc.numero}
     if bc.email_rdv:
         params["email"] = bc.email_rdv
@@ -123,18 +125,19 @@ def _plier(ligne):
     return "\r\n ".join(morceaux)
 
 
+@en_langue_documents
 def ics(rdv):
     bc = rdv.bon_commande
-    resume = f"Intervention {bc.client.nom} · {bc.numero}"
-    description = [f"Bon de commande {bc.numero} : {bc.objet}".rstrip(" :")]
+    resume = (_("Intervention %(nom)s · %(numero)s") % {"nom": bc.client.nom, "numero": bc.numero})
+    description = [(_("Bon de commande %(numero)s : %(objet)s") % {"numero": bc.numero, "objet": bc.objet}).rstrip(" :")]
     for l in bc.lignes_sur_place:
-        description.append(f"- {l.libelle} × {l.quantite.normalize()}")
+        description.append((_("- %(libelle)s × %(quantite)s") % {"libelle": l.libelle, "quantite": l.quantite.normalize()}))
     if bc.contact:
         c = bc.contact
-        description.append(f"Contact : {c.prenom} {c.nom} {c.mobile or c.telephone}".strip())
+        description.append((_("Contact : %(prenom)s %(nom)s %(valeur)s") % {"prenom": c.prenom, "nom": c.nom, "valeur": c.mobile or c.telephone}).strip())
     visio = rdv.visios.first() if rdv.pk else None
     if visio:
-        description.append(f"Visio {visio.get_outil_display()} : {visio.lien}")
+        description.append((_("Visio %(get_outil_display)s : %(lien)s") % {"get_outil_display": visio.get_outil_display(), "lien": visio.lien}))
     description.append(f"{settings.SUPPORT_CRM_URL.rstrip('/')}/commandes/{bc.pk}/")
     lignes = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zapram//Zapram PSA//FR", "CALSCALE:GREGORIAN",
@@ -169,11 +172,11 @@ class AgendaIndisponible(Exception):
 def ecrire(rdv):
     """Crée ou remplace l'événement dans l'agenda Nextcloud. Lève AgendaIndisponible."""
     if not agenda_configure():
-        raise AgendaIndisponible("Agenda Nextcloud non réglé (NEXTCLOUD_URL, NEXTCLOUD_AGENDA…).")
+        raise AgendaIndisponible(_("Agenda Nextcloud non réglé (NEXTCLOUD_URL, NEXTCLOUD_AGENDA…)."))
     try:
         _requete("PUT", rdv.uid, ics(rdv), {"Content-Type": "text/calendar; charset=utf-8"}).close()
     except (HTTPError, URLError, OSError) as e:
-        raise AgendaIndisponible(f"Nextcloud a refusé l'événement : {e}") from e
+        raise AgendaIndisponible((_("Nextcloud a refusé l'événement : %(e)s") % {"e": e})) from e
 
 
 def effacer(rdv):
@@ -183,9 +186,9 @@ def effacer(rdv):
         _requete("DELETE", rdv.uid).close()
     except HTTPError as e:
         if e.code != 404:
-            raise AgendaIndisponible(f"Nextcloud a refusé la suppression : {e}") from e
+            raise AgendaIndisponible((_("Nextcloud a refusé la suppression : %(e)s") % {"e": e})) from e
     except (URLError, OSError) as e:
-        raise AgendaIndisponible(f"Nextcloud injoignable : {e}") from e
+        raise AgendaIndisponible((_("Nextcloud injoignable : %(e)s") % {"e": e})) from e
 
 
 def corps_json(request):

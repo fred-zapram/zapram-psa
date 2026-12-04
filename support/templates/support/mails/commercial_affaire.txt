@@ -1,13 +1,13 @@
-{% autoescape off %}{{ ticket.client }} · demande de changement {{ ticket.reference }}
-{% if auteur %}{{ auteur.get_full_name|default:auteur.get_username }} vous confie cette demande, qui n'est couverte par aucun contrat.{% else %}Cette demande, qui n'est couverte par aucun contrat, vous est confiée.{% endif %}
+{% load i18n %}{% autoescape off %}{% blocktranslate with client=ticket.client reference=ticket.reference %}{{ client }} · demande de changement {{ reference }}{% endblocktranslate %}
+{% if auteur %}{% blocktranslate with get_full_name_default=auteur.get_full_name|default:auteur.get_username %}{{ get_full_name_default }} vous confie cette demande, qui n'est couverte par aucun contrat.{% endblocktranslate %}{% else %}{% translate "Cette demande, qui n'est couverte par aucun contrat, vous est confiée." %}{% endif %}
 
 {{ ticket.sujet }}
 {% if ticket.description %}
 {{ ticket.description }}
 {% endif %}
-Demandeur : {{ ticket.demandeur|default:ticket.demandeur_email|default:"—" }}
+{% blocktranslate with demandeur_default=ticket.demandeur|default:ticket.demandeur_email|default:"—" %}Demandeur : {{ demandeur_default }}{% endblocktranslate %}
 
-L'affaire est dans le pipeline, avec un appel à passer aujourd'hui :
-{{ crm }}/affaires/{{ affaire.pk }}/
+{% translate "L'affaire est dans le pipeline, avec un appel à passer aujourd'hui :" %}
+{% blocktranslate with pk=affaire.pk %}{{ crm }}/affaires/{{ pk }}/{% endblocktranslate %}
 
-Le ticket : {{ crm }}/support/{{ ticket.numero }}/{% endautoescape %}
+{% blocktranslate with numero=ticket.numero %}Le ticket : {{ crm }}/support/{{ numero }}/{% endblocktranslate %}{% endautoescape %}

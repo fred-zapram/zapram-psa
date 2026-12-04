@@ -17,6 +17,7 @@ from integrations.registre import connecteur
 
 from .forms import SourceAnnuaireForm
 from .models import SourceAnnuaire
+from django.utils.translation import gettext as _
 
 ANCRE = "#annuaire"
 SCRIPT = Path(__file__).parent / "scripts" / "Synchroniser-AnnuaireZapram.ps1"
@@ -28,18 +29,18 @@ def _retour(client):
 
 def _synchroniser(request, source):
     if source.par_poussee:
-        messages.info(request, "Cet annuaire envoie ses changements lui-même (SCIM) : rien à relire.")
+        messages.info(request, _("Cet annuaire envoie ses changements lui-même (SCIM) : rien à relire."))
         return
     c = connecteur("annuaires")
     c.limiter_a = source.client
     journal = lancer(c, "annuaires", par=request.user)
     source.refresh_from_db()
     if journal.statut == "erreur" and not source.en_erreur:
-        messages.error(request, f"Annuaire : {journal.message}")
+        messages.error(request, (_("Annuaire : %(message)s") % {"message": journal.message}))
     elif source.en_erreur:
-        messages.error(request, f"Annuaire : {source.dernier_resultat}")
+        messages.error(request, (_("Annuaire : %(dernier_resultat)s") % {"dernier_resultat": source.dernier_resultat}))
     else:
-        messages.success(request, f"Annuaire : {source.dernier_resultat}")
+        messages.success(request, (_("Annuaire : %(dernier_resultat)s") % {"dernier_resultat": source.dernier_resultat}))
 
 
 @ecran
@@ -50,19 +51,19 @@ def source(request, pk):
     if request.POST.get("retirer"):
         if instance.pk:
             instance.delete()
-        messages.success(request, "Annuaire détaché. Les contacts restent sur la fiche, ils ne sont plus tenus à jour.")
+        messages.success(request, _("Annuaire détaché. Les contacts restent sur la fiche, ils ne sont plus tenus à jour."))
         return _retour(client)
     ancien_type = instance.type if instance.pk else None
     form = SourceAnnuaireForm(request.POST, instance=instance)
     if not form.is_valid():
         erreurs = " ".join(str(e) for liste in form.errors.values() for e in liste)
-        messages.error(request, f"Annuaire non enregistré : {erreurs}")
+        messages.error(request, (_("Annuaire non enregistré : %(erreurs)s") % {"erreurs": erreurs}))
         return _retour(client)
     source = form.save()
     if ancien_type and ancien_type != source.type:
         # Autre annuaire : les identifiants changent, les anciens liens ne valent plus rien.
         source.membres.all().delete()
-    messages.success(request, "Annuaire enregistré.")
+    messages.success(request, _("Annuaire enregistré."))
     if source.active and not source.par_poussee:
         _synchroniser(request, source)
     return _retour(client)
@@ -83,7 +84,7 @@ def tester_client(request, pk):
     try:
         messages.success(request, connecteur("annuaires").tester_source(source))
     except ErreurConnecteur as e:
-        messages.error(request, f"Annuaire : {e}")
+        messages.error(request, (_("Annuaire : %(e)s") % {"e": e}))
     return _retour(source.client)
 
 
@@ -93,7 +94,7 @@ def jeton(request, pk):
     """Nouveau jeton SCIM, affiché une seule fois (jamais en session ni dans un message)."""
     source = get_object_or_404(SourceAnnuaire, client_id=pk)
     if not source.par_poussee:
-        messages.error(request, "Le jeton ne sert qu'aux annuaires SCIM et Active Directory.")
+        messages.error(request, _("Le jeton ne sert qu'aux annuaires SCIM et Active Directory."))
         return _retour(source.client)
     valeur = source.nouveau_jeton()
     reponse = render(request, "integrations_annuaires/jeton.html", {

@@ -48,3 +48,15 @@ def langue_de(request):
 def activer(code):
     translation.activate(code)
     return translation.get_language()
+
+
+def en_langue_documents(fonction):
+    """Décorateur : la fonction produit un document pour un client (devis, facture, mail,
+    rendez-vous) ; elle parle la langue des documents, pas celle de la personne connectée."""
+    from functools import wraps
+
+    @wraps(fonction)
+    def enveloppe(*args, **kwargs):
+        with translation.override(langue_documents()):
+            return fonction(*args, **kwargs)
+    return enveloppe

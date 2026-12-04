@@ -13,6 +13,7 @@ from support import authentik
 from .models import GroupeAuthentik, Module, PreferenceMenu, Synchronisation
 from .modules import PAR_CODE, REPLIABLES, menu_replis, modules_de, ordre_menu
 from .synchro import ErreurAuthentik, synchroniser
+from django.utils.translation import gettext as _
 
 administrateur = user_passes_test(lambda u: u.is_active and u.is_superuser)
 
@@ -42,7 +43,7 @@ def droits(request):
             if ajout in valides:
                 choisis.append(ajout)
             m.groupes.set(choisis)
-        messages.success(request, "Droits d'accès enregistrés. Ils s'appliquent dès la prochaine page ouverte.")
+        messages.success(request, _("Droits d'accès enregistrés. Ils s'appliquent dès la prochaine page ouverte."))
         return redirect("droits")
 
     # Seuls les groupes rattachés à un module s'affichent ; les autres restent proposés dans une liste.
@@ -78,13 +79,13 @@ def synchroniser_vue(request):
 def menu_ordre(request):
     """Enregistre l'ordre des modules choisi par glisser-déposer dans la barre latérale."""
     if not (request.user.is_authenticated and request.user.is_staff):
-        return JsonResponse({"erreur": "connexion requise"}, status=403)
+        return JsonResponse({"erreur": _("connexion requise")}, status=403)
     try:
         codes = json.loads(request.POST.get("ordre", "[]"))
     except ValueError:
         codes = None
     if not isinstance(codes, list):
-        return JsonResponse({"erreur": "ordre illisible"}, status=400)
+        return JsonResponse({"erreur": _("ordre illisible")}, status=400)
     propres = []
     for c in codes:
         if isinstance(c, str) and c in PAR_CODE and c not in propres:
@@ -97,13 +98,13 @@ def menu_ordre(request):
 def menu_replis_enregistrer(request):
     """Enregistre les groupes de la barre latérale que la personne a repliés."""
     if not (request.user.is_authenticated and request.user.is_staff):
-        return JsonResponse({"erreur": "connexion requise"}, status=403)
+        return JsonResponse({"erreur": _("connexion requise")}, status=403)
     try:
         codes = json.loads(request.POST.get("replis", "[]"))
     except ValueError:
         codes = None
     if not isinstance(codes, list):
-        return JsonResponse({"erreur": "liste illisible"}, status=400)
+        return JsonResponse({"erreur": _("liste illisible")}, status=400)
     propres = sorted({c for c in codes if isinstance(c, str) and c in REPLIABLES})
     PreferenceMenu.objects.update_or_create(user=request.user, defaults={"replis": propres})
     return JsonResponse({"replis": sorted(menu_replis(request.user))})

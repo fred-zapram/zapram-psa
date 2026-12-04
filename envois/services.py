@@ -25,6 +25,9 @@ from clients.models import Note
 from langues import nombres
 
 from .models import Envoi
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from langues.services import en_langue_documents
 
 log = logging.getLogger(__name__)
 
@@ -62,11 +65,10 @@ def etat_reglage():
     smtp = settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")
     alerte = ""
     if smtp and not mot_de_passe:
-        alerte = ("Aucun mot de passe SMTP : régler EMAIL_HOST_PASSWORD (ou ENVOIS_SMTP_MOT_DE_PASSE) dans "
-                  "les secrets du serveur avant d'envoyer.")
+        alerte = (_("Aucun mot de passe SMTP : régler EMAIL_HOST_PASSWORD (ou ENVOIS_SMTP_MOT_DE_PASSE) dans "
+                  "les secrets du serveur avant d'envoyer."))
     elif smtp and utilisateur.lower() != settings.ENVOIS_EMAIL.lower():
-        alerte = (f"Le compte SMTP est {utilisateur} : {settings.ENVOIS_EMAIL} doit y être déclarée comme "
-                  "adresse d'envoi chez votre hébergeur de messagerie, sinon le mail sera refusé.")
+        alerte = ((_("Le compte SMTP est %(utilisateur)s : %(ENVOIS_EMAIL)s doit y être déclarée comme adresse d'envoi chez votre hébergeur de messagerie, sinon le mail sera refusé.") % {"utilisateur": utilisateur, "ENVOIS_EMAIL": settings.ENVOIS_EMAIL}))
     return {"adresse": settings.ENVOIS_EMAIL, "compte": utilisateur, "alerte": alerte,
             "copie_envoyes": bool(settings.ENVOIS_IMAP_ENVOYES and mot_de_passe and smtp)}
 
@@ -97,7 +99,7 @@ def destinataire_facture(facture):
 
 
 def _bonjour(nom):
-    return f"Bonjour {nom}," if nom else "Bonjour,"
+    return (_("Bonjour %(nom)s,") % {"nom": nom}) if nom else _("Bonjour,")
 
 
 def _signature(user):
@@ -110,63 +112,71 @@ def _euros(montant):
     return nombres.montant(montant, 2)
 
 
+@en_langue_documents
 def message_devis(prop, user=None):
-    nom, _ = destinataire(prop)
+    nom, _x = destinataire(prop)
     objet_devis = prop.objet or prop.opportunite.intitule
-    validite = f", valable jusqu'au {prop.validite:%d/%m/%Y}" if prop.validite else ""
+    validite = (_(", valable jusqu'au %(validite)s") % {"validite": date_format(prop.validite, "SHORT_DATE_FORMAT")}) if prop.validite else ""
     en_ligne = ""
     sig = getattr(prop, "signature", None)  # signature en ligne (Sign), si elle existe
     if sig is not None and getattr(sig, "soumission_id", None):
-        en_ligne = "\nVous avez aussi reçu un lien pour le signer en ligne, sans créer de compte.\n"
+        en_ligne = "\n" + _("Vous avez aussi reçu un lien pour le signer en ligne, sans créer de compte.") + "\n"
     corps = (f"{_bonjour(nom)}\n\n"
-             f"Veuillez trouver ci-joint notre devis {prop.numero} : {objet_devis}{validite}.\n"
-             f"{en_ligne}\n"
-             "Pour l'accepter, il suffit de nous le renvoyer daté et signé avec la mention « Bon pour accord », "
-             "ou de répondre simplement à ce message.\n\n"
-             "Je reste à votre disposition pour en parler.\n\n"
-             f"Bien cordialement,\n{_signature(user)}")
-    return f"Devis {prop.numero} : {objet_devis}"[:200], corps
+             + _("Veuillez trouver ci-joint notre devis %(numero)s : %(objet)s%(validite)s.")
+             % {"numero": prop.numero, "objet": objet_devis, "validite": validite} + "\n"
+             + f"{en_ligne}\n"
+             + _("Pour l'accepter, il suffit de nous le renvoyer daté et signé avec la mention « Bon pour accord », "
+                 "ou de répondre simplement à ce message.") + "\n\n"
+             + _("Je reste à votre disposition pour en parler.") + "\n\n"
+             + _("Bien cordialement,") + f"\n{_signature(user)}")
+    return (_("Devis %(numero)s : %(objet)s") % {"numero": prop.numero, "objet": objet_devis})[:200], corps
 
 
+@en_langue_documents
 def message_facture(facture, user=None):
     prop = facture.proposition
-    nom, _ = destinataire_facture(facture)
+    nom, _x = destinataire_facture(facture)
     numero = facture.numero or facture.reference
     if facture.est_avoir:
         origine = facture.facture_origine
-        cite = f" sur la facture n° {origine.numero}" if origine and origine.numero else ""
-        objet = f"Avoir n° {numero}"
-        detail = (f"Veuillez trouver ci-joint notre avoir n° {numero} du {facture.date:%d/%m/%Y}{cite}, "
-                  f"d'un montant de {_euros(abs(facture.total_ttc))} TTC.\n")
+        cite = (_(" sur la facture n° %(numero)s") % {"numero": origine.numero}) if origine and origine.numero else ""
+        objet = (_("Avoir n° %(numero)s") % {"numero": numero})
+        detail = _("Veuillez trouver ci-joint notre avoir n° %(numero)s du %(date)s%(cite)s, "
+                   "d'un montant de %(montant)s TTC.") % {
+            "numero": numero, "date": date_format(facture.date, "SHORT_DATE_FORMAT"), "cite": cite,
+            "montant": _euros(abs(facture.total_ttc))} + "\n"
     else:
         libelle = facture.get_genre_display()
-        libelle = "facture" if prop is None else libelle[0].lower() + libelle[1:]
-        objet = f"Facture n° {numero}"
-        origine = f"devis {prop.numero}" if prop else (facture.objet or "interventions").lower()
-        detail = (f"Veuillez trouver ci-joint notre {libelle} n° {numero} du {facture.date:%d/%m/%Y} "
-                  f"({origine}), d'un montant de {_euros(facture.total_ttc)} TTC, "
-                  f"à régler au plus tard le {facture.echeance:%d/%m/%Y}.\n")
+        libelle = _("facture") if prop is None else libelle[0].lower() + libelle[1:]
+        objet = (_("Facture n° %(numero)s") % {"numero": numero})
+        origine = (_("devis %(numero)s") % {"numero": prop.numero}) if prop else (facture.objet or _("interventions")).lower()
+        detail = _("Veuillez trouver ci-joint notre %(libelle)s n° %(numero)s du %(date)s (%(origine)s), "
+                   "d'un montant de %(montant)s TTC, à régler au plus tard le %(echeance)s.") % {
+            "libelle": libelle, "numero": numero, "date": date_format(facture.date, "SHORT_DATE_FORMAT"),
+            "origine": origine, "montant": _euros(facture.total_ttc),
+            "echeance": date_format(facture.echeance, "SHORT_DATE_FORMAT")} + "\n"
     if facture.objet:
         objet += f" : {facture.objet}"
     corps = (f"{_bonjour(nom)}\n\n{detail}\n"
-             "Pour toute question, il suffit de répondre à ce message.\n\n"
-             f"Bien cordialement,\n{_signature(user)}")
+             + _("Pour toute question, il suffit de répondre à ce message.") + "\n\n"
+             + _("Bien cordialement,") + f"\n{_signature(user)}")
     return objet[:200], corps
 
 
 # --- Pièces jointes ------------------------------------------------------------------------------
 
+@en_langue_documents
 def pieces_devis(prop, avec_annexes=True):
     """[(nom, octets, type)] : le devis, puis ses annexes PDF (proposition commerciale, pièces Nextcloud)."""
     from commercial.pdf import annexes, pdf_devis
-    pieces = [(f"Devis {prop.numero} v{prop.version}.pdf", pdf_devis(prop), "application/pdf")]
+    pieces = [((_("Devis %(numero)s v%(version)s.pdf") % {"numero": prop.numero, "version": prop.version}), pdf_devis(prop), "application/pdf")]
     if avec_annexes:
         try:
             for nom, octets in annexes(prop):
                 nom = nom if nom.lower().endswith(".pdf") else f"{nom}.pdf"
                 pieces.append((nom, bytes(octets), "application/pdf"))
         except Exception as e:  # noqa: BLE001 — Nextcloud absent : on le dit plutôt que d'envoyer sans
-            raise ValidationError(f"Annexes illisibles ({e}). Décocher « Joindre les annexes » ou réessayer.")
+            raise ValidationError((_("Annexes illisibles (%(e)s). Décocher « Joindre les annexes » ou réessayer.") % {"e": e}))
     return pieces
 
 
@@ -180,9 +190,9 @@ def document_pennylane(facture):
 def raison_facture_non_envoyable(facture):
     """Texte qui dit pourquoi la facture ne peut pas partir ; vide si elle peut."""
     if facture.statut != facture.Statut.EMISE:
-        return ("Seule une facture émise (numérotée par Pennylane) s'envoie au client : l'émettre d'abord.")
+        return (_("Seule une facture émise (numérotée par Pennylane) s'envoie au client : l'émettre d'abord."))
     if document_pennylane(facture) is None:
-        return "Le PDF de Pennylane n'est pas encore connu : lancer la synchronisation Pennylane, puis réessayer."
+        return _("Le PDF de Pennylane n'est pas encore connu : lancer la synchronisation Pennylane, puis réessayer.")
     return ""
 
 
@@ -201,16 +211,16 @@ def pieces_facture(facture):
         raise ValidationError(raison)
     c = actif("pennylane")
     if c is None:
-        raise ValidationError("Pennylane n'est pas activé : le PDF de la facture n'est pas joignable.")
+        raise ValidationError(_("Pennylane n'est pas activé : le PDF de la facture n'est pas joignable."))
     try:
         octets = _telecharger(lien_pdf(c.api(), document_pennylane(facture)))
     except ErreurConnecteur as e:
         raise ValidationError(str(e))
     except Exception as e:  # noqa: BLE001
-        raise ValidationError(f"PDF de Pennylane impossible à télécharger : {e}")
+        raise ValidationError((_("PDF de Pennylane impossible à télécharger : %(e)s") % {"e": e}))
     if not octets.startswith(b"%PDF"):
-        raise ValidationError("Pennylane n'a pas renvoyé un PDF : réessayer dans un instant.")
-    nom = "Avoir" if facture.est_avoir else "Facture"
+        raise ValidationError(_("Pennylane n'a pas renvoyé un PDF : réessayer dans un instant."))
+    nom = _("Avoir") if facture.est_avoir else _("Facture")
     return [(f"{nom} {facture.numero or facture.reference}.pdf", octets, "application/pdf")]
 
 
@@ -241,7 +251,7 @@ def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, prop
     """Envoie le mail et garde la trace (réussie ou non). Renvoie l'Envoi ; lève ValidationError si échec."""
     destinataires, en_copie = adresses(a), adresses(copie)
     if not destinataires:
-        raise ValidationError("Indiquer au moins un destinataire.")
+        raise ValidationError(_("Indiquer au moins un destinataire."))
     de = expediteur(user)
     domaine = settings.ENVOIS_EMAIL.split("@")[-1]
     mail = EmailMessage(objet, corps, de, destinataires, cc=en_copie, connection=connexion(),
@@ -251,7 +261,7 @@ def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, prop
         mail.attach(nom, octets, type_mime)
     trace = Envoi(genre=genre, client=client, proposition=proposition, facture=facture, expediteur=de,
                   destinataires=", ".join(destinataires), copie=", ".join(en_copie), objet=objet, corps=corps,
-                  pieces=[{"nom": n, "octets": len(o)} for n, o, _ in pieces], par=user,
+                  pieces=[{"nom": n, "octets": len(o)} for n, o, _x in pieces], par=user,
                   message_id=mail.extra_headers["Message-ID"])
     try:
         mail.send()
@@ -259,7 +269,7 @@ def envoyer(*, genre, client, a, objet, corps, pieces, copie="", user=None, prop
         log.warning("Envoi « %s » impossible : %s", objet, e)
         trace.statut, trace.erreur = Envoi.Statut.ECHEC, str(e)[:1000]
         trace.save()
-        raise ValidationError(f"Le mail n'est pas parti : {e}")
+        raise ValidationError((_("Le mail n'est pas parti : %(e)s") % {"e": e}))
     trace.copie_envoyes = _copier_dans_envoyes(mail)
     trace.save()
     return trace
@@ -269,6 +279,7 @@ def _noter(client, texte, user):
     Note.objects.create(client=client, date=timezone.localdate(), type=Note.Type.MAIL, texte=texte, auteur=user)
 
 
+@en_langue_documents
 @transaction.atomic
 def apres_envoi_devis(prop, trace, user=None):
     """Devis brouillon → « envoyé » (relance programmée) ; trace dans l'historique du client."""
@@ -276,10 +287,11 @@ def apres_envoi_devis(prop, trace, user=None):
     from commercial.services import marquer_envoyee
     if prop.statut == Proposition.Statut.BROUILLON:
         marquer_envoyee(prop)
-    _noter(prop.opportunite.client, f"Devis {prop.numero} envoyé par e-mail à {trace.destinataires}.", user)
+    _noter(prop.opportunite.client, (_("Devis %(numero)s envoyé par e-mail à %(destinataires)s.") % {"numero": prop.numero, "destinataires": trace.destinataires}), user)
 
 
+@en_langue_documents
 def apres_envoi_facture(facture, trace, user=None):
-    nom = "Avoir" if facture.est_avoir else "Facture"
-    _noter(facture.client, f"{nom} n° {facture.numero or facture.reference} envoyé{'e' if nom == 'Facture' else ''} "
-                           f"par e-mail à {trace.destinataires}.", user)
+    _noter(facture.client, ((_("Avoir n° %(numero)s envoyé par e-mail à %(destinataires)s.") if facture.est_avoir
+                             else _("Facture n° %(numero)s envoyée par e-mail à %(destinataires)s."))
+                            % {"numero": facture.numero or facture.reference, "destinataires": trace.destinataires}), user)

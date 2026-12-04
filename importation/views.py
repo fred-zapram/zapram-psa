@@ -11,6 +11,7 @@ from droits.views import administrateur
 from . import moteur
 from .champs import TYPES, cibles, par_code
 from .models import Importation
+from django.utils.translation import gettext as _
 
 APERCU_MAX = 300
 
@@ -25,7 +26,7 @@ def accueil(request):
     if request.method == "POST":
         fichier = request.FILES.get("fichier")
         if not fichier:
-            messages.error(request, "Choisissez un fichier CSV.")
+            messages.error(request, _("Choisissez un fichier CSV."))
         else:
             try:
                 entetes, lignes, separateur, encodage = moteur.lire_csv(fichier.read(moteur.TAILLE_MAX + 1))
@@ -34,7 +35,7 @@ def accueil(request):
             else:
                 imp = Importation(type=type_, nom_fichier=fichier.name[:200], entetes=entetes, lignes=lignes,
                                   separateur=separateur, encodage=encodage, cree_par=request.user)
-                imp.correspondances = {i: champ for i, (champ, _) in moteur.proposer(type_, entetes).items()}
+                imp.correspondances = {i: champ for i, (champ, _x) in moteur.proposer(type_, entetes).items()}
                 imp.save()
                 return redirect("importation_mappage", pk=imp.pk)
     groupes = {}
@@ -169,9 +170,7 @@ def executer(request, pk):
         return redirect("importation_resultat" if imp.etat == Importation.Etat.TERMINEE else "importation_mappage",
                         pk=imp.pk)
     compte = moteur.executer(imp, request.user)["compte"]
-    messages.success(request, f"Import terminé : {compte['crees']} créé{'s' if compte['crees'] > 1 else ''}, "
-                              f"{compte['mis_a_jour']} mis à jour, {compte['ignores']} ignoré"
-                              f"{'s' if compte['ignores'] > 1 else ''}, {compte['erreurs']} en erreur.")
+    messages.success(request, (_("Import terminé : créés %(crees)s, mis à jour %(maj)s, ignorés %(ignores)s, en erreur %(erreurs)s.") % {"crees": compte['crees'], "maj": compte['mis_a_jour'], "ignores": compte['ignores'], "erreurs": compte['erreurs']}))
     return redirect("importation_resultat", pk=imp.pk)
 
 
@@ -205,6 +204,6 @@ def abandonner(request, pk):
     if imp.etat != Importation.Etat.TERMINEE:
         type_ = imp.type
         imp.delete()
-        messages.success(request, "Import abandonné : rien n'a été écrit.")
+        messages.success(request, _("Import abandonné : rien n'a été écrit."))
         return redirect(f"/reglages/importation/?type={type_}")
     return redirect("importation_resultat", pk=imp.pk)

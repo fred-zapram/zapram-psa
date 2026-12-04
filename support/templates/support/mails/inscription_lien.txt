@@ -1,14 +1,14 @@
-{% autoescape off %}Bonjour{% if prenom %} {{ prenom }}{% endif %},
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if prenom %} {{ prenom }}{% endif %},
 
-Vous avez demandé à créer votre compte sur l'espace support {{ societe }} avec l'adresse {{ email }}.
+{% blocktranslate %}Vous avez demandé à créer votre compte sur l'espace support {{ societe }} avec l'adresse {{ email }}.{% endblocktranslate %}
 
-Pour continuer, ouvrez ce lien (valable 24 heures) :
+{% translate "Pour continuer, ouvrez ce lien (valable 24 heures) :" %}
 {{ lien }}
 
-Vous choisirez ensuite votre mot de passe, puis vous activerez la double authentification (une application comme Microsoft Authenticator, Google Authenticator ou le trousseau de votre iPhone).
+{% translate "Vous choisirez ensuite votre mot de passe, puis vous activerez la double authentification (une application comme Microsoft Authenticator, Google Authenticator ou le trousseau de votre iPhone)." %}
 
-Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera créé.
+{% translate "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera créé." %}
 
 --
-Support {{ societe }} · {{ portail }}
+{% blocktranslate %}Support {{ societe }} · {{ portail }}{% endblocktranslate %}
 {% endautoescape %}

@@ -14,6 +14,7 @@ import urllib.parse
 from integrations.base import ErreurConfiguration, ErreurConnecteur
 
 from .commun import Personne
+from django.utils.translation import gettext as _
 
 JETON = "https://oauth2.googleapis.com/token"
 ANNUAIRE = "https://admin.googleapis.com/admin/directory/v1"
@@ -27,13 +28,13 @@ def cle_compte_service(connecteur):
         try:
             brut = base64.b64decode(brut).decode()
         except (binascii.Error, UnicodeDecodeError) as e:
-            raise ErreurConfiguration("Clé Google illisible : JSON du compte de service attendu (brut ou en base64).") from e
+            raise ErreurConfiguration(_("Clé Google illisible : JSON du compte de service attendu (brut ou en base64).")) from e
     try:
         cle = json.loads(brut)
     except ValueError as e:
-        raise ErreurConfiguration("Clé Google illisible : JSON du compte de service attendu.") from e
+        raise ErreurConfiguration(_("Clé Google illisible : JSON du compte de service attendu.")) from e
     if not cle.get("client_email") or not cle.get("private_key"):
-        raise ErreurConfiguration("Clé Google incomplète (client_email ou private_key absent).")
+        raise ErreurConfiguration(_("Clé Google incomplète (client_email ou private_key absent)."))
     return cle
 
 
@@ -49,7 +50,7 @@ def jeton(connecteur, source):
     import jwt  # PyJWT, installé avec mozilla-django-oidc
 
     if not source.admin_google:
-        raise ErreurConnecteur("Administrateur Google du client à renseigner sur sa fiche.")
+        raise ErreurConnecteur(_("Administrateur Google du client à renseigner sur sa fiche."))
     cle = cle_compte_service(connecteur)
     maintenant = int(time.time())
     assertion = jwt.encode({"iss": cle["client_email"], "sub": source.admin_google, "scope": PORTEES,
@@ -58,7 +59,7 @@ def jeton(connecteur, source):
     reponse = connecteur.requete("POST", JETON, donnees={
         "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": assertion})
     if not reponse.get("access_token"):
-        raise ErreurConnecteur("Google n'a pas délivré de jeton : délégation du client à vérifier.")
+        raise ErreurConnecteur(_("Google n'a pas délivré de jeton : délégation du client à vérifier."))
     return reponse["access_token"]
 
 
@@ -104,4 +105,6 @@ def tester(connecteur, source):
     cle = jeton(connecteur, source)
     page = connecteur.requete("GET", f"{ANNUAIRE}/users?customer=my_customer&maxResults=1", jeton=cle)
     domaine = (page.get("users") or [{}])[0].get("primaryEmail", "").split("@")[-1]
-    return f"Connecté à l'annuaire Google Workspace{' de ' + domaine if domaine else ''}."
+    if domaine:
+        return _("Connecté à l'annuaire Google Workspace de %(domaine)s.") % {"domaine": domaine}
+    return _("Connecté à l'annuaire Google Workspace.")

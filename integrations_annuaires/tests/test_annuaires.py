@@ -136,7 +136,7 @@ class Entra(Base):
             journal = lancer(connecteur("annuaires"), "annuaires")
         self.assertEqual(journal.statut, "ok", journal.details)
         self.assertEqual(set(Contact.objects.values_list("email", flat=True)), {"u1@duval.fr", "u2@duval.fr"})
-        self.assertIn("2 créé(s)", self.source.__class__.objects.get().dernier_resultat)
+        self.assertIn("2 créés", self.source.__class__.objects.get().dernier_resultat)
         self.assertTrue(any("login.microsoftonline.com/duval.fr/" in u for _, u in self.appels))
 
     def test_groupe_par_nom(self):

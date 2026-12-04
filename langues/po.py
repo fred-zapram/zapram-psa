@@ -4,11 +4,15 @@ import gettext
 
 
 def entrees(chemin):
-    """Les entrées d'un .po : dicts {msgid, msgid_plural, msgstr: [..], fuzzy}. En-tête exclu."""
+    """Les entrées d'un .po : dicts {msgid, msgid_plural, msgstr: [..], fuzzy}. En-tête exclu.
+    Une entrée avec msgctxt a pour msgid « contexte\x04texte », comme dans le .mo."""
     res, e, champ = [], None, None
 
     def fermer():
         if e is not None and e["msgid"]:
+            contexte = e.pop("msgctxt", "")
+            if contexte:  # même clé que dans le .mo : « contexte\x04texte »
+                e["msgid"] = f"{contexte}\x04{e['msgid']}"
             res.append(e)
 
     with open(chemin, encoding="utf-8") as f:
@@ -33,7 +37,12 @@ def entrees(chemin):
                     e[champ] += valeur
                 continue
             valeur = ast.literal_eval(reste)
-            if mot == "msgid":
+            if mot == "msgctxt":
+                if e is None or e["msgid"] or e["msgstr"]:
+                    fermer()
+                    e = {"msgid": "", "msgid_plural": "", "msgstr": [], "fuzzy": False}
+                e["msgctxt"], champ = valeur, "msgctxt"
+            elif mot == "msgid":
                 if e is None or e["msgid"] or e["msgstr"]:
                     fermer()
                     e = {"msgid": "", "msgid_plural": "", "msgstr": [], "fuzzy": False}

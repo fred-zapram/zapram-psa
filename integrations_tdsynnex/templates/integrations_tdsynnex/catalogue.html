@@ -1,39 +1,39 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Catalogue TD SYNNEX{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Catalogue TD SYNNEX" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_tdsynnex/_entete.html" with titre="Catalogue" sous="Prix d'achat lus en direct chez TD SYNNEX, rien n'est copié dans le PSA." actif="catalogue" %}
+{% include "integrations_tdsynnex/_entete.html" with titre=_("Catalogue") sous=_("Prix d'achat lus en direct chez TD SYNNEX, rien n'est copié dans le PSA.") actif="catalogue" %}
 <form class="filtres" method="get" role="search">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Produit, référence, éditeur…" aria-label="Chercher dans le catalogue TD SYNNEX" autofocus>
-  <button class="bouton bouton--principal" type="submit">{% icone 'recherche' 17 %} Chercher</button>
-  {% if not recherche %}<a class="bouton bouton--discret" href="?tout=1">Parcourir tout le catalogue</a>{% endif %}
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Produit, référence, éditeur…' %}" aria-label="{% translate 'Chercher dans le catalogue TD SYNNEX' %}" autofocus>
+  <button class="bouton bouton--principal" type="submit">{% icone 'recherche' 17 %} {% translate "Chercher" %}</button>
+  {% if not recherche %}<a class="bouton bouton--discret" href="?tout=1">{% translate "Parcourir tout le catalogue" %}</a>{% endif %}
 </form>
 {% if erreur %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{{ erreur }}</span></div>{% endif %}
 {% if recherche and not erreur %}
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Produit</th><th class="masque-mobile">Éditeur</th><th class="masque-mobile">Facturation</th><th class="nombre">Achat HT</th><th class="nombre">Vente conseillée HT</th></tr></thead>
+    <thead><tr><th>{% translate "Produit" %}</th><th class="masque-mobile">{% translate "Éditeur" %}</th><th class="masque-mobile">{% translate "Facturation" %}</th><th class="nombre">{% translate "Achat HT" %}</th><th class="nombre">{% translate "Vente conseillée HT" %}</th></tr></thead>
     <tbody>
     {% for p in produits %}
       <tr>
-        <td><b>{{ p.nom }}</b><div class="sous-ligne"><span class="code-client">{{ p.reference }}</span>{% if p.categorie %} · {{ p.categorie }}{% endif %}{% if p.stock is not None %} · Disponibilité : {{ p.stock }}{% endif %}</div></td>
+        <td><b>{{ p.nom }}</b><div class="sous-ligne"><span class="code-client">{{ p.reference }}</span>{% if p.categorie %} · {{ p.categorie }}{% endif %}{% if p.stock is not None %} · {% blocktranslate with stock=p.stock %}Disponibilité : {{ stock }}{% endblocktranslate %}{% endif %}</div></td>
         <td class="masque-mobile">{{ p.editeur|default:"—" }}</td>
         <td class="masque-mobile">{{ p.facturation|default:"—" }}</td>
         <td class="nombre">{% if p.achat is not None %}{{ p.achat|en_devise:p.devise }}{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="nombre">{% if p.vente is not None %}<b>{{ p.vente|en_devise:p.devise }}</b>{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="vide">{% if q %}Aucun produit ne correspond à « {{ q }} ».{% else %}Le catalogue est vide pour ce compte.{% endif %}</td></tr>
+      <tr><td colspan="5" class="vide">{% if q %}{% blocktranslate %}Aucun produit ne correspond à « {{ q }} ».{% endblocktranslate %}{% else %}{% translate "Le catalogue est vide pour ce compte." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
   {% if total_pages > 1 %}<div class="pagination">
-    {% if precedente %}<a class="bouton bouton--petit" href="?page={{ precedente }}&q={{ q|urlencode }}&tout={{ tout }}">Précédent</a>{% endif %}
-    Page {{ page }} sur {{ total_pages }}{% if total %} · {{ total|nombre }} produits{% endif %}
-    {% if suivante %}<a class="bouton bouton--petit" href="?page={{ suivante }}&q={{ q|urlencode }}&tout={{ tout }}">Suivant</a>{% endif %}
+    {% if precedente %}<a class="bouton bouton--petit" href="?page={{ precedente }}&q={{ q|urlencode }}&tout={{ tout }}">{% translate "Précédent" %}</a>{% endif %}
+    {% blocktranslate %}Page {{ page }} sur {{ total_pages }}{% endblocktranslate %}{% if total %} · {% blocktranslate with total_nombre=total|nombre %}{{ total_nombre }} produits{% endblocktranslate %}{% endif %}
+    {% if suivante %}<a class="bouton bouton--petit" href="?page={{ suivante }}&q={{ q|urlencode }}&tout={{ tout }}">{% translate "Suivant" %}</a>{% endif %}
   </div>{% endif %}
 </div>
-<p class="discret petit">Vente conseillée = achat × {{ coefficient }} (réglable dans la configuration du connecteur).</p>
+<p class="discret petit">{% blocktranslate %}Vente conseillée = achat × {{ coefficient }} (réglable dans la configuration du connecteur).{% endblocktranslate %}</p>
 {% elif not recherche %}
-<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span><b>Cherchez un produit ou une licence.</b><br>Les prix et la disponibilité viennent de votre compte revendeur TD SYNNEX au moment de la recherche.</span></div></div></section>
+<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span><b>{% translate "Cherchez un produit ou une licence." %}</b><br>{% translate "Les prix et la disponibilité viennent de votre compte revendeur TD SYNNEX au moment de la recherche." %}</span></div></div></section>
 {% endif %}
 {% endblock %}

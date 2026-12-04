@@ -1,32 +1,32 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Catalogue Pax8{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Catalogue Pax8" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_pax8/_entete.html" with titre="Catalogue" sous="Produits cloud lus en direct chez Pax8, rien n'est copié dans le PSA." actif="catalogue" %}
+{% include "integrations_pax8/_entete.html" with titre=_("Catalogue") sous=_("Produits cloud lus en direct chez Pax8, rien n'est copié dans le PSA.") actif="catalogue" %}
 <form class="filtres" method="get" role="search">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Produit, éditeur…" aria-label="Chercher dans le catalogue Pax8" autofocus>
-  <button class="bouton bouton--principal" type="submit">{% icone 'recherche' 17 %} Chercher</button>
-  {% if not recherche %}<a class="bouton bouton--discret" href="?tout=1">Parcourir tout le catalogue</a>{% endif %}
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Produit, éditeur…' %}" aria-label="{% translate 'Chercher dans le catalogue Pax8' %}" autofocus>
+  <button class="bouton bouton--principal" type="submit">{% icone 'recherche' 17 %} {% translate "Chercher" %}</button>
+  {% if not recherche %}<a class="bouton bouton--discret" href="?tout=1">{% translate "Parcourir tout le catalogue" %}</a>{% endif %}
 </form>
 {% if erreur %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %}<span>{{ erreur }}</span></div>{% endif %}
 {% if recherche and not erreur %}
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Produit</th><th class="masque-mobile">Éditeur</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Produit" %}</th><th class="masque-mobile">{% translate "Éditeur" %}</th><th></th></tr></thead>
     <tbody>
     {% for p in produits %}<tr>
-      <td><b>{{ p.nom }}</b><div class="sous-ligne">{% if p.reference %}<span class="code-client">{{ p.reference }}</span>{% endif %}{% if p.engagement %} · avec engagement{% endif %}{% if p.description %} · {{ p.description|truncatechars:140 }}{% endif %}</div></td>
+      <td><b>{{ p.nom }}</b><div class="sous-ligne">{% if p.reference %}<span class="code-client">{{ p.reference }}</span>{% endif %}{% if p.engagement %} · {% translate "avec engagement" %}{% endif %}{% if p.description %} · {{ p.description|truncatechars:140 }}{% endif %}</div></td>
       <td class="masque-mobile">{{ p.editeur|default:"—" }}</td>
-      <td style="text-align:right"><a class="bouton bouton--petit" href="{% url 'pax8_prix' p.id %}?nom={{ p.nom|urlencode }}&suivant={{ request.get_full_path|urlencode }}">Voir les prix</a></td>
-    </tr>{% empty %}<tr><td colspan="3" class="vide">{% if q %}Aucun produit ne correspond à « {{ q }} ».{% else %}Le catalogue est vide pour ce compte.{% endif %}</td></tr>{% endfor %}
+      <td style="text-align:right"><a class="bouton bouton--petit" href="{% url 'pax8_prix' p.id %}?nom={{ p.nom|urlencode }}&suivant={{ request.get_full_path|urlencode }}">{% translate "Voir les prix" %}</a></td>
+    </tr>{% empty %}<tr><td colspan="3" class="vide">{% if q %}{% blocktranslate %}Aucun produit ne correspond à « {{ q }} ».{% endblocktranslate %}{% else %}{% translate "Le catalogue est vide pour ce compte." %}{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
   {% if total_pages > 1 %}<div class="pagination">
-    {% if precedente %}<a class="bouton bouton--petit" href="?page={{ precedente }}&q={{ q|urlencode }}&tout={{ tout }}">Précédent</a>{% endif %}
-    Page {{ page }} sur {{ total_pages }}{% if total %} · {{ total|nombre }} produits{% endif %}
-    {% if suivante %}<a class="bouton bouton--petit" href="?page={{ suivante }}&q={{ q|urlencode }}&tout={{ tout }}">Suivant</a>{% endif %}
+    {% if precedente %}<a class="bouton bouton--petit" href="?page={{ precedente }}&q={{ q|urlencode }}&tout={{ tout }}">{% translate "Précédent" %}</a>{% endif %}
+    {% blocktranslate %}Page {{ page }} sur {{ total_pages }}{% endblocktranslate %}{% if total %} · {% blocktranslate with total_nombre=total|nombre %}{{ total_nombre }} produits{% endblocktranslate %}{% endif %}
+    {% if suivante %}<a class="bouton bouton--petit" href="?page={{ suivante }}&q={{ q|urlencode }}&tout={{ tout }}">{% translate "Suivant" %}</a>{% endif %}
   </div>{% endif %}
 </div>
 {% elif not recherche %}
-<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span><b>Cherchez une licence ou un service cloud.</b><br>Les prix viennent de votre compte partenaire Pax8 au moment de la recherche.</span></div></div></section>
+<section class="panneau"><div class="panneau-corps"><div class="reserve">{% icone 'colis' %}<span><b>{% translate "Cherchez une licence ou un service cloud." %}</b><br>{% translate "Les prix viennent de votre compte partenaire Pax8 au moment de la recherche." %}</span></div></div></section>
 {% endif %}
 {% endblock %}

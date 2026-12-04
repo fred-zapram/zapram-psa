@@ -1,12 +1,16 @@
 """Connecteur UniFi : sites et équipements réseau des clients, lus dans l'API Site Manager (api.ui.com)."""
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
 from integrations.models import LienExterne
 from integrations.registre import enregistrer
 
 from . import api
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
+from django.utils.translation import ngettext
 
 GENRE = "site"
 
@@ -16,23 +20,23 @@ class UniFi(Connecteur):
     code = "unifi"
     nom = "UniFi"
     editeur = "Ubiquiti"
-    categorie = "Réseau"
-    description = ("Sites et équipements réseau des clients (passerelles, commutateurs, bornes Wi-Fi) "
-                   "avec leur état en ligne, sur la fiche client.")
+    categorie = gettext_lazy("Réseau")
+    description = (_("Sites et équipements réseau des clients (passerelles, commutateurs, bornes Wi-Fi) "
+                   "avec leur état en ligne, sur la fiche client."))
     icone = "reseau"
     site = "https://unifi.ui.com"
-    aide = ("Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le compte UI qui administre "
+    aide = (gettext_lazy("Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le compte UI qui administre "
             "les consoles des clients : elle voit toutes les consoles dont ce compte est propriétaire ou "
             "super-administrateur, en lecture seule. Pour rattacher un site tout seul, écrivez le code client "
-            "(CUAAMM-XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites UniFi ».")
+            "(CUAAMM-XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites UniFi »."))
     module = "support"
-    champs = (Champ("url_api", "Adresse de l'API", type="url", obligatoire=True, defaut="https://api.ui.com",
-                    aide="API Site Manager d'Ubiquiti. Ne changer que pour un essai."),)
-    secrets = (Secret("cle", "Clé d'API", aide="Envoyée dans l'en-tête X-API-Key."),)
-    synchros = (Synchro("sites", "Sites et équipements", sens="entrant", intervalle=15,
-                        description="Relit les sites, leurs compteurs et l'état des équipements."),)
+    champs = (Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://api.ui.com",
+                    aide=gettext_lazy("API Site Manager d'Ubiquiti. Ne changer que pour un essai.")),)
+    secrets = (Secret("cle", gettext_lazy("Clé d'API"), aide=gettext_lazy("Envoyée dans l'en-tête X-API-Key.")),)
+    synchros = (Synchro("sites", gettext_lazy("Sites et équipements"), sens="entrant", intervalle=15,
+                        description=_("Relit les sites, leurs compteurs et l'état des équipements.")),)
     urls = "integrations_unifi.urls"
-    menu = (("Sites UniFi", "unifi_sites"),)
+    menu = ((gettext_lazy("Sites UniFi"), "unifi_sites"),)
     panneau_client = "integrations_unifi/panneau.html"
 
     # --- API ----------------------------------------------------------------------------------
@@ -51,13 +55,16 @@ class UniFi(Connecteur):
         consoles = self._liste("/v1/hosts")
         sites = self._liste("/v1/sites")
         if not consoles:
-            raise ErreurConnecteur("Clé acceptée, mais aucune console UniFi n'est visible avec ce compte.")
-        pluriel = lambda n, mot: f"{n} {mot}{'s' if n > 1 else ''}"  # noqa: E731
-        return f"Connecté à UniFi : {pluriel(len(consoles), 'console')}, {pluriel(len(sites), 'site')}."
+            raise ErreurConnecteur(_("Clé acceptée, mais aucune console UniFi n'est visible avec ce compte."))
+        n_consoles, n_sites = len(consoles), len(sites)
+        return _("Connecté à UniFi : %(consoles)s, %(sites)s.") % {
+            "consoles": ngettext("%(n)s console", "%(n)s consoles", n_consoles) % {"n": n_consoles},
+            "sites": ngettext("%(n)s site", "%(n)s sites", n_sites) % {"n": n_sites},
+        }
 
     def synchroniser(self, action, journal):
         if action != "sites":
-            raise ErreurConnecteur("Synchronisation inconnue.")
+            raise ErreurConnecteur(_("Synchronisation inconnue."))
         from clients.models import Client
 
         sites = self.lire_sites()
@@ -94,8 +101,11 @@ class UniFi(Connecteur):
                         .exclude(id_externe__in=vus))
             for lien in disparus:
                 journal.ignore()
-                journal.note(f"« {lien.libelle} » n'apparaît plus dans UniFi"
-                             f"{' (vu le ' + timezone.localtime(lien.vu_le).strftime('%d/%m/%Y') + ')' if lien.vu_le else ''}.")
+                if lien.vu_le:
+                    journal.note(_("« %(site)s » n'apparaît plus dans UniFi (vu le %(date)s).") % {
+                        "site": lien.libelle, "date": date_format(timezone.localtime(lien.vu_le), "SHORT_DATE_FORMAT")})
+                else:
+                    journal.note(_("« %(site)s » n'apparaît plus dans UniFi.") % {"site": lien.libelle})
         a_rattacher = LienExterne.objects.filter(integration=self.code, genre=GENRE, client__isnull=True,
                                                  id_externe__in=vus).count()
         if a_rattacher:
@@ -112,10 +122,10 @@ class UniFi(Connecteur):
 def presenter(lien):
     """Ce qu'affichent le panneau et la liste des sites pour un lien."""
     s = dict(lien.donnees or {})
-    ton, texte = api.etat(s) if s else ("neutre", "Jamais lu")
+    ton, texte = api.etat(s) if s else ("neutre", _("Jamais lu"))
     perime = bool(lien.vu_le and (timezone.now() - lien.vu_le).total_seconds() > 24 * 3600)
     if perime:
-        ton, texte = "neutre", "Plus vu dans UniFi"
+        ton, texte = "neutre", _("Plus vu dans UniFi")
     return {
         "lien": lien, "site": s, "ton": ton, "etat": texte, "perime": perime,
         "en_ligne": max(0, s.get("equipements", 0) - s.get("hors_ligne", 0)),

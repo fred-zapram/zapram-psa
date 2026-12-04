@@ -4,14 +4,15 @@ Le PSA ne garde que le lien d'invitation : la réunion vit dans l'outil de visio
 """
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
-OUTILS = (("talk", "Nextcloud Talk"), ("zoom", "Zoom"))
+OUTILS = (("talk", _("Nextcloud Talk")), ("zoom", _("Zoom")))
 
 
 class Visio(models.Model):
     outil = models.CharField(max_length=20, choices=OUTILS)
-    identifiant = models.CharField("identifiant chez l'outil", max_length=100, blank=True)
-    lien = models.URLField("lien d'invitation", max_length=500)
+    identifiant = models.CharField(_("identifiant chez l'outil"), max_length=100, blank=True)
+    lien = models.URLField(_("lien d'invitation"), max_length=500)
     sujet = models.CharField(max_length=255, blank=True)
     ticket = models.ForeignKey("support.Ticket", on_delete=models.CASCADE, null=True, blank=True,
                                related_name="visios")

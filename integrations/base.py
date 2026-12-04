@@ -36,6 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class ErreurConnecteur(Exception):
@@ -47,7 +48,7 @@ class ErreurConfiguration(ErreurConnecteur):
 
 
 TYPES_CHAMP = ("texte", "url", "nombre", "case", "choix", "email")
-SENS = {"entrant": "vers le PSA", "sortant": "vers le logiciel", "deux": "dans les deux sens"}
+SENS = {"entrant": gettext_lazy("vers le PSA"), "sortant": gettext_lazy("vers le logiciel"), "deux": gettext_lazy("dans les deux sens")}
 
 
 @dataclass(frozen=True)
@@ -92,7 +93,7 @@ class Connecteur:
     code = ""            # minuscules, chiffres et _ ; sert d'adresse (/integrations/<code>/) et de clé en base
     nom = ""
     editeur = ""
-    categorie = "Autre"  # Comptabilité, Appareils Apple, Supervision, Réseau… (sous-titre de la carte)
+    categorie = gettext_lazy("Autre")  # Comptabilité, Appareils Apple, Supervision, Réseau… (sous-titre de la carte)
     theme = None         # thématique de la Marketplace (integrations.themes) ; par défaut celle du module
     description = ""
     icone = "integration"  # nom d'icône du PSA (espace.templatetags.espace.ICONES)
@@ -154,12 +155,11 @@ class Connecteur:
         """Valeur du secret, lue à chaque appel dans l'environnement. Lève ErreurConfiguration s'il manque."""
         s = next((s for s in self.secrets if s.code == code), None)
         if s is None:
-            raise KeyError(f"{self.code} ne déclare pas de secret « {code} »")
+            raise KeyError((_("%(code)s ne déclare pas de secret « %(code2)s »") % {"code": self.code, "code2": code}))
         valeur = os.environ.get(self.variable_secret(s), "").strip()
         if not valeur and s.obligatoire:
             raise ErreurConfiguration(
-                f"{s.libelle} absent : variable {self.variable_secret(s)} à déclarer dans les secrets du serveur "
-                f"(valeur dans {self.fichier_coffre(s)} du coffre), puis redémarrer.")
+                (_("%(libelle)s absent : variable %(variable_secret)s à déclarer dans les secrets du serveur (valeur dans %(fichier_coffre)s du coffre), puis redémarrer.") % {"libelle": s.libelle, "variable_secret": self.variable_secret(s), "fichier_coffre": self.fichier_coffre(s)}))
         return valeur
 
     def secret_present(self, code):
@@ -179,12 +179,12 @@ class Connecteur:
 
         Peut aussi renvoyer (ok, message) : (False, "…") vaut une erreur.
         """
-        raise ErreurConnecteur("Ce connecteur ne sait pas encore tester sa connexion.")
+        raise ErreurConnecteur(_("Ce connecteur ne sait pas encore tester sa connexion."))
 
     def synchroniser(self, action, journal):
         """Exécute la synchro `action` (code d'une Synchro). Compter avec journal.cree() / maj() / ignore() /
         erreur(message) / note(message). Lever ErreurConnecteur arrête la synchro et la marque en échec."""
-        raise ErreurConnecteur("Ce connecteur ne propose pas de synchronisation.")
+        raise ErreurConnecteur(_("Ce connecteur ne propose pas de synchronisation."))
 
     def contexte_client(self, client, request):
         """Contexte du panneau de la fiche client (panneau_client). None : panneau masqué pour ce client."""
@@ -229,13 +229,13 @@ class Connecteur:
         except urllib.error.HTTPError as e:
             detail = _nettoyer(e.read().decode(errors="replace"))
             if e.code in (401, 403):
-                raise ErreurConnecteur(f"{self.nom} refuse l'accès ({e.code}) : clé ou droits à vérifier. {detail}".strip()) from e
+                raise ErreurConnecteur((_("%(nom)s refuse l'accès (%(code)s) : clé ou droits à vérifier. %(detail)s") % {"nom": self.nom, "code": e.code, "detail": detail}).strip()) from e
             if e.code == 429:
-                raise ErreurConnecteur(f"{self.nom} limite le nombre d'appels (429). Réessayer plus tard.") from e
-            raise ErreurConnecteur(f"{self.nom} a répondu {e.code}. {detail}".strip()) from e
+                raise ErreurConnecteur((_("%(nom)s limite le nombre d'appels (429). Réessayer plus tard.") % {"nom": self.nom})) from e
+            raise ErreurConnecteur((_("%(nom)s a répondu %(code)s. %(detail)s") % {"nom": self.nom, "code": e.code, "detail": detail}).strip()) from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raison = getattr(e, "reason", e)
-            raise ErreurConnecteur(f"{self.nom} ne répond pas ({raison}).") from e
+            raise ErreurConnecteur((_("%(nom)s ne répond pas (%(raison)s).") % {"nom": self.nom, "raison": raison})) from e
         if brut:
             return contenu
         if not contenu:
@@ -243,7 +243,7 @@ class Connecteur:
         try:
             return json.loads(contenu)
         except ValueError as e:
-            raise ErreurConnecteur(f"{self.nom} a renvoyé une réponse illisible (pas du JSON).") from e
+            raise ErreurConnecteur((_("%(nom)s a renvoyé une réponse illisible (pas du JSON).") % {"nom": self.nom})) from e
 
 
 def _nettoyer(texte, longueur=300):

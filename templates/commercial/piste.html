@@ -1,38 +1,38 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ p.nom }}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'pistes' %}">Pistes</a> <span>›</span> reçue {{ p.cree_le|relatif }}</div>
-    <h1>{{ p.nom }} {% if affaires %}<span class="pastille pastille--ok">Convertie</span>{% else %}{% pastille p.statut p.get_statut_display %}{% endif %}</h1>
-    <div class="sous"><span>{{ p.nom_societe|default:"Société inconnue" }}</span>{% if p.source %}<span>{{ p.get_source_display }}</span>{% endif %}<span class="score"><span class="piste-barre"><i style="width:{{ p.score }}%"></i></span>score {{ p.score }}</span></div>
+    <div class="surtitre"><a href="{% url 'pistes' %}">{% translate "Pistes" %}</a> <span>›</span> {% blocktranslate with cree_le_relatif=p.cree_le|relatif %}reçue {{ cree_le_relatif }}{% endblocktranslate %}</div>
+    <h1>{{ p.nom }} {% if affaires %}<span class="pastille pastille--ok">{% translate "Convertie" %}</span>{% else %}{% pastille p.statut p.get_statut_display %}{% endif %}</h1>
+    <div class="sous"><span>{{ p.nom_societe|default:_("Société inconnue") }}</span>{% if p.source %}<span>{{ p.get_source_display }}</span>{% endif %}<span class="score"><span class="piste-barre"><i style="width:{{ p.score }}%"></i></span>{% blocktranslate with score=p.score %}score {{ score }}{% endblocktranslate %}</span></div>
   </div>
   <div class="boutons">
-    <a class="bouton" href="{% url 'piste_modifier' p.pk %}">{% icone 'crayon' 16 %} Modifier</a>
-    {% if not affaires %}<form method="post" action="{% url 'piste_convertir' p.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal">{% icone 'fleche' 17 %} Convertir en affaire</button></form>{% endif %}
+    <a class="bouton" href="{% url 'piste_modifier' p.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
+    {% if not affaires %}<form method="post" action="{% url 'piste_convertir' p.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal">{% icone 'fleche' 17 %} {% translate "Convertir en affaire" %}</button></form>{% endif %}
   </div>
 </div>
-{% for o in affaires %}<div class="bandeau">{% icone 'coche' 20 %} Convertie en affaire : <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a> ({{ o.etape }})</div>{% endfor %}
+{% for o in affaires %}<div class="bandeau">{% icone 'coche' 20 %} {% translate "Convertie en affaire :" %} <a href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a> ({{ o.etape }})</div>{% endfor %}
 <div class="grille grille--fiche">
   <section class="panneau">
-    <div class="panneau-tete"><h2>La demande</h2></div>
+    <div class="panneau-tete"><h2>{% translate "La demande" %}</h2></div>
     <div class="panneau-corps">
       {% if p.besoin %}<p style="white-space:pre-line;margin-bottom:14px">{{ p.besoin }}</p>{% endif %}
       <dl class="donnees">
-        <dt>Société</dt><dd>{% if p.client %}<a href="{% url 'client' p.client.pk %}">{{ p.client }}</a>{% else %}{{ p.societe|default:"—" }}{% endif %}</dd>
-        <dt>Contact</dt><dd>{{ p.contact_nom|default:"—" }}</dd>
-        <dt>Téléphone</dt><dd>{% if p.telephone %}<a href="tel:{{ p.telephone|cut:' ' }}">{{ p.telephone }}</a>{% else %}—{% endif %}</dd>
-        <dt>E-mail</dt><dd>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% else %}—{% endif %}</dd>
-        <dt>Responsable</dt><dd>{{ p.responsable|personne }}</dd>
-        {% if p.motif_ecart %}<dt>Écartée</dt><dd>{{ p.motif_ecart }}</dd>{% endif %}
+        <dt>{% translate "Société" %}</dt><dd>{% if p.client %}<a href="{% url 'client' p.client.pk %}">{{ p.client }}</a>{% else %}{{ p.societe|default:"—" }}{% endif %}</dd>
+        <dt>{% translate "Contact" %}</dt><dd>{{ p.contact_nom|default:"—" }}</dd>
+        <dt>{% translate "Téléphone" %}</dt><dd>{% if p.telephone %}<a href="tel:{{ p.telephone|cut:' ' }}">{{ p.telephone }}</a>{% else %}—{% endif %}</dd>
+        <dt>{% translate "E-mail" %}</dt><dd>{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% else %}—{% endif %}</dd>
+        <dt>{% translate "Responsable" %}</dt><dd>{{ p.responsable|personne }}</dd>
+        {% if p.motif_ecart %}<dt>{% translate "Écartée" %}</dt><dd>{{ p.motif_ecart }}</dd>{% endif %}
       </dl>
-      {% if not affaires and not p.client %}<div class="reserve" style="margin-top:16px">{% icone 'fleche' %}<span>La conversion crée la fiche client (prospect), le contact et l'affaire à la première étape du pipeline.</span></div>{% endif %}
+      {% if not affaires and not p.client %}<div class="reserve" style="margin-top:16px">{% icone 'fleche' %}<span>{% translate "La conversion crée la fiche client (prospect), le contact et l'affaire à la première étape du pipeline." %}</span></div>{% endif %}
     </div>
   </section>
   <section class="panneau">
-    <div class="panneau-tete"><h2>Relances <span class="compteur">{{ actions|length }}</span></h2></div>
+    <div class="panneau-tete"><h2>{% translate "Relances" %} <span class="compteur">{{ actions|length }}</span></h2></div>
     <div class="panneau-corps--plein">
-      {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">Aucune relance. Prévoyez le premier appel.</div>{% endfor %}
+      {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">{% translate "Aucune relance. Prévoyez le premier appel." %}</div>{% endfor %}
     </div>
     {% include "espace/_ajout_action.html" with cle="piste" valeur=p.pk %}
   </section>

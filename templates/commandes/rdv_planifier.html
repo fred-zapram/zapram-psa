@@ -1,17 +1,17 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Planifier l'intervention{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Planifier l'intervention" %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
-  <div class="surtitre"><a href="{% url 'bons_commande' %}">Bons de commande</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
-  <h1>Planifier l'intervention chez {{ bc.client }}</h1>
-  <div class="sous"><span>Date convenue avec le client (téléphone, e-mail…).</span></div>
+  <div class="surtitre"><a href="{% url 'bons_commande' %}">{% translate "Bons de commande" %}</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
+  <h1>{% blocktranslate with client=bc.client %}Planifier l'intervention chez {{ client }}{% endblocktranslate %}</h1>
+  <div class="sous"><span>{% translate "Date convenue avec le client (téléphone, e-mail…)." %}</span></div>
 </div></div>
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
-  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'rdv' %}<span>{% if agenda_configure %}Le rendez-vous sera écrit dans le calendrier de travail Nextcloud. Le client n'est pas prévenu automatiquement.{% else %}L'agenda Nextcloud n'est pas réglé sur ce serveur : le rendez-vous sera seulement noté dans le PSA.{% endif %}</span></div></div>
+  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'rdv' %}<span>{% if agenda_configure %}{% translate "Le rendez-vous sera écrit dans le calendrier de travail Nextcloud. Le client n'est pas prévenu automatiquement." %}{% else %}{% translate "L'agenda Nextcloud n'est pas réglé sur ce serveur : le rendez-vous sera seulement noté dans le PSA." %}{% endif %}</span></div></div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer le rendez-vous</button>
-    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">Annuler</a>
+    <button class="bouton bouton--principal">{% translate "Enregistrer le rendez-vous" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

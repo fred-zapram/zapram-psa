@@ -1,4 +1,4 @@
-
+{% load i18n %}
 --
-Support {{ societe }} · {{ portail }}
-Pour nous répondre, répondez simplement à ce mail en gardant [{{ ticket.reference }}] dans l'objet.
+{% blocktranslate %}Support {{ societe }} · {{ portail }}{% endblocktranslate %}
+{% blocktranslate with reference=ticket.reference %}Pour nous répondre, répondez simplement à ce mail en gardant [{{ reference }}] dans l'objet.{% endblocktranslate %}

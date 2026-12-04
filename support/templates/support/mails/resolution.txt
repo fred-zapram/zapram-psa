@@ -1,7 +1,7 @@
-{% autoescape off %}Bonjour{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
+{% load i18n %}{% autoescape off %}{% translate "Bonjour" %}{% if ticket.demandeur.prenom %} {{ ticket.demandeur.prenom }}{% endif %},
 
-Votre demande {{ ticket.reference }} « {{ ticket.sujet }} » est résolue.
+{% blocktranslate with reference=ticket.reference sujet=ticket.sujet %}Votre demande {{ reference }} « {{ sujet }} » est résolue.{% endblocktranslate %}
 
-Si quelque chose ne va pas encore, répondez à ce mail : la demande se rouvrira.
-Votre avis nous aide, il se donne en un clic : {{ portail }}/tickets/{{ ticket.numero }}/
+{% translate "Si quelque chose ne va pas encore, répondez à ce mail : la demande se rouvrira." %}
+{% blocktranslate with numero=ticket.numero %}Votre avis nous aide, il se donne en un clic : {{ portail }}/tickets/{{ numero }}/{% endblocktranslate %}
 {% include "support/mails/_signature.txt" %}{% endautoescape %}

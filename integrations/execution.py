@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from .base import ErreurConnecteur
 from .models import Integration, JournalSynchro
+from django.utils.translation import gettext as _
 
 log = logging.getLogger("integrations")
 
@@ -17,25 +18,25 @@ DUREE_MAX = timedelta(minutes=30)
 def tester(connecteur, par=None):
     """Teste la connexion, enregistre le statut et une ligne de journal. Renvoie (ok, message)."""
     integration = connecteur.integration
-    journal = JournalSynchro.objects.create(integration=integration, action="test", libelle="Test de connexion",
+    journal = JournalSynchro.objects.create(integration=integration, action="test", libelle=_("Test de connexion"),
                                             origine="test", par=par)
     try:
         manque = connecteur.manquants()
         if manque:
-            raise ErreurConnecteur("Il manque : " + ", ".join(manque) + ".")
+            raise ErreurConnecteur(_("Il manque : %(champs)s.") % {"champs": ", ".join(str(m) for m in manque)})
         reponse = connecteur.tester_connexion()
         if isinstance(reponse, tuple):
             ok, message = reponse
             if not ok:
-                raise ErreurConnecteur(message or "Échec du test.")
+                raise ErreurConnecteur(message or _("Échec du test."))
         else:
             message = reponse
-        ok, message = True, message or "Connexion réussie."
+        ok, message = True, message or _("Connexion réussie.")
     except ErreurConnecteur as e:
         ok, message = False, str(e)
     except Exception as e:  # noqa: BLE001 : un connecteur ne doit jamais faire tomber la page
         log.exception("Test de connexion %s", connecteur.code)
-        ok, message = False, f"Erreur inattendue : {e.__class__.__name__}. Voir les journaux de l'application."
+        ok, message = False, (_("Erreur inattendue : %(name)s. Voir les journaux de l'application.") % {"name": e.__class__.__name__})
     maintenant = timezone.now()
     Integration.objects.filter(pk=integration.pk).update(statut="ok" if ok else "erreur", message=message, teste_le=maintenant)
     integration.statut, integration.message, integration.teste_le = ("ok" if ok else "erreur"), message, maintenant
@@ -61,9 +62,9 @@ def lancer(connecteur, action, par=None, origine="manuel"):
                              sens=synchro.sens if synchro else "entrant", origine=origine, par=par)
     if synchro is None or not integration.active or en_cours(connecteur, action):
         journal.statut = "erreur"
-        journal.message = ("Synchronisation inconnue." if synchro is None else
-                           f"{connecteur.nom} est désactivé." if not integration.active else
-                           "Cette synchronisation est déjà en cours.")
+        journal.message = (_("Synchronisation inconnue.") if synchro is None else
+                           (_("%(nom)s est désactivé.") % {"nom": connecteur.nom}) if not integration.active else
+                           _("Cette synchronisation est déjà en cours."))
         journal.fin = timezone.now()
         journal.save()
         return journal
@@ -71,16 +72,16 @@ def lancer(connecteur, action, par=None, origine="manuel"):
     try:
         manque = connecteur.manquants()
         if manque:
-            raise ErreurConnecteur("Il manque : " + ", ".join(manque) + ".")
+            raise ErreurConnecteur(_("Il manque : %(champs)s.") % {"champs": ", ".join(str(m) for m in manque)})
         connecteur.synchroniser(action, journal)
         journal.statut = "partiel" if journal.erreurs else "ok"
-        journal.message = journal.message or journal.resume or "Rien à faire."
+        journal.message = journal.message or journal.resume or _("Rien à faire.")
     except ErreurConnecteur as e:
         journal.statut, journal.message = "erreur", str(e)
     except Exception as e:  # noqa: BLE001
         log.exception("Synchro %s/%s", connecteur.code, action)
         journal.statut = "erreur"
-        journal.message = f"Erreur inattendue : {e.__class__.__name__}. Voir les journaux de l'application."
+        journal.message = (_("Erreur inattendue : %(name)s. Voir les journaux de l'application.") % {"name": e.__class__.__name__})
     journal.fin = timezone.now()
     journal.save()
     maj = {"synchro_le": journal.fin}

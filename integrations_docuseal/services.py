@@ -27,6 +27,7 @@ from commercial.signaux import devis_signe
 from integrations.base import ErreurConnecteur
 
 from .models import Signature
+from django.utils.translation import gettext as _
 
 log = logging.getLogger("integrations")
 
@@ -75,27 +76,26 @@ def preparer(prop, par=None):
     """Fige le PDF à signer et renvoie la Signature (statut « à importer »). Lève ErreurConnecteur."""
     prop = Proposition.objects.select_for_update().get(pk=prop.pk)
     if not prop.lignes.exists():
-        raise ErreurConnecteur("Le devis n'a aucune ligne : rien à signer.")
+        raise ErreurConnecteur(_("Le devis n'a aucune ligne : rien à signer."))
     if prop.statut not in (Proposition.Statut.BROUILLON, Proposition.Statut.ENVOYEE):
-        raise ErreurConnecteur(f"Un devis « {prop.get_statut_display().lower()} » ne part plus en signature : "
-                               "créer une nouvelle version.")
+        raise ErreurConnecteur((_("Un devis « %(statut)s » ne part plus en signature : créer une nouvelle version.") % {"statut": prop.get_statut_display().lower()}))
     if prop.validite and prop.validite < timezone.localdate():
-        raise ErreurConnecteur("La date de validité du devis est dépassée : la repousser avant l'envoi.")
+        raise ErreurConnecteur(_("La date de validité du devis est dépassée : la repousser avant l'envoi."))
     if signataire(prop) is None:
-        raise ErreurConnecteur("Aucune adresse e-mail pour le client : renseigner le contact de l'affaire.")
+        raise ErreurConnecteur(_("Aucune adresse e-mail pour le client : renseigner le contact de l'affaire."))
     sig = Signature.objects.filter(proposition=prop).first()
     if sig and sig.statut in (Signature.Statut.ENVOYEE, Signature.Statut.OUVERTE):
-        raise ErreurConnecteur("Ce devis est déjà chez le client pour signature : annuler la demande d'abord.")
+        raise ErreurConnecteur(_("Ce devis est déjà chez le client pour signature : annuler la demande d'abord."))
     if sig and sig.statut == Signature.Statut.SIGNEE:
-        raise ErreurConnecteur("Ce devis est déjà signé.")
+        raise ErreurConnecteur(_("Ce devis est déjà signé."))
     # Vérifie dès maintenant que le PDF (et les annexes) se fabriquent : sinon Sign afficherait une erreur muette.
     try:
-        _, annexes = pdf_a_signer(prop)
+        _x, annexes = pdf_a_signer(prop)
     except ErreurConnecteur:
         raise
     except Exception as e:  # noqa: BLE001
         log.exception("PDF du devis %s", prop.numero)
-        raise ErreurConnecteur(f"Le PDF du devis n'a pas pu être fabriqué ({e}).") from e
+        raise ErreurConnecteur((_("Le PDF du devis n'a pas pu être fabriqué (%(e)s).") % {"e": e})) from e
     sig = sig or Signature(proposition=prop)
     sig.nouveau_jeton()
     sig.statut = Signature.Statut.A_IMPORTER
@@ -149,8 +149,8 @@ def ajuster_modele(api, sig, modele):
             champ.update(type="text", required=True)
         champs.append(champ)
     if not any(c.get("type") == "signature" for c in champs):
-        raise ErreurConnecteur("Sign n'a pas trouvé la zone de signature dans le PDF importé : ouvrir le modèle "
-                               "dans Sign et y placer un champ « Signature » pour le client.")
+        raise ErreurConnecteur(_("Sign n'a pas trouvé la zone de signature dans le PDF importé : ouvrir le modèle "
+                               "dans Sign et y placer un champ « Signature » pour le client."))
     corps = {"roles": [ROLE], "external_id": f"psa-devis-{sig.proposition_id}-{sig.pk}", "fields": champs}
     api.modifier_modele(modele["id"], corps)
 
@@ -178,21 +178,21 @@ def envoyer(connecteur, sig, par=None):
     sig = Signature.objects.select_for_update().select_related("proposition__opportunite").get(pk=sig.pk)
     prop = sig.proposition
     if sig.statut not in (Signature.Statut.A_IMPORTER, Signature.Statut.PRETE):
-        raise ErreurConnecteur(f"Signature « {sig.get_statut_display().lower()} » : rien à envoyer.")
+        raise ErreurConnecteur((_("Signature « %(statut)s » : rien à envoyer.") % {"statut": sig.get_statut_display().lower()}))
     if empreinte(prop) != sig.empreinte:
-        raise ErreurConnecteur("Le devis a changé depuis sa préparation : cliquer de nouveau sur "
-                               "« Préparer dans Sign » pour importer la bonne version.")
+        raise ErreurConnecteur(_("Le devis a changé depuis sa préparation : cliquer de nouveau sur "
+                               "« Préparer dans Sign » pour importer la bonne version."))
     if prop.validite < timezone.localdate():
-        raise ErreurConnecteur("La date de validité du devis est dépassée.")
+        raise ErreurConnecteur(_("La date de validité du devis est dépassée."))
     personne = signataire(prop)
     if personne is None:
-        raise ErreurConnecteur("Aucune adresse e-mail pour le client.")
+        raise ErreurConnecteur(_("Aucune adresse e-mail pour le client."))
     nom, email, qualite = personne
     api = connecteur.api()
     modele = api.modele(sig.modele_id) if sig.modele_id else trouver_modele(api, sig)
     if not modele:
-        raise ErreurConnecteur("Sign n'a pas encore le devis : cliquer sur « Préparer dans Sign », puis "
-                               "« Ouvrir » dans la page de Sign, et revenir ici.")
+        raise ErreurConnecteur(_("Sign n'a pas encore le devis : cliquer sur « Préparer dans Sign », puis "
+                               "« Ouvrir » dans la page de Sign, et revenir ici."))
     ajuster_modele(api, sig, modele)
     corps = {
         "template_id": modele["id"],
@@ -215,7 +215,7 @@ def envoyer(connecteur, sig, par=None):
                (reponse.get("submitters") or [{}])[0] if isinstance(reponse, dict) else {})
     soumission_id = premier.get("submission_id") or (reponse.get("id") if isinstance(reponse, dict) else None)
     if not soumission_id:
-        raise ErreurConnecteur("Sign n'a pas renvoyé le numéro de la demande de signature.")
+        raise ErreurConnecteur(_("Sign n'a pas renvoyé le numéro de la demande de signature."))
     sig.modele_id = modele["id"]
     sig.soumission_id = soumission_id
     sig.signataire_nom, sig.signataire_email = nom, email
@@ -262,7 +262,7 @@ def _adopter(sig, donnees, journal=None):
         sig.save()
         if sig.proposition.statut == Proposition.Statut.BROUILLON:
             marquer_envoyee(sig.proposition)
-    _note(journal, f"{sig.nom_document} : demande envoyée depuis Sign, reprise par le PSA.")
+    _note(journal, (_("%(nom_document)s : demande envoyée depuis Sign, reprise par le PSA.") % {"nom_document": sig.nom_document}))
     return sig
 
 
@@ -313,25 +313,25 @@ def suivre(api, sig, journal=None):
         return finaliser(api, sig, donnees, journal)
     if donnees.get("archived_at") and sig.statut != Signature.Statut.ANNULEE:
         Signature.objects.filter(pk=sig.pk).update(statut=Signature.Statut.ANNULEE, modifiee_le=timezone.now())
-        _note(journal, f"{sig.nom_document} : demande retirée dans Sign.")
+        _note(journal, (_("%(nom_document)s : demande retirée dans Sign.") % {"nom_document": sig.nom_document}))
         return True
     if statut == "declined" and sig.statut != Signature.Statut.REFUSEE:
         motif = _motif_refus(donnees)
         sig.statut, sig.refusee_le, sig.motif_refus = (Signature.Statut.REFUSEE,
                                                       _date(personne.get("declined_at")) or timezone.now(), motif)
         sig.save()
-        _relance(sig, f"Signature refusée : {sig.nom_document}" + (f" ({motif})" if motif else ""))
-        _note(journal, f"{sig.nom_document} : signature refusée par le client.")
+        _relance(sig, (_("Signature refusée : %(nom_document)s") % {"nom_document": sig.nom_document}) + (f" ({motif})" if motif else ""))
+        _note(journal, (_("%(nom_document)s : signature refusée par le client.") % {"nom_document": sig.nom_document}))
         return True
     if statut == "expired" and sig.statut != Signature.Statut.EXPIREE:
         Signature.objects.filter(pk=sig.pk).update(statut=Signature.Statut.EXPIREE, modifiee_le=timezone.now())
-        _relance(sig, f"Devis non signé avant expiration : {sig.nom_document}")
-        _note(journal, f"{sig.nom_document} : expiré sans signature.")
+        _relance(sig, (_("Devis non signé avant expiration : %(nom_document)s") % {"nom_document": sig.nom_document}))
+        _note(journal, (_("%(nom_document)s : expiré sans signature.") % {"nom_document": sig.nom_document}))
         return True
     if personne.get("opened_at") and sig.statut == Signature.Statut.ENVOYEE:
         sig.statut, sig.ouverte_le = Signature.Statut.OUVERTE, _date(personne["opened_at"])
         sig.save(update_fields=["statut", "ouverte_le", "modifiee_le"])
-        _note(journal, f"{sig.nom_document} : ouvert par le client.")
+        _note(journal, (_("%(nom_document)s : ouvert par le client.") % {"nom_document": sig.nom_document}))
         return True
     return False
 
@@ -365,7 +365,7 @@ def finaliser(api, sig, donnees, journal=None):
         prop = sig.proposition
         if prop.statut != Proposition.Statut.ACCEPTEE:
             marquer_acceptee(prop)
-    _note(journal, f"{sig.nom_document} : signé par {sig.signataire_nom or sig.signataire_email}.")
+    _note(journal, (_("%(nom_document)s : signé par %(valeur)s.") % {"nom_document": sig.nom_document, "valeur": sig.signataire_nom or sig.signataire_email}))
     _deposer(api, sig, donnees, journal)
     for receiver, resultat in devis_signe.send_robust(sender=Proposition, proposition=sig.proposition,
                                                        signature=sig):
@@ -389,7 +389,7 @@ def _deposer(api, sig, donnees, journal=None):
     url_pdf = donnees.get("combined_document_url") or next(
         (d.get("url") for d in donnees.get("documents") or [] if d.get("url")), None)
     if not url_pdf:
-        Signature.objects.filter(pk=sig.pk).update(erreur="Sign n'a pas encore fourni le PDF signé.")
+        Signature.objects.filter(pk=sig.pk).update(erreur=_("Sign n'a pas encore fourni le PDF signé."))
         return False
     stockage = stockage_pieces_jointes()
     dossier = dossier_devis(sig.proposition.opportunite.client)
@@ -401,14 +401,14 @@ def _deposer(api, sig, donnees, journal=None):
                                   ContentFile(api.telecharger(donnees["audit_log_url"])))
     except Exception as e:  # noqa: BLE001 : la signature reste acquise, le dépôt sera retenté
         log.exception("Dépôt du devis signé %s", sig.nom_document)
-        message = f"PDF signé non déposé dans Nextcloud ({e}) : nouvel essai à la prochaine synchro."
+        message = (_("PDF signé non déposé dans Nextcloud (%(e)s) : nouvel essai à la prochaine synchro.") % {"e": e})
         Signature.objects.filter(pk=sig.pk).update(erreur=message)
         if journal is not None:
             journal.erreur(f"{sig.nom_document} : {message}")
         return False
     Signature.objects.filter(pk=sig.pk).update(chemin_nextcloud=chemin, chemin_audit=audit, erreur="")
     sig.chemin_nextcloud, sig.chemin_audit, sig.erreur = chemin, audit, ""
-    _note(journal, f"{sig.nom_document} : PDF signé déposé dans {chemin}.")
+    _note(journal, (_("%(nom_document)s : PDF signé déposé dans %(chemin)s.") % {"nom_document": sig.nom_document, "chemin": chemin}))
     return True
 
 
@@ -427,7 +427,7 @@ def synchroniser(connecteur, journal):
                 modele = trouver_modele(api, sig)
                 if modele:
                     Signature.objects.filter(pk=sig.pk).update(statut=Signature.Statut.PRETE, modele_id=modele["id"])
-                    _note(journal, f"{sig.nom_document} : importé dans Sign, prêt à envoyer.")
+                    _note(journal, (_("%(nom_document)s : importé dans Sign, prêt à envoyer.") % {"nom_document": sig.nom_document}))
                     sig.statut, sig.modele_id = Signature.Statut.PRETE, modele["id"]
                     if (adopte := adopter_par_modele(api, sig, journal)):
                         suivre(api, adopte, journal)

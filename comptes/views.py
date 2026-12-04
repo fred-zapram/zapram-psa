@@ -1,5 +1,6 @@
 from django.db import connection
 from django.http import JsonResponse
+from django.utils.translation import gettext as _
 
 
 def sante(request):
@@ -9,4 +10,4 @@ def sante(request):
             c.execute("SELECT 1")
         return JsonResponse({"etat": "ok"})
     except Exception:  # noqa: BLE001
-        return JsonResponse({"etat": "base injoignable"}, status=503)
+        return JsonResponse({"etat": _("base injoignable")}, status=503)

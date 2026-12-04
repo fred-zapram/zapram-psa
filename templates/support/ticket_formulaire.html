@@ -1,18 +1,18 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ titre }}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'tickets' %}">Tickets</a> <span>›</span>{% if ticket %} <a href="{% url 'ticket' ticket.numero %}">{{ ticket.reference }}</a> <span>›</span>{% endif %}</div>
+    <div class="surtitre"><a href="{% url 'tickets' %}">{% translate "Tickets" %}</a> <span>›</span>{% if ticket %} <a href="{% url 'ticket' ticket.numero %}">{{ ticket.reference }}</a> <span>›</span>{% endif %}</div>
     <h1>{{ titre }}</h1>
-    {% if not ticket %}<div class="sous">Pour une demande reçue par téléphone ou sur place. Les mails et le portail créent leurs tickets tout seuls.</div>{% endif %}
+    {% if not ticket %}<div class="sous">{% translate "Pour une demande reçue par téléphone ou sur place. Les mails et le portail créent leurs tickets tout seuls." %}</div>{% endif %}
   </div>
 </div>
 <form method="post" class="panneau formulaire" enctype="multipart/form-data" novalidate>{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-pied">
-    <button class="bouton bouton--principal">{% if ticket %}Enregistrer{% else %}Créer le ticket{% endif %}</button>
-    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
+    <button class="bouton bouton--principal">{% if ticket %}{% translate "Enregistrer" %}{% else %}{% translate "Créer le ticket" %}{% endif %}</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

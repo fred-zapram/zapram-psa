@@ -19,6 +19,7 @@ from django.utils import timezone
 from catalogue.models import Article
 from clients.models import Client, Contact
 from commercial.models import Opportunite, Prestation, Proposition
+from django.utils.translation import gettext as _, gettext_lazy
 
 # Libellés qui annoncent un passage chez le client.
 MOTS_SUR_PLACE = re.compile(
@@ -29,50 +30,50 @@ MOTS_SUR_PLACE = re.compile(
 
 class BonCommande(models.Model):
     class Statut(models.TextChoices):
-        BROUILLON = "brouillon", "Brouillon"
-        CONFIRME = "confirme", "Confirmé"
-        EN_COURS = "en_cours", "En cours"
-        TERMINE = "termine", "Terminé"
-        ANNULE = "annule", "Annulé"
+        BROUILLON = "brouillon", gettext_lazy("Brouillon")
+        CONFIRME = "confirme", gettext_lazy("Confirmé")
+        EN_COURS = "en_cours", gettext_lazy("En cours")
+        TERMINE = "termine", gettext_lazy("Terminé")
+        ANNULE = "annule", gettext_lazy("Annulé")
 
     TONS = {"brouillon": "neutre", "confirme": "info", "en_cours": "attention",
             "termine": "ok", "annule": "alerte"}
 
-    numero = models.CharField("numéro", max_length=20, unique=True, blank=True, editable=False)
+    numero = models.CharField(gettext_lazy("numéro"), max_length=20, unique=True, blank=True, editable=False)
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="bons_commande")
     opportunite = models.ForeignKey(Opportunite, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="bons_commande", verbose_name="affaire")
     proposition = models.OneToOneField(Proposition, on_delete=models.PROTECT, null=True, blank=True,
-                                       related_name="bon_commande", verbose_name="devis d'origine")
+                                       related_name="bon_commande", verbose_name=gettext_lazy("devis d'origine"))
     contact = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name="bons_commande",
-                                help_text="Personne à qui proposer le rendez-vous.")
+                                help_text=gettext_lazy("Personne à qui proposer le rendez-vous."))
     objet = models.CharField(max_length=200, blank=True)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.BROUILLON)
-    notes = models.TextField("notes internes", blank=True)
-    signe_le = models.DateTimeField("devis signé le", null=True, blank=True)
+    notes = models.TextField(gettext_lazy("notes internes"), blank=True)
+    signe_le = models.DateTimeField(gettext_lazy("devis signé le"), null=True, blank=True)
     signataire = models.CharField(max_length=200, blank=True)
-    rdv_propose_le = models.DateTimeField("lien de RDV envoyé le", null=True, blank=True,
+    rdv_propose_le = models.DateTimeField(gettext_lazy("lien de RDV envoyé le"), null=True, blank=True,
                                           editable=False)
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                                     null=True, blank=True, related_name="bons_commande")
-    cree_le = models.DateTimeField("créé le", auto_now_add=True)
+    cree_le = models.DateTimeField(gettext_lazy("créé le"), auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
-    confirme_le = models.DateField("confirmé le", null=True, blank=True, editable=False)
+    confirme_le = models.DateField(gettext_lazy("confirmé le"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-cree_le"]
-        verbose_name = "bon de commande"
-        verbose_name_plural = "bons de commande"
+        verbose_name = gettext_lazy("bon de commande")
+        verbose_name_plural = gettext_lazy("bons de commande")
 
     def __str__(self):
-        return self.numero or "Bon de commande"
+        return self.numero or _("Bon de commande")
 
     def save(self, *args, **kwargs):
         if self.numero:
             return super().save(*args, **kwargs)
         annee = timezone.localdate().year
-        for _ in range(5):
+        for _x in range(5):
             n = BonCommande.objects.filter(numero__startswith=f"BC{annee}-").count() + 1
             while BonCommande.objects.filter(numero=f"BC{annee}-{n:03d}").exists():
                 n += 1
@@ -84,7 +85,7 @@ class BonCommande(models.Model):
                 if not BonCommande.objects.filter(numero=self.numero).exclude(pk=self.pk).exists():
                     raise
                 self.numero = ""
-        raise IntegrityError("Impossible d'attribuer un numéro de bon de commande unique.")
+        raise IntegrityError(_("Impossible d'attribuer un numéro de bon de commande unique."))
 
     # --- Montants (base de la facturation) ---------------------------------
 
@@ -188,41 +189,41 @@ class BonCommande(models.Model):
 
 class LigneBonCommande(models.Model):
     class Type(models.TextChoices):
-        PRODUIT = "produit", "Produit à livrer"
-        SERVICE = "service", "Service à distance"
-        INTERVENTION = "intervention", "Intervention sur place"
-        ABONNEMENT = "abonnement", "Abonnement"
+        PRODUIT = "produit", gettext_lazy("Produit à livrer")
+        SERVICE = "service", gettext_lazy("Service à distance")
+        INTERVENTION = "intervention", gettext_lazy("Intervention sur place")
+        ABONNEMENT = "abonnement", gettext_lazy("Abonnement")
 
     class Appro(models.TextChoices):
-        NON_REQUIS = "non_requis", "Rien à commander"
-        A_COMMANDER = "a_commander", "À commander"
-        COMMANDE = "commande", "Commandé"
-        RECU = "recu", "Reçu"
+        NON_REQUIS = "non_requis", gettext_lazy("Rien à commander")
+        A_COMMANDER = "a_commander", gettext_lazy("À commander")
+        COMMANDE = "commande", gettext_lazy("Commandé")
+        RECU = "recu", gettext_lazy("Reçu")
 
     TONS_APPRO = {"non_requis": "neutre", "a_commander": "attention", "commande": "info",
                   "recu": "ok"}
 
     bon_commande = models.ForeignKey(BonCommande, on_delete=models.CASCADE, related_name="lignes")
     article = models.ForeignKey(Article, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="lignes_commande", verbose_name="article du catalogue")
+                                related_name="lignes_commande", verbose_name=gettext_lazy("article du catalogue"))
     prestation = models.ForeignKey(Prestation, on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name="+")
-    libelle = models.CharField("libellé", max_length=200)
-    quantite = models.DecimalField("quantité", max_digits=8, decimal_places=2, default=1)
-    prix_unitaire = models.DecimalField("prix unitaire HT", max_digits=10, decimal_places=2)
-    remise = models.DecimalField("remise (%)", max_digits=5, decimal_places=2, default=0)
+    libelle = models.CharField(gettext_lazy("libellé"), max_length=200)
+    quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=8, decimal_places=2, default=1)
+    prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=10, decimal_places=2)
+    remise = models.DecimalField(gettext_lazy("remise (%)"), max_digits=5, decimal_places=2, default=0)
     recurrent = models.BooleanField("mensuel", default=False)
     type = models.CharField(max_length=12, choices=Type.choices, default=Type.SERVICE)
     approvisionnement = models.CharField(max_length=12, choices=Appro.choices,
                                          default=Appro.NON_REQUIS)
     fournisseur = models.CharField(max_length=100, blank=True)
-    reference_fournisseur = models.CharField("référence fournisseur", max_length=80, blank=True)
-    commande_fournisseur = models.CharField("n° de commande fournisseur", max_length=60, blank=True)
-    commande_le = models.DateField("commandé le", null=True, blank=True)
+    reference_fournisseur = models.CharField(gettext_lazy("référence fournisseur"), max_length=80, blank=True)
+    commande_fournisseur = models.CharField(gettext_lazy("n° de commande fournisseur"), max_length=60, blank=True)
+    commande_le = models.DateField(gettext_lazy("commandé le"), null=True, blank=True)
 
     class Meta:
         ordering = ["id"]
-        verbose_name = "ligne de bon de commande"
+        verbose_name = gettext_lazy("ligne de bon de commande")
 
     def __str__(self):
         return self.libelle
@@ -270,22 +271,22 @@ class LigneBonCommande(models.Model):
 
 class RendezVous(models.Model):
     class Statut(models.TextChoices):
-        CONFIRME = "confirme", "Confirmé"
-        ANNULE = "annule", "Annulé"
+        CONFIRME = "confirme", gettext_lazy("Confirmé")
+        ANNULE = "annule", gettext_lazy("Annulé")
 
     class Source(models.TextChoices):
-        CALDIY = "caldiy", "Pris par le client sur cal.diy"
-        AGENDA = "agenda", "Planifié dans le PSA"
+        CALDIY = "caldiy", gettext_lazy("Pris par le client sur cal.diy")
+        AGENDA = "agenda", gettext_lazy("Planifié dans le PSA")
 
     bon_commande = models.ForeignKey(BonCommande, on_delete=models.CASCADE,
                                      related_name="rendez_vous")
-    debut = models.DateTimeField("début")
+    debut = models.DateTimeField(gettext_lazy("début"))
     fin = models.DateTimeField()
     lieu = models.CharField(max_length=300, blank=True)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.CONFIRME)
     source = models.CharField(max_length=10, choices=Source.choices, default=Source.AGENDA)
-    uid = models.CharField("identifiant de l'événement", max_length=200, blank=True, db_index=True)
-    agenda_ok = models.BooleanField("inscrit dans l'agenda Nextcloud", default=False)
+    uid = models.CharField(gettext_lazy("identifiant de l'événement"), max_length=200, blank=True, db_index=True)
+    agenda_ok = models.BooleanField(gettext_lazy("inscrit dans l'agenda Nextcloud"), default=False)
     participant = models.CharField(max_length=200, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
 

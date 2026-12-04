@@ -19,6 +19,9 @@ from config.theme import dossier_latex, preambule_latex
 from documentation.rendu import tex as md_tex
 from documentation.rendu import tex_echappe
 from langues.nombres import montant
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _
+from langues.services import en_langue_documents
 
 DOSSIER_LATEX = Path(__file__).resolve().parent / "latex"
 AUTEUR = r"\societeRepresentant"  # défini par l'identité du thème
@@ -57,11 +60,11 @@ def _tableau_couts(lignes, mensuel):
     for l in lignes:
         total += l.total
         remise = Decimal(getattr(l, "remise", 0) or 0)
-        libelle = tex_echappe(l.libelle) + (f" (remise {_nombre(remise)}~\\%)" if remise else "")
+        libelle = tex_echappe(l.libelle) + ((_(" (remise %(nombre)s~\\%%)") % {"nombre": _nombre(remise)}) if remise else "")
         prix = getattr(l, "prix_remise", l.prix_unitaire)
         corps.append(f"{libelle} & {_nombre(l.quantite)} & {_euros(prix)} & {_euros(l.total)} \\\\")
     corps.append(r"\bottomrule")
-    libelle = "Total par mois" if mensuel else "Total"
+    libelle = _("Total par mois") if mensuel else _("Total")
     corps.append(f"\\textbf{{{libelle}}} & & & \\textbf{{{_euros(total)}}} \\\\")
     if mensuel:
         corps.append(f"\\textbf{{Total par an}} & & & \\textbf{{{_euros(total * 12)}}} \\\\")
@@ -80,6 +83,7 @@ def _figure(nom_fichier, legende):
             f"\\caption*{{{tex_echappe(legende)}}}", r"\end{figure}"]
 
 
+@en_langue_documents
 def tex(pc, images=(), finale=False):
     """Le .tex complet. `images` : [(nom du fichier dans images/, légende)]."""
     devis = pc.devis
@@ -122,8 +126,7 @@ def tex(pc, images=(), finale=False):
             L += ["", r"\subsection{Mise en place}", ""] + _tableau_couts(ponctuel, False)
         if mensuel:
             L += ["", r"\subsection{Abonnements}", ""] + _tableau_couts(mensuel, True)
-        L += ["", f"Le détail chiffré fait l'objet du devis n°~{tex_echappe(devis.numero)} joint à la présente "
-              f"proposition, valable jusqu'au {devis.validite:%d/%m/%Y}. Montants hors taxes."]
+        L += ["", (_("Le détail chiffré fait l'objet du devis n°~%(tex_echappe)s joint à la présente proposition, valable jusqu'au %(validite)s. Montants hors taxes.") % {"tex_echappe": tex_echappe(devis.numero), "validite": date_format(devis.validite, "SHORT_DATE_FORMAT")})]
     if pc.support.strip():
         L += ["", r"\chapter{Contrat de support}", "", _sous_chapitre(pc.support)]
     L += ["", r"\end{document}", ""]
@@ -136,7 +139,7 @@ def compiler(source, images=(), fichiers=(), nom="proposition"):
     octets du PDF. Le dossier temporaire (0700) est effacé à la sortie, même en cas d'erreur."""
     xelatex = compilateur()
     if not xelatex:
-        raise ErreurCompilation("XeLaTeX n'est pas installé sur ce serveur.")
+        raise ErreurCompilation(_("XeLaTeX n'est pas installé sur ce serveur."))
     with tempfile.TemporaryDirectory(prefix=f"{nom}-") as dossier:
         d = Path(dossier)
         for source_latex in (DOSSIER_LATEX, dossier_latex()):  # le thème remplace l'identité neutre
@@ -149,23 +152,23 @@ def compiler(source, images=(), fichiers=(), nom="proposition"):
         for chemin, octets in fichiers:
             cible = (d / chemin).resolve()
             if d.resolve() not in cible.parents:
-                raise ErreurCompilation("Chemin de fichier refusé.")
+                raise ErreurCompilation(_("Chemin de fichier refusé."))
             cible.parent.mkdir(parents=True, exist_ok=True)
             cible.write_bytes(octets)
         (d / f"{nom}.tex").write_text(source, encoding="utf-8")
         commande = [xelatex, "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", f"{nom}.tex"]
         # Deux passes : sommaire et « page x/y ».
-        for _ in range(2):
+        for _x in range(2):
             try:
                 r = subprocess.run(commande, cwd=d, capture_output=True, timeout=DELAI_COMPILATION,  # noqa: S603
                                    env={"PATH": "/usr/bin:/bin", "HOME": dossier, "TEXMFVAR": f"{dossier}/texmf-var",
                                         "openin_any": "p", "openout_any": "p"})
             except subprocess.TimeoutExpired as e:
-                raise ErreurCompilation("La compilation a pris trop de temps.") from e
+                raise ErreurCompilation(_("La compilation a pris trop de temps.")) from e
             if r.returncode != 0:
                 log = d / f"{nom}.log"
                 journal = log.read_text(errors="replace") if log.exists() else ""
-                raise ErreurCompilation("La compilation LaTeX a échoué.", _extrait_erreur(journal or r.stdout.decode(errors="replace")))
+                raise ErreurCompilation(_("La compilation LaTeX a échoué."), _extrait_erreur(journal or r.stdout.decode(errors="replace")))
         return (d / f"{nom}.pdf").read_bytes()
 
 

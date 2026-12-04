@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsUnifiConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_unifi"
-    verbose_name = "Intégration UniFi"
+    verbose_name = _("Intégration UniFi")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

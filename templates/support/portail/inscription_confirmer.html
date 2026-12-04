@@ -1,19 +1,19 @@
-{% extends "support/portail/base.html" %}{% load espace %}
-{% block titre %}Créer mon compte{% endblock %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Créer mon compte" %}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
 <div class="panneau" style="max-width:600px"><div class="panneau-corps" style="padding:24px">
   {% if expire %}
-  <h1 style="font-size:22px;margin-bottom:8px">Ce lien a expiré</h1>
-  <p>Le lien n'est valable que 24 heures. <a href="{% url 'portail_inscription' %}">Demandez-en un nouveau</a>.</p>
+  <h1 style="font-size:22px;margin-bottom:8px">{% translate "Ce lien a expiré" %}</h1>
+  <p>{% translate "Le lien n'est valable que 24 heures." %} <a href="{% url 'portail_inscription' %}">{% translate "Demandez-en un nouveau" %}</a>.</p>
   {% elif refuse %}
-  <h1 style="font-size:22px;margin-bottom:8px">Nous ne pouvons pas ouvrir ce compte</h1>
-  <p>Cette adresse ne peut pas créer de compte elle-même. Répondez au mail que nous vous avons envoyé, ou appelez-nous : nous l'ouvrirons pour vous.</p>
+  <h1 style="font-size:22px;margin-bottom:8px">{% translate "Nous ne pouvons pas ouvrir ce compte" %}</h1>
+  <p>{% translate "Cette adresse ne peut pas créer de compte elle-même. Répondez au mail que nous vous avons envoyé, ou appelez-nous : nous l'ouvrirons pour vous." %}</p>
   {% else %}
-  <h1 style="font-size:22px;margin-bottom:8px">{% if existant %}Choisir un nouveau mot de passe{% else %}Dernière étape{% endif %}</h1>
-  <p>{% if existant %}Vous avez déjà un compte avec l'adresse <b>{{ email }}</b>. Continuez pour choisir un nouveau mot de passe.{% else %}Votre compte va être créé avec l'adresse <b>{{ email }}</b>, au nom de {{ prenom }} {{ nom }}.{% endif %}</p>
-  <p class="discret">Vous arrivez ensuite sur la page de connexion {{ societe }} pour choisir votre mot de passe, puis activer la double authentification.</p>
-  <form method="post" style="margin-top:18px">{% csrf_token %}<button class="bouton bouton--principal">{% if existant %}Continuer{% else %}Créer mon compte{% endif %}</button></form>
+  <h1 style="font-size:22px;margin-bottom:8px">{% if existant %}{% translate "Choisir un nouveau mot de passe" %}{% else %}{% translate "Dernière étape" %}{% endif %}</h1>
+  <p>{% if existant %}{% blocktranslate %}Vous avez déjà un compte avec l'adresse <b>{{ email }}</b>. Continuez pour choisir un nouveau mot de passe.{% endblocktranslate %}{% else %}{% blocktranslate %}Votre compte va être créé avec l'adresse <b>{{ email }}</b>, au nom de {{ prenom }} {{ nom }}.{% endblocktranslate %}{% endif %}</p>
+  <p class="discret">{% blocktranslate %}Vous arrivez ensuite sur la page de connexion {{ societe }} pour choisir votre mot de passe, puis activer la double authentification.{% endblocktranslate %}</p>
+  <form method="post" style="margin-top:18px">{% csrf_token %}<button class="bouton bouton--principal">{% if existant %}{% translate "Continuer" %}{% else %}{% translate "Créer mon compte" %}{% endif %}</button></form>
   {% endif %}
 </div></div>
 {% endblock %}

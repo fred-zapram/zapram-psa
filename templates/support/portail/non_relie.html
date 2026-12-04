@@ -1,11 +1,12 @@
 {% extends "support/portail/base.html" %}
-{% block titre %}Compte à relier{% endblock %}
+{% load i18n %}
+{% block titre %}{% translate "Compte à relier" %}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
 <div class="panneau" style="max-width:560px"><div class="panneau-corps" style="padding:24px">
-  {% if coupe %}<h2 style="font-size:19px;margin-bottom:8px">Accès suspendu</h2>
-  <p>L'accès au portail est suspendu pour l'adresse <b>{{ user.email }}</b>. Si c'est une erreur, appelez-nous ou répondez à l'un de nos e-mails.</p>
-  {% else %}<h2 style="font-size:19px;margin-bottom:8px">Votre compte est presque prêt</h2>
-  <p>Nous n'avons pas encore relié l'adresse <b>{{ user.email }}</b> à votre fiche client. Écrivez-nous depuis cette adresse ou appelez-nous : nous l'activons dans la journée.</p>{% endif %}
+  {% if coupe %}<h2 style="font-size:19px;margin-bottom:8px">{% translate "Accès suspendu" %}</h2>
+  <p>{% blocktranslate with email=user.email %}L'accès au portail est suspendu pour l'adresse <b>{{ email }}</b>. Si c'est une erreur, appelez-nous ou répondez à l'un de nos e-mails.{% endblocktranslate %}</p>
+  {% else %}<h2 style="font-size:19px;margin-bottom:8px">{% translate "Votre compte est presque prêt" %}</h2>
+  <p>{% blocktranslate with email=user.email %}Nous n'avons pas encore relié l'adresse <b>{{ email }}</b> à votre fiche client. Écrivez-nous depuis cette adresse ou appelez-nous : nous l'activons dans la journée.{% endblocktranslate %}</p>{% endif %}
 </div></div>
 {% endblock %}

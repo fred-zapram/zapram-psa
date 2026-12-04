@@ -1,16 +1,16 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Recherche{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Recherche" %}{% endblock %}
 {% block contenu %}
-<div class="entete"><div><h1>Recherche</h1><div class="sous">{% if q %}Résultats pour « {{ q }} »{% else %}Saisir au moins deux lettres dans la barre du haut.{% endif %}</div></div></div>
-{% if vide %}<div class="panneau vide">Rien trouvé pour « {{ q }} ».</div>{% endif %}
+<div class="entete"><div><h1>{% translate "Recherche" %}</h1><div class="sous">{% if q %}{% blocktranslate %}Résultats pour « {{ q }} »{% endblocktranslate %}{% else %}{% translate "Saisir au moins deux lettres dans la barre du haut." %}{% endif %}</div></div></div>
+{% if vide %}<div class="panneau vide">{% blocktranslate %}Rien trouvé pour « {{ q }} ».{% endblocktranslate %}</div>{% endif %}
 <div class="pile">
-{% if res.clients %}<section class="panneau"><div class="panneau-tete"><h2>Clients</h2></div><ul class="liste">
+{% if res.clients %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Clients" %}</h2></div><ul class="liste">
   {% for c in res.clients %}<li><span class="avatar">{{ c.nom|initiales }}</span><div class="corps"><a class="titre" href="{% url 'client' c.pk %}">{{ c }}</a><div class="meta"><span class="code-client">{{ c.code_client }}</span> · {{ c.get_type_display }}</div></div><div class="droite">{% pastille c.statut c.get_statut_display %}</div></li>{% endfor %}</ul></section>{% endif %}
-{% if res.affaires %}<section class="panneau"><div class="panneau-tete"><h2>Affaires</h2></div><ul class="liste">
+{% if res.affaires %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Affaires" %}</h2></div><ul class="liste">
   {% for o in res.affaires %}<li><div class="corps"><a class="titre" href="{% url 'affaire' o.pk %}">{{ o }}</a><div class="meta">{{ o.client }}</div></div><div class="droite">{% pastille o.etape.nature o.etape.nom %}</div></li>{% endfor %}</ul></section>{% endif %}
-{% if res.contacts %}<section class="panneau"><div class="panneau-tete"><h2>Contacts</h2></div><ul class="liste">
+{% if res.contacts %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Contacts" %}</h2></div><ul class="liste">
   {% for p in res.contacts %}<li><span class="avatar">{{ p|initiales }}</span><div class="corps"><a class="titre" href="{% url 'contact_modifier' p.pk %}">{{ p }}</a><div class="meta">{{ p.role }}{% for c in p.clients.all %} · {{ c }}{% endfor %}</div></div></li>{% endfor %}</ul></section>{% endif %}
-{% if res.pistes %}<section class="panneau"><div class="panneau-tete"><h2>Pistes</h2></div><ul class="liste">
+{% if res.pistes %}<section class="panneau"><div class="panneau-tete"><h2>{% translate "Pistes" %}</h2></div><ul class="liste">
   {% for p in res.pistes %}<li><div class="corps"><a class="titre" href="{% url 'piste' p.pk %}">{{ p }}</a><div class="meta">{{ p.nom_societe }}</div></div><div class="droite">{% pastille p.statut p.get_statut_display %}</div></li>{% endfor %}</ul></section>{% endif %}
 </div>
 {% endblock %}

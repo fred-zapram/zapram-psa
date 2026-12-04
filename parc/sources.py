@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from django.apps import apps
+from django.utils.translation import gettext as _
 
 
 @dataclass

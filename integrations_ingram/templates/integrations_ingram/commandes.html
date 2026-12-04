@@ -1,31 +1,31 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Commandes Ingram Micro{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Commandes Ingram Micro" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_ingram/_nav.html" with onglet="commandes" titre="Commandes Ingram Micro" sous="Commandes passées chez Ingram Micro, leur statut et le suivi des colis." %}
-{% if a_rattacher %}<div class="reserve integ-alerte">{% icone 'alerte' %}<span>{{ a_rattacher }} commande{{ a_rattacher|pluralize }} sans client. Mettez le code client (CUAAMM-XXXX) dans la référence de vos commandes, ou rattachez-les depuis leur page.</span></div>{% endif %}
+{% include "integrations_ingram/_nav.html" with onglet="commandes" titre=_("Commandes Ingram Micro") sous=_("Commandes passées chez Ingram Micro, leur statut et le suivi des colis.") %}
+{% if a_rattacher %}<div class="reserve integ-alerte">{% icone 'alerte' %}<span>{% blocktranslate count n=a_rattacher %}{{ n }} commande sans client. Mettez le code client (CUAAMM-XXXX) dans la référence de vos commandes, ou rattachez-les depuis leur page.{% plural %}{{ n }} commandes sans client. Mettez le code client (CUAAMM-XXXX) dans la référence de vos commandes, ou rattachez-les depuis leur page.{% endblocktranslate %}</span></div>{% endif %}
 <form class="filtres" method="get">
   <div class="onglets" role="tablist">{% for cle, libelle in onglets %}<a href="?statut={{ cle }}&q={{ q|urlencode }}" {% if cle == statut %}aria-current="true"{% endif %}>{{ libelle }}</a>{% endfor %}</div>
   <input type="hidden" name="statut" value="{{ statut }}">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="N° Ingram, référence, client, fabricant…" aria-label="Filtrer les commandes">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'N° Ingram, référence, client, fabricant…' %}" aria-label="{% translate 'Filtrer les commandes' %}">
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Commande</th><th>Client</th><th>Statut</th><th class="nombre masque-mobile">Total HT</th><th class="masque-mobile">Suivi</th></tr></thead>
+    <thead><tr><th>{% translate "Commande" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="nombre masque-mobile">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Suivi" %}</th></tr></thead>
     <tbody>
     {% for c in commandes %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'ingram_commande' c.numero %}">{{ c.numero }}</a><div class="sous-ligne">{{ c.date|date:"d/m/Y"|default:"—" }}{% if c.reference %} · {{ c.reference }}{% endif %}</div></td>
-        <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% else %}<span class="discret">À rattacher</span>{% endif %}{% if c.client_final %}<div class="sous-ligne">{{ c.client_final }}</div>{% endif %}</td>
+        <td><a class="lien-ligne" href="{% url 'ingram_commande' c.numero %}">{{ c.numero }}</a><div class="sous-ligne">{{ c.date|date:"SHORT_DATE_FORMAT"|default:"—" }}{% if c.reference %} · {{ c.reference }}{% endif %}</div></td>
+        <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% else %}<span class="discret">{% translate "À rattacher" %}</span>{% endif %}{% if c.client_final %}<div class="sous-ligne">{{ c.client_final }}</div>{% endif %}</td>
         <td><span class="pastille pastille--{{ c.ton }}">{{ c.get_statut_display }}</span></td>
         <td class="nombre masque-mobile">{% if c.total is not None %}{{ c.total|floatformat:"2g" }} {% if c.devise == "EUR" %}€{% else %}{{ c.devise }}{% endif %}{% else %}—{% endif %}</td>
-        <td class="masque-mobile">{% for s in c.suivis|slice:":2" %}{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.transporteur|default:"Colis" }}</a>{% else %}{{ s.transporteur|default:"Colis" }} {{ s.numero }}{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="discret">—</span>{% endfor %}</td>
+        <td class="masque-mobile">{% for s in c.suivis|slice:":2" %}{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.transporteur|default:_("Colis") }}</a>{% else %}{{ s.transporteur|default:_("Colis") }} {{ s.numero }}{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="discret">—</span>{% endfor %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="vide">{% if q or statut %}Aucune commande dans cette vue.{% else %}Aucune commande pour l'instant. Elles arrivent avec la synchronisation « Commandes et suivi » (toutes les heures).{% endif %}</td></tr>
+      <tr><td colspan="5" class="vide">{% if q or statut %}{% translate "Aucune commande dans cette vue." %}{% else %}{% translate "Aucune commande pour l'instant. Elles arrivent avec la synchronisation « Commandes et suivi » (toutes les heures)." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
 {% with reste="&statut="|add:statut|add:"&q="|add:q %}{% include "espace/_pagination.html" with page=commandes %}{% endwith %}
-{% if derniere_synchro %}<p class="petit discret">Dernière synchronisation {{ derniere_synchro|date:"d/m/Y à H:i" }}.</p>{% endif %}
+{% if derniere_synchro %}<p class="petit discret">{% blocktranslate with quand=derniere_synchro|date:"DATETIME_FORMAT" %}Dernière synchronisation : {{ quand }}.{% endblocktranslate %}</p>{% endif %}
 {% endblock %}

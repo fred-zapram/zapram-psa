@@ -17,6 +17,7 @@ from .execution import a_lancer, en_cours, enregistrer_reglages, lancer, tester
 from .models import Integration, JournalSynchro, LienExterne
 from .registre import classe, classes
 from .themes import ranger, theme_de
+from django.utils.translation import gettext as _
 
 administrateur = user_passes_test(lambda u: u.is_active and u.is_superuser)
 
@@ -33,14 +34,14 @@ def _etat(c):
     """Pastille d'état : (genre de pastille, texte)."""
     i = c.integration
     if not i.active:
-        return ("neutre", "Désactivé")
+        return ("neutre", _("Désactivé"))
     if c.manquants():
-        return ("attention", "À configurer")
+        return ("attention", _("À configurer"))
     if i.statut == "erreur":
-        return ("alerte", "Erreur")
+        return ("alerte", _("Erreur"))
     if i.statut == "ok":
-        return ("ok", "Connecté")
-    return ("info", "Jamais testé")
+        return ("ok", _("Connecté"))
+    return ("info", _("Jamais testé"))
 
 
 @administrateur
@@ -58,11 +59,11 @@ def liste(request):
     if q:
         mots = q.lower().split()
         affiches = [c for c in affiches if all(
-            m in " ".join((c.nom, c.editeur, c.categorie, c.description, theme_de(c).titre)).lower() for m in mots)]
+            m in " ".join(str(x) for x in (c.nom, c.editeur, c.categorie, c.description, theme_de(c).titre)).lower() for m in mots)]
     groupes = [(t, liste_c, sum(1 for c in liste_c if c.integration.active)) for t, liste_c in ranger(affiches)]
     return render(request, "integrations/liste.html", {
         "groupes": groupes, "nb": len(connecteurs), "nb_actifs": len(actifs), "vue": vue, "q": q,
-        "onglets": [("tous", "Tous", len(connecteurs)), ("actifs", "Activés", len(actifs))],
+        "onglets": [("tous", _("Tous"), len(connecteurs)), ("actifs", _("Activés"), len(actifs))],
         "reste": f"&q={quote(q)}" if q else ""})
 
 
@@ -98,9 +99,9 @@ def fiche(request, code):
     if request.method == "POST":
         if form.is_valid():
             enregistrer_reglages(c, form.cleaned_data, par=request.user)
-            messages.success(request, "Réglages enregistrés.")
+            messages.success(request, _("Réglages enregistrés."))
             return redirect("integration", code=code)
-        messages.error(request, "Réglages à corriger.")
+        messages.error(request, _("Réglages à corriger."))
     integration = c.integration
     journal = list(integration.journal.select_related("par")[:25])
     derniers = {}
@@ -132,7 +133,8 @@ def interrupteur(request, code):
     if activer == integration.active:
         return retour
     if activer and c.manquants():
-        messages.error(request, f"{c.nom} ne peut pas s'activer : il manque " + ", ".join(c.manquants()) + ".")
+        messages.error(request, _("%(nom)s ne peut pas s'activer : il manque %(champs)s.")
+                       % {"nom": c.nom, "champs": ", ".join(str(m) for m in c.manquants())})
         return redirect("integration", code=code)
     integration.active = activer
     integration.modifie_par = request.user
@@ -142,10 +144,13 @@ def interrupteur(request, code):
                                   message=f"{c.nom} {'activé' if activer else 'désactivé'}.")
     if activer:
         ok, message = tester(c, par=request.user)
-        (messages.success if ok else messages.warning)(
-            request, f"{c.nom} activé. " + (message if ok else f"Le test de connexion a échoué : {message}"))
+        if ok:
+            messages.success(request, _("%(nom)s activé. %(message)s") % {"nom": c.nom, "message": message})
+        else:
+            messages.warning(request, _("%(nom)s activé. Le test de connexion a échoué : %(message)s")
+                             % {"nom": c.nom, "message": message})
     else:
-        messages.success(request, f"{c.nom} désactivé : plus aucune synchronisation, ses écrans sont masqués.")
+        messages.success(request, (_("%(nom)s désactivé : plus aucune synchronisation, ses écrans sont masqués.") % {"nom": c.nom}))
     return retour
 
 
@@ -175,13 +180,13 @@ def synchroniser_vue(request, code, action):
     if synchro is None:
         raise Http404("Synchronisation inconnue")
     if not c.integration.active:
-        messages.error(request, f"Activez d'abord {c.nom}.")
+        messages.error(request, (_("Activez d'abord %(nom)s.") % {"nom": c.nom}))
     elif en_cours(c, action):
-        messages.warning(request, f"« {synchro.libelle} » est déjà en cours.")
+        messages.warning(request, (_("« %(libelle)s » est déjà en cours.") % {"libelle": synchro.libelle}))
     elif getattr(settings, "INTEGRATIONS_SYNCHRO_EN_FOND", True):
         # Hors de la requête : une synchro peut dépasser le délai de Gunicorn (60 s).
         threading.Thread(target=_en_fond, args=(code, action, request.user.pk), daemon=True).start()
-        messages.success(request, f"« {synchro.libelle} » lancée. Le journal se met à jour à la fin.")
+        messages.success(request, (_("« %(libelle)s » lancée. Le journal se met à jour à la fin.") % {"libelle": synchro.libelle}))
     else:
         j = lancer(c, action, par=request.user)
         (messages.success if j.statut in ("ok", "partiel") else messages.error)(request, f"{synchro.libelle} : {j.message}")

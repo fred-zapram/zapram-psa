@@ -1,5 +1,5 @@
-{% load espace %}{% for bc in o.bons_commande.all %}{% if bc.est_ouvert %}
+{% load espace i18n %}{% for bc in o.bons_commande.all %}{% if bc.est_ouvert %}
 <div class="bandeau{% if bc.besoin_rdv or bc.lignes_a_commander %} bandeau--attention{% endif %} pas-imprimer">{% icone 'bon_commande' 20 %}
-  Bon de commande {{ bc.numero }} · {{ bc.get_statut_display|lower }}{% if bc.besoin_rdv %} · rendez-vous à prendre{% endif %}{% if bc.lignes_a_commander %} · matériel à commander{% endif %}
-  <a class="bouton" href="{% url 'bon_commande' bc.pk %}">Ouvrir</a></div>
+  {% blocktranslate with numero=bc.numero get_statut_display=bc.get_statut_display|lower %}Bon de commande {{ numero }} · {{ get_statut_display }}{% endblocktranslate %}{% if bc.besoin_rdv %} · {% translate "rendez-vous à prendre" %}{% endif %}{% if bc.lignes_a_commander %} · {% translate "matériel à commander" %}{% endif %}
+  <a class="bouton" href="{% url 'bon_commande' bc.pk %}">{% translate "Ouvrir" %}</a></div>
 {% endif %}{% endfor %}

@@ -1,15 +1,15 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Signatures{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Signatures" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre">Sign</div><h1>Signatures des devis</h1>
-    <div class="sous"><span>Devis envoyés en signature électronique sur Sign (Docuseal).</span></div></div>
-  <div class="boutons">{% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/docuseal/">{% icone 'reglages' 16 %} Réglages</a>{% endif %}</div>
+  <div><div class="surtitre">{% translate "Sign" %}</div><h1>{% translate "Signatures des devis" %}</h1>
+    <div class="sous"><span>{% translate "Devis envoyés en signature électronique sur Sign (Docuseal)." %}</span></div></div>
+  <div class="boutons">{% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/docuseal/">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a>{% endif %}</div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="statut" actif=statut %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Devis</th><th>Client</th><th>Statut</th><th class="masque-mobile">Signataire</th><th class="masque-mobile">Dernier mouvement</th></tr></thead>
+    <thead><tr><th>{% translate "Devis" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Signataire" %}</th><th class="masque-mobile">{% translate "Dernier mouvement" %}</th></tr></thead>
     <tbody>
     {% for s in signatures %}
       <tr>
@@ -21,7 +21,7 @@
         <td class="masque-mobile">{{ s.modifiee_le|relatif }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="vide">Aucun devis envoyé en signature. Depuis un devis, « Préparer dans Sign ».</td></tr>
+      <tr><td colspan="5" class="vide">{% translate "Aucun devis envoyé en signature. Depuis un devis, « Préparer dans Sign »." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

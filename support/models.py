@@ -21,6 +21,8 @@ from clients.models import Client, Contact, Contrat, Site
 
 from . import heures_ouvrees
 from .stockage import chemin_piece_jointe, stockage_pieces_jointes
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 
@@ -43,13 +45,13 @@ class Categorie(models.Model):
     """Catégorie de ticket, sur deux niveaux (ex. Messagerie › Outlook)."""
     nom = models.CharField(max_length=100)
     parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True,
-                               related_name="sous_categories", verbose_name="catégorie parente")
-    visible_portail = models.BooleanField("proposée sur le portail", default=True)
+                               related_name="sous_categories", verbose_name=gettext_lazy("catégorie parente"))
+    visible_portail = models.BooleanField(gettext_lazy("proposée sur le portail"), default=True)
     ordre = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["parent__nom", "ordre", "nom"]
-        verbose_name = "catégorie"
+        verbose_name = gettext_lazy("catégorie")
         unique_together = [("parent", "nom")]
 
     def __str__(self):
@@ -57,20 +59,20 @@ class Categorie(models.Model):
 
     def clean(self):
         if self.parent_id and self.parent.parent_id:
-            raise ValidationError({"parent": "Deux niveaux au plus."})
+            raise ValidationError({"parent": _("Deux niveaux au plus.")})
 
 
 class Niveau(models.IntegerChoices):
     """Niveau de support : le 1 prend les demandes, le 2 reçoit ce qu'on lui escalade."""
-    N1 = 1, "Niveau 1"
-    N2 = 2, "Niveau 2"
+    N1 = 1, gettext_lazy("Niveau 1")
+    N2 = 2, gettext_lazy("Niveau 2")
 
 
 class Priorite(models.IntegerChoices):
-    BASSE = 1, "Basse"
-    NORMALE = 2, "Normale"
-    HAUTE = 3, "Haute"
-    URGENTE = 4, "Urgente"
+    BASSE = 1, gettext_lazy("Basse")
+    NORMALE = 2, gettext_lazy("Normale")
+    HAUTE = 3, gettext_lazy("Haute")
+    URGENTE = 4, gettext_lazy("Urgente")
 
 
 class PolitiqueSLA(models.Model):
@@ -80,20 +82,20 @@ class PolitiqueSLA(models.Model):
     du ticket, sinon celle qui vaut pour tous.
     """
     nom = models.CharField(max_length=100)
-    priorite = models.PositiveSmallIntegerField("priorité", choices=Priorite.choices)
-    type_client = models.CharField("type de client", max_length=4, choices=Client.Type.choices, blank=True,
-                                   help_text="Vide = tous les clients.")
-    premiere_reponse_heures = models.DecimalField("première réponse (h)", max_digits=6, decimal_places=2)
-    resolution_heures = models.DecimalField("résolution (h)", max_digits=6, decimal_places=2)
+    priorite = models.PositiveSmallIntegerField(gettext_lazy("priorité"), choices=Priorite.choices)
+    type_client = models.CharField(gettext_lazy("type de client"), max_length=4, choices=Client.Type.choices, blank=True,
+                                   help_text=gettext_lazy("Vide = tous les clients."))
+    premiere_reponse_heures = models.DecimalField(gettext_lazy("première réponse (h)"), max_digits=6, decimal_places=2)
+    resolution_heures = models.DecimalField(gettext_lazy("résolution (h)"), max_digits=6, decimal_places=2)
     heures_ouvrees = models.BooleanField(
-        "en heures ouvrées", default=True,
-        help_text="Décoché : le délai court jour et nuit, week-end compris.")
+        gettext_lazy("en heures ouvrées"), default=True,
+        help_text=gettext_lazy("Décoché : le délai court jour et nuit, week-end compris."))
     actif = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["-priorite", "type_client"]
-        verbose_name = "politique SLA"
-        verbose_name_plural = "politiques SLA"
+        verbose_name = gettext_lazy("politique SLA")
+        verbose_name_plural = gettext_lazy("politiques SLA")
 
     def __str__(self):
         return self.nom
@@ -112,95 +114,95 @@ class PolitiqueSLA(models.Model):
 
 class Ticket(models.Model):
     class Statut(models.TextChoices):
-        NOUVEAU = "nouveau", "Nouveau"
-        OUVERT = "ouvert", "En cours"
-        ATTENTE_CLIENT = "attente_client", "En attente du client"
-        ATTENTE_TIERS = "attente_tiers", "En attente d'un tiers"
-        RESOLU = "resolu", "Résolu"
-        FERME = "ferme", "Fermé"
+        NOUVEAU = "nouveau", gettext_lazy("Nouveau")
+        OUVERT = "ouvert", gettext_lazy("En cours")
+        ATTENTE_CLIENT = "attente_client", gettext_lazy("En attente du client")
+        ATTENTE_TIERS = "attente_tiers", gettext_lazy("En attente d'un tiers")
+        RESOLU = "resolu", gettext_lazy("Résolu")
+        FERME = "ferme", gettext_lazy("Fermé")
 
     STATUTS_EN_PAUSE = {Statut.ATTENTE_CLIENT, Statut.ATTENTE_TIERS}
     STATUTS_TERMINES = {Statut.RESOLU, Statut.FERME}
 
     class Canal(models.TextChoices):
-        MAIL = "mail", "E-mail"
-        PORTAIL = "portail", "Portail client"
-        TELEPHONE = "telephone", "Téléphone"
-        SUR_PLACE = "sur_place", "Sur place"
-        INTERNE = "interne", "Interne"
+        MAIL = "mail", gettext_lazy("E-mail")
+        PORTAIL = "portail", gettext_lazy("Portail client")
+        TELEPHONE = "telephone", gettext_lazy("Téléphone")
+        SUR_PLACE = "sur_place", gettext_lazy("Sur place")
+        INTERNE = "interne", gettext_lazy("Interne")
 
     class Type(models.TextChoices):
-        INCIDENT = "incident", "Incident"
-        DEMANDE = "demande", "Demande de service"
-        QUESTION = "question", "Question"
-        CHANGEMENT = "changement", "Demande de changement"
+        INCIDENT = "incident", gettext_lazy("Incident")
+        DEMANDE = "demande", gettext_lazy("Demande de service")
+        QUESTION = "question", gettext_lazy("Question")
+        CHANGEMENT = "changement", gettext_lazy("Demande de changement")
 
     class Satisfaction(models.IntegerChoices):
-        DECU = 1, "Déçu"
-        CORRECT = 2, "Correct"
-        RAVI = 3, "Ravi"
+        DECU = 1, gettext_lazy("Déçu")
+        CORRECT = 2, gettext_lazy("Correct")
+        RAVI = 3, gettext_lazy("Ravi")
 
-    numero = models.PositiveIntegerField("numéro", unique=True, editable=False)
+    numero = models.PositiveIntegerField(gettext_lazy("numéro"), unique=True, editable=False)
     sujet = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     client = models.ForeignKey(Client, on_delete=models.PROTECT, null=True, blank=True, related_name="tickets",
-                               help_text="Vide pour un mail d'un expéditeur inconnu, à qualifier.")
+                               help_text=gettext_lazy("Vide pour un mail d'un expéditeur inconnu, à qualifier."))
     demandeur = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets")
-    demandeur_email = models.EmailField("e-mail du demandeur", blank=True)
+    demandeur_email = models.EmailField(gettext_lazy("e-mail du demandeur"), blank=True)
     site = models.ForeignKey(Site, on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets",
-                             help_text="Lieu d'intervention, pour les frais de déplacement.")
+                             help_text=gettext_lazy("Lieu d'intervention, pour les frais de déplacement."))
     canal = models.CharField(max_length=10, choices=Canal.choices, default=Canal.TELEPHONE)
     type = models.CharField(max_length=10, choices=Type.choices, default=Type.INCIDENT)
     categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True,
-                                  related_name="tickets", verbose_name="catégorie")
-    priorite = models.PositiveSmallIntegerField("priorité", choices=Priorite.choices, default=Priorite.NORMALE)
+                                  related_name="tickets", verbose_name=gettext_lazy("catégorie"))
+    priorite = models.PositiveSmallIntegerField(gettext_lazy("priorité"), choices=Priorite.choices, default=Priorite.NORMALE)
     statut = models.CharField(max_length=15, choices=Statut.choices, default=Statut.NOUVEAU)
     assigne = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="tickets_assignes", verbose_name="assigné à")
+                                related_name="tickets_assignes", verbose_name=gettext_lazy("assigné à"))
     intervenants = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name="tickets_suivis", verbose_name="autres intervenants",
-        help_text="Membres de l'équipe qui suivent le ticket et peuvent y répondre ; ils sont prévenus "
-                  "quand le client écrit.")
+        settings.AUTH_USER_MODEL, blank=True, related_name="tickets_suivis", verbose_name=gettext_lazy("autres intervenants"),
+        help_text=gettext_lazy("Membres de l'équipe qui suivent le ticket et peuvent y répondre ; ils sont prévenus "
+                  "quand le client écrit."))
     niveau = models.PositiveSmallIntegerField(choices=Niveau.choices, default=Niveau.N1)
-    escalade_le = models.DateTimeField("escaladé le", null=True, blank=True, editable=False)
+    escalade_le = models.DateTimeField(gettext_lazy("escaladé le"), null=True, blank=True, editable=False)
     devis = models.ForeignKey(
         "commercial.Proposition", on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets",
-        help_text="Pour une demande de changement : le devis qui la couvre.")
+        help_text=gettext_lazy("Pour une demande de changement : le devis qui la couvre."))
     affaire = models.ForeignKey(
         "commercial.Opportunite", on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets",
-        editable=False, help_text="Affaire ouverte dans le pipeline pour une demande de changement hors contrat.")
-    etiquettes = models.CharField("étiquettes", max_length=200, blank=True, help_text="Séparées par des virgules.")
+        editable=False, help_text=gettext_lazy("Affaire ouverte dans le pipeline pour une demande de changement hors contrat."))
+    etiquettes = models.CharField(gettext_lazy("étiquettes"), max_length=200, blank=True, help_text=gettext_lazy("Séparées par des virgules."))
     # Facturation : rattaché à un contrat, sinon cumul mensuel si « facturable » (voir facturation/tickets.py)
     contrat = models.ForeignKey(Contrat, on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets",
                                 verbose_name="contrat",
-                                help_text="Forfait d'heures, maintenance ou régie qui couvre ce ticket.")
+                                help_text=gettext_lazy("Forfait d'heures, maintenance ou régie qui couvre ce ticket."))
     facturable = models.BooleanField(
-        "facturable au mois", default=True,
-        help_text="Sans contrat (ou forfait épuisé) : le temps et les déplacements entrent dans la facture "
-                  "mensuelle du client. Décoché : non facturé.")
-    lie_a = models.ManyToManyField("self", blank=True, verbose_name="tickets liés")
+        gettext_lazy("facturable au mois"), default=True,
+        help_text=gettext_lazy("Sans contrat (ou forfait épuisé) : le temps et les déplacements entrent dans la facture "
+                  "mensuelle du client. Décoché : non facturé."))
+    lie_a = models.ManyToManyField("self", blank=True, verbose_name=gettext_lazy("tickets liés"))
     fusionne_dans = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True,
                                       related_name="fusionnes", editable=False)
     probleme = models.ForeignKey("Probleme", on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="incidents", editable=False, verbose_name="problème")
+                                 related_name="incidents", editable=False, verbose_name=gettext_lazy("problème"))
 
     sla = models.ForeignKey(PolitiqueSLA, on_delete=models.SET_NULL, null=True, blank=True, editable=False,
-                            verbose_name="politique SLA")
-    premiere_reponse_due = models.DateTimeField("première réponse attendue", null=True, blank=True, editable=False)
-    resolution_due = models.DateTimeField("résolution attendue", null=True, blank=True, editable=False)
-    premiere_reponse_le = models.DateTimeField("première réponse le", null=True, blank=True, editable=False)
+                            verbose_name=gettext_lazy("politique SLA"))
+    premiere_reponse_due = models.DateTimeField(gettext_lazy("première réponse attendue"), null=True, blank=True, editable=False)
+    resolution_due = models.DateTimeField(gettext_lazy("résolution attendue"), null=True, blank=True, editable=False)
+    premiere_reponse_le = models.DateTimeField(gettext_lazy("première réponse le"), null=True, blank=True, editable=False)
     en_pause_depuis = models.DateTimeField(null=True, blank=True, editable=False)
-    resolu_le = models.DateTimeField("résolu le", null=True, blank=True, editable=False)
-    ferme_le = models.DateTimeField("fermé le", null=True, blank=True, editable=False)
-    relance_le = models.DateTimeField("client relancé le", null=True, blank=True, editable=False)
+    resolu_le = models.DateTimeField(gettext_lazy("résolu le"), null=True, blank=True, editable=False)
+    ferme_le = models.DateTimeField(gettext_lazy("fermé le"), null=True, blank=True, editable=False)
+    relance_le = models.DateTimeField(gettext_lazy("client relancé le"), null=True, blank=True, editable=False)
     alerte_sla_le = models.DateTimeField(null=True, blank=True, editable=False)
 
     satisfaction = models.PositiveSmallIntegerField(choices=Satisfaction.choices, null=True, blank=True,
                                                     editable=False)
     satisfaction_commentaire = models.TextField(blank=True, editable=False)
 
-    cree_le = models.DateTimeField("créé le", default=timezone.now, editable=False)
-    modifie_le = models.DateTimeField("modifié le", auto_now=True)
+    cree_le = models.DateTimeField(gettext_lazy("créé le"), default=timezone.now, editable=False)
+    modifie_le = models.DateTimeField(gettext_lazy("modifié le"), auto_now=True)
 
     class Meta:
         ordering = ["-numero"]
@@ -236,9 +238,9 @@ class Ticket(models.Model):
     def clean(self):
         if self.devis_id:
             if self.type != self.Type.CHANGEMENT:
-                raise ValidationError({"devis": "Seule une demande de changement se rattache à un devis."})
+                raise ValidationError({"devis": _("Seule une demande de changement se rattache à un devis.")})
             if self.client_id and self.devis.opportunite.client_id != self.client_id:
-                raise ValidationError({"devis": "Ce devis appartient à un autre client."})
+                raise ValidationError({"devis": _("Ce devis appartient à un autre client.")})
 
     def equipe(self):
         """Assigné puis autres intervenants : ceux qui travaillent sur le ticket."""
@@ -365,10 +367,10 @@ class Ticket(models.Model):
         return "mensuel" if self.facturable else "non_facture"
 
     MODES_FACTURATION = {
-        "forfait": "Décompté du forfait d'heures",
-        "contrat": "Inclus au contrat",
-        "mensuel": "Cumul mensuel facturable",
-        "non_facture": "Non facturé",
+        "forfait": gettext_lazy("Décompté du forfait d'heures"),
+        "contrat": gettext_lazy("Inclus au contrat"),
+        "mensuel": gettext_lazy("Cumul mensuel facturable"),
+        "non_facture": gettext_lazy("Non facturé"),
     }
 
     @property
@@ -394,10 +396,10 @@ class Ticket(models.Model):
 
 class Message(models.Model):
     class Type(models.TextChoices):
-        REPONSE = "reponse", "Réponse au client"
-        NOTE = "note", "Note interne"
-        CLIENT = "client", "Message du client"
-        SYSTEME = "systeme", "Événement"
+        REPONSE = "reponse", gettext_lazy("Réponse au client")
+        NOTE = "note", gettext_lazy("Note interne")
+        CLIENT = "client", gettext_lazy("Message du client")
+        SYSTEME = "systeme", gettext_lazy("Événement")
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="messages")
     type = models.CharField(max_length=10, choices=Type.choices)
@@ -406,14 +408,14 @@ class Message(models.Model):
                                related_name="+")
     auteur_contact = models.ForeignKey(Contact, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     auteur_email = models.EmailField(blank=True)
-    message_id = models.CharField("Message-ID", max_length=300, blank=True, db_index=True)
+    message_id = models.CharField(gettext_lazy("Message-ID"), max_length=300, blank=True, db_index=True)
     cree_le = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["cree_le", "id"]
 
     def __str__(self):
-        return f"{self.ticket.reference} · {self.get_type_display()} du {self.cree_le:%d/%m/%Y %H:%M}"
+        return (_("%(reference)s · %(get_type_display)s du %(cree_le)s") % {"reference": self.ticket.reference, "get_type_display": self.get_type_display(), "cree_le": date_format(timezone.localtime(self.cree_le), "SHORT_DATETIME_FORMAT")})
 
     @property
     def visible_client(self):
@@ -436,8 +438,8 @@ class PieceJointe(models.Model):
     type_mime = models.CharField(max_length=100, blank=True)
 
     class Meta:
-        verbose_name = "pièce jointe"
-        verbose_name_plural = "pièces jointes"
+        verbose_name = gettext_lazy("pièce jointe")
+        verbose_name_plural = gettext_lazy("pièces jointes")
 
     def __str__(self):
         return self.nom
@@ -505,38 +507,38 @@ def arrondir_duree(minutes, mode):
 
 class SaisieTemps(models.Model):
     class Mode(models.TextChoices):
-        DISTANCE = "distance", "À distance"
-        SUR_PLACE = "sur_place", "Sur place"
+        DISTANCE = "distance", gettext_lazy("À distance")
+        SUR_PLACE = "sur_place", gettext_lazy("Sur place")
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="saisies_temps")
     intervenant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="+")
     date = models.DateField(default=timezone.localdate)
     mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.DISTANCE)
-    duree_reelle_min = models.PositiveIntegerField("durée réelle (min)")
-    duree_facturee_min = models.PositiveIntegerField("durée décomptée (min)", editable=False, default=0)
+    duree_reelle_min = models.PositiveIntegerField(gettext_lazy("durée réelle (min)"))
+    duree_facturee_min = models.PositiveIntegerField(gettext_lazy("durée décomptée (min)"), editable=False, default=0)
     facturable = models.BooleanField(default=True)
     forfait = models.ForeignKey(Contrat, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name="saisies_temps", limit_choices_to={"type": Contrat.Type.HEURES},
-                                help_text="Rempli automatiquement avec le forfait en cours du client.")
+                                help_text=gettext_lazy("Rempli automatiquement avec le forfait en cours du client."))
     frais_deplacement = models.DecimalField(
-        "frais de déplacement", max_digits=8, decimal_places=2, null=True, blank=True,
-        help_text="Repris de la grille selon le site du ticket. Vide = sans frais ou sur devis.")
+        gettext_lazy("frais de déplacement"), max_digits=8, decimal_places=2, null=True, blank=True,
+        help_text=gettext_lazy("Repris de la grille selon le site du ticket. Vide = sans frais ou sur devis."))
     description = models.CharField(max_length=300, blank=True)
     hors_forfait_min = models.PositiveIntegerField(
-        "dépassement du forfait (min)", default=0, editable=False,
-        help_text="Part de la durée décomptée qui dépassait le solde du forfait : facturée au mois.")
+        gettext_lazy("dépassement du forfait (min)"), default=0, editable=False,
+        help_text=gettext_lazy("Part de la durée décomptée qui dépassait le solde du forfait : facturée au mois."))
     facture = models.ForeignKey("facturation.Facture", on_delete=models.SET_NULL, null=True, blank=True,
                                 editable=False, related_name="saisies_temps",
-                                help_text="Facture mensuelle qui a repris ce temps ou ce déplacement.")
+                                help_text=gettext_lazy("Facture mensuelle qui a repris ce temps ou ce déplacement."))
 
     class Meta:
         ordering = ["-date", "-id"]
-        verbose_name = "saisie de temps"
-        verbose_name_plural = "temps passé"
+        verbose_name = gettext_lazy("saisie de temps")
+        verbose_name_plural = gettext_lazy("temps passé")
 
     def __str__(self):
-        return f"{self.ticket.reference} · {self.duree_facturee_min} min ({self.date:%d/%m/%Y})"
+        return (_("%(reference)s · %(duree_facturee_min)s min (%(date)s)") % {"reference": self.ticket.reference, "duree_facturee_min": self.duree_facturee_min, "date": date_format(self.date, "SHORT_DATE_FORMAT")})
 
     def save(self, *args, **kwargs):
         self.duree_facturee_min = arrondir_duree(self.duree_reelle_min, self.mode)
@@ -583,13 +585,13 @@ class SaisieTemps(models.Model):
         temps, deplacement = a_facturer(self)
         if self.forfait_id:
             if temps:
-                return "forfait", f"forfait, {duree_lisible(self.hors_forfait_min)} de dépassement à facturer"
+                return "forfait", (_("forfait, %(duree_lisible)s de dépassement à facturer") % {"duree_lisible": duree_lisible(self.hors_forfait_min)})
             return "forfait", "forfait"
         if temps or deplacement:
-            return "mensuel", "à facturer" if temps else "déplacement à facturer"
+            return "mensuel", _("à facturer") if temps else _("déplacement à facturer")
         if self.facturable and self.ticket.mode_facturation == "contrat":
-            return "contrat", "inclus au contrat"
-        return "non_facture", "non facturé"
+            return "contrat", _("inclus au contrat")
+        return "non_facture", _("non facturé")
 
 
 def duree_lisible(minutes):
@@ -603,12 +605,12 @@ class ReponseType(models.Model):
     titre = models.CharField(max_length=100)
     texte = models.TextField()
     categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True,
-                                  verbose_name="catégorie")
+                                  verbose_name=gettext_lazy("catégorie"))
 
     class Meta:
         ordering = ["titre"]
-        verbose_name = "réponse type"
-        verbose_name_plural = "réponses types"
+        verbose_name = gettext_lazy("réponse type")
+        verbose_name_plural = gettext_lazy("réponses types")
 
     def __str__(self):
         return self.titre
@@ -630,8 +632,8 @@ class CategorieArticle(models.Model):
 
     class Meta:
         ordering = ["ordre", "nom"]
-        verbose_name = "rubrique d'aide"
-        verbose_name_plural = "rubriques d'aide"
+        verbose_name = gettext_lazy("rubrique d'aide")
+        verbose_name_plural = gettext_lazy("rubriques d'aide")
 
     def __str__(self):
         return self.nom
@@ -639,33 +641,33 @@ class CategorieArticle(models.Model):
 
 class Article(models.Model):
     class Statut(models.TextChoices):
-        BROUILLON = "brouillon", "Brouillon"
-        PUBLIE = "publie", "Publié"
+        BROUILLON = "brouillon", gettext_lazy("Brouillon")
+        PUBLIE = "publie", gettext_lazy("Publié")
 
     class Visibilite(models.TextChoices):
-        CLIENTS = "clients", "Clients (portail)"
-        INTERNE = "interne", "Interne seulement"
+        CLIENTS = "clients", gettext_lazy("Clients (portail)")
+        INTERNE = "interne", gettext_lazy("Interne seulement")
 
     titre = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     rubrique = models.ForeignKey(CategorieArticle, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="articles")
-    resume = models.CharField("résumé", max_length=300, blank=True)
-    contenu = models.TextField(help_text="Texte simple : une ligne vide sépare les paragraphes.")
-    mots_cles = models.CharField("mots-clés", max_length=200, blank=True,
-                                 help_text="Servent à suggérer l'article quand un client écrit sa demande.")
+    resume = models.CharField(gettext_lazy("résumé"), max_length=300, blank=True)
+    contenu = models.TextField(help_text=gettext_lazy("Texte simple : une ligne vide sépare les paragraphes."))
+    mots_cles = models.CharField(gettext_lazy("mots-clés"), max_length=200, blank=True,
+                                 help_text=gettext_lazy("Servent à suggérer l'article quand un client écrit sa demande."))
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.BROUILLON)
-    visibilite = models.CharField("visibilité", max_length=10, choices=Visibilite.choices,
+    visibilite = models.CharField(gettext_lazy("visibilité"), max_length=10, choices=Visibilite.choices,
                                   default=Visibilite.CLIENTS)
     vues = models.PositiveIntegerField(default=0, editable=False)
     utile_oui = models.PositiveIntegerField("utile", default=0, editable=False)
-    utile_non = models.PositiveIntegerField("pas utile", default=0, editable=False)
-    modifie_le = models.DateTimeField("mis à jour le", auto_now=True)
+    utile_non = models.PositiveIntegerField(gettext_lazy("pas utile"), default=0, editable=False)
+    modifie_le = models.DateTimeField(gettext_lazy("mis à jour le"), auto_now=True)
 
     class Meta:
         ordering = ["rubrique__ordre", "titre"]
-        verbose_name = "article d'aide"
-        verbose_name_plural = "base de connaissances"
+        verbose_name = gettext_lazy("article d'aide")
+        verbose_name_plural = gettext_lazy("base de connaissances")
 
     def __str__(self):
         return self.titre
@@ -701,26 +703,26 @@ class RegleAutomatique(models.Model):
     actif = models.BooleanField(default=True)
     ordre = models.PositiveSmallIntegerField(default=0)
     # Conditions (vide = indifférent)
-    si_canal = models.CharField("si le canal est", max_length=10, choices=Ticket.Canal.choices, blank=True)
-    si_type_client = models.CharField("si le client est", max_length=4, choices=Client.Type.choices, blank=True)
-    si_mots = models.CharField("si le sujet ou le texte contient", max_length=200, blank=True,
-                               help_text="Un des mots, séparés par des virgules (ex. : virus, rançon, piraté).")
+    si_canal = models.CharField(gettext_lazy("si le canal est"), max_length=10, choices=Ticket.Canal.choices, blank=True)
+    si_type_client = models.CharField(gettext_lazy("si le client est"), max_length=4, choices=Client.Type.choices, blank=True)
+    si_mots = models.CharField(gettext_lazy("si le sujet ou le texte contient"), max_length=200, blank=True,
+                               help_text=gettext_lazy("Un des mots, séparés par des virgules (ex. : virus, rançon, piraté)."))
     si_client = models.ForeignKey(Client, on_delete=models.CASCADE, null=True, blank=True,
-                                  verbose_name="si le client est précisément", related_name="+")
+                                  verbose_name=gettext_lazy("si le client est précisément"), related_name="+")
     # Actions
-    priorite = models.PositiveSmallIntegerField("mettre la priorité", choices=Priorite.choices,
+    priorite = models.PositiveSmallIntegerField(gettext_lazy("mettre la priorité"), choices=Priorite.choices,
                                                 null=True, blank=True)
     categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True,
-                                  verbose_name="mettre la catégorie", related_name="+")
-    type = models.CharField("mettre le type", max_length=10, choices=Ticket.Type.choices, blank=True)
-    etiquette = models.CharField("ajouter l'étiquette", max_length=50, blank=True)
+                                  verbose_name=gettext_lazy("mettre la catégorie"), related_name="+")
+    type = models.CharField(gettext_lazy("mettre le type"), max_length=10, choices=Ticket.Type.choices, blank=True)
+    etiquette = models.CharField(gettext_lazy("ajouter l'étiquette"), max_length=50, blank=True)
     assigner_a = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-                                   related_name="+", verbose_name="assigner à")
+                                   related_name="+", verbose_name=gettext_lazy("assigner à"))
 
     class Meta:
         ordering = ["ordre", "nom"]
-        verbose_name = "règle automatique"
-        verbose_name_plural = "règles automatiques"
+        verbose_name = gettext_lazy("règle automatique")
+        verbose_name_plural = gettext_lazy("règles automatiques")
 
     def __str__(self):
         return self.nom
@@ -765,14 +767,14 @@ class AccesPortail(models.Model):
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="acces_portail")
     voit_tout_le_client = models.BooleanField(
         "manager", default=False,
-        help_text="Voit les demandes de ses collègues, les devis et les factures de son entreprise. "
-                  "Sinon, seulement ses propres demandes.")
+        help_text=gettext_lazy("Voit les demandes de ses collègues, les devis et les factures de son entreprise. "
+                  "Sinon, seulement ses propres demandes."))
     actif = models.BooleanField(
-        "accès ouvert", default=True, help_text="Décocher coupe l'accès au portail sans supprimer le compte.")
+        gettext_lazy("accès ouvert"), default=True, help_text=gettext_lazy("Décocher coupe l'accès au portail sans supprimer le compte."))
 
     class Meta:
-        verbose_name = "accès au portail"
-        verbose_name_plural = "accès au portail"
+        verbose_name = gettext_lazy("accès au portail")
+        verbose_name_plural = gettext_lazy("accès au portail")
 
     def __str__(self):
         return f"{self.contact} ({self.utilisateur.email})"
@@ -811,16 +813,16 @@ class ProfilAgent(models.Model):
     utilisateur = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
                                        related_name="profil_support")
     page_rdv_support = models.CharField(
-        "page de rendez-vous de support", max_length=200, blank=True,
-        help_text="Votre type de rendez-vous de 15 minutes sur cal.diy, "
-                  "par exemple « prenomnom/support-15min ».")
+        gettext_lazy("page de rendez-vous de support"), max_length=200, blank=True,
+        help_text=gettext_lazy("Votre type de rendez-vous de 15 minutes sur cal.diy, "
+                  "par exemple « prenomnom/support-15min »."))
     niveau = models.PositiveSmallIntegerField(
-        "niveau de support", choices=Niveau.choices, default=Niveau.N1,
-        help_text="Niveau 2 : proposé en premier quand un ticket est escaladé.")
+        gettext_lazy("niveau de support"), choices=Niveau.choices, default=Niveau.N1,
+        help_text=gettext_lazy("Niveau 2 : proposé en premier quand un ticket est escaladé."))
 
     class Meta:
-        verbose_name = "profil support"
-        verbose_name_plural = "profils support"
+        verbose_name = gettext_lazy("profil support")
+        verbose_name_plural = gettext_lazy("profils support")
 
     def __str__(self):
         return str(self.utilisateur)
@@ -829,15 +831,15 @@ class ProfilAgent(models.Model):
 class InvitationPortail(models.Model):
     """Trace de l'invitation d'un contact au portail (compte créé dans Authentik, mail envoyé)."""
     contact = models.OneToOneField(Contact, on_delete=models.CASCADE, related_name="invitation_portail")
-    compte_authentik = models.PositiveIntegerField("n° du compte Authentik", null=True, blank=True)
-    envoyee_le = models.DateTimeField("envoyée le")
+    compte_authentik = models.PositiveIntegerField(gettext_lazy("n° du compte Authentik"), null=True, blank=True)
+    envoyee_le = models.DateTimeField(gettext_lazy("envoyée le"))
     envoyee_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
-    manager = models.BooleanField(default=False, help_text="Rôle donné au compte à sa première connexion.")
+    manager = models.BooleanField(default=False, help_text=gettext_lazy("Rôle donné au compte à sa première connexion."))
 
     class Meta:
-        verbose_name = "invitation au portail"
-        verbose_name_plural = "invitations au portail"
+        verbose_name = gettext_lazy("invitation au portail")
+        verbose_name_plural = gettext_lazy("invitations au portail")
 
     def __str__(self):
         return f"{self.contact} ({self.envoyee_le:%d/%m/%Y})"
@@ -858,34 +860,34 @@ def numero_de_probleme(texte):
 
 class Probleme(models.Model):
     class Statut(models.TextChoices):
-        OUVERT = "ouvert", "En analyse"
-        ERREUR_CONNUE = "erreur_connue", "Erreur connue"
-        RESOLU = "resolu", "Résolu"
+        OUVERT = "ouvert", gettext_lazy("En analyse")
+        ERREUR_CONNUE = "erreur_connue", gettext_lazy("Erreur connue")
+        RESOLU = "resolu", gettext_lazy("Résolu")
 
-    numero = models.PositiveIntegerField("numéro", unique=True, editable=False)
+    numero = models.PositiveIntegerField(gettext_lazy("numéro"), unique=True, editable=False)
     titre = models.CharField(max_length=200)
-    symptome = models.TextField("symptôme", blank=True, help_text="Ce que voient les utilisateurs.")
-    cause = models.TextField("cause", blank=True, help_text="Cause trouvée (la renseigner passe le problème en "
-                                                            "« erreur connue »).")
+    symptome = models.TextField(gettext_lazy("symptôme"), blank=True, help_text=gettext_lazy("Ce que voient les utilisateurs."))
+    cause = models.TextField("cause", blank=True, help_text=gettext_lazy("Cause trouvée (la renseigner passe le problème en "
+                                                            "« erreur connue »)."))
     contournement = models.TextField(
         "contournement", blank=True,
-        help_text="Solution provisoire, à donner aux clients en attendant la correction.")
-    resolution = models.TextField("résolution", blank=True, help_text="Correction appliquée.")
+        help_text=gettext_lazy("Solution provisoire, à donner aux clients en attendant la correction."))
+    resolution = models.TextField(gettext_lazy("résolution"), blank=True, help_text=gettext_lazy("Correction appliquée."))
     statut = models.CharField(max_length=15, choices=Statut.choices, default=Statut.OUVERT)
-    priorite = models.PositiveSmallIntegerField("priorité", choices=Priorite.choices, default=Priorite.HAUTE)
+    priorite = models.PositiveSmallIntegerField(gettext_lazy("priorité"), choices=Priorite.choices, default=Priorite.HAUTE)
     categorie = models.ForeignKey(Categorie, on_delete=models.SET_NULL, null=True, blank=True,
-                                  related_name="problemes", verbose_name="catégorie")
+                                  related_name="problemes", verbose_name=gettext_lazy("catégorie"))
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="problemes", verbose_name="responsable")
     cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="+", editable=False)
-    cree_le = models.DateTimeField("créé le", default=timezone.now, editable=False)
-    modifie_le = models.DateTimeField("modifié le", auto_now=True)
-    resolu_le = models.DateTimeField("résolu le", null=True, blank=True, editable=False)
+    cree_le = models.DateTimeField(gettext_lazy("créé le"), default=timezone.now, editable=False)
+    modifie_le = models.DateTimeField(gettext_lazy("modifié le"), auto_now=True)
+    resolu_le = models.DateTimeField(gettext_lazy("résolu le"), null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-numero"]
-        verbose_name = "problème"
+        verbose_name = gettext_lazy("problème")
 
     def __str__(self):
         return f"{self.reference} · {self.titre}"
@@ -921,7 +923,7 @@ class TempsProbleme(models.Model):
     intervenant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
                                     related_name="+")
     date = models.DateField(default=timezone.localdate)
-    duree_min = models.PositiveIntegerField("durée (min)")
+    duree_min = models.PositiveIntegerField(gettext_lazy("durée (min)"))
     description = models.CharField(max_length=300, blank=True)
     cree_le = models.DateTimeField(default=timezone.now, editable=False)
 

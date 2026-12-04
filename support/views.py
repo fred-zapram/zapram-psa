@@ -21,6 +21,7 @@ from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAge
                      ReponseType, SaisieTemps, Ticket,
                      numero_de_reference,
                      arrondir_duree, consommation_forfait_minutes, duree_lisible, solde_forfait_minutes)
+from django.utils.translation import gettext as _
 
 S = Ticket.Statut
 
@@ -28,16 +29,16 @@ S = Ticket.Statut
 def _vues(user, maintenant):
     ouverts = Ticket.objects.exclude(statut__in=Ticket.STATUTS_TERMINES)
     return {
-        "a_traiter": ("À traiter", ouverts.exclude(statut__in=Ticket.STATUTS_EN_PAUSE)),
-        "miens": ("Les miens", ouverts.filter(Q(assigne=user) | Q(intervenants=user)).distinct()),
-        "niveau2": ("Niveau 2", ouverts.filter(niveau=Niveau.N2)),
-        "attente": ("En attente", ouverts.filter(statut__in=Ticket.STATUTS_EN_PAUSE)),
-        "retard": ("En retard", ouverts.filter(en_pause_depuis__isnull=True).filter(
+        "a_traiter": (_("À traiter"), ouverts.exclude(statut__in=Ticket.STATUTS_EN_PAUSE)),
+        "miens": (_("Les miens"), ouverts.filter(Q(assigne=user) | Q(intervenants=user)).distinct()),
+        "niveau2": (_("Niveau 2"), ouverts.filter(niveau=Niveau.N2)),
+        "attente": (_("En attente"), ouverts.filter(statut__in=Ticket.STATUTS_EN_PAUSE)),
+        "retard": (_("En retard"), ouverts.filter(en_pause_depuis__isnull=True).filter(
             Q(resolution_due__lt=maintenant)
             | Q(premiere_reponse_le__isnull=True, premiere_reponse_due__lt=maintenant))),
-        "qualifier": ("À qualifier", ouverts.filter(Q(client__isnull=True) | Q(assigne__isnull=True))),
-        "resolus": ("Résolus", Ticket.objects.filter(statut__in=Ticket.STATUTS_TERMINES)),
-        "tous": ("Tous", Ticket.objects.all()),
+        "qualifier": (_("À qualifier"), ouverts.filter(Q(client__isnull=True) | Q(assigne__isnull=True))),
+        "resolus": (_("Résolus"), Ticket.objects.filter(statut__in=Ticket.STATUTS_TERMINES)),
+        "tous": (_("Tous"), Ticket.objects.all()),
     }
 
 
@@ -93,10 +94,10 @@ def ticket_nouveau(request):
                                        demandeur=d["demandeur"], auteur=request.user, fichiers=d["fichiers"],
                                        **champs)
         ticket.intervenants.set([u for u in d["intervenants"] if u.pk != ticket.assigne_id])
-        messages.success(request, f"Ticket {ticket.reference} créé.")
+        messages.success(request, (_("Ticket %(reference)s créé.") % {"reference": ticket.reference}))
         return redirect("ticket", numero=ticket.numero)
     return render(request, "support/ticket_formulaire.html", {
-        "form": form, "titre": "Nouveau ticket", "retour": "/support/"})
+        "form": form, "titre": _("Nouveau ticket"), "retour": "/support/"})
 
 
 @ecran
@@ -107,10 +108,10 @@ def ticket_modifier(request, numero):
         t = form.save()
         if t.assigne_id:
             t.intervenants.remove(t.assigne)
-        messages.success(request, "Ticket enregistré.")
+        messages.success(request, _("Ticket enregistré."))
         return redirect("ticket", numero=numero)
     return render(request, "support/ticket_formulaire.html", {
-        "form": form, "titre": f"Modifier {ticket.reference}", "retour": f"/support/{numero}/", "ticket": ticket})
+        "form": form, "titre": (_("Modifier %(reference)s") % {"reference": ticket.reference}), "retour": f"/support/{numero}/", "ticket": ticket})
 
 
 @ecran
@@ -138,9 +139,9 @@ def ticket(request, numero):
             if par_chrono:
                 chrono_services.abandonner(chrono)
             sans_texte = not (d["texte"] or "").strip() and not d["fichiers"]
-            messages.success(request, ("Ticket mis à jour" if sans_texte else
-                                       "Note ajoutée" if interne else "Réponse envoyée au client")
-                             + (f", chrono arrêté ({duree_lisible(arrondir_duree(temps_min, d['mode']))} décomptées)."
+            messages.success(request, (_("Ticket mis à jour") if sans_texte else
+                                       _("Note ajoutée") if interne else _("Réponse envoyée au client"))
+                             + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode']))})
                                 if par_chrono else "."))
             return redirect("ticket", numero=numero)
     else:
@@ -202,9 +203,9 @@ def ticket_proprietes(request, numero):
         changes = [f"{f} : {avant[f]} → {getattr(t, f'get_{f}_display')()}" for f in avant
                    if avant[f] != getattr(t, f"get_{f}_display")()]
         if _facturation_texte(t) != facturation_avant:
-            changes.append(f"facturation : {facturation_avant} → {_facturation_texte(t)}")
+            changes.append((_("facturation : %(facturation_avant)s → %(facturation_texte)s") % {"facturation_avant": facturation_avant, "facturation_texte": _facturation_texte(t)}))
         if changes:
-            services.evenement(t, "Changement de " + ", ".join(changes) + ".", request.user)
+            services.evenement(t, _("Changement de %(champs)s.") % {"champs": ", ".join(changes)}, request.user)
         if t.statut == S.RESOLU and avant["statut"] != t.get_statut_display():
             from . import notifications
             notifications.resolution(t)
@@ -213,10 +214,10 @@ def ticket_proprietes(request, numero):
         if chrono and t.statut in (S.RESOLU, S.FERME):
             # Ticket résolu ou fermé : le chrono s'arrête et son temps est compté (à distance).
             saisie = chrono_services.arreter(chrono)
-            arret = f" Chrono arrêté : {saisie.duree_texte} décomptées."
-        messages.success(request, "Ticket mis à jour." + arret)
+            arret = (_(" Chrono arrêté : %(duree_texte)s décomptées.") % {"duree_texte": saisie.duree_texte})
+        messages.success(request, _("Ticket mis à jour.") + arret)
     else:
-        messages.error(request, "Modification refusée : " + "; ".join(
+        messages.error(request, _("Modification refusée : ") + "; ".join(
             f"{k} : {' '.join(v)}" for k, v in form.errors.items()))
     return redirect("ticket", numero=numero)
 
@@ -230,25 +231,24 @@ def ticket_intervenants(request, numero):
         form = AssignationForm(request.POST)
         if form.is_valid():
             services.assigner(t, form.cleaned_data["assigne"], auteur=request.user)
-            messages.success(request, f"Ticket assigné à {services.nom(t.assigne)}.")
+            messages.success(request, (_("Ticket assigné à %(nom)s.") % {"nom": services.nom(t.assigne)}))
         return redirect("ticket", numero=numero)
     retirer = request.POST.get("retirer", "")
     if retirer.isdigit():
         u = t.intervenants.filter(pk=retirer).first()
         if u:
             t.intervenants.remove(u)
-            services.evenement(t, f"{services.nom(u)} ne suit plus le ticket.", request.user)
-            messages.success(request, f"{services.nom(u)} ne suit plus le ticket.")
+            services.evenement(t, (_("%(nom)s ne suit plus le ticket.") % {"nom": services.nom(u)}), request.user)
+            messages.success(request, (_("%(nom)s ne suit plus le ticket.") % {"nom": services.nom(u)}))
         return redirect("ticket", numero=numero)
     form = IntervenantForm(request.POST, ticket=t)
     if form.is_valid():
         u = form.cleaned_data["intervenant"]
         t.intervenants.add(u)
-        services.evenement(t, f"{services.nom(u)} rejoint le ticket.", request.user)
-        messages.success(request, f"{services.nom(u)} suit maintenant le ticket : réponse possible, "
-                                  "et alerte à chaque message du client.")
+        services.evenement(t, (_("%(nom)s rejoint le ticket.") % {"nom": services.nom(u)}), request.user)
+        messages.success(request, (_("%(nom)s suit maintenant le ticket : réponse possible, et alerte à chaque message du client.") % {"nom": services.nom(u)}))
     else:
-        messages.error(request, "Choisissez un membre de l'équipe.")
+        messages.error(request, _("Choisissez un membre de l'équipe."))
     return redirect("ticket", numero=numero)
 
 
@@ -260,9 +260,9 @@ def ticket_escalader(request, numero):
     if form.is_valid():
         vers = form.cleaned_data["vers"]
         services.escalader(t, vers=vers, motif=form.cleaned_data["motif"], auteur=request.user)
-        messages.success(request, f"{t.reference} escaladé au niveau 2 : {services.nom(vers)} a la main.")
+        messages.success(request, (_("%(reference)s escaladé au niveau 2 : %(nom)s a la main.") % {"reference": t.reference, "nom": services.nom(vers)}))
     else:
-        messages.error(request, "Escalade refusée : indiquez à qui transmettre et pourquoi.")
+        messages.error(request, _("Escalade refusée : indiquez à qui transmettre et pourquoi."))
     return redirect("ticket", numero=numero)
 
 
@@ -273,17 +273,17 @@ def ticket_commercial(request, numero):
     t = get_object_or_404(Ticket, numero=numero)
     form = CommercialForm(request.POST)
     if t.type != Ticket.Type.CHANGEMENT:
-        messages.error(request, "Seule une demande de changement passe au commercial.")
+        messages.error(request, _("Seule une demande de changement passe au commercial."))
     elif not t.client_id:
-        messages.error(request, "Choisissez d'abord le client du ticket.")
+        messages.error(request, _("Choisissez d'abord le client du ticket."))
     elif form.is_valid():
         affaire = services.confier_au_commercial(t, note=form.cleaned_data["note"], auteur=request.user)
-        messages.success(request, f"Affaire « {affaire.intitule} » ouverte dans le pipeline"
+        messages.success(request, (_("Affaire « %(intitule)s » ouverte dans le pipeline") % {"intitule": affaire.intitule})
                          + (f" pour {services.nom(affaire.responsable)}" if affaire.responsable
-                            else ", commercial à choisir sur sa fiche")
+                            else _(", commercial à choisir sur sa fiche"))
                          + ". Le client est prévenu et le ticket fermé.")
     else:
-        messages.error(request, "Note trop longue.")
+        messages.error(request, _("Note trop longue."))
     return redirect("ticket", numero=numero)
 
 
@@ -294,7 +294,7 @@ def ticket_niveau1(request, numero):
     form = RetourNiveau1Form(request.POST, ticket=t)
     if form.is_valid():
         services.rendre_niveau_1(t, vers=form.cleaned_data["vers"], auteur=request.user)
-        messages.success(request, f"{t.reference} rendu au niveau 1.")
+        messages.success(request, (_("%(reference)s rendu au niveau 1.") % {"reference": t.reference}))
     return redirect("ticket", numero=numero)
 
 
@@ -308,9 +308,9 @@ def ticket_temps(request, numero):
         saisie.ticket, saisie.intervenant = t, request.user
         saisie.save()
         messages.success(request, f"{saisie.duree_texte} décomptées"
-                         + (f" sur le forfait « {saisie.forfait} »." if saisie.forfait else "."))
+                         + ((_(" sur le forfait « %(forfait)s ».") % {"forfait": saisie.forfait}) if saisie.forfait else "."))
     else:
-        messages.error(request, "Durée invalide.")
+        messages.error(request, _("Durée invalide."))
     return redirect("ticket", numero=numero)
 
 
@@ -320,7 +320,7 @@ def temps_supprimer(request, pk):
     saisie = get_object_or_404(SaisieTemps, pk=pk)
     numero = saisie.ticket.numero
     saisie.delete()
-    messages.success(request, "Saisie supprimée.")
+    messages.success(request, _("Saisie supprimée."))
     return redirect("ticket", numero=numero)
 
 
@@ -331,15 +331,15 @@ def ticket_lier(request, numero):
     ref = numero_de_reference(request.POST.get("reference"))
     autre = Ticket.objects.filter(numero=ref).first() if ref else None
     if not autre or autre.pk == t.pk:
-        messages.error(request, "Ticket introuvable.")
+        messages.error(request, _("Ticket introuvable."))
         return redirect("ticket", numero=numero)
     if request.POST.get("action") == "fusionner":
         principal, doublon = (t, autre) if t.numero < autre.numero else (autre, t)
         services.fusionner(principal, [doublon], request.user)
-        messages.success(request, f"{doublon.reference} fusionné dans {principal.reference}.")
+        messages.success(request, (_("%(reference)s fusionné dans %(reference2)s.") % {"reference": doublon.reference, "reference2": principal.reference}))
         return redirect("ticket", numero=principal.numero)
     t.lie_a.add(autre)
-    messages.success(request, f"Lié à {autre.reference}.")
+    messages.success(request, (_("Lié à %(reference)s.") % {"reference": autre.reference}))
     return redirect("ticket", numero=numero)
 
 
@@ -376,17 +376,17 @@ def article_formulaire(request, pk=None):
     if request.method == "POST":
         if article and request.POST.get("supprimer"):
             article.delete()
-            messages.success(request, "Article supprimé.")
+            messages.success(request, _("Article supprimé."))
             return redirect("articles")
         if form.is_valid():
             form.save()
-            messages.success(request, "Article enregistré.")
+            messages.success(request, _("Article enregistré."))
             return redirect("articles")
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": article.titre if article else "Nouvel article", "retour": "/support/aide/",
-        "fil": [("Support", "/support/"), ("Base de connaissances", "/support/aide/")], "supprimable": bool(article),
-        "aide": "Les articles publiés et visibles des clients apparaissent sur le portail, et sont suggérés "
-                "quand un client décrit un problème proche de leurs mots-clés."})
+        "form": form, "titre": article.titre if article else _("Nouvel article"), "retour": "/support/aide/",
+        "fil": [(_("Support"), "/support/"), (_("Base de connaissances"), "/support/aide/")], "supprimable": bool(article),
+        "aide": _("Les articles publiés et visibles des clients apparaissent sur le portail, et sont suggérés "
+                "quand un client décrit un problème proche de leurs mots-clés.")})
 
 
 # --- Rapports ----------------------------------------------------------------
@@ -442,7 +442,7 @@ def rapports(request):
         "satisfaction_detail": [(lib, satisf.filter(satisfaction=v).count()) for v, lib in Ticket.Satisfaction.choices],
         "temps": temps, "forfaits": forfaits, "par_canal": par_canal,
         "par_categorie": [{"nom": (f"{c['categorie__parent__nom']} › " if c["categorie__parent__nom"] else "")
-                           + (c["categorie__nom"] or "Sans catégorie"), "n": c["n"],
+                           + (c["categorie__nom"] or _("Sans catégorie")), "n": c["n"],
                            "largeur": int(100 * c["n"] / pic)} for c in par_categorie],
         "statuts": [(lib, ouverts.filter(statut=v).count(), v) for v, lib in Ticket.Statut.choices
                     if v not in Ticket.STATUTS_TERMINES],
@@ -453,15 +453,15 @@ def rapports(request):
 def inviter_au_portail(contact, manager, auteur):
     """Compte Authentik, groupe et mail d'invitation. Renvoie None si tout est parti, sinon l'erreur."""
     if not contact.email:
-        return f"{contact} n'a pas d'adresse mail."
+        return (_("%(contact)s n'a pas d'adresse mail.") % {"contact": contact})
     if Contact.objects.filter(email__iexact=contact.email).count() > 1:
-        return "Plusieurs contacts portent cette adresse : le portail ne saurait pas lequel relier."
+        return _("Plusieurs contacts portent cette adresse : le portail ne saurait pas lequel relier.")
     try:
         compte, lien = authentik.inviter(contact)
     except authentik.ErreurAuthentik as e:
         return str(e)
     if not notifications.invitation_portail(contact, lien):
-        return "Le compte est créé mais le mail n'est pas parti. Réessayez."
+        return _("Le compte est créé mais le mail n'est pas parti. Réessayez.")
     InvitationPortail.objects.update_or_create(contact=contact, defaults={
         "compte_authentik": compte, "envoyee_le": timezone.now(), "envoyee_par": auteur,
         "manager": manager})
@@ -479,7 +479,7 @@ def contact_inviter(request, pk):
     if erreur:
         messages.error(request, erreur)
     else:
-        messages.success(request, f"Invitation au portail envoyée à {contact.email}.")
+        messages.success(request, (_("Invitation au portail envoyée à %(email)s.") % {"email": contact.email}))
     return redirect(retour)
 
 
@@ -496,10 +496,10 @@ def contact_portail(request, pk):
         manager = action == "manager"
         acces.update(voit_tout_le_client=manager)
         InvitationPortail.objects.filter(contact=contact).update(manager=manager)
-        messages.success(request, f"{contact} est maintenant {'manager' if manager else 'utilisateur'} sur le portail.")
+        messages.success(request, (_("%(contact)s est maintenant %(valeur)s sur le portail.") % {"contact": contact, "valeur": 'manager' if manager else 'utilisateur'}))
     elif action in ("couper", "rouvrir"):
         acces.update(actif=action == "rouvrir")
-        messages.success(request, f"Accès au portail {'rouvert' if action == 'rouvrir' else 'coupé'} pour {contact}.")
+        messages.success(request, (_("Accès au portail %(valeur)s pour %(contact)s.") % {"valeur": 'rouvert' if action == 'rouvrir' else 'coupé', "contact": contact}))
     return redirect(retour)
 
 
@@ -513,7 +513,7 @@ def mon_agenda(request):
     suivant = suivant if suivant.startswith("/support/") else ""
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Votre profil support est enregistré.")
+        messages.success(request, _("Votre profil support est enregistré."))
         return redirect(suivant or "mon_agenda")
     return render(request, "support/mon_agenda.html", {
         "form": form, "base": (settings.CALDIY_URL or "").rstrip("/"), "suivant": suivant})

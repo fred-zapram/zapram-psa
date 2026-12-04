@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Journal des accès aux secrets{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Journal des accès aux secrets" %}{% endblock %}
 {% block contenu %}
-<div class="entete"><div><div class="surtitre"><a href="{% url 'doc_liste' %}">Documentation</a> <span>›</span></div><h1>Journal des accès aux secrets</h1>
-  <div class="sous">Chaque affichage ou copie d'un secret depuis le CRM. Les valeurs ne sont jamais enregistrées.</div></div></div>
+<div class="entete"><div><div class="surtitre"><a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a> <span>›</span></div><h1>{% translate "Journal des accès aux secrets" %}</h1>
+  <div class="sous">{% translate "Chaque affichage ou copie d'un secret depuis le CRM. Les valeurs ne sont jamais enregistrées." %}</div></div></div>
 <section class="panneau"><div class="tableau-cadre"><table class="tableau">
-  <thead><tr><th>Date</th><th>Client</th><th>Clé</th><th>Action</th><th class="masque-mobile">Par</th></tr></thead>
-  <tbody>{% for a in acces %}<tr><td style="white-space:nowrap">{{ a.date|date:"d/m/Y H:i" }}</td><td><a href="{% url 'doc_secrets' a.client_id %}">{{ a.client }}</a></td><td><code>{{ a.cle }}</code></td>
+  <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Client" %}</th><th>{% translate "Clé" %}</th><th>{% translate "Action" %}</th><th class="masque-mobile">{% translate "Par" %}</th></tr></thead>
+  <tbody>{% for a in acces %}<tr><td style="white-space:nowrap">{{ a.date|date:"SHORT_DATETIME_FORMAT" }}</td><td><a href="{% url 'doc_secrets' a.client_id %}">{{ a.client }}</a></td><td><code>{{ a.cle }}</code></td>
     <td>{% if a.action == 'echec' %}<span class="pastille pastille--alerte">{{ a.get_action_display }}</span>{% else %}{{ a.get_action_display }}{% endif %}</td><td class="masque-mobile">{{ a.utilisateur|personne }}{% if a.adresse_ip %} <span class="discret">· {{ a.adresse_ip }}</span>{% endif %}</td></tr>
-  {% empty %}<tr><td colspan="5"><div class="vide">Aucun accès pour l'instant.</div></td></tr>{% endfor %}</tbody></table></div></section>
+  {% empty %}<tr><td colspan="5"><div class="vide">{% translate "Aucun accès pour l'instant." %}</div></td></tr>{% endfor %}</tbody></table></div></section>
 {% endblock %}

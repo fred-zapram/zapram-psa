@@ -1,35 +1,35 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Clients{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Clients" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Clients</h1><div class="sous">Suspects, prospects, clients et anciens clients, professionnels comme particuliers.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'client_nouveau' %}">{% icone 'plus' 17 %} Nouveau client</a></div>
+  <div><h1>{% translate "Clients" %}</h1><div class="sous">{% translate "Suspects, prospects, clients et anciens clients, professionnels comme particuliers." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'client_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau client" %}</a></div>
 </div>
 <form class="filtres" method="get">
   {% with reste="&q="|add:q|add:"&type="|add:type %}{% include "espace/_onglets.html" with param="statut" actif=statut %}{% endwith %}
   <input type="hidden" name="statut" value="{{ statut }}">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Nom, code client, commune, contact…" aria-label="Filtrer les clients">
-  <select class="champ" name="type" data-auto aria-label="Type de client">
-    <option value="">Tous les types</option>
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Nom, code client, commune, contact…' %}" aria-label="{% translate 'Filtrer les clients' %}">
+  <select class="champ" name="type" data-auto aria-label="{% translate 'Type de client' %}">
+    <option value="">{% translate "Tous les types" %}</option>
     {% for k, v in types %}<option value="{{ k }}" {% if k == type %}selected{% endif %}>{{ v }}s</option>{% endfor %}
   </select>
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Client</th><th class="masque-mobile">Contact principal</th><th>Statut</th><th class="nombre masque-mobile">Affaires en cours</th><th class="masque-mobile">Dernier échange</th></tr></thead>
+    <thead><tr><th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Contact principal" %}</th><th>{% translate "Statut" %}</th><th class="nombre masque-mobile">{% translate "Affaires en cours" %}</th><th class="masque-mobile">{% translate "Dernier échange" %}</th></tr></thead>
     <tbody>
     {% for c in page %}{% with contact=c.contacts.all.0 site=c.sites.all.0 %}
       <tr>
         <td><div class="cellule-nom"><span class="avatar{% if c.est_particulier %} avatar--part{% endif %}">{{ c.nom|initiales }}</span>
           <div><a class="lien-ligne" href="{% url 'client' c.pk %}">{{ c.nom }}</a>
-          <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}Particulier{% else %}{{ c.get_categorie_display|default:"Professionnel" }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
+          <div class="sous-ligne"><span class="code-client">{{ c.code_client }}</span> · {% if c.est_particulier %}{% translate "Particulier" %}{% else %}{{ c.get_categorie_display|default:_("Professionnel") }}{% if c.secteur %} · {{ c.secteur }}{% endif %}{% endif %}{% if site.commune %} · {{ site.commune }}{% endif %}</div></div></div></td>
         <td class="masque-mobile">{% if contact %}{{ contact }}<div class="sous-ligne">{{ contact.mobile|default:contact.telephone|default:contact.email }}</div>{% else %}<span class="discret">{{ c.telephone|default:c.email|default:"—" }}</span>{% endif %}</td>
         <td>{% pastille c.statut c.get_statut_display %}</td>
         <td class="nombre masque-mobile">{% if c.affaires %}{{ c.affaires }}{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ c.dernier|relatif }}</td>
       </tr>{% endwith %}
     {% empty %}
-      <tr><td colspan="5" class="vide">{% if q or statut or type %}Aucun client ne correspond à ces filtres.{% else %}Pas encore de client. <a href="{% url 'client_nouveau' %}">Créer le premier</a>{% endif %}</td></tr>
+      <tr><td colspan="5" class="vide">{% if q or statut or type %}{% translate "Aucun client ne correspond à ces filtres." %}{% else %}{% translate "Pas encore de client." %} <a href="{% url 'client_nouveau' %}">{% translate "Créer le premier" %}</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

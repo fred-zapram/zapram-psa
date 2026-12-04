@@ -1,20 +1,20 @@
-{% extends "support/portail/base.html" %}{% load espace %}
-{% block titre %}Aide{% endblock %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Aide" %}{% endblock %}
 {% block intro %}<section class="portail-intro"><div class="dedans">
-  <h1>Aide et guides</h1>
+  <h1>{% translate "Aide et guides" %}</h1>
   <form class="cherche-aide" role="search">
-    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="Rechercher : mot de passe, imprimante, sauvegarde…" aria-label="Rechercher dans l'aide" autofocus>
-    <button class="bouton bouton--principal" style="height:46px;background:var(--ciel);border-color:var(--ciel);color:#0C0F1C">Chercher</button>
+    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Rechercher : mot de passe, imprimante, sauvegarde…' %}" aria-label="{% translate "Rechercher dans l'aide" %}" autofocus>
+    <button class="bouton bouton--principal" style="height:46px;background:var(--ciel);border-color:var(--ciel);color:#0C0F1C">{% translate "Chercher" %}</button>
   </form>
 </div></section>{% endblock %}
 {% block contenu %}
 <div class="panneau">
   {% regroup articles by rubrique as groupes %}
   {% for g in groupes %}
-    <div class="panneau-tete"><h2>{{ g.grouper|default:"Divers" }}</h2></div>
+    <div class="panneau-tete"><h2>{{ g.grouper|default:_("Divers") }}</h2></div>
     <ul class="liste">{% for a in g.list %}<li><div class="corps"><a class="titre" href="{% url 'portail_article' a.slug %}">{{ a.titre }}</a>{% if a.resume %}<div class="meta">{{ a.resume }}</div>{% endif %}</div></li>{% endfor %}</ul>
   {% empty %}
-    <div class="vide" style="padding:28px">{% if q %}Aucun guide ne correspond à « {{ q }} ».{% else %}Les guides arrivent bientôt.{% endif %} <a href="{% url 'portail_nouveau' %}">Posez-nous la question</a></div>
+    <div class="vide" style="padding:28px">{% if q %}{% blocktranslate %}Aucun guide ne correspond à « {{ q }} ».{% endblocktranslate %}{% else %}{% translate "Les guides arrivent bientôt." %}{% endif %} <a href="{% url 'portail_nouveau' %}">{% translate "Posez-nous la question" %}</a></div>
   {% endfor %}
 </div>
 {% endblock %}

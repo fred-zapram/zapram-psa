@@ -14,6 +14,7 @@ from integrations.models import LienExterne
 from integrations.registre import connecteur
 
 from .connecteur import GENRE, presenter
+from django.utils.translation import gettext as _
 
 
 def _liens():
@@ -35,9 +36,9 @@ def sites(request):
     c = connecteur("unifi")
     return render(request, "integrations_unifi/sites.html", {
         "lignes": lignes, "vue": vue,
-        "onglets": [("tous", "Tous", len(filtres["tous"])),
-                    ("a_rattacher", "À rattacher", len(filtres["a_rattacher"])),
-                    ("alertes", "En alerte", len(filtres["alertes"]))],
+        "onglets": [("tous", _("Tous"), len(filtres["tous"])),
+                    ("a_rattacher", _("À rattacher"), len(filtres["a_rattacher"])),
+                    ("alertes", _("En alerte"), len(filtres["alertes"]))],
         "clients": Client.objects.exclude(statut=Client.Statut.ANCIEN).only("pk", "nom", "code_client"),
         "integration": c.integration,
     })
@@ -51,9 +52,9 @@ def rattacher(request, pk):
     lien.client = get_object_or_404(Client, pk=valeur) if valeur else None
     lien.save(update_fields=["client", "modifie_le"])
     if lien.client:
-        messages.success(request, f"« {lien.libelle} » est rattaché à {lien.client}.")
+        messages.success(request, (_("« %(libelle)s » est rattaché à %(client)s.") % {"libelle": lien.libelle, "client": lien.client}))
     else:
-        messages.info(request, f"« {lien.libelle} » n'est plus rattaché à un client.")
+        messages.info(request, (_("« %(libelle)s » n'est plus rattaché à un client.") % {"libelle": lien.libelle}))
     return redirect(suivant(request, "/integrations/unifi/"))
 
 
@@ -64,5 +65,5 @@ def actualiser(request):
     if journal.statut == "erreur":
         messages.error(request, journal.message)
     else:
-        messages.success(request, f"Sites UniFi relus : {journal.message}")
+        messages.success(request, (_("Sites UniFi relus : %(message)s") % {"message": journal.message}))
     return redirect(suivant(request, "/integrations/unifi/"))

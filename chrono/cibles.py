@@ -19,6 +19,7 @@ from typing import Callable
 
 from django.apps import apps
 from django.contrib.contenttypes.models import ContentType
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,7 @@ class Cible:
     consigner: Callable
     invitation: Callable = lambda objet: True
     formulaire: type | None = None
-    designation: str = "cette fiche"
+    designation: str = gettext_lazy("cette fiche")
 
 
 _REGISTRE: dict[str, Cible] = {}
@@ -41,7 +42,7 @@ def _cle(modele):
 
 def enregistrer(modele, *, libelle, url, consigner, invitation=None, formulaire=None, designation=None):
     _REGISTRE[_cle(modele)] = Cible(modele, libelle, url, consigner, invitation or (lambda objet: True), formulaire,
-                                    designation or "cette fiche")
+                                    designation or _("cette fiche"))
 
 
 def pour(objet_ou_modele):

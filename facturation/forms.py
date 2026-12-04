@@ -3,6 +3,7 @@ from django import forms
 from espace.forms import Disposition
 
 from .models import Echeancier, Facture, LigneFacture
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class EcheancierForm(Disposition, forms.ModelForm):
@@ -11,21 +12,21 @@ class EcheancierForm(Disposition, forms.ModelForm):
         fields = ["acompte_pourcentage", "taux_tva", "delai_paiement", "mensuel_debut", "mensuel_fin", "terme",
                   "finaliser_mensualites", "actif"]
     sections = [
-        ("Ponctuel", [("acompte_pourcentage", "taux_tva", "delai_paiement")]),
-        ("Mensualités", [("mensuel_debut", "mensuel_fin"), ("terme",), ("finaliser_mensualites",), ("actif",)]),
+        (gettext_lazy("Ponctuel"), [("acompte_pourcentage", "taux_tva", "delai_paiement")]),
+        (gettext_lazy("Mensualités"), [("mensuel_debut", "mensuel_fin"), ("terme",), ("finaliser_mensualites",), ("actif",)]),
     ]
 
     def clean(self):
         donnees = super().clean()
         pct = donnees.get("acompte_pourcentage")
         if pct is not None and not (0 <= pct <= 100):
-            self.add_error("acompte_pourcentage", "De 0 à 100 %.")
+            self.add_error("acompte_pourcentage", _("De 0 à 100 %."))
         debut, fin = donnees.get("mensuel_debut"), donnees.get("mensuel_fin")
         if debut and fin and fin < debut:
-            self.add_error("mensuel_fin", "La fin vient avant le début.")
+            self.add_error("mensuel_fin", _("La fin vient avant le début."))
         delai = donnees.get("delai_paiement")
         if delai is not None and delai > 60:
-            self.add_error("delai_paiement", "60 jours au plus entre professionnels (article L441-10 du Code de commerce).")
+            self.add_error("delai_paiement", _("60 jours au plus entre professionnels (article L441-10 du Code de commerce)."))
         return donnees
 
 

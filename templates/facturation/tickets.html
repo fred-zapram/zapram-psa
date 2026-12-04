@@ -1,60 +1,60 @@
-{% extends "espace/base.html" %}{% load espace support %}
-{% block titre %}Tickets à facturer · {{ mois }}{% endblock %}
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% blocktranslate %}Tickets à facturer · {{ mois }}{% endblocktranslate %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a></div>
-    <h1>Tickets à facturer</h1>
-    <div class="sous"><span>Temps hors contrat et déplacements, cumulés par client jusqu'à la fin du mois. Le temps couvert par un contrat ou un forfait n'apparaît pas ici.</span></div>
+    <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a></div>
+    <h1>{% translate "Tickets à facturer" %}</h1>
+    <div class="sous"><span>{% translate "Temps hors contrat et déplacements, cumulés par client jusqu'à la fin du mois. Le temps couvert par un contrat ou un forfait n'apparaît pas ici." %}</span></div>
   </div>
   <div class="boutons">
-    <a class="bouton bouton--discret" href="?mois={{ precedent|date:'Y-m' }}" aria-label="Mois précédent">‹ {{ precedent|date:"F" }}</a>
+    <a class="bouton bouton--discret" href="?mois={{ precedent|date:'Y-m' }}" aria-label="{% translate 'Mois précédent' %}">‹ {{ precedent|date:"F" }}</a>
     <span class="bouton" aria-current="page" style="pointer-events:none">{{ mois|capfirst }}</span>
-    {% if suivant %}<a class="bouton bouton--discret" href="?mois={{ suivant|date:'Y-m' }}" aria-label="Mois suivant">{{ suivant|date:"F" }} ›</a>{% endif %}
+    {% if suivant %}<a class="bouton bouton--discret" href="?mois={{ suivant|date:'Y-m' }}" aria-label="{% translate 'Mois suivant' %}">{{ suivant|date:"F" }} ›</a>{% endif %}
     {% if resume %}<form method="post" action="{% url 'facturation_tickets_preparer' %}" style="margin:0">{% csrf_token %}
       <input type="hidden" name="mois" value="{{ debut|date:'Y-m' }}">
-      <button class="bouton bouton--principal"{% if en_cours %} data-confirmer="Le mois n'est pas terminé : le temps saisi plus tard ira sur la facture du mois suivant. Préparer quand même ?"{% endif %}>Préparer {% if resume|length > 1 %}les {{ resume|length }} factures{% else %}la facture{% endif %}</button></form>{% endif %}
+      <button class="bouton bouton--principal"{% if en_cours %} data-confirmer="{% translate "Le mois n'est pas terminé : le temps saisi plus tard ira sur la facture du mois suivant. Préparer quand même ?" %}"{% endif %}>{% translate "Préparer" %} {% if resume|length > 1 %}{% blocktranslate with resume=resume|length %}les {{ resume }} factures{% endblocktranslate %}{% else %}{% translate "la facture" %}{% endif %}</button></form>{% endif %}
   </div>
 </div>
 
-{% if nb_problemes %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>Tarif horaire manquant : renseigner le prix de vente des articles {{ articles.0 }} et {{ articles.1 }} au catalogue (ou le taux horaire du contrat de régie). Les clients concernés ne se préparent pas tant qu'il manque.</span><a class="bouton bouton--petit" href="/catalogue/">Catalogue</a></div>{% endif %}
+{% if nb_problemes %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>{% blocktranslate with valeur=articles.0 valeur2=articles.1 %}Tarif horaire manquant : renseigner le prix de vente des articles {{ valeur }} et {{ valeur2 }} au catalogue (ou le taux horaire du contrat de régie). Les clients concernés ne se préparent pas tant qu'il manque.{% endblocktranslate %}</span><a class="bouton bouton--petit" href="/catalogue/">{% translate "Catalogue" %}</a></div>{% endif %}
 
 <div class="indicateurs indicateurs--reduits">
-  <div class="indicateur"><div class="libelle">À facturer</div><div class="valeur">{{ total|euros }}</div><div class="detail">HT, {{ resume|length }} client{{ resume|length|pluralize }}</div></div>
-  <div class="indicateur"><div class="libelle">Déjà préparé pour {{ debut|date:"F" }}</div><div class="valeur">{{ deja|length }}</div><div class="detail">facture{{ deja|length|pluralize }} d'interventions</div></div>
+  <div class="indicateur"><div class="libelle">{% translate "À facturer" %}</div><div class="valeur">{{ total|euros }}</div><div class="detail">{% blocktranslate count n=resume|length %}HT, {{ n }} client{% plural %}HT, {{ n }} clients{% endblocktranslate %}</div></div>
+  <div class="indicateur"><div class="libelle">{% blocktranslate with debut_date=debut|date:"F" %}Déjà préparé pour {{ debut_date }}{% endblocktranslate %}</div><div class="valeur">{{ deja|length }}</div><div class="detail">{% blocktranslate count n=deja|length %}facture d'interventions{% plural %}factures d'interventions{% endblocktranslate %}</div></div>
 </div>
 
 {% for r in resume %}
 <section class="panneau" style="margin-bottom:18px">
   <div class="panneau-tete">
-    <h2><a href="{% url 'client' r.client.pk %}">{{ r.client }}</a> <span class="discret petit">{{ r.client.code_client }}{% if r.client.est_particulier %} · particulier{% endif %}</span></h2>
+    <h2><a href="{% url 'client' r.client.pk %}">{{ r.client }}</a> <span class="discret petit">{{ r.client.code_client }}{% if r.client.est_particulier %} · {% translate "particulier" %}{% endif %}</span></h2>
     <div style="display:flex;gap:10px;align-items:center">
       <span class="chiffre">{{ r.total_ht|euros:2 }} <span class="discret petit">HT</span></span>
       <form method="post" action="{% url 'facturation_tickets_preparer' %}" style="margin:0">{% csrf_token %}
         <input type="hidden" name="mois" value="{{ debut|date:'Y-m' }}"><input type="hidden" name="client" value="{{ r.client.pk }}">
-        <button class="bouton bouton--petit"{% if r.problemes %} disabled title="{{ r.problemes.0 }}"{% endif %}>Préparer</button></form>
+        <button class="bouton bouton--petit"{% if r.problemes %} disabled title="{{ r.problemes.0 }}"{% endif %}>{% translate "Préparer" %}</button></form>
     </div>
   </div>
   <div class="panneau-corps petit discret" style="padding-top:0">
-    {{ r.tickets|length }} ticket{{ r.tickets|length|pluralize }}{% if r.distance_min %} · {{ r.distance_min|minutes }} à distance{% endif %}{% if r.sur_place_min %} · {{ r.sur_place_min|minutes }} sur place{% endif %}{% if r.deplacements %} · déplacements {{ r.deplacements|euros:2 }} HT{% endif %}{% if r.anciennes %} · <span style="color:var(--attention)">{{ r.anciennes }} saisie{{ r.anciennes|pluralize }} des mois d'avant</span>{% endif %}
+    {% blocktranslate count n=r.tickets|length %}{{ n }} ticket{% plural %}{{ n }} tickets{% endblocktranslate %}{% if r.distance_min %} · {% blocktranslate with distance_min_minutes=r.distance_min|minutes %}{{ distance_min_minutes }} à distance{% endblocktranslate %}{% endif %}{% if r.sur_place_min %} · {% blocktranslate with sur_place_min_minutes=r.sur_place_min|minutes %}{{ sur_place_min_minutes }} sur place{% endblocktranslate %}{% endif %}{% if r.deplacements %} · {% blocktranslate with deplacements_euros=r.deplacements|euros:2 %}déplacements {{ deplacements_euros }} HT{% endblocktranslate %}{% endif %}{% if r.anciennes %} · <span style="color:var(--attention)">{% blocktranslate count n=r.anciennes %}{{ n }} saisie des mois d'avant{% plural %}{{ n }} saisies des mois d'avant{% endblocktranslate %}</span>{% endif %}
   </div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th>Désignation</th><th class="nombre">Quantité</th><th class="nombre masque-mobile">Prix unitaire HT</th><th class="nombre">Total HT</th></tr></thead>
+    <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre masque-mobile">{% translate "Prix unitaire HT" %}</th><th class="nombre">{% translate "Total HT" %}</th></tr></thead>
     <tbody>{% for l in r.lignes %}<tr>
       <td>{{ l.libelle }}</td><td class="nombre">{{ l.quantite|nombre }}{% if l.heures %} <span class="discret">h</span>{% endif %}</td>
-      <td class="nombre masque-mobile">{% if l.prix %}{{ l.prix|euros:2 }}{% else %}<span class="pastille pastille--attention">à fixer</span>{% endif %}</td>
+      <td class="nombre masque-mobile">{% if l.prix %}{{ l.prix|euros:2 }}{% else %}<span class="pastille pastille--attention">{% translate "à fixer" %}</span>{% endif %}</td>
       <td class="nombre">{{ l.total|euros:2 }}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% empty %}
-<div class="panneau"><div class="panneau-corps vide">Rien à facturer pour {{ mois }}. Le temps des tickets sans contrat (case « facturable au mois » cochée), la régie, les dépassements de forfait et les déplacements arrivent ici.</div></div>
+<div class="panneau"><div class="panneau-corps vide">{% blocktranslate %}Rien à facturer pour {{ mois }}. Le temps des tickets sans contrat (case « facturable au mois » cochée), la régie, les dépassements de forfait et les déplacements arrivent ici.{% endblocktranslate %}</div></div>
 {% endfor %}
 
 {% if deja %}
 <section class="panneau">
-  <div class="panneau-tete"><h2>Factures d'interventions de {{ debut|date:"F" }} <span class="compteur">{{ deja|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% blocktranslate with debut_date=debut|date:"F" %}Factures d'interventions de {{ debut_date }}{% endblocktranslate %} <span class="compteur">{{ deja|length }}</span></h2></div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th>Facture</th><th class="masque-mobile">Client</th><th>Statut</th><th class="masque-mobile">Date</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
+    <thead><tr><th>{% translate "Facture" %}</th><th class="masque-mobile">{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Date" %}</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
     <tbody>{% for f in deja %}{% include "facturation/_ligne_facture.html" with avec_client=True %}{% endfor %}</tbody>
   </table></div>
 </section>

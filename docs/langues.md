@@ -77,6 +77,37 @@ python manage.py test langues
 
 La CI refuse un texte sans traduction anglaise ou un `.mo` pas recompilé.
 
+Une phrase se traduit **en entier** : pas de morceaux recollés autour d'un lien, d'un nom ou d'un
+`<b>` (l'ordre des mots change d'une langue à l'autre). Mettre la balise dans la phrase :
+`{% blocktranslate %}Écrivez à <b>{{ email }}</b>.{% endblocktranslate %}`, et pour un lien,
+`{% url 'x' as url_x %}` avant le bloc.
+
+Les textes envoyés à un autre logiciel ou rangés comme données ne se traduisent pas : requêtes et
+filtres d'API, noms d'éléments 1Password, suffixes de groupes Authentik, synonymes de
+l'importation, données de départ (étapes, catégories, modèles).
+
+## Textes des scripts
+
+Les scripts (`static/zapram/crm.js`, `documentation.js`) ne passent pas par gettext. Leurs textes
+sont déclarés dans `textes_js` (`langues/context_processors.py`), traduits côté serveur et posés
+dans la page par `{{ textes_js|json_script:"psa-textes" }}`. Le script les lit avec
+`psaTexte("Texte français", {nom: valeur})`, qui remplace `%(nom)s` ; un texte absent reste en
+français. Dans un attribut `onclick` d'un gabarit :
+`{% filter escapejs %}{% translate "Copié" %}{% endfilter %}`.
+
+## Noms des champs
+
+Un champ sans `verbose_name` traduisible (nom tiré du nom du champ, ou chaîne simple) est traduit
+au démarrage par `langues/libelles.py`, sans migration. La liste des textes, pour makemessages,
+est générée dans `langues/libelles_modeles.py` ; le test `NomsDesModelesTests` signale un nouveau
+champ à y ajouter :
+
+```sh
+python manage.py shell -c "from langues.libelles import ecrire_liste; ecrire_liste('langues/libelles_modeles.py')"
+```
+
+Pour un nouveau champ, préférer `gettext_lazy("…")` directement dans le modèle.
+
 ## Ajouter une langue (exemple : espagnol)
 
 1. `langues/catalogue.py` : ajouter `Langue("es", "Español", "🇪🇸")` à `LANGUES`.
@@ -87,3 +118,49 @@ La CI refuse un texte sans traduction anglaise ou un `.mo` pas recompilé.
 4. Ajouter `es` aux boucles des tests de `langues/tests/test_langues.py` et de la CI.
 
 Rien d'autre : le sélecteur, l'assistant d'installation et `PSA_LANGUE` lisent `LANGUES`.
+
+## Glossaire anglais
+
+Les mêmes mots partout, dans l'interface comme dans les documents envoyés aux clients. Le
+catalogue `en` est en anglais américain ; `en_GB` n'en change que l'orthographe et quelques mots
+(*Postcode*, *Town*, *Cancelled*, *Catalogue*…).
+
+| Français | Anglais | Remarque |
+| --- | --- | --- |
+| Piste | Lead | demande entrante, pas encore qualifiée |
+| Affaire | Deal | opportunité dans le pipeline |
+| Devis | Quote | |
+| Proposition commerciale | Commercial proposal | document explicatif joint au devis |
+| Relance | Follow-up | |
+| Bon de commande | Sales order | créé à la signature du devis |
+| Commande fournisseur | Supplier order | |
+| Facture d'acompte / de solde | Deposit invoice / Final invoice | |
+| Mensualité | Monthly invoice (instalment) | |
+| Avoir | Credit note | |
+| Échéancier | Billing schedule | |
+| Facture d'interventions | Service invoice | temps et déplacements du mois |
+| Régie | Time and materials | |
+| Forfait d'heures | Block of hours | |
+| HT / TTC | excl. VAT / incl. VAT | la TVA reste la TVA, même en anglais américain |
+| Fiche | Record | |
+| Déplacement | Travel | |
+| Chrono | Timer | |
+| Réglages | Settings | |
+| Portail : couper l'accès | Revoke access | |
+| Client | Client | jamais *customer* |
+| Parc | Devices (*fleet* dans une phrase) | |
+| Périmètre (contrat MSP) | Scope | |
+| Hors contrat (appareil) | Excluded from contracts | |
+| Prise en main à distance | Remote control | |
+| Poste (prise en main) | Computer | |
+| Niveau 1 / 2 | Tier 1 / 2 | |
+| Escalader | Escalate | |
+| Problème / contournement / erreur connue | Problem / workaround / known error | vocabulaire ITIL |
+| Intervenant (ticket) | Collaborator | |
+| Réponse type | Canned reply | |
+| Visio | Video call | |
+| Coffre (1Password) | Vault | |
+
+Style : phrases courtes, impératif pour les actions (*Save*, *Send to the client*), guillemets
+typographiques “ ”, pas d'espace avant « : ? ! % ». Les noms propres (Pennylane, Nextcloud,
+Docuseal) et les codes (SIREN, D-U-N-S) ne se traduisent pas.

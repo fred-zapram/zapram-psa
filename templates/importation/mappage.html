@@ -1,11 +1,11 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Correspondances · Importation{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Correspondances · Importation" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">Importation</a> · {{ imp.get_type_display }}</div>
+    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">{% translate "Importation" %}</a> · {{ imp.get_type_display }}</div>
     <h1>{{ imp.nom_fichier }}</h1>
-    <div class="sous"><span>{{ imp.nb_lignes }} ligne{{ imp.nb_lignes|pluriel }}</span><span>{{ imp.entetes|length }} colonne{{ imp.entetes|length|pluriel }}</span><span>séparateur « {% if imp.separateur == '	' %}tabulation{% else %}{{ imp.separateur }}{% endif %} »</span></div>
+    <div class="sous"><span>{% blocktranslate count n=imp.nb_lignes %}{{ n }} ligne{% plural %}{{ n }} lignes{% endblocktranslate %}</span><span>{% blocktranslate count n=imp.entetes|length %}{{ n }} colonne{% plural %}{{ n }} colonnes{% endblocktranslate %}</span><span>{% if imp.separateur == '	' %}{% translate "séparateur « tabulation »" %}{% else %}{% blocktranslate with sep=imp.separateur %}séparateur « {{ sep }} »{% endblocktranslate %}{% endif %}</span></div>
   </div>
 </div>
 {% include "importation/_etapes.html" with etape=2 %}
@@ -13,14 +13,14 @@
 {% if problemes %}<div class="form-erreurs" role="alert" style="margin:0 0 16px">{% for p in problemes %}{{ p }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
 
 <form method="post" class="panneau">{% csrf_token %}
-  <div class="panneau-tete"><h2>Où va chaque colonne ?</h2><span class="petit discret">Correspondances proposées d'après les en-têtes ; modifiables.</span></div>
+  <div class="panneau-tete"><h2>{% translate "Où va chaque colonne ?" %}</h2><span class="petit discret">{% translate "Correspondances proposées d'après les en-têtes ; modifiables." %}</span></div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th>Colonne du fichier</th><th class="masque-mobile">Exemples</th><th style="width:38%">Champ du PSA</th></tr></thead>
+    <thead><tr><th>{% translate "Colonne du fichier" %}</th><th class="masque-mobile">{% translate "Exemples" %}</th><th style="width:38%">{% translate "Champ du PSA" %}</th></tr></thead>
     <tbody>{% for c in colonnes %}<tr{% if not c.choisi %} class="ignoree"{% endif %} data-ligne>
-      <td><b>{{ c.entete }}</b><div class="sous-ligne">{{ c.remplies }} valeur{{ c.remplies|pluriel }} sur {{ imp.nb_lignes }}{% if c.memoire %} · <span title="Choix mémorisé lors d'un import précédent">mémorisé</span>{% endif %}</div></td>
-      <td class="masque-mobile"><div class="import-exemples">{% for e in c.exemples %}<span title="{{ e }}">{{ e }}</span>{% empty %}<span class="discret">vide</span>{% endfor %}</div></td>
-      <td><select class="champ" name="col_{{ c.i }}" aria-label="Champ du PSA pour la colonne {{ c.entete }}" data-colonne>
-        <option value="">Ne pas importer</option>
+      <td><b>{{ c.entete }}</b><div class="sous-ligne">{% blocktranslate count n=c.remplies with nb_lignes=imp.nb_lignes %}{{ n }} valeur sur {{ nb_lignes }}{% plural %}{{ n }} valeurs sur {{ nb_lignes }}{% endblocktranslate %}{% if c.memoire %} · <span title="{% translate "Choix mémorisé lors d'un import précédent" %}">{% translate "mémorisé" %}</span>{% endif %}</div></td>
+      <td class="masque-mobile"><div class="import-exemples">{% for e in c.exemples %}<span title="{{ e }}">{{ e }}</span>{% empty %}<span class="discret">{% translate "vide" %}</span>{% endfor %}</div></td>
+      <td><select class="champ" name="col_{{ c.i }}" aria-label="{% translate 'Champ du PSA pour la colonne' %} {{ c.entete }}" data-colonne>
+        <option value="">{% translate "Ne pas importer" %}</option>
         {% for groupe, liste in groupes.items %}<optgroup label="{{ groupe }}">
           {% for f in liste %}<option value="{{ f.code }}"{% if f.code == c.choisi %} selected{% endif %}>{{ f.libelle }}{% if f.obligatoire %} *{% endif %}</option>{% endfor %}
         </optgroup>{% endfor %}
@@ -30,21 +30,21 @@
 
   <div class="import-options">
     <fieldset>
-      <legend>Si {% if imp.type == 'clients' %}le client{% else %}l'article{% endif %} existe déjà</legend>
+      <legend>{% if imp.type == 'clients' %}{% translate "Si le client existe déjà" %}{% else %}{% translate "Si l'article existe déjà" %}{% endif %}</legend>
       {% for k, v in doublons %}<label class="choix-ligne"><input type="radio" name="doublons" value="{{ k }}"{% if k == imp.doublons %} checked{% endif %}> {{ v }}</label>{% endfor %}
-      <div class="petit discret">{% if imp.type == 'clients' %}Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom.{% else %}Repéré par la référence, la référence fabricant, l'EAN ou le libellé.{% endif %}</div>
+      <div class="petit discret">{% if imp.type == 'clients' %}{% translate "Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom." %}{% else %}{% translate "Repéré par la référence, la référence fabricant, l'EAN ou le libellé." %}{% endif %}</div>
     </fieldset>
     <fieldset>
-      <legend>{% if imp.type == 'clients' %}Statut d'un client sans statut{% else %}Type d'un article sans type{% endif %}</legend>
+      <legend>{% if imp.type == 'clients' %}{% translate "Statut d'un client sans statut" %}{% else %}{% translate "Type d'un article sans type" %}{% endif %}</legend>
       <select class="champ" name="valeur_defaut">{% for k, v in defauts %}<option value="{{ k }}"{% if k == defaut %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
-      <label class="choix-ligne" style="margin-top:14px"><input type="checkbox" name="memoriser" value="1" checked> Mémoriser ces correspondances pour les prochains fichiers</label>
+      <label class="choix-ligne" style="margin-top:14px"><input type="checkbox" name="memoriser" value="1" checked> {% translate "Mémoriser ces correspondances pour les prochains fichiers" %}</label>
     </fieldset>
   </div>
 
   <div class="form-pied">
-    <button class="bouton bouton--principal">{% icone 'fleche' 16 %} Voir l'aperçu</button>
-    <span class="petit discret">Rien n'est encore écrit.</span>
-    <button class="bouton bouton--discret a-droite" form="abandon">Abandonner</button>
+    <button class="bouton bouton--principal">{% icone 'fleche' 16 %} {% translate "Voir l'aperçu" %}</button>
+    <span class="petit discret">{% translate "Rien n'est encore écrit." %}</span>
+    <button class="bouton bouton--discret a-droite" form="abandon">{% translate "Abandonner" %}</button>
   </div>
 </form>
 <form id="abandon" method="post" action="{% url 'importation_abandonner' imp.pk %}">{% csrf_token %}</form>

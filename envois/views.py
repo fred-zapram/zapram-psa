@@ -10,6 +10,7 @@ from facturation.models import Facture
 from . import services
 from .forms import EnvoiDevisForm, EnvoiForm
 from .models import Envoi
+from django.utils.translation import gettext as _
 
 
 def _erreur(e):
@@ -25,7 +26,7 @@ def devis(request, pk):
     prop = get_object_or_404(Proposition.objects.select_related("opportunite__client", "opportunite__contact"),
                              pk=pk)
     if not prop.lignes.exists():
-        messages.error(request, "Ajouter au moins une ligne avant d'envoyer le devis.")
+        messages.error(request, _("Ajouter au moins une ligne avant d'envoyer le devis."))
         return redirect("proposition", pk=pk)
     objet, corps = services.message_devis(prop, request.user)
     form = EnvoiDevisForm(request.POST or None,
@@ -42,13 +43,13 @@ def devis(request, pk):
         else:
             brouillon = prop.statut == Proposition.Statut.BROUILLON
             services.apres_envoi_devis(prop, trace, request.user)
-            messages.success(request, f"Devis {prop.numero} envoyé à {trace.destinataires}."
-                             + (" Il passe « envoyé », relance programmée." if brouillon else ""))
+            messages.success(request, (_("Devis %(numero)s envoyé à %(destinataires)s.") % {"numero": prop.numero, "destinataires": trace.destinataires})
+                             + (_(" Il passe « envoyé », relance programmée.") if brouillon else ""))
             return redirect("proposition", pk=pk)
     return render(request, "envois/formulaire.html", {
-        "form": form, "genre": "devis", "titre": f"Envoyer le devis {prop.numero}",
+        "form": form, "genre": "devis", "titre": (_("Envoyer le devis %(numero)s") % {"numero": prop.numero}),
         "prop": prop, "client": prop.opportunite.client, "reglage": services.etat_reglage(),
-        "pieces": [f"Devis {prop.numero} v{prop.version}.pdf"],
+        "pieces": [(_("Devis %(numero)s v%(version)s.pdf") % {"numero": prop.numero, "version": prop.version})],
         "brouillon": prop.statut == Proposition.Statut.BROUILLON,
         "envois": prop.envois.all()[:10]})
 
@@ -75,12 +76,13 @@ def facture(request, pk):
             messages.error(request, _erreur(e))
         else:
             services.apres_envoi_facture(f, trace, request.user)
-            messages.success(request, f"{'Avoir' if f.est_avoir else 'Facture'} n° {f.numero} "
-                                      f"envoyé{'' if f.est_avoir else 'e'} à {trace.destinataires}.")
+            messages.success(request, ((_("Avoir n° %(numero)s envoyé à %(destinataires)s.") if f.est_avoir
+                               else _("Facture n° %(numero)s envoyée à %(destinataires)s."))
+                              % {"numero": f.numero, "destinataires": trace.destinataires}))
             return redirect("facture", pk=pk)
-    nom = "l'avoir" if f.est_avoir else "la facture"
+    nom = _("l'avoir") if f.est_avoir else _("la facture")
     return render(request, "envois/formulaire.html", {
-        "form": form, "genre": "facture", "titre": f"Envoyer {nom} n° {f.numero}", "f": f,
+        "form": form, "genre": "facture", "titre": (_("Envoyer %(nom)s n° %(numero)s") % {"nom": nom, "numero": f.numero}), "f": f,
         "client": f.client, "reglage": services.etat_reglage(),
         "pieces": [f"{'Avoir' if f.est_avoir else 'Facture'} {f.numero}.pdf"],
         "envois": f.envois.all()[:10]})

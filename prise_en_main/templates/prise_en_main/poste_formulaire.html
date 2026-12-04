@@ -1,24 +1,24 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}{% if poste %}{{ poste.libelle }}{% else %}Nouveau poste{% endif %}{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% if poste %}{{ poste.libelle }}{% else %}{% translate "Nouveau poste" %}{% endif %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'postes_distance' %}">Postes de prise en main</a></div>
-    <h1>{% if poste %}{{ poste.libelle }}{% else %}Nouveau poste{% endif %}</h1>
-    {% if poste %}<div class="sous"><span>{{ poste.get_source_display }} le {{ poste.cree_le|date:"d/m/Y" }}</span>
+  <div><div class="surtitre"><a href="{% url 'postes_distance' %}">{% translate "Postes de prise en main" %}</a></div>
+    <h1>{% if poste %}{{ poste.libelle }}{% else %}{% translate "Nouveau poste" %}{% endif %}</h1>
+    {% if poste %}<div class="sous"><span>{% blocktranslate with get_source_display=poste.get_source_display cree_le_date=poste.cree_le|date:"SHORT_DATE_FORMAT" %}{{ get_source_display }} le {{ cree_le_date }}{% endblocktranslate %}</span>
       {% if poste.ticket_origine %}<span><a href="{% url 'ticket' poste.ticket_origine.numero %}">{{ poste.ticket_origine.reference }}</a></span>{% endif %}
-      {% if poste.derniere_prise_le %}<span>Pris en main {{ poste.derniere_prise_le|relatif }}{% if poste.derniere_prise_par %} par {{ poste.derniere_prise_par|personne }}{% endif %}</span>{% endif %}</div>{% endif %}
+      {% if poste.derniere_prise_le %}<span>{% blocktranslate with derniere_prise_le_relatif=poste.derniere_prise_le|relatif %}Pris en main {{ derniere_prise_le_relatif }}{% endblocktranslate %}{% if poste.derniere_prise_par %} {% blocktranslate with derniere_prise_par_personne=poste.derniere_prise_par|personne %}par {{ derniere_prise_par_personne }}{% endblocktranslate %}{% endif %}</span>{% endif %}</div>{% endif %}
   </div>
 </div>
 <form method="post" class="panneau formulaire" style="max-width:720px">{% csrf_token %}
   <div class="panneau-corps">
     {% include "espace/_formulaire.html" %}
-    <p class="petit discret">Aucun mot de passe ici : le code à usage unique se demande à la personne, le mot de passe permanent se range dans 1Password.</p>
+    <p class="petit discret">{% translate "Aucun mot de passe ici : le code à usage unique se demande à la personne, le mot de passe permanent se range dans 1Password." %}</p>
   </div>
   <div class="panneau-corps boutons" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
-    <div style="display:flex;gap:8px"><button class="bouton bouton--principal">Enregistrer</button>
-      <a class="bouton bouton--discret" href="{% url 'postes_distance' %}">Annuler</a></div>
+    <div style="display:flex;gap:8px"><button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+      <a class="bouton bouton--discret" href="{% url 'postes_distance' %}">{% translate "Annuler" %}</a></div>
   </div>
 </form>
 {% if poste %}<form method="post" action="{% url 'poste_distance_supprimer' poste.pk %}" style="margin-top:12px">{% csrf_token %}
-  <button class="bouton bouton--discret bouton--petit">Retirer ce poste de la liste</button></form>{% endif %}
+  <button class="bouton bouton--discret bouton--petit">{% translate "Retirer ce poste de la liste" %}</button></form>{% endif %}
 {% endblock %}

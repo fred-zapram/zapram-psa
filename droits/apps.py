@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class DroitsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "droits"
-    verbose_name = "Droits d'accès"
+    verbose_name = _("Droits d'accès")
 
     def ready(self):
         from django.db.models.signals import post_migrate

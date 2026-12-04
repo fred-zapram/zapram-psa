@@ -10,6 +10,7 @@ from espace.views import ecran, suivant
 
 from . import cibles, services
 from .models import Chrono
+from django.utils.translation import gettext as _
 
 
 def _reponse(request, chrono=None, defaut="/"):
@@ -38,7 +39,7 @@ def demarrer(request):
         raise Http404("Fiche introuvable.")
     code = module_de(cibles.pour(objet).url(objet))
     if code and code not in request.modules:
-        raise PermissionDenied("Module fermé à ce compte.")
+        raise PermissionDenied(_("Module fermé à ce compte."))
     chrono = services.demarrer(request.user, objet)
     return _reponse(request, chrono, cibles.pour(objet).url(objet))
 
@@ -67,7 +68,7 @@ def arreter(request, pk):
     if cible and cible.formulaire:
         form = cible.formulaire(request.POST)
         if not form.is_valid():
-            messages.error(request, "Arrêt refusé : " + "; ".join(
+            messages.error(request, _("Arrêt refusé : ") + "; ".join(
                 f"{k} : {' '.join(v)}" for k, v in form.errors.items()))
             return redirect(suivant(request, retour))
         donnees = form.cleaned_data
@@ -78,8 +79,8 @@ def arreter(request, pk):
     except services.ChronoRefuse as e:
         messages.error(request, str(e))
         return redirect(suivant(request, "/"))
-    messages.success(request, f"Chrono arrêté : {getattr(saisie, 'duree_texte', '')} enregistrées."
-                     if getattr(saisie, "duree_texte", "") else "Chrono arrêté, temps enregistré.")
+    messages.success(request, (_("Chrono arrêté : %(duree)s enregistrées.") % {"duree": getattr(saisie, 'duree_texte', '')})
+                     if getattr(saisie, "duree_texte", "") else _("Chrono arrêté, temps enregistré."))
     return redirect(suivant(request, retour))
 
 
@@ -89,5 +90,5 @@ def abandonner(request, pk):
     chrono = _le_mien(request, pk)
     retour = _url_cible(chrono)
     services.abandonner(chrono)
-    messages.success(request, "Chrono abandonné, rien n'a été compté.")
+    messages.success(request, _("Chrono abandonné, rien n'a été compté."))
     return _reponse(request, None, retour)

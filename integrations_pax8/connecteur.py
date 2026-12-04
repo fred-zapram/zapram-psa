@@ -15,6 +15,8 @@ from django.utils import timezone
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
 from integrations.registre import enregistrer
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 TAILLE_PAGE = 200
 MAX_PAGES = 50
@@ -43,31 +45,31 @@ class Pax8(Connecteur):
     code = "pax8"
     nom = "Pax8"
     editeur = "Pax8"
-    categorie = "Grossistes"
-    description = ("Catalogue cloud et prix d'achat en direct (Microsoft 365, sécurité, sauvegarde…), "
-                   "abonnements de chaque client sur sa fiche.")
+    categorie = gettext_lazy("Grossistes")
+    description = (_("Catalogue cloud et prix d'achat en direct (Microsoft 365, sécurité, sauvegarde…), "
+                   "abonnements de chaque client sur sa fiche."))
     icone = "colis"
     site = "https://www.pax8.com"
-    aide = ("Dans l'application Pax8 : Integrations › Pax8 API (ou Paramètres › Developer), créez des identifiants "
+    aide = (gettext_lazy("Dans l'application Pax8 : Integrations › Pax8 API (ou Paramètres › Developer), créez des identifiants "
             "d'API. Le Client ID se saisit ci-dessous ; le Client Secret va dans le coffre puis dans les secrets du serveur, "
             "jamais ici. Le PSA ne fait que lire : catalogue, prix, sociétés et abonnements. "
-            "Rattachez ensuite chaque société Pax8 à son client dans l'écran « Sociétés ».")
+            "Rattachez ensuite chaque société Pax8 à son client dans l'écran « Sociétés »."))
     module = "produits"
     champs = (
-        Champ("client_id", "Client ID", obligatoire=True),
-        Champ("url_api", "Adresse de l'API", type="url", obligatoire=True, defaut="https://api.pax8.com/v1"),
-        Champ("coefficient", "Coefficient de revente", type="nombre", defaut="1.2",
-              aide="Sert seulement quand Pax8 ne donne pas de prix public conseillé : vente = achat × coefficient."),
+        Champ("client_id", gettext_lazy("Client ID"), obligatoire=True),
+        Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://api.pax8.com/v1"),
+        Champ("coefficient", gettext_lazy("Coefficient de revente"), type="nombre", defaut="1.2",
+              aide=gettext_lazy("Sert seulement quand Pax8 ne donne pas de prix public conseillé : vente = achat × coefficient.")),
     )
-    secrets = (Secret("secret", "Client Secret"),)
+    secrets = (Secret("secret", gettext_lazy("Client Secret")),)
     synchros = (
-        Synchro("societes", "Sociétés", sens="entrant", intervalle=24 * 60,
-                description="Sociétés (clients finaux) du compte Pax8, à rattacher aux clients du PSA."),
-        Synchro("abonnements", "Abonnements", sens="entrant", intervalle=6 * 60,
-                description="Abonnements de chaque société : produit, quantité, coût, échéance."),
+        Synchro("societes", gettext_lazy("Sociétés"), sens="entrant", intervalle=24 * 60,
+                description=_("Sociétés (clients finaux) du compte Pax8, à rattacher aux clients du PSA.")),
+        Synchro("abonnements", gettext_lazy("Abonnements"), sens="entrant", intervalle=6 * 60,
+                description=_("Abonnements de chaque société : produit, quantité, coût, échéance.")),
     )
     urls = "integrations_pax8.urls"
-    menu = (("Catalogue", "pax8_catalogue"), ("Abonnements", "pax8_abonnements"), ("Sociétés", "pax8_societes"))
+    menu = ((gettext_lazy("Catalogue"), "pax8_catalogue"), (gettext_lazy("Abonnements"), "pax8_abonnements"), (gettext_lazy("Sociétés"), "pax8_societes"))
     panneau_client = "integrations_pax8/panneau.html"
 
     # --- Accès à l'API ---------------------------------------------------------------------------
@@ -84,7 +86,7 @@ class Pax8(Connecteur):
             "audience": AUDIENCE, "grant_type": "client_credentials"})
         jeton = reponse.get("access_token")
         if not jeton:
-            raise ErreurConnecteur("Pax8 n'a pas renvoyé de jeton d'accès : identifiants d'API à vérifier.")
+            raise ErreurConnecteur(_("Pax8 n'a pas renvoyé de jeton d'accès : identifiants d'API à vérifier."))
         try:
             duree = int(reponse.get("expires_in") or 3600)
         except (TypeError, ValueError):
@@ -157,14 +159,14 @@ class Pax8(Connecteur):
         self.jeton_acces(renouveler=True)
         reponse = self.appel("/companies", {"page": 0, "size": 1})
         total = (reponse.get("page") or {}).get("totalElements")
-        return "Connecté à Pax8" + (f" ({total} société(s))." if total is not None else ".")
+        return _("Connecté à Pax8") + ((_(" (%(total)s société(s)).") % {"total": total}) if total is not None else ".")
 
     def synchroniser(self, action, journal):
         if action == "societes":
             return self._synchro_societes(journal)
         if action == "abonnements":
             return self._synchro_abonnements(journal)
-        raise ErreurConnecteur(f"Synchronisation inconnue : {action}.")
+        raise ErreurConnecteur((_("Synchronisation inconnue : %(action)s.") % {"action": action}))
 
     def _liens(self):
         from integrations.models import LienExterne

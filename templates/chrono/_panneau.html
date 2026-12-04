@@ -1,31 +1,31 @@
-{% load espace chrono %}{% if cible %}<div class="chrono-bloc">
+{% load espace chrono i18n %}{% if cible %}<div class="chrono-bloc">
 {% if chrono %}
-<section class="chrono{% if chrono.en_marche %} chrono--marche{% endif %}" data-chrono data-secondes="{{ chrono|secondes }}" data-marche="{{ chrono.en_marche|yesno:'1,' }}" aria-label="Chrono">
+<section class="chrono{% if chrono.en_marche %} chrono--marche{% endif %}" data-chrono data-secondes="{{ chrono|secondes }}" data-marche="{{ chrono.en_marche|yesno:'1,' }}" aria-label="{% translate 'Chrono' %}">
   <div class="chrono-ligne">
     <span class="chrono-icone">{% icone 'chrono' 20 %}</span>
     <span class="chrono-temps" data-chrono-temps role="timer" aria-live="off">{{ chrono.duree_texte }}</span>
-    <span class="pastille {% if chrono.en_marche %}pastille--alerte{% else %}pastille--neutre{% endif %}">{% if chrono.en_marche %}En marche{% else %}En pause{% endif %}</span>
-    <span class="chrono-annonce petit">S'arrêtera à l'envoi de la réponse</span>
+    <span class="pastille {% if chrono.en_marche %}pastille--alerte{% else %}pastille--neutre{% endif %}">{% if chrono.en_marche %}{% translate "En marche" %}{% else %}{% translate "En pause" %}{% endif %}</span>
+    <span class="chrono-annonce petit">{% translate "S'arrêtera à l'envoi de la réponse" %}</span>
     <div class="chrono-actions">
       {% if chrono.en_marche %}
-      <form method="post" action="{% url 'chrono_pause' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--vif">{% icone 'pause' 15 %} Pause</button></form>
+      <form method="post" action="{% url 'chrono_pause' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--vif">{% icone 'pause' 15 %} {% translate "Pause" %}</button></form>
       {% else %}
-      <form method="post" action="{% url 'chrono_reprendre' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--principal">{% icone 'lecture' 15 %} Reprendre</button></form>
+      <form method="post" action="{% url 'chrono_reprendre' chrono.pk %}">{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--petit bouton--principal">{% icone 'lecture' 15 %} {% translate "Reprendre" %}</button></form>
       {% endif %}
-      <button type="button" class="bouton bouton--petit" data-chrono-arret aria-expanded="false" aria-controls="chrono-arret-{{ chrono.pk }}">{% icone 'arret' 15 %} Arrêter</button>
+      <button type="button" class="bouton bouton--petit" data-chrono-arret aria-expanded="false" aria-controls="chrono-arret-{{ chrono.pk }}">{% icone 'arret' 15 %} {% translate "Arrêter" %}</button>
     </div>
   </div>
   <form class="chrono-arret proprietes" id="chrono-arret-{{ chrono.pk }}" method="post" action="{% url 'chrono_arreter' chrono.pk %}" hidden>{% csrf_token %}
     <input type="hidden" name="suivant" value="{{ suivant }}">
     <div class="chrono-champs">
-      <div class="zone"><label for="chrono-min-{{ chrono.pk }}">Durée réelle (min)</label>
+      <div class="zone"><label for="chrono-min-{{ chrono.pk }}">{% translate "Durée réelle (min)" %}</label>
         <input class="champ" id="chrono-min-{{ chrono.pk }}" type="number" name="minutes" min="1" max="1440" inputmode="numeric" value="{{ chrono.minutes }}" data-chrono-minutes required>
-        <div class="aide">Suit le chrono, modifiable.</div></div>
+        <div class="aide">{% translate "Suit le chrono, modifiable." %}</div></div>
       {% if formulaire %}<div>{% include "espace/_formulaire.html" with form=formulaire %}</div>{% endif %}
     </div>
     <div class="boutons">
-      <button class="bouton bouton--petit bouton--principal">{% icone 'coche' 15 %} Enregistrer le temps</button>
-      <button class="bouton bouton--petit bouton--discret bouton--danger" form="chrono-abandon-{{ chrono.pk }}" data-confirmer="Abandonner ce chrono ? Le temps ne sera pas compté.">Abandonner</button>
+      <button class="bouton bouton--petit bouton--principal">{% icone 'coche' 15 %} {% translate "Enregistrer le temps" %}</button>
+      <button class="bouton bouton--petit bouton--discret bouton--danger" form="chrono-abandon-{{ chrono.pk }}" data-confirmer="{% translate 'Abandonner ce chrono ? Le temps ne sera pas compté.' %}">{% translate "Abandonner" %}</button>
     </div>
   </form>
   <form id="chrono-abandon-{{ chrono.pk }}" method="post" action="{% url 'chrono_abandonner' chrono.pk %}" hidden>{% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}"></form>
@@ -33,18 +33,18 @@
 {% elif invitation %}
 <section class="chrono chrono--invitation" data-chrono-invitation="{{ cle }}" role="dialog" aria-labelledby="chrono-invitation-titre-{{ cle|slugify }}">
   <span class="chrono-icone">{% icone 'chrono' 24 %}</span>
-  <div class="chrono-texte"><b id="chrono-invitation-titre-{{ cle|slugify }}">Vous travaillez sur {{ cible.designation }} ?</b>
-    <span>Lancez le chrono : il se met en pause si vous quittez {{ cible.designation }}{% if ailleurs %}, et celui de « {{ ailleurs.libelle }} » passe en pause{% endif %}.</span></div>
+  <div class="chrono-texte"><b id="chrono-invitation-titre-{{ cle|slugify }}">{% blocktranslate with designation=cible.designation %}Vous travaillez sur {{ designation }} ?{% endblocktranslate %}</b>
+    <span>{% blocktranslate with designation=cible.designation %}Lancez le chrono : il se met en pause si vous quittez {{ designation }}{% endblocktranslate %}{% if ailleurs %}{% blocktranslate with libelle=ailleurs.libelle %}, et celui de « {{ libelle }} » passe en pause{% endblocktranslate %}{% endif %}.</span></div>
   <div class="chrono-actions">
-    <form method="post" action="{% url 'chrono_demarrer' %}">{% csrf_token %}<input type="hidden" name="cible" value="{{ cle }}"><input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--vif" data-chrono-demarrer>{% icone 'lecture' 17 %} Démarrer le chrono</button></form>
-    <button type="button" class="bouton bouton--discret" data-chrono-plus-tard>Pas maintenant</button>
+    <form method="post" action="{% url 'chrono_demarrer' %}">{% csrf_token %}<input type="hidden" name="cible" value="{{ cle }}"><input type="hidden" name="suivant" value="{{ suivant }}"><button class="bouton bouton--vif" data-chrono-demarrer>{% icone 'lecture' 17 %} {% translate "Démarrer le chrono" %}</button></form>
+    <button type="button" class="bouton bouton--discret" data-chrono-plus-tard>{% translate "Pas maintenant" %}</button>
   </div>
 </section>
 {% endif %}
 {% if not chrono %}
 <form class="chrono chrono--repos" data-chrono-repos method="post" action="{% url 'chrono_demarrer' %}">{% csrf_token %}<input type="hidden" name="cible" value="{{ cle }}"><input type="hidden" name="suivant" value="{{ suivant }}">
-  <div class="chrono-ligne"><span class="chrono-icone">{% icone 'chrono' 20 %}</span><span class="discret">Pas de chrono en cours</span>
-    <div class="chrono-actions"><button class="bouton bouton--petit bouton--vif">{% icone 'lecture' 15 %} Démarrer le chrono</button></div></div>
+  <div class="chrono-ligne"><span class="chrono-icone">{% icone 'chrono' 20 %}</span><span class="discret">{% translate "Pas de chrono en cours" %}</span>
+    <div class="chrono-actions"><button class="bouton bouton--petit bouton--vif">{% icone 'lecture' 15 %} {% translate "Démarrer le chrono" %}</button></div></div>
 </form>
 {% endif %}
 </div>{% endif %}

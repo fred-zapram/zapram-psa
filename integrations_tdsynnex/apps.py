@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsTdsynnexConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_tdsynnex"
-    verbose_name = "Intégration TD SYNNEX"
+    verbose_name = _("Intégration TD SYNNEX")
 
     def ready(self):
         # Teintes des pastilles de statut de commande (les autres codes existent déjà).

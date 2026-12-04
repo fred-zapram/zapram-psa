@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ParcConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "parc"
-    verbose_name = "Parc et périmètre des contrats"
+    verbose_name = _("Parc et périmètre des contrats")
 
     def ready(self):
         from django.db.models.signals import post_save

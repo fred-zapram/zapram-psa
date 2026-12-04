@@ -4,6 +4,7 @@ Un connecteur peut forcer sa thématique (attribut `theme`) ; sinon elle découl
 (droits.modules), celui qui ouvre ses écrans. Ordre d'affichage = ordre de THEMES.
 """
 from dataclasses import dataclass
+from django.utils.translation import gettext_lazy as _
 
 
 @dataclass(frozen=True)
@@ -15,13 +16,13 @@ class Theme:
 
 
 THEMES = (
-    Theme("support", "Support et parc informatique",
-          "Supervision, gestion des appareils, réseau, prise en main à distance et annuaires des clients.",
+    Theme("support", _("Support et parc informatique"),
+          _("Supervision, gestion des appareils, réseau, prise en main à distance et annuaires des clients."),
           ("support", "documentation", "projet")),
-    Theme("commerce", "Commerce", "Signature des devis, facturation et comptabilité.", ("commercial", "commandes")),
-    Theme("produits", "Produits et services", "Grossistes et places de marché : catalogue, prix, commandes et abonnements.",
+    Theme("commerce", _("Commerce"), _("Signature des devis, facturation et comptabilité."), ("commercial", "commandes")),
+    Theme("produits", _("Produits et services"), _("Grossistes et places de marché : catalogue, prix, commandes et abonnements."),
           ("produits",)),
-    Theme("autres", "Autres", "Connecteurs sans module particulier."),
+    Theme("autres", _("Autres"), _("Connecteurs sans module particulier.")),
 )
 PAR_CODE = {t.code: t for t in THEMES}
 

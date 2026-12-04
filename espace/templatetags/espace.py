@@ -1,6 +1,7 @@
 """Petits outils de gabarit : montants, pastilles, icônes, dates relatives."""
 from django import template
 from django.utils.html import format_html
+from django.utils.translation import get_language
 from django.utils.safestring import mark_safe
 
 from langues import nombres
@@ -36,12 +37,16 @@ def nombre(valeur):
 
 @register.filter
 def pluriel(n, suffixe="s"):
-    """En français, le pluriel commence à 2 : « 0 affaire », « 1 affaire », « 2 affaires ».
-    Gabarits traduits : préférer {% blocktranslate count %}, qui suit les règles de chaque langue."""
+    """Suffixe du pluriel selon la langue active : en français à partir de 2 (« 0 affaire »,
+    « 2 affaires »), en anglais dès que n ≠ 1 (« 0 devices »). Pour une phrase entière, préférer
+    {% blocktranslate count %}."""
     try:
-        return suffixe if float(n) >= 2 else ""
+        n = float(n)
     except (TypeError, ValueError):
         return ""
+    if (get_language() or "fr").startswith("fr"):
+        return suffixe if n >= 2 else ""
+    return suffixe if n != 1 else ""
 
 
 @register.filter

@@ -1,23 +1,23 @@
-{% extends "espace/base.html" %}{% load espace support %}
-{% block titre %}Problèmes{% endblock %}
+{% extends "espace/base.html" %}{% load espace support i18n %}
+{% block titre %}{% translate "Problèmes" %}{% endblock %}
 {% block tete %}{% include "support/_tete.html" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Problèmes</h1><div class="sous">Cause commune de plusieurs incidents : on l'analyse à part, on donne un contournement, puis on résout tous les incidents d'un coup.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'probleme_nouveau' %}">{% icone 'plus' 17 %} Nouveau problème</a></div>
+  <div><h1>{% translate "Problèmes" %}</h1><div class="sous">{% translate "Cause commune de plusieurs incidents : on l'analyse à part, on donne un contournement, puis on résout tous les incidents d'un coup." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'probleme_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau problème" %}</a></div>
 </div>
 
 {% if repetitions %}
 <section class="panneau repetitions" aria-labelledby="titre-repetitions">
-  <div class="panneau-tete"><h2 id="titre-repetitions">{% icone 'alerte' 18 %} Répétitions repérées <span class="compteur">{{ repetitions|length }}</span></h2>
-    <span class="discret petit">{{ seuil }} incidents semblables ou plus en {{ jours }} jours, pas encore rattachés</span></div>
+  <div class="panneau-tete"><h2 id="titre-repetitions">{% icone 'alerte' 18 %} {% translate "Répétitions repérées" %} <span class="compteur">{{ repetitions|length }}</span></h2>
+    <span class="discret petit">{% blocktranslate %}{{ seuil }} incidents semblables ou plus en {{ jours }} jours, pas encore rattachés{% endblocktranslate %}</span></div>
   <ul class="liste">
     {% for r in repetitions %}<li>
       <div class="corps">
-        <div class="titre">{{ r.motif }} · {{ r.tickets|length }} incidents{% if r.nb_clients > 1 %}, {{ r.nb_clients }} clients{% endif %}</div>
+        <div class="titre">{% blocktranslate with motif=r.motif tickets=r.tickets|length %}{{ motif }} · {{ tickets }} incidents{% endblocktranslate %}{% if r.nb_clients > 1 %}{% blocktranslate with nb_clients=r.nb_clients %}, {{ nb_clients }} clients{% endblocktranslate %}{% endif %}</div>
         <div class="meta">{% for t in r.tickets %}<a href="{% url 'ticket' t.numero %}">{{ t.reference }}</a> {{ t.sujet|truncatechars:48 }}{% if t.client %} ({{ t.client.nom }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
       </div>
-      <div class="droite"><a class="bouton bouton--petit bouton--principal" href="{% url 'probleme_nouveau' %}?tickets={{ r.ids }}">Créer un problème</a></div>
+      <div class="droite"><a class="bouton bouton--petit bouton--principal" href="{% url 'probleme_nouveau' %}?tickets={{ r.ids }}">{% translate "Créer un problème" %}</a></div>
     </li>{% endfor %}
   </ul>
 </section>
@@ -28,21 +28,21 @@
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Problème</th><th>Statut</th><th class="masque-mobile">Priorité</th><th class="nombre">Incidents</th><th class="masque-mobile">Responsable</th><th class="masque-mobile">Activité</th></tr></thead>
+    <thead><tr><th>{% translate "Problème" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Priorité" %}</th><th class="nombre">{% translate "Incidents" %}</th><th class="masque-mobile">{% translate "Responsable" %}</th><th class="masque-mobile">{% translate "Activité" %}</th></tr></thead>
     <tbody>
     {% for p in liste %}
       <tr>
         <td><div class="ref">{{ p.reference }}{% if p.categorie %} · {{ p.categorie }}{% endif %}</div>
           <a class="lien-ligne" href="{% url 'probleme' p.numero %}">{{ p.titre }}</a>
-          {% if p.contournement and p.est_ouvert %}<div class="sous-ligne">{% icone 'coche' 13 %} Contournement disponible</div>{% endif %}</td>
+          {% if p.contournement and p.est_ouvert %}<div class="sous-ligne">{% icone 'coche' 13 %} {% translate "Contournement disponible" %}</div>{% endif %}</td>
         <td>{% statut_probleme p %}</td>
         <td class="masque-mobile">{% priorite p %}</td>
-        <td class="nombre"><span class="chiffre">{{ p.nb_incidents }}</span>{% if p.nb_ouverts %} <span class="discret petit">dont {{ p.nb_ouverts }} ouvert{{ p.nb_ouverts|pluralize }}</span>{% endif %}{% if p.nb_clients > 1 %}<div class="discret petit">{{ p.nb_clients }} clients</div>{% endif %}</td>
+        <td class="nombre"><span class="chiffre">{{ p.nb_incidents }}</span>{% if p.nb_ouverts %} <span class="discret petit">{% blocktranslate count n=p.nb_ouverts %}dont {{ n }} ouvert{% plural %}dont {{ n }} ouverts{% endblocktranslate %}</span>{% endif %}{% if p.nb_clients > 1 %}<div class="discret petit">{% blocktranslate with nb_clients=p.nb_clients %}{{ nb_clients }} clients{% endblocktranslate %}</div>{% endif %}</td>
         <td class="masque-mobile">{% if p.responsable %}<span class="avatar" title="{{ p.responsable|personne }}" style="width:26px;height:26px;font-size:10px;border-radius:7px">{{ p.responsable|personne|initiales }}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ p.modifie_le|relatif }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">{% if vue == 'ouverts' %}Aucun problème en cours. Le PSA signale ici les incidents qui se répètent.{% else %}Aucun problème ici.{% endif %}</td></tr>
+      <tr><td colspan="6" class="vide">{% if vue == 'ouverts' %}{% translate "Aucun problème en cours. Le PSA signale ici les incidents qui se répètent." %}{% else %}{% translate "Aucun problème ici." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

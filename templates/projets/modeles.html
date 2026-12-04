@@ -1,25 +1,25 @@
-{% extends "espace/base.html" %}{% load static espace projets %}
-{% block titre %}Modèles de tâches{% endblock %}
+{% extends "espace/base.html" %}{% load static espace projets i18n %}
+{% block titre %}{% translate "Modèles de tâches" %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/projets.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><div class="surtitre"><a href="{% url 'projets' %}">Projets</a></div>
-    <h1>Modèles de tâches</h1><div class="sous">Des listes de tâches types (installation réseau, arrivée d'un utilisateur, migration de messagerie…) à appliquer en un clic à un projet.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'projets_modele_nouveau' %}">{% icone 'plus' 16 %} Nouveau modèle</a></div>
+  <div><div class="surtitre"><a href="{% url 'projets' %}">{% translate "Projets" %}</a></div>
+    <h1>{% translate "Modèles de tâches" %}</h1><div class="sous">{% translate "Des listes de tâches types (installation réseau, arrivée d'un utilisateur, migration de messagerie…) à appliquer en un clic à un projet." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'projets_modele_nouveau' %}">{% icone 'plus' 16 %} {% translate "Nouveau modèle" %}</a></div>
 </div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Modèle</th><th class="nombre">Tâches</th><th class="nombre masque-mobile">Estimation</th><th>État</th></tr></thead>
+    <thead><tr><th>{% translate "Modèle" %}</th><th class="nombre">{% translate "Tâches" %}</th><th class="nombre masque-mobile">{% translate "Estimation" %}</th><th>{% translate "État" %}</th></tr></thead>
     <tbody>
     {% for m in modeles %}
       <tr>
         <td><a class="lien-ligne" href="{% url 'projets_modele' m.pk %}">{{ m.nom }}</a>{% if m.description %}<div class="sous-ligne">{{ m.description|truncatechars:110 }}</div>{% endif %}</td>
         <td class="nombre">{{ m.taches.all|length }}</td>
         <td class="nombre masque-mobile">{% if m.estimation_min %}{{ m.estimation_min|duree }}{% else %}<span class="discret">—</span>{% endif %}</td>
-        <td>{% if m.actif %}<span class="pastille pastille--ok">Actif</span>{% else %}<span class="pastille pastille--neutre">Retiré</span>{% endif %}</td>
+        <td>{% if m.actif %}<span class="pastille pastille--ok">{% translate "Actif" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Retiré" %}</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="4" class="vide">Aucun modèle. Commencez par le type de projet que vous faites le plus souvent.</td></tr>
+      <tr><td colspan="4" class="vide">{% translate "Aucun modèle. Commencez par le type de projet que vous faites le plus souvent." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

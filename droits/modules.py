@@ -6,6 +6,7 @@ Le blocage se fait côté serveur par adresse (droits.middleware) : masquer le m
 Les administrateurs (groupe « PSA - administrateurs ») voient tout.
 """
 from dataclasses import dataclass, field
+from django.utils.translation import gettext_lazy as _
 
 
 @dataclass(frozen=True)
@@ -20,25 +21,25 @@ class Definition:
 
 
 CATALOGUE = (
-    Definition("relation_client", "Relation client",
-               "Clients et contacts.",
+    Definition("relation_client", _("Relation client"),
+               _("Clients et contacts."),
                ("/clients/", "/sites/", "/contacts/"),
                icone="clients", tous=True),
-    Definition("commercial", "Commerce", "Pipeline, pistes, devis, facturation, contrats, relances.",
+    Definition("commercial", _("Commerce"), _("Pipeline, pistes, devis, facturation, contrats, relances."),
                ("/pipeline/", "/affaires/", "/pistes/", "/propositions/", "/relances/", "/facturation/", "/contrats/"),
                icone="pipeline", groupes=("Sales",)),
-    Definition("commandes", "Bons de commande",
-               "Bons de commande issus des devis signés : rendez-vous à prendre, commandes fournisseurs. "
-               "Rangés dans le menu Commerce, entre Devis et Facturation.",
+    Definition("commandes", _("Bons de commande"),
+               _("Bons de commande issus des devis signés : rendez-vous à prendre, commandes fournisseurs. "
+               "Rangés dans le menu Commerce, entre Devis et Facturation."),
                ("/commandes/",), icone="bon_commande", groupes=("Sales", "IT")),
-    Definition("support", "Support", "Tickets, base de connaissances, rapports, invitations au portail.",
+    Definition("support", _("Support"), _("Tickets, base de connaissances, rapports, invitations au portail."),
                ("/support/",), icone="support", groupes=("IT",)),
-    Definition("documentation", "Documentation", "Documentation permanente des clients et accès aux secrets 1Password. "
-               "Rangée dans le menu Relation client, mais réservée à ses propres groupes.",
+    Definition("documentation", _("Documentation"), _("Documentation permanente des clients et accès aux secrets 1Password. "
+               "Rangée dans le menu Relation client, mais réservée à ses propres groupes."),
                ("/documentation/",), icone="documentation", groupes=("IT",)),
-    Definition("projet", "Projet", "Projets clients, tâches, modèles de tâches, temps passé.",
+    Definition("projet", _("Projet"), _("Projets clients, tâches, modèles de tâches, temps passé."),
                ("/projets/",), icone="projet", groupes=("IT",)),
-    Definition("produits", "Produits et services", "Catalogue des produits et services, grille des déplacements.",
+    Definition("produits", _("Produits et services"), _("Catalogue des produits et services, grille des déplacements."),
                ("/produits/", "/deplacements/"), icone="produits", groupes=("Office",)),
 )
 PAR_CODE = {d.code: d for d in CATALOGUE}

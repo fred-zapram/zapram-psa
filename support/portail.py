@@ -20,6 +20,7 @@ from .models import (Article, CategorieArticle, Message, PieceJointe, Ticket, co
                      duree_lisible, forfait_actif, solde_forfait_minutes)
 from .oidc import relier_contact
 from .views import _servir
+from django.utils.translation import gettext as _
 
 
 def client_portail(vue):
@@ -113,7 +114,7 @@ def nouveau(request):
             sujet=d["sujet"], description=d["description"], client=client, demandeur=request.acces.contact,
             canal=Ticket.Canal.PORTAIL, fichiers=d["fichiers"], **form.champs_ticket())
         form.apres_creation(t, connecte=True)
-        messages.success(request, f"Votre demande {t.reference} est enregistrée. Nous revenons vers vous rapidement.")
+        messages.success(request, (_("Votre demande %(reference)s est enregistrée. Nous revenons vers vous rapidement.") % {"reference": t.reference}))
         return redirect("portail_ticket", numero=t.numero)
     return render(request, "support/portail/nouveau.html", {"form": form})
 
@@ -125,7 +126,7 @@ def ticket(request, numero):
     if request.method == "POST" and form.is_valid():
         m = services.message_client(t, texte=form.cleaned_data["texte"], contact=request.acces.contact,
                                     fichiers=form.cleaned_data["fichiers"])
-        messages.success(request, "Message envoyé.")
+        messages.success(request, _("Message envoyé."))
         return redirect("portail_ticket", numero=m.ticket.numero)
     fil = (t.messages.filter(type__in=(Message.Type.REPONSE, Message.Type.CLIENT))
            .select_related("auteur", "auteur_contact").prefetch_related("pieces_jointes"))
@@ -141,8 +142,8 @@ def resolu(request, numero):
     if t.est_ouvert:
         t.statut = Ticket.Statut.RESOLU
         t.save()
-        services.evenement(t, "Le client a indiqué que sa demande est réglée.")
-        messages.success(request, "Merci ! La demande est marquée comme résolue.")
+        services.evenement(t, _("Le client a indiqué que sa demande est réglée."))
+        messages.success(request, _("Merci ! La demande est marquée comme résolue."))
     return redirect("portail_ticket", numero=numero)
 
 
@@ -155,7 +156,7 @@ def avis(request, numero):
         t.satisfaction = form.cleaned_data["note"]
         t.satisfaction_commentaire = form.cleaned_data["commentaire"]
         t.save(update_fields=["satisfaction", "satisfaction_commentaire", "modifie_le"])
-        messages.success(request, "Merci pour votre avis.")
+        messages.success(request, _("Merci pour votre avis."))
     return redirect("portail_ticket", numero=numero)
 
 
@@ -185,7 +186,7 @@ def article(request, slug):
     if request.method == "POST" and request.POST.get("utile") in ("oui", "non"):
         champ = "utile_oui" if request.POST["utile"] == "oui" else "utile_non"
         Article.objects.filter(pk=a.pk).update(**{champ: F(champ) + 1})
-        messages.success(request, "Merci pour votre retour.")
+        messages.success(request, _("Merci pour votre retour."))
         return redirect("portail_article", slug=slug)
     return render(request, "support/portail/article.html", {"a": a})
 
@@ -224,7 +225,7 @@ def changement(request, code):
         t = services.creer_ticket(
             sujet=form.sujet(), description=form.description(contact), client=client, demandeur=contact,
             canal=Ticket.Canal.PORTAIL, type=Ticket.Type.CHANGEMENT, etiquettes=form.etiquette)
-        messages.success(request, f"Votre demande {t.reference} est enregistrée. Nous revenons vers vous rapidement.")
+        messages.success(request, (_("Votre demande %(reference)s est enregistrée. Nous revenons vers vous rapidement.") % {"reference": t.reference}))
         return redirect("portail_ticket", numero=t.numero)
     return render(request, "support/portail/changement.html", {"form": form})
 
@@ -248,7 +249,7 @@ def rdv_support(request, numero):
                                             else None, is_staff=True, is_active=True).first()
     lien = rendezvous.lien_cal_support(t, agent, request.acces.contact) if agent else ""
     if not lien:
-        messages.error(request, "Ce lien de rendez-vous n'est plus valable. Écrivez-nous ici, nous vous rappelons.")
+        messages.error(request, _("Ce lien de rendez-vous n'est plus valable. Écrivez-nous ici, nous vous rappelons."))
         return redirect("portail_ticket", numero=numero)
     return redirect(lien)
 
@@ -288,8 +289,8 @@ def facture_pdf(request, pk):
     document = get_object_or_404(request.acces.factures(), pk=pk)
     try:
         if not est_actif("pennylane"):
-            raise ValueError("Pennylane coupé")
+            raise ValueError(_("Pennylane coupé"))
         return redirect(lien_pdf(connecteur("pennylane").api(), document))
     except Exception:  # connecteur coupé, Pennylane indisponible, PDF pas prêt
-        messages.error(request, "Le PDF de cette facture n'est pas disponible pour le moment. Réessayez plus tard.")
+        messages.error(request, _("Le PDF de cette facture n'est pas disponible pour le moment. Réessayez plus tard."))
         return redirect("portail_documents")

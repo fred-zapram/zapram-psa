@@ -1,20 +1,20 @@
-{% load espace %}{# En-tête commun : client, TLP, avancement, onglets Rédaction / Secrets / Générer #}
+{% load espace i18n %}{# En-tête commun : client, TLP, avancement, onglets Rédaction / Secrets / Générer #}
 <div class="entete">
   <div style="min-width:0">
-    <div class="surtitre"><a href="{% url 'doc_liste' %}">Documentation</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
-    <h1>Documentation permanente</h1>
+    <div class="surtitre"><a href="{% url 'doc_liste' %}">{% translate "Documentation" %}</a> <span>›</span> <a href="{% url 'client' client.pk %}">{{ client.nom }}</a></div>
+    <h1>{% translate "Documentation permanente" %}</h1>
     <div class="sous">
       <span class="pastille pastille--tlp-{% if doc.tlp == 'amberstrict' %}amber{% else %}{{ doc.tlp }}{% endif %}">{{ doc.get_tlp_display }}</span>
-      <span class="doc-avancement" title="{{ avancement.redigees }} rédigées, {{ avancement.a_completer }} à compléter, {{ avancement.vides }} vides"><span class="doc-jauge"><i style="width:{{ avancement.pourcent }}%"></i></span>{{ avancement.redigees }}/{{ avancement.total }} rédigées{% if avancement.a_completer %}, {{ avancement.a_completer }} à compléter{% endif %}</span>
+      <span class="doc-avancement" title="{% blocktranslate with r=avancement.redigees a=avancement.a_completer v=avancement.vides %}{{ r }} rédigées, {{ a }} à compléter, {{ v }} vides{% endblocktranslate %}"><span class="doc-jauge"><i style="width:{{ avancement.pourcent }}%"></i></span>{% blocktranslate with redigees=avancement.redigees total=avancement.total %}{{ redigees }}/{{ total }} rédigées{% endblocktranslate %}{% if avancement.a_completer %}{% blocktranslate with a_completer=avancement.a_completer %}, {{ a_completer }} à compléter{% endblocktranslate %}{% endif %}</span>
     </div>
   </div>
   <div class="boutons">
-    <a class="bouton" href="{% url 'doc_reglages' client.pk %}">{% icone 'reglages' 16 %} Réglages</a>
+    <a class="bouton" href="{% url 'doc_reglages' client.pk %}">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a>
   </div>
 </div>
 <div class="onglets" role="tablist" style="margin-bottom:16px">
-  <a href="{% url 'doc_edition' client.pk %}" {% if onglet == 'edition' %}aria-current="true"{% endif %}>Rédaction</a>
-  <a href="{% url 'doc_secrets' client.pk %}" {% if onglet == 'secrets' %}aria-current="true"{% endif %}>Secrets 1Password</a>
-  <a href="{% url 'doc_generer' client.pk %}" {% if onglet == 'generer' %}aria-current="true"{% endif %}>Générer</a>
+  <a href="{% url 'doc_edition' client.pk %}" {% if onglet == 'edition' %}aria-current="true"{% endif %}>{% translate "Rédaction" %}</a>
+  <a href="{% url 'doc_secrets' client.pk %}" {% if onglet == 'secrets' %}aria-current="true"{% endif %}>{% translate "Secrets 1Password" %}</a>
+  <a href="{% url 'doc_generer' client.pk %}" {% if onglet == 'generer' %}aria-current="true"{% endif %}>{% translate "Générer" %}</a>
 </div>
 {% if erreur_connect %}<div class="bandeau bandeau--attention" role="alert">{% icone 'alerte' %} {{ erreur_connect }}</div>{% endif %}

@@ -1,18 +1,18 @@
-{% load espace %}<section class="panneau visio" id="visio">
-  <div class="panneau-tete"><h2>{% icone 'visio' 16 %} Visio</h2></div>
+{% load espace i18n %}<section class="panneau visio" id="visio">
+  <div class="panneau-tete"><h2>{% icone 'visio' 16 %} {% translate "Visio" %}</h2></div>
   {% if visios %}<ul class="liste">
     {% for v in visios %}<li><div class="corps">
-      <a class="titre" href="{{ v.lien }}" target="_blank" rel="noopener">Rejoindre la visio {{ v.get_outil_display }}</a>
-      <div class="meta">Créée {{ v.cree_le|relatif }}{% if v.cree_par %} par {{ v.cree_par.get_full_name|default:v.cree_par.username }}{% endif %}{% if v.envoyee_au_client %} · lien envoyé au client{% endif %}</div>
-    </div><div class="droite"><button type="button" class="bouton bouton--petit bouton--discret" data-copier="{{ v.lien }}" aria-label="Copier le lien de la visio">{% icone 'copie' 14 %} Copier</button></div></li>{% endfor %}
+      <a class="titre" href="{{ v.lien }}" target="_blank" rel="noopener">{% blocktranslate with get_outil_display=v.get_outil_display %}Rejoindre la visio {{ get_outil_display }}{% endblocktranslate %}</a>
+      <div class="meta">{% blocktranslate with cree_le_relatif=v.cree_le|relatif %}Créée {{ cree_le_relatif }}{% endblocktranslate %}{% if v.cree_par %} {% blocktranslate with get_full_name_default=v.cree_par.get_full_name|default:v.cree_par.username %}par {{ get_full_name_default }}{% endblocktranslate %}{% endif %}{% if v.envoyee_au_client %} · {% translate "lien envoyé au client" %}{% endif %}</div>
+    </div><div class="droite"><button type="button" class="bouton bouton--petit bouton--discret" data-copier="{{ v.lien }}" aria-label="{% translate 'Copier le lien de la visio' %}">{% icone 'copie' 14 %} {% translate "Copier" %}</button></div></li>{% endfor %}
   </ul>{% endif %}
   <form class="panneau-corps visio-form" method="post" action="{% url 'visio_ticket' t.numero %}">{% csrf_token %}
     <div class="ligne-saisie">
-      {% if outils|length > 1 %}<select class="champ grandit" name="outil" aria-label="Outil de visio">{% for o in outils %}<option value="{{ o.code }}">{{ o.nom }}</option>{% endfor %}</select>{% else %}<input type="hidden" name="outil" value="{{ outils.0.code }}">{% endif %}
-      <button class="bouton bouton--petit">{% if visios %}Nouvelle visio{% else %}Lancer une visio{% endif %}</button>
+      {% if outils|length > 1 %}<select class="champ grandit" name="outil" aria-label="{% translate 'Outil de visio' %}">{% for o in outils %}<option value="{{ o.code }}">{{ o.nom }}</option>{% endfor %}</select>{% else %}<input type="hidden" name="outil" value="{{ outils.0.code }}">{% endif %}
+      <button class="bouton bouton--petit">{% if visios %}{% translate "Nouvelle visio" %}{% else %}{% translate "Lancer une visio" %}{% endif %}</button>
     </div>
-    {% if destinataire %}<label class="petit case-ligne"><input type="checkbox" class="case" name="envoyer" value="1"{% if envoyer_par_defaut %} checked{% endif %}> Envoyer le lien à {{ destinataire }}</label>
-    {% else %}<p class="petit discret">Pas d'adresse mail sur ce ticket : copiez le lien pour le donner à la personne.</p>{% endif %}
+    {% if destinataire %}<label class="petit case-ligne"><input type="checkbox" class="case" name="envoyer" value="1"{% if envoyer_par_defaut %} checked{% endif %}> {% blocktranslate %}Envoyer le lien à {{ destinataire }}{% endblocktranslate %}</label>
+    {% else %}<p class="petit discret">{% translate "Pas d'adresse mail sur ce ticket : copiez le lien pour le donner à la personne." %}</p>{% endif %}
   </form>
 </section>
 <script>

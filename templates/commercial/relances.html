@@ -1,22 +1,22 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Relances{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Relances" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Relances</h1><div class="sous">Appels, mails, rendez-vous et tâches à faire, par échéance.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'action_nouvelle' %}">{% icone 'plus' 17 %} Nouvelle relance</a></div>
+  <div><h1>{% translate "Relances" %}</h1><div class="sous">{% translate "Appels, mails, rendez-vous et tâches à faire, par échéance." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'action_nouvelle' %}">{% icone 'plus' 17 %} {% translate "Nouvelle relance" %}</a></div>
 </div>
 <div class="grille grille--tdb">
   <section class="panneau">
     {% for titre, code, liste in groupes %}
       <div class="groupe-titre groupe-titre--{{ code }}">{{ titre }} <span class="discret">{{ liste|length }}</span></div>
-      {% for a in liste %}{% include "espace/_action.html" %}{% empty %}<div class="discret petit" style="padding:0 18px 10px">Rien.</div>{% endfor %}
+      {% for a in liste %}{% include "espace/_action.html" %}{% empty %}<div class="discret petit" style="padding:0 18px 10px">{% translate "Rien." %}</div>{% endfor %}
     {% endfor %}
     <div style="height:8px"></div>
   </section>
   <section class="panneau">
-    <div class="panneau-tete"><h2>Fait récemment</h2></div>
+    <div class="panneau-tete"><h2>{% translate "Fait récemment" %}</h2></div>
     <div class="panneau-corps--plein">
-      {% for a in faites %}{% include "espace/_action.html" %}{% empty %}<div class="vide">Les relances cochées apparaîtront ici.</div>{% endfor %}
+      {% for a in faites %}{% include "espace/_action.html" %}{% empty %}<div class="vide">{% translate "Les relances cochées apparaîtront ici." %}</div>{% endfor %}
     </div>
   </section>
 </div>

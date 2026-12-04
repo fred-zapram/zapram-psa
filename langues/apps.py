@@ -19,3 +19,5 @@ class LanguesConfig(AppConfig):
         request_started.connect(vider_cache, dispatch_uid="langues_devise_requete")
         setting_changed.connect(vider_cache, dispatch_uid="langues_devise_reglage")
         post_save.connect(vider_cache, sender="installation.Installation", dispatch_uid="langues_devise_installation")
+        from .libelles import traduire_noms_des_modeles
+        traduire_noms_des_modeles()

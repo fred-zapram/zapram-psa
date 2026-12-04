@@ -1,6 +1,6 @@
-{% autoescape off %}{{ message.texte }}
+{% load i18n %}{% autoescape off %}{{ message.texte }}
 {% if message.pieces_jointes.exists %}
-Pièces jointes : {% for pj in message.pieces_jointes.all %}{{ pj.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}
+{% translate "Pièces jointes :" %} {% for pj in message.pieces_jointes.all %}{{ pj.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}
 {% endif %}{% if message.auteur %}
 {{ message.nom_auteur }}
 {% endif %}{% include "support/mails/_signature.txt" %}{% endautoescape %}

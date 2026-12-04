@@ -1,17 +1,17 @@
-{% extends "support/portail/base.html" %}{% load espace %}
+{% extends "support/portail/base.html" %}{% load espace i18n %}
 {% block titre %}{{ a.titre }}{% endblock %}
 {% block corps_classe %}portail-corps--simple{% endblock %}
 {% block contenu %}
 <article class="panneau"><div class="panneau-corps" style="padding:28px">
-  <div class="surtitre discret petit" style="margin-bottom:8px"><a href="{% url 'portail_aide' %}">Aide</a>{% if a.rubrique %} › {{ a.rubrique }}{% endif %}</div>
+  <div class="surtitre discret petit" style="margin-bottom:8px"><a href="{% url 'portail_aide' %}">{% translate "Aide" %}</a>{% if a.rubrique %} › {{ a.rubrique }}{% endif %}</div>
   <h1 style="margin-bottom:16px">{{ a.titre }}</h1>
   <div class="article-texte">{{ a.contenu|linebreaks }}</div>
-  <div class="discret petit" style="margin-top:20px">Mis à jour le {{ a.modifie_le|date:"j F Y" }}</div>
+  <div class="discret petit" style="margin-top:20px">{% blocktranslate with modifie_le_date=a.modifie_le|date:"DATE_FORMAT" %}Mis à jour le {{ modifie_le_date }}{% endblocktranslate %}</div>
 </div>
 <form method="post" class="form-pied" style="flex-wrap:wrap">{% csrf_token %}
-  <span>Ce guide vous a-t-il aidé ?</span>
-  <button class="bouton bouton--petit" name="utile" value="oui">Oui</button>
-  <button class="bouton bouton--petit" name="utile" value="non">Non</button>
-  <a class="bouton bouton--petit bouton--discret a-droite" href="{% url 'portail_nouveau' %}">Toujours bloqué ? Écrivez-nous</a>
+  <span>{% translate "Ce guide vous a-t-il aidé ?" %}</span>
+  <button class="bouton bouton--petit" name="utile" value="oui">{% translate "Oui" %}</button>
+  <button class="bouton bouton--petit" name="utile" value="non">{% translate "Non" %}</button>
+  <a class="bouton bouton--petit bouton--discret a-droite" href="{% url 'portail_nouveau' %}">{% translate "Toujours bloqué ? Écrivez-nous" %}</a>
 </form></article>
 {% endblock %}

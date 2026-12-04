@@ -19,6 +19,8 @@ from django.utils.dateparse import parse_datetime
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
 from integrations.registre import enregistrer
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 CHEMINS = {
     "jeton": "/oauth/token",
@@ -63,35 +65,35 @@ def _premier(objet, *cles, defaut=""):
 @enregistrer
 class TDSynnex(Connecteur):
     code = "tdsynnex"
-    nom = "TD SYNNEX"
-    editeur = "TD SYNNEX (StreamOne Ion)"
-    categorie = "Grossistes"
-    description = ("Catalogue et prix d'achat en direct, commandes et leur suivi, clients finaux rattachés "
-                   "aux fiches clients.")
+    nom = gettext_lazy("TD SYNNEX")
+    editeur = gettext_lazy("TD SYNNEX (StreamOne Ion)")
+    categorie = gettext_lazy("Grossistes")
+    description = (_("Catalogue et prix d'achat en direct, commandes et leur suivi, clients finaux rattachés "
+                   "aux fiches clients."))
     icone = "colis"
     site = "https://www.tdsynnex.com/ion/"
-    aide = ("Ouvrez le portail StreamOne Ion (compte revendeur TD SYNNEX France), menu Paramètres › API : "
+    aide = (gettext_lazy("Ouvrez le portail StreamOne Ion (compte revendeur TD SYNNEX France), menu Paramètres › API : "
             "notez le numéro de compte (accountId) et générez un jeton de rafraîchissement. Le numéro va "
             "ci-dessous ; le jeton va dans votre coffre à secrets puis dans "
-            "la variable d'environnement secrète INTEGRATION_TDSYNNEX_JETON, avant redémarrage du PSA.")
+            "la variable d'environnement secrète INTEGRATION_TDSYNNEX_JETON, avant redémarrage du PSA."))
     module = "produits"
     champs = (
-        Champ("compte", "Numéro de compte StreamOne Ion", obligatoire=True,
-              aide="accountId, visible dans le portail StreamOne Ion."),
-        Champ("url_api", "Adresse de l'API", type="url", obligatoire=True, defaut="https://ion.tdsynnex.com"),
-        Champ("coefficient", "Coefficient de revente", type="nombre", defaut="1.25",
-              aide="Prix de vente conseillé = prix d'achat × coefficient (1,25 = 25 % de marge sur l'achat)."),
+        Champ("compte", gettext_lazy("Numéro de compte StreamOne Ion"), obligatoire=True,
+              aide=gettext_lazy("accountId, visible dans le portail StreamOne Ion.")),
+        Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://ion.tdsynnex.com"),
+        Champ("coefficient", gettext_lazy("Coefficient de revente"), type="nombre", defaut="1.25",
+              aide=gettext_lazy("Prix de vente conseillé = prix d'achat × coefficient (1,25 = marge de 25 %).")),
     )
-    secrets = (Secret("jeton", "Jeton de rafraîchissement StreamOne Ion"),)
+    secrets = (Secret("jeton", gettext_lazy("Jeton de rafraîchissement StreamOne Ion")),)
     synchros = (
-        Synchro("commandes", "Commandes et suivi", sens="entrant", intervalle=60,
-                description="Recopie les commandes du compte et met à jour leur statut."),
-        Synchro("clients", "Clients finaux", sens="entrant", intervalle=24 * 60,
-                description="Liste les clients finaux du compte Ion, à rattacher aux clients du PSA."),
+        Synchro("commandes", gettext_lazy("Commandes et suivi"), sens="entrant", intervalle=60,
+                description=_("Recopie les commandes du compte et met à jour leur statut.")),
+        Synchro("clients", gettext_lazy("Clients finaux"), sens="entrant", intervalle=24 * 60,
+                description=_("Liste les clients finaux du compte Ion, à rattacher aux clients du PSA.")),
     )
     urls = "integrations_tdsynnex.urls"
-    menu = (("Catalogue", "tdsynnex_catalogue"), ("Commandes", "tdsynnex_commandes"),
-            ("Clients finaux", "tdsynnex_clients"))
+    menu = ((gettext_lazy("Catalogue"), "tdsynnex_catalogue"), (gettext_lazy("Commandes"), "tdsynnex_commandes"),
+            (gettext_lazy("Clients finaux"), "tdsynnex_clients"))
     panneau_client = "integrations_tdsynnex/panneau.html"
 
     # --- Accès à l'API ---------------------------------------------------------------------------
@@ -101,7 +103,7 @@ class TDSynnex(Connecteur):
     def _chemin(self, nom, **valeurs):
         compte = str(self.reglage("compte") or "").strip()
         if not compte:
-            raise ErreurConnecteur("Numéro de compte StreamOne Ion absent : à saisir dans la configuration.")
+            raise ErreurConnecteur(_("Numéro de compte StreamOne Ion absent : à saisir dans la configuration."))
         return self._base() + CHEMINS[nom].format(compte=compte, **valeurs)
 
     def jeton_acces(self, renouveler=False):
@@ -114,7 +116,7 @@ class TDSynnex(Connecteur):
                                donnees={"grant_type": "refresh_token", "refresh_token": self.secret("jeton")})
         jeton = reponse.get("access_token")
         if not jeton:
-            raise ErreurConnecteur("TD SYNNEX n'a pas renvoyé de jeton d'accès : jeton de rafraîchissement à vérifier.")
+            raise ErreurConnecteur(_("TD SYNNEX n'a pas renvoyé de jeton d'accès : jeton de rafraîchissement à vérifier."))
         try:
             duree = int(reponse.get("expires_in") or 3600)
         except (TypeError, ValueError):
@@ -199,15 +201,15 @@ class TDSynnex(Connecteur):
         total = (reponse.get("pagination") or {}).get("totalRecords")
         compte = self.reglage("compte")
         if total is not None:
-            return f"Connecté au compte StreamOne Ion {compte} ({total} produits au catalogue)."
-        return f"Connecté au compte StreamOne Ion {compte}."
+            return (_("Connecté au compte StreamOne Ion %(compte)s (%(total)s produits au catalogue).") % {"compte": compte, "total": total})
+        return (_("Connecté au compte StreamOne Ion %(compte)s.") % {"compte": compte})
 
     def synchroniser(self, action, journal):
         if action == "commandes":
             return self._synchro_commandes(journal)
         if action == "clients":
             return self._synchro_clients(journal)
-        raise ErreurConnecteur(f"Synchronisation inconnue : {action}.")
+        raise ErreurConnecteur((_("Synchronisation inconnue : %(action)s.") % {"action": action}))
 
     def _synchro_clients(self, journal):
         from integrations.models import LienExterne
@@ -287,4 +289,4 @@ class TDSynnex(Connecteur):
         if not comptes.exists():
             return None
         commandes = CommandeTDSynnex.objects.filter(client=client)
-        return {"comptes": comptes, "commandes": commandes[:5], "nb_commandes": commandes.count()}
+        return {"comptes": comptes, "noms_comptes": ", ".join(l.libelle for l in comptes), "commandes": commandes[:5], "nb_commandes": commandes.count()}

@@ -26,6 +26,7 @@ from integrations.registre import actif
 
 from . import services
 from .models import Signature
+from django.utils.translation import gettext as _
 
 log = logging.getLogger("integrations")
 
@@ -78,13 +79,12 @@ def envoyer(request, pk):
         sig = services.envoyer(c, sig, par=request.user)
     except ErreurConnecteur as e:
         Signature.objects.filter(pk=sig.pk).update(erreur=str(e))
-        _journaliser(c, "envoi", f"Envoi en signature : {sig.nom_document}", request.user, False, str(e))
+        _journaliser(c, "envoi", (_("Envoi en signature : %(nom_document)s") % {"nom_document": sig.nom_document}), request.user, False, str(e))
         messages.error(request, str(e))
         return redirect("proposition", pk=pk)
-    _journaliser(c, "envoi", f"Envoi en signature : {sig.nom_document}", request.user, True,
-                 f"Demande envoyée à {sig.signataire_email}.")
-    messages.success(request, f"Devis envoyé en signature à {sig.signataire_nom} ({sig.signataire_email}). "
-                              "Il passera « accepté » dès qu'il sera signé.")
+    _journaliser(c, "envoi", (_("Envoi en signature : %(nom_document)s") % {"nom_document": sig.nom_document}), request.user, True,
+                 (_("Demande envoyée à %(signataire_email)s.") % {"signataire_email": sig.signataire_email}))
+    messages.success(request, (_("Devis envoyé en signature à %(signataire_nom)s (%(signataire_email)s). Il passera « accepté » dès qu'il sera signé.") % {"signataire_nom": sig.signataire_nom, "signataire_email": sig.signataire_email}))
     return redirect("proposition", pk=pk)
 
 
@@ -99,13 +99,13 @@ def actualiser(request, pk):
             modele = services.trouver_modele(api, sig)
             if modele:
                 Signature.objects.filter(pk=sig.pk).update(statut=Signature.Statut.PRETE, modele_id=modele["id"])
-                messages.success(request, "Le devis est bien dans Sign : il ne reste qu'à l'envoyer.")
+                messages.success(request, _("Le devis est bien dans Sign : il ne reste qu'à l'envoyer."))
             else:
-                messages.info(request, "Sign n'a pas encore le devis. Avez-vous cliqué sur « Ouvrir » dans Sign ?")
+                messages.info(request, _("Sign n'a pas encore le devis. Avez-vous cliqué sur « Ouvrir » dans Sign ?"))
         elif services.suivre(api, sig):
-            messages.success(request, "Signature mise à jour.")
+            messages.success(request, _("Signature mise à jour."))
         else:
-            messages.info(request, "Rien de nouveau dans Sign.")
+            messages.info(request, _("Rien de nouveau dans Sign."))
     except ErreurConnecteur as e:
         messages.error(request, str(e))
     return redirect("proposition", pk=pk)
@@ -121,9 +121,9 @@ def annuler(request, pk):
     except ErreurConnecteur as e:
         messages.error(request, str(e))
         return redirect("proposition", pk=pk)
-    _journaliser(c, "annulation", f"Signature annulée : {sig.nom_document}", request.user, True,
-                 "Demande retirée dans Sign.")
-    messages.success(request, "Demande de signature annulée. Le lien reçu par le client ne fonctionne plus.")
+    _journaliser(c, "annulation", (_("Signature annulée : %(nom_document)s") % {"nom_document": sig.nom_document}), request.user, True,
+                 _("Demande retirée dans Sign."))
+    messages.success(request, _("Demande de signature annulée. Le lien reçu par le client ne fonctionne plus."))
     return redirect("proposition", pk=pk)
 
 
@@ -173,19 +173,19 @@ def webhook(request):
     recu = request.headers.get(entete, "")
     if not attendu or not hmac.compare_digest(recu.encode(), attendu.encode()):
         log.warning("Webhook Sign refusé : secret absent ou faux.")
-        return JsonResponse({"erreur": "secret invalide"}, status=401)
+        return JsonResponse({"erreur": _("secret invalide")}, status=401)
     try:
         evenement = json.loads(request.body or b"{}")
     except ValueError:
-        return JsonResponse({"erreur": "JSON illisible"}, status=400)
+        return JsonResponse({"erreur": _("JSON illisible")}, status=400)
     type_evenement = str(evenement.get("event_type", ""))[:50]
     soumission_id = _soumission_de(evenement)
     sig = Signature.objects.filter(soumission_id=soumission_id).first() if soumission_id else None
     if sig is None and not (soumission_id and Signature.objects.filter(
             soumission_id__isnull=True, statut__in=services.ATTENTE_ENVOI).exists()):
-        return JsonResponse({"ok": True, "ignore": "demande inconnue du PSA"})
+        return JsonResponse({"ok": True, "ignore": _("demande inconnue du PSA")})
     journal = JournalSynchro.objects.create(integration=c.integration, action="suivi", origine="evenement",
-                                            libelle=f"Événement {type_evenement}", sens="entrant")
+                                            libelle=(_("Événement %(type_evenement)s") % {"type_evenement": type_evenement}), sens="entrant")
     try:
         api = c.api()
         if sig is None:
@@ -193,15 +193,15 @@ def webhook(request):
             sig = services.adopter_par_demande(api, soumission_id, journal)
             if sig is None:
                 journal.delete()
-                return JsonResponse({"ok": True, "ignore": "demande inconnue du PSA"})
+                return JsonResponse({"ok": True, "ignore": _("demande inconnue du PSA")})
         services.suivre(api, sig, journal)
         journal.statut = "partiel" if journal.erreurs else "ok"
-        journal.message = journal.message or journal.resume or "Rien de nouveau."
+        journal.message = journal.message or journal.resume or _("Rien de nouveau.")
     except ErreurConnecteur as e:
         journal.statut, journal.message = "erreur", str(e)
     except Exception as e:  # noqa: BLE001
         log.exception("Webhook Sign")
-        journal.statut, journal.message = "erreur", f"Erreur inattendue : {e.__class__.__name__}."
+        journal.statut, journal.message = "erreur", (_("Erreur inattendue : %(name)s.") % {"name": e.__class__.__name__})
     journal.fin = timezone.now()
     journal.save()
     # 200 même en cas d'échec : la synchro de 5 minutes reprendra, inutile que Sign insiste.

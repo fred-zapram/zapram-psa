@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from espace.forms import Disposition
 
 from .models import ModeleProjet, ModeleTache, Projet, SaisieTempsTache, Tache
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def equipe():
@@ -13,9 +14,9 @@ def equipe():
 class ProjetForm(Disposition, forms.ModelForm):
     modeles = forms.ModelMultipleChoiceField(
         ModeleProjet.objects.filter(actif=True), required=False, widget=forms.CheckboxSelectMultiple,
-        label="Modèles de tâches à appliquer")
+        label=gettext_lazy("Modèles de tâches à appliquer"))
     importer_lignes = forms.BooleanField(
-        required=False, initial=True, label="Une tâche par ligne de service ou d'intervention du bon de commande")
+        required=False, initial=True, label=gettext_lazy("Une tâche par ligne de service ou d'intervention du bon de commande"))
 
     class Meta:
         model = Projet
@@ -41,10 +42,10 @@ class ProjetForm(Disposition, forms.ModelForm):
         donnees = super().clean()
         bc, client = donnees.get("bon_commande"), donnees.get("client")
         if bc and client and bc.client_id != client.pk:
-            self.add_error("bon_commande", "Ce bon de commande est celui d'un autre client.")
+            self.add_error("bon_commande", _("Ce bon de commande est celui d'un autre client."))
         debut, fin = donnees.get("date_debut"), donnees.get("date_fin_prevue")
         if debut and fin and fin < debut:
-            self.add_error("date_fin_prevue", "La fin prévue précède le début.")
+            self.add_error("date_fin_prevue", _("La fin prévue précède le début."))
         return donnees
 
 
@@ -57,13 +58,13 @@ class TacheRapideForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["assigne"].queryset = equipe()
-        self.fields["assigne"].empty_label = "Personne"
+        self.fields["assigne"].empty_label = _("Personne")
         self.fields["echeance"].widget.input_type = "date"
         for nom, champ in self.fields.items():
             champ.widget.attrs["class"] = "champ"
             champ.widget.attrs["aria-label"] = champ.label
-        self.fields["titre"].widget.attrs["placeholder"] = "Nouvelle tâche…"
-        self.fields["etape"].widget.attrs["placeholder"] = "Étape"
+        self.fields["titre"].widget.attrs["placeholder"] = _("Nouvelle tâche…")
+        self.fields["etape"].widget.attrs["placeholder"] = _("Étape")
         self.fields["etape"].widget.attrs["list"] = "etapes"
 
 
@@ -82,8 +83,8 @@ class TacheForm(Disposition, forms.ModelForm):
 
 
 class SaisieTempsForm(forms.ModelForm):
-    duree = forms.CharField(label="Durée", max_length=12,
-                            help_text="En minutes (45) ou en heures (1h30, 1,5 h).")
+    duree = forms.CharField(label=gettext_lazy("Durée"), max_length=12,
+                            help_text=gettext_lazy("En minutes (45) ou en heures (1h30, 1,5 h)."))
 
     class Meta:
         model = SaisieTempsTache
@@ -97,14 +98,14 @@ class SaisieTempsForm(forms.ModelForm):
             champ.widget.attrs["class"] = "champ"
             champ.widget.attrs["aria-label"] = champ.label
         self.fields["duree"].widget.attrs["placeholder"] = "1h30"
-        self.fields["description"].widget.attrs["placeholder"] = "Ce qui a été fait"
+        self.fields["description"].widget.attrs["placeholder"] = _("Ce qui a été fait")
 
     def clean_duree(self):
         minutes = lire_duree(self.cleaned_data["duree"])
         if not minutes:
-            raise forms.ValidationError("Durée illisible : écrire 45, 45 min, 1h30 ou 1,5 h.")
+            raise forms.ValidationError(_("Durée illisible : écrire 45, 45 min, 1h30 ou 1,5 h."))
         if minutes > 24 * 60:
-            raise forms.ValidationError("Plus de 24 heures sur une seule saisie : la découper par jour.")
+            raise forms.ValidationError(_("Plus de 24 heures sur une seule saisie : la découper par jour."))
         return minutes
 
     def save(self, commit=True):

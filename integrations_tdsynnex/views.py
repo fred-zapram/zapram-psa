@@ -15,6 +15,7 @@ from integrations.models import LienExterne
 from integrations.registre import connecteur
 
 from .models import CommandeTDSynnex
+from django.utils.translation import gettext as _
 
 
 def _td():
@@ -85,8 +86,8 @@ def rattacher(request, pk):
     lien.save(update_fields=["client", "modifie_le"])
     CommandeTDSynnex.objects.filter(client_externe=lien.id_externe).update(client=lien.client)
     if lien.client:
-        messages.success(request, f"{lien.libelle} est rattaché à {lien.client.nom}.")
+        messages.success(request, (_("%(libelle)s est rattaché à %(nom)s.") % {"libelle": lien.libelle, "nom": lien.client.nom}))
     else:
-        messages.success(request, f"{lien.libelle} n'est plus rattaché.")
+        messages.success(request, (_("%(libelle)s n'est plus rattaché.") % {"libelle": lien.libelle}))
     return redirect(request.POST.get("suivant") if str(request.POST.get("suivant", "")).startswith("/integrations/")
                     else "tdsynnex_clients")

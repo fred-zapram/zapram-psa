@@ -5,6 +5,7 @@ dépôt (ajoutée toute seule à INSTALLED_APPS, voir config/settings.py), avec 
 importé au démarrage. Rien à modifier dans l'app « integrations » pour ajouter un connecteur.
 """
 import re
+from django.utils.translation import gettext as _
 
 _CONNECTEURS = {}
 
@@ -12,12 +13,12 @@ _CONNECTEURS = {}
 def enregistrer(classe):
     """Décorateur : ajoute la classe au registre. Le code doit être unique."""
     if not re.fullmatch(r"[a-z][a-z0-9_]*", classe.code or ""):
-        raise ValueError(f"Code de connecteur invalide : {classe.code!r}")
+        raise ValueError((_("Code de connecteur invalide : %(code)s") % {"code": repr(classe.code)}))
     if not classe.nom:
-        raise ValueError(f"Le connecteur {classe.code} n'a pas de nom")
+        raise ValueError((_("Le connecteur %(code)s n'a pas de nom") % {"code": classe.code}))
     autre = _CONNECTEURS.get(classe.code)
     if autre is not None and autre.__qualname__ != classe.__qualname__:
-        raise ValueError(f"Deux connecteurs portent le code {classe.code}")
+        raise ValueError((_("Deux connecteurs portent le code %(code)s") % {"code": classe.code}))
     _CONNECTEURS[classe.code] = classe
     return classe
 
