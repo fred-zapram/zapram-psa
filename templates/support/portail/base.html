@@ -33,5 +33,6 @@
     · {% include "langues/_selecteur.html" with action="/preferences/langue/" id="portail" %}</footer>
 </div>
 {% block scripts %}{% endblock %}
+{{ textes_js|json_script:"psa-textes" }}
 </body>
 </html>

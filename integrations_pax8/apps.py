@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class IntegrationsPax8Config(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "integrations_pax8"
-    verbose_name = "Intégration Pax8"
+    verbose_name = _("Intégration Pax8")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

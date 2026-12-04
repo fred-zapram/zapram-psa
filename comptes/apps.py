@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ComptesConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "comptes"
-    verbose_name = "Comptes"
+    verbose_name = _("Comptes")
 
     def ready(self):
         from django.db.models.signals import post_migrate

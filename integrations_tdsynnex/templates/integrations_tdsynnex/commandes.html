@@ -1,29 +1,29 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Commandes TD SYNNEX{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Commandes TD SYNNEX" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_tdsynnex/_entete.html" with titre="Commandes" sous="Commandes du compte TD SYNNEX et leur suivi, mises à jour toutes les heures." actif="commandes" %}
+{% include "integrations_tdsynnex/_entete.html" with titre=_("Commandes") sous=_("Commandes du compte TD SYNNEX et leur suivi, mises à jour toutes les heures.") actif="commandes" %}
 <form class="filtres" method="get">
-  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Numéro, client, note…" aria-label="Filtrer les commandes">
-  <select class="champ" name="statut" data-auto aria-label="Statut">
-    <option value="">Tous les statuts</option>
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Numéro, client, note…' %}" aria-label="{% translate 'Filtrer les commandes' %}">
+  <select class="champ" name="statut" data-auto aria-label="{% translate 'Statut' %}">
+    <option value="">{% translate "Tous les statuts" %}</option>
     {% for k, v in statuts %}<option value="{{ k }}" {% if k == statut %}selected{% endif %}>{{ v }}</option>{% endfor %}
   </select>
 </form>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Commande</th><th>Client</th><th>Statut</th><th class="nombre masque-mobile">Articles</th><th class="nombre">Total HT</th><th class="masque-mobile">Passée</th></tr></thead>
+    <thead><tr><th>{% translate "Commande" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="nombre masque-mobile">{% translate "Articles" %}</th><th class="nombre">{% translate "Total HT" %}</th><th class="masque-mobile">{% translate "Passée" %}</th></tr></thead>
     <tbody>
     {% for c in page %}
       <tr>
         <td><a class="lien-ligne" href="{% url 'tdsynnex_commande' c.pk %}">{{ c.id_externe }}</a></td>
-        <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% elif c.client_externe %}<span class="discret">Non rattaché</span>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% elif c.client_externe %}<span class="discret">{% translate "Non rattaché" %}</span>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td>{% pastille c.statut c.get_statut_display %}</td>
         <td class="nombre masque-mobile">{{ c.nb_articles }}</td>
         <td class="nombre">{% if c.total is not None %}{{ c.total|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ c.passee_le|relatif }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">{% if q or statut %}Aucune commande ne correspond à ces filtres.{% else %}Pas encore de commande recopiée. La synchronisation « Commandes et suivi » passe toutes les heures.{% endif %}</td></tr>
+      <tr><td colspan="6" class="vide">{% if q or statut %}{% translate "Aucune commande ne correspond à ces filtres." %}{% else %}{% translate "Pas encore de commande recopiée. La synchronisation « Commandes et suivi » passe toutes les heures." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

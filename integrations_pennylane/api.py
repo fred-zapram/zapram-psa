@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _, gettext_lazy
 
 URL_DEFAUT = "https://app.pennylane.com/api/external/v2"
 LIMITE_PAGE = 100
@@ -30,12 +31,12 @@ class ErreurPennylane(ErreurConnecteur):
 
 
 TEXTES = {
-    400: "Pennylane a refusé la demande",
-    401: "Jeton Pennylane refusé (expiré ou révoqué) : en générer un nouveau",
-    403: "Le jeton Pennylane n'a pas les droits nécessaires (choisir « Read and write » pour l'API V2)",
-    404: "Élément introuvable dans Pennylane",
-    409: "Pennylane a déjà un élément avec cette référence",
-    422: "Pennylane a refusé les données",
+    400: gettext_lazy("Pennylane a refusé la demande"),
+    401: gettext_lazy("Jeton Pennylane refusé (expiré ou révoqué) : en générer un nouveau"),
+    403: gettext_lazy("Le jeton Pennylane n'a pas les droits nécessaires (choisir « Read and write » pour l'API V2)"),
+    404: gettext_lazy("Élément introuvable dans Pennylane"),
+    409: gettext_lazy("Pennylane a déjà un élément avec cette référence"),
+    422: gettext_lazy("Pennylane a refusé les données"),
 }
 
 
@@ -70,7 +71,7 @@ def filtre(*conditions):
 class Api:
     def __init__(self, jeton, url=URL_DEFAUT):
         if not jeton:
-            raise ErreurPennylane("Jeton Pennylane absent.")
+            raise ErreurPennylane(_("Jeton Pennylane absent."))
         self.jeton = jeton
         self.url = (url or URL_DEFAUT).rstrip("/")
 
@@ -99,18 +100,18 @@ class Api:
                         _attendre(5)
                     continue
                 if e.code == 429:
-                    raise ErreurPennylane("Pennylane limite les appels (25 toutes les 5 secondes) : "
-                                          "réessayer dans une minute.", statut=429) from None
+                    raise ErreurPennylane(_("Pennylane limite les appels (25 toutes les 5 secondes) : "
+                                          "réessayer dans une minute."), statut=429) from None
                 message, details = _message_erreur(e.code, corps_erreur)
                 raise ErreurPennylane(message, statut=e.code, details=details) from None
             except (urllib.error.URLError, TimeoutError, OSError) as e:
-                raise ErreurPennylane(f"Pennylane ne répond pas ({getattr(e, 'reason', e)}).") from None
+                raise ErreurPennylane((_("Pennylane ne répond pas (%(erreur)s).") % {"erreur": getattr(e, 'reason', e)})) from None
             if not brut:
                 return {}
             try:
                 return json.loads(brut)
             except ValueError:
-                raise ErreurPennylane("Pennylane a renvoyé une réponse illisible (pas du JSON).") from None
+                raise ErreurPennylane(_("Pennylane a renvoyé une réponse illisible (pas du JSON).")) from None
 
     def parcourir(self, chemin, filtres=None, limite=None):
         """Tous les éléments d'une liste, page après page."""

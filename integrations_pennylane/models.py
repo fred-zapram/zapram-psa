@@ -12,41 +12,42 @@ from django.db import models
 
 from clients.models import Client
 from commercial.models import Proposition
+from django.utils.translation import gettext_lazy as _
 
 
 class Document(models.Model):
     """Devis ou facture client lu dans Pennylane."""
 
     class Genre(models.TextChoices):
-        DEVIS = "devis", "Devis"
-        FACTURE = "facture", "Facture"
+        DEVIS = "devis", _("Devis")
+        FACTURE = "facture", _("Facture")
 
     genre = models.CharField(max_length=7, choices=Genre.choices)
-    pennylane_id = models.PositiveBigIntegerField("identifiant Pennylane")
+    pennylane_id = models.PositiveBigIntegerField(_("identifiant Pennylane"))
     client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True,
                                related_name="documents_pennylane")
-    pennylane_client_id = models.PositiveBigIntegerField("client Pennylane", null=True, blank=True)
+    pennylane_client_id = models.PositiveBigIntegerField(_("client Pennylane"), null=True, blank=True)
     proposition = models.ForeignKey(Proposition, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name="documents_pennylane")
-    numero = models.CharField("numéro", max_length=60, blank=True)
-    libelle = models.CharField("libellé", max_length=300, blank=True)
+    numero = models.CharField(_("numéro"), max_length=60, blank=True)
+    libelle = models.CharField(_("libellé"), max_length=300, blank=True)
     date = models.DateField(null=True, blank=True)
-    echeance = models.DateField("échéance", null=True, blank=True)
+    echeance = models.DateField(_("échéance"), null=True, blank=True)
     statut = models.CharField(max_length=30, blank=True)
-    montant_ht = models.DecimalField("montant HT", max_digits=12, decimal_places=2, null=True, blank=True)
-    montant_ttc = models.DecimalField("montant TTC", max_digits=12, decimal_places=2, null=True, blank=True)
-    reste_ttc = models.DecimalField("reste à payer TTC", max_digits=12, decimal_places=2, null=True, blank=True)
+    montant_ht = models.DecimalField(_("montant HT"), max_digits=12, decimal_places=2, null=True, blank=True)
+    montant_ttc = models.DecimalField(_("montant TTC"), max_digits=12, decimal_places=2, null=True, blank=True)
+    reste_ttc = models.DecimalField(_("reste à payer TTC"), max_digits=12, decimal_places=2, null=True, blank=True)
     brouillon = models.BooleanField(default=False)
-    payee = models.BooleanField("payée", default=False)
-    reference = models.CharField("référence externe", max_length=100, blank=True)
+    payee = models.BooleanField(_("payée"), default=False)
+    reference = models.CharField(_("référence externe"), max_length=100, blank=True)
     modifie_chez_pennylane = models.DateTimeField(null=True, blank=True)
-    lu_le = models.DateTimeField("lu le", auto_now=True)
+    lu_le = models.DateTimeField(_("lu le"), auto_now=True)
 
     class Meta:
         ordering = ["-date", "-pennylane_id"]
         constraints = [models.UniqueConstraint(fields=["genre", "pennylane_id"], name="pennylane_document_unique")]
-        verbose_name = "document Pennylane"
-        verbose_name_plural = "documents Pennylane"
+        verbose_name = _("document Pennylane")
+        verbose_name_plural = _("documents Pennylane")
 
     def __str__(self):
         return f"{self.get_genre_display()} {self.numero or self.pennylane_id}"
@@ -54,12 +55,12 @@ class Document(models.Model):
     # Statuts Pennylane → (libellé, ton de pastille du PSA)
     STATUTS = {
         # Devis
-        "pending": ("En attente", "info"), "accepted": ("Accepté", "ok"), "denied": ("Refusé", "alerte"),
+        "pending": (_("En attente"), "info"), "accepted": (_("Accepté"), "ok"), "denied": (_("Refusé"), "alerte"),
         "invoiced": ("Facturé", "ok"), "expired": ("Expiré", "neutre"),
         # Factures
-        "draft": ("Brouillon", "neutre"), "upcoming": ("À échoir", "info"), "late": ("En retard", "alerte"),
-        "paid": ("Payée", "ok"), "partially_paid": ("Payée en partie", "attention"),
-        "cancelled": ("Annulée", "neutre"), "partially_cancelled": ("Annulée en partie", "neutre"),
+        "draft": (_("Brouillon"), "neutre"), "upcoming": (_("À échoir"), "info"), "late": (_("En retard"), "alerte"),
+        "paid": (_("Payée"), "ok"), "partially_paid": (_("Payée en partie"), "attention"),
+        "cancelled": (_("Annulée"), "neutre"), "partially_cancelled": (_("Annulée en partie"), "neutre"),
         "credit_note": ("Avoir", "neutre"), "incomplete": ("Incomplète", "attention"),
         "archived": ("Archivée", "neutre"), "proforma": ("Proforma", "neutre"),
     }

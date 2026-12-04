@@ -1,24 +1,24 @@
-{% load espace %}<section class="panneau">
-  <div class="panneau-tete"><h2>{% icone 'reseau' 16 %} Réseau UniFi <span class="compteur">{{ sites|length }}</span></h2>
-    <a class="bouton bouton--petit bouton--discret" href="{% url 'unifi_sites' %}">Tous les sites</a></div>
+{% load espace i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% icone 'reseau' 16 %} {% translate "Réseau UniFi" %} <span class="compteur">{{ sites|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'unifi_sites' %}">{% translate "Tous les sites" %}</a></div>
   <ul class="liste">
     {% for r in sites %}<li><div class="corps">
       <span class="titre">{{ r.site.nom|default:r.lien.libelle }}</span>
       <div class="meta">
-        {% if r.site.equipements %}{{ r.en_ligne }} sur {{ r.site.equipements }} équipement{{ r.site.equipements|pluralize }} en ligne{% else %}Aucun équipement{% endif %}
-        {% if r.site.clients_wifi or r.site.clients_filaires %} · {{ r.site.clients_wifi|add:r.site.clients_filaires }} appareil{{ r.site.clients_wifi|add:r.site.clients_filaires|pluralize }} connecté{{ r.site.clients_wifi|add:r.site.clients_filaires|pluralize }}{% endif %}
+        {% if r.site.equipements %}{% blocktranslate count n=r.site.equipements with en_ligne=r.en_ligne %}{{ en_ligne }} sur {{ n }} équipement en ligne{% plural %}{{ en_ligne }} sur {{ n }} équipements en ligne{% endblocktranslate %}{% else %}{% translate "Aucun équipement" %}{% endif %}
+        {% if r.site.clients_wifi or r.site.clients_filaires %} · {% blocktranslate count n=r.site.clients_wifi|add:r.site.clients_filaires %}{{ n }} appareil connecté{% plural %}{{ n }} appareils connectés{% endblocktranslate %}{% endif %}
         {% if r.site.fai %} · {{ r.site.fai }}{% endif %}
-        {% if r.site.disponibilite_wan is not None and r.site.disponibilite_wan < 100 %} · Internet {{ r.site.disponibilite_wan|floatformat:1 }} %{% endif %}
+        {% if r.site.disponibilite_wan is not None and r.site.disponibilite_wan < 100 %} · {% blocktranslate with disponibilite_wan_floatformat=r.site.disponibilite_wan|floatformat:1 %}Internet {{ disponibilite_wan_floatformat }} %{% endblocktranslate %}{% endif %}
       </div>
       {% if r.site.detail %}<details class="unifi-detail">
-        <summary>{{ r.site.detail|length }} équipement{{ r.site.detail|pluralize }}</summary>
+        <summary>{% blocktranslate count n=r.site.detail|length %}{{ n }} équipement{% plural %}{{ n }} équipements{% endblocktranslate %}</summary>
         <ul>{% for e in r.site.detail %}<li>
           <span class="unifi-point unifi-point--{% if e.en_ligne %}ok{% else %}alerte{% endif %}" aria-hidden="true"></span>
           <span class="unifi-nom">{{ e.nom }}</span>
-          <span class="discret">{{ e.modele }}{% if e.ip %} · {{ e.ip }}{% endif %}{% if not e.en_ligne %} · hors ligne{% elif e.maj %} · mise à jour disponible{% endif %}</span>
+          <span class="discret">{{ e.modele }}{% if e.ip %} · {{ e.ip }}{% endif %}{% if not e.en_ligne %} · {% translate "hors ligne" %}{% elif e.maj %} · {% translate "mise à jour disponible" %}{% endif %}</span>
         </li>{% endfor %}</ul>
       </details>{% endif %}
-      <div class="meta">Lu {{ r.lien.vu_le|relatif }}{% if r.adresse %} · <a href="{{ r.adresse }}" target="_blank" rel="noopener">Ouvrir dans UniFi</a>{% endif %}</div>
+      <div class="meta">{% blocktranslate with vu_le_relatif=r.lien.vu_le|relatif %}Lu {{ vu_le_relatif }}{% endblocktranslate %}{% if r.adresse %} · <a href="{{ r.adresse }}" target="_blank" rel="noopener">{% translate "Ouvrir dans UniFi" %}</a>{% endif %}</div>
     </div><div class="droite"><span class="pastille pastille--{{ r.ton }}">{{ r.etat }}</span></div></li>{% endfor %}
   </ul>
 </section>

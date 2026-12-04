@@ -8,6 +8,8 @@ from django.conf import settings
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret
 from integrations.registre import enregistrer
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 URL_API = "https://slack.com/api"
 CANAUX_CLIENT = ("mail", "portail")
@@ -26,41 +28,41 @@ class Slack(Connecteur):
     code = "slack"
     nom = "Slack"
     editeur = "Slack"
-    categorie = "Messagerie d'équipe"
+    categorie = gettext_lazy("Messagerie d'équipe")
     theme = "support"
-    description = ("Prévient un canal Slack des nouveaux tickets, des pannes générales et des escalades "
-                   "au niveau 2.")
+    description = (_("Prévient un canal Slack des nouveaux tickets, des pannes générales et des escalades "
+                   "au niveau 2."))
     icone = "bulle"
     site = "https://slack.com"
-    aide = ("Sur api.slack.com/apps : créez une application dans votre espace Slack, donnez-lui le droit de bot "
+    aide = (gettext_lazy("Sur api.slack.com/apps : créez une application dans votre espace Slack, donnez-lui le droit de bot "
             "chat:write, installez-la, puis invitez-la dans le canal (/invite @nom-de-l-application). Le jeton de "
             "bot (xoxb-…) va dans le coffre puis dans les secrets du serveur, jamais ici. Les messages donnent la référence, le "
-            "sujet et le client du ticket, pas le texte de la demande.")
+            "sujet et le client du ticket, pas le texte de la demande."))
     champs = (
-        Champ("canal", "Canal", obligatoire=True,
-              aide="Identifiant du canal (ex. C0123ABCD, dans « Afficher les détails du canal ») ou son nom (#support)."),
-        Champ("nouveaux", "Nouveaux tickets arrivés par mail ou par le portail", type="case", defaut=True),
-        Champ("urgences", "Pannes générales et tickets urgents, quel que soit leur canal", type="case", defaut=True),
-        Champ("escalades", "Escalades au niveau 2", type="case", defaut=True),
+        Champ("canal", gettext_lazy("Canal"), obligatoire=True,
+              aide=gettext_lazy("Identifiant du canal (ex. C0123ABCD, dans « Afficher les détails du canal ») ou son nom (#support).")),
+        Champ("nouveaux", gettext_lazy("Nouveaux tickets arrivés par mail ou par le portail"), type="case", defaut=True),
+        Champ("urgences", gettext_lazy("Pannes générales et tickets urgents, quel que soit leur canal"), type="case", defaut=True),
+        Champ("escalades", gettext_lazy("Escalades au niveau 2"), type="case", defaut=True),
     )
-    secrets = (Secret("jeton", "Jeton de bot (xoxb-…)"),)
+    secrets = (Secret("jeton", gettext_lazy("Jeton de bot (xoxb-…)")),)
 
     def appel(self, methode, corps=None, timeout=DELAI):
         reponse = self.requete("POST", f"{URL_API}/{methode}", jeton=self.secret("jeton"), json_corps=corps or {},
                                entetes={"Content-Type": "application/json; charset=utf-8"}, timeout=timeout)
         if not reponse.get("ok"):
-            raise ErreurConnecteur(self._erreur(reponse.get("error") or "erreur inconnue"))
+            raise ErreurConnecteur(self._erreur(reponse.get("error") or _("erreur inconnue")))
         return reponse
 
     @staticmethod
     def _erreur(code):
         connues = {
-            "invalid_auth": "jeton refusé", "not_authed": "jeton absent", "token_revoked": "jeton révoqué",
-            "channel_not_found": "canal introuvable : vérifiez son identifiant",
-            "not_in_channel": "l'application n'est pas dans le canal : invitez-la avec /invite",
-            "missing_scope": "il manque le droit chat:write à l'application",
-            "is_archived": "le canal est archivé"}
-        return f"Slack a refusé : {connues.get(code, code)}."
+            "invalid_auth": _("jeton refusé"), "not_authed": _("jeton absent"), "token_revoked": _("jeton révoqué"),
+            "channel_not_found": _("canal introuvable : vérifiez son identifiant"),
+            "not_in_channel": _("l'application n'est pas dans le canal : invitez-la avec /invite"),
+            "missing_scope": _("il manque le droit chat:write à l'application"),
+            "is_archived": _("le canal est archivé")}
+        return (_("Slack a refusé : %(get)s.") % {"get": connues.get(code, code)})
 
     def poster(self, texte):
         return self.appel("chat.postMessage", {
@@ -69,13 +71,13 @@ class Slack(Connecteur):
 
     def tester_connexion(self):
         moi = self.appel("auth.test", timeout=20)
-        return f"Connecté à l'espace Slack « {moi.get('team', '?')} » (application {moi.get('user', '?')})."
+        return (_("Connecté à l'espace Slack « %(get)s » (application %(get2)s).") % {"get": moi.get('team', '?'), "get2": moi.get('user', '?')})
 
     # --- Évènements du PSA -----------------------------------------------------------------------
     @staticmethod
     def _ticket(ticket):
         lien = f"{settings.SUPPORT_CRM_URL.rstrip('/')}/support/{ticket.numero}/"
-        qui = ticket.client.nom if ticket.client_id else (ticket.email_contact or "client inconnu")
+        qui = ticket.client.nom if ticket.client_id else (ticket.email_contact or _("client inconnu"))
         return f"<{lien}|{ticket.reference}> {_propre(ticket.sujet)} · {_propre(qui)}"
 
     def sur_evenement(self, nom, donnees):
@@ -85,9 +87,9 @@ class Slack(Connecteur):
         if nom == "ticket_cree":
             panne = ETIQUETTE_PANNE in ticket.liste_etiquettes
             if self.reglage("urgences") and (panne or ticket.priorite == PRIORITE_URGENTE):
-                self.poster(f":rotating_light: *{'Panne générale' if panne else 'Ticket urgent'}* {self._ticket(ticket)}")
+                self.poster(((_(":rotating_light: *Panne générale* %(ticket)s") if panne else _(":rotating_light: *Ticket urgent* %(ticket)s")) % {"ticket": self._ticket(ticket)}))
             elif self.reglage("nouveaux") and ticket.canal in CANAUX_CLIENT:
-                self.poster(f":ticket: *Nouveau ticket* {self._ticket(ticket)}")
+                self.poster((_(":ticket: *Nouveau ticket* %(ticket)s") % {"ticket": self._ticket(ticket)}))
         elif nom == "ticket_escalade" and self.reglage("escalades"):
             vers = ticket.assigne
             nom_vers = (vers.get_full_name() or vers.get_username()) if vers else "personne"

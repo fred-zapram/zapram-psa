@@ -1,11 +1,11 @@
 {% load espace i18n %}<section class="panneau">
-  <div class="panneau-tete"><h2>{% icone 'colis' 16 %} Commandes Ingram Micro{% if en_cours %} <span class="compteur">{{ en_cours }} en cours</span>{% endif %}</h2>
-    <a class="petit" href="{% url 'ingram_commandes' %}?q={{ client.nom|urlencode }}">Toutes</a></div>
+  <div class="panneau-tete"><h2>{% icone 'colis' 16 %} {% translate "Commandes Ingram Micro" %}{% if en_cours %} <span class="compteur">{% blocktranslate %}{{ en_cours }} en cours{% endblocktranslate %}</span>{% endif %}</h2>
+    <a class="petit" href="{% url 'ingram_commandes' %}?q={{ client.nom|urlencode }}">{% translate "Toutes" %}</a></div>
   <ul class="liste">
     {% for c in commandes %}<li>
       <div class="corps">
         <div class="titre"><a href="{% url 'ingram_commande' c.numero %}">{{ c.numero }}</a>{% if c.reference %} · {{ c.reference }}{% endif %}</div>
-        <div class="meta">{{ c.date|date:"SHORT_DATE_FORMAT"|default:"—" }}{% if c.total is not None %} · {{ c.total|floatformat:"2g" }} {% if c.devise == "EUR" %}€{% else %}{{ c.devise }}{% endif %} HT{% endif %}{% for s in c.suivis|slice:":1" %} · {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">suivre le colis</a>{% else %}colis {{ s.numero }}{% endif %}{% endfor %}</div>
+        <div class="meta">{{ c.date|date:"SHORT_DATE_FORMAT"|default:"—" }}{% if c.total is not None %} · {{ c.total|floatformat:"2g" }} {% if c.devise == "EUR" %}€{% else %}{{ c.devise }}{% endif %} HT{% endif %}{% for s in c.suivis|slice:":1" %} · {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{% translate "suivre le colis" %}</a>{% else %}{% blocktranslate with numero=s.numero %}colis {{ numero }}{% endblocktranslate %}{% endif %}{% endfor %}</div>
       </div>
       <div class="droite"><span class="pastille pastille--{{ c.ton }}">{{ c.get_statut_display }}</span></div>
     </li>{% endfor %}

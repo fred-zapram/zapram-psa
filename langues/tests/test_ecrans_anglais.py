@@ -144,3 +144,44 @@ class EcransSupportEnAnglaisTests(TestCase):
 
 class EcransSupportEnAnglaisBritanniqueTests(EcransSupportEnAnglaisTests):
     langue = "en-gb"
+
+
+class EcransReglagesEnAnglaisTests(TestCase):
+    """Réglages en anglais : droits d'accès, intégrations (liste et fiche de chaque connecteur), importation."""
+    langue = "en-us"
+
+    def setUp(self):
+        self.camille = User.objects.create_user("camille", password="x", is_staff=True, is_superuser=True)
+        PreferenceLangue.objects.create(user=self.camille, langue=self.langue)
+        self.client.force_login(self.camille)
+
+    def adresses(self):
+        from integrations.registre import classes
+
+        codes = [c.code for c in classes()]
+        return (["/reglages/droits/", "/reglages/integrations/", "/reglages/integrations/?onglet=actifs",
+                 "/reglages/importation/"] + [f"/reglages/integrations/{code}/" for code in codes])
+
+    def test_pages_en_anglais(self):
+        rapport = []
+        for url in self.adresses():
+            with self.subTest(url=url):
+                r = self.client.get(url)
+                self.assertEqual(r.status_code, 200)
+                self.assertContains(r, f'<html lang="{self.langue}">')
+                if os.environ.get("PSA_I18N_RAPPORT"):
+                    for ligne in texte_visible(r.content.decode()).splitlines():
+                        if MOTS_FRANCAIS.search(ligne):
+                            rapport.append(f"{url} : {ligne.strip()[:140]}")
+        if rapport:
+            print("\n".join(dict.fromkeys(rapport)))
+
+    def test_fiche_connecteur_traduite(self):
+        r = self.client.get("/reglages/integrations/datto/")
+        self.assertContains(r, "Test connection")
+        self.assertContains(r, "Create tickets from alerts")
+        self.assertNotContains(r, "Tester la connexion")
+
+
+class EcransReglagesEnAnglaisBritanniqueTests(EcransReglagesEnAnglaisTests):
+    langue = "en-gb"

@@ -15,6 +15,8 @@ from django.utils import timezone
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
 from integrations.registre import enregistrer
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 
 TAILLE_PAGE = 200
 MAX_PAGES = 50
@@ -39,25 +41,25 @@ class Infomaniak(Connecteur):
     code = "infomaniak"
     nom = "Infomaniak"
     editeur = "Infomaniak"
-    categorie = "Hébergement"
-    description = ("Domaines, hébergements, messageries et kSuite gérés chez Infomaniak, avec leurs échéances, "
-                   "sur la fiche de chaque client.")
+    categorie = gettext_lazy("Hébergement")
+    description = (_("Domaines, hébergements, messageries et kSuite gérés chez Infomaniak, avec leurs échéances, "
+                   "sur la fiche de chaque client."))
     icone = "nuage"
     site = "https://www.infomaniak.com"
-    aide = ("Dans le Manager Infomaniak : menu du profil › Développeur › Jetons API, créez un jeton (les droits de "
+    aide = (gettext_lazy("Dans le Manager Infomaniak : menu du profil › Développeur › Jetons API, créez un jeton (les droits de "
             "lecture suffisent). Il va dans le coffre puis dans les secrets du serveur, jamais ici. Le PSA ne fait que lire. "
             "Rattachez ensuite chaque compte Infomaniak à son client dans l'écran « Comptes ». "
             "Les produits des clients qui vous ont délégué leur gestion (programme partenaire) devraient "
-            "apparaître avec leur propre compte : c'est à vérifier à la première synchronisation.")
+            "apparaître avec leur propre compte : c'est à vérifier à la première synchronisation."))
     module = "support"
-    champs = (Champ("url_api", "Adresse de l'API", type="url", obligatoire=True, defaut="https://api.infomaniak.com"),)
-    secrets = (Secret("jeton", "Jeton d'API"),)
+    champs = (Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://api.infomaniak.com"),)
+    secrets = (Secret("jeton", gettext_lazy("Jeton d'API")),)
     synchros = (
-        Synchro("produits", "Produits", sens="entrant", intervalle=24 * 60,
-                description="Produits visibles avec le jeton, et les comptes Infomaniak qui les portent."),
+        Synchro("produits", gettext_lazy("Produits"), sens="entrant", intervalle=24 * 60,
+                description=_("Produits visibles avec le jeton, et les comptes Infomaniak qui les portent.")),
     )
     urls = "integrations_infomaniak.urls"
-    menu = (("Produits", "infomaniak_produits"), ("Comptes", "infomaniak_comptes"))
+    menu = ((gettext_lazy("Produits"), "infomaniak_produits"), (gettext_lazy("Comptes"), "infomaniak_comptes"))
     panneau_client = "integrations_infomaniak/panneau.html"
 
     # --- Accès à l'API ---------------------------------------------------------------------------
@@ -66,7 +68,7 @@ class Infomaniak(Connecteur):
                                jeton=self.secret("jeton"), params=params)
         if isinstance(reponse, dict) and reponse.get("result") == "error":
             erreur = reponse.get("error") or {}
-            raise ErreurConnecteur(f"Infomaniak a refusé : {erreur.get('description') or erreur.get('code') or '?'}.")
+            raise ErreurConnecteur((_("Infomaniak a refusé : %(valeur)s.") % {"valeur": erreur.get('description') or erreur.get('code') or '?'}))
         return reponse
 
     def pages(self, chemin):
@@ -75,7 +77,7 @@ class Infomaniak(Connecteur):
             reponse = self.appel(chemin, {"page": numero, "per_page": TAILLE_PAGE})
             elements = reponse.get("data") or []
             if not isinstance(elements, list):
-                raise ErreurConnecteur("Infomaniak a renvoyé une liste de forme inattendue.")
+                raise ErreurConnecteur(_("Infomaniak a renvoyé une liste de forme inattendue."))
             yield from elements
             try:
                 total = int(reponse.get("pages") or 1)
@@ -95,7 +97,7 @@ class Infomaniak(Connecteur):
     def tester_connexion(self):
         reponse = self.appel("/1/products", {"page": 1, "per_page": 1})
         total = reponse.get("total")
-        return "Connecté à Infomaniak" + (f" ({total} produit(s) visibles)." if total is not None else ".")
+        return _("Connecté à Infomaniak") + ((_(" (%(total)s produit(s) visibles).") % {"total": total}) if total is not None else ".")
 
     def _liens(self):
         from integrations.models import LienExterne
@@ -103,7 +105,7 @@ class Infomaniak(Connecteur):
 
     def synchroniser(self, action, journal):
         if action != "produits":
-            raise ErreurConnecteur(f"Synchronisation inconnue : {action}.")
+            raise ErreurConnecteur((_("Synchronisation inconnue : %(action)s.") % {"action": action}))
         from integrations_datto.synchro import client_par_code
 
         from .models import ProduitInfomaniak
@@ -119,7 +121,7 @@ class Infomaniak(Connecteur):
             compte = str(brut.get("account_id") or "")
             if compte and compte not in liens:
                 libelle = (noms.get(compte) or f"Compte {compte}")[:255]
-                lien, _ = self._liens().get_or_create(integration=self.code, genre="compte", id_externe=compte,
+                lien, _x = self._liens().get_or_create(integration=self.code, genre="compte", id_externe=compte,
                                                       defaults={"libelle": libelle, "vu_le": maintenant})
                 if not lien.client_id and not (lien.donnees or {}).get("manuel"):
                     trouve = client_par_code(libelle)
@@ -132,7 +134,7 @@ class Infomaniak(Connecteur):
                 lien.save()
                 liens[compte] = lien
             lien = liens.get(compte)
-            _, cree = ProduitInfomaniak.objects.update_or_create(id_externe=ident, defaults={
+            _x, cree = ProduitInfomaniak.objects.update_or_create(id_externe=ident, defaults={
                 "compte_externe": compte, "client_id": lien.client_id if lien else None,
                 "service": str(brut.get("service_name") or "")[:40],
                 "nom": str(brut.get("customer_name") or "")[:255],

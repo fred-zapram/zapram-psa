@@ -40,8 +40,8 @@ class ConnecteurDistance(Connecteur):
 
     def champ_format(self):
         return Champ("format_lien", _("Format du lien"), defaut=self.format_lien,
-                     aide="{id} est remplacé par l'ID du poste. À ne changer que si votre version du logiciel "
-                          "attend un autre format.")
+                     aide=gettext_lazy("{id} est remplacé par l'ID du poste. À ne changer que si votre version du logiciel "
+                          "attend un autre format."))
 
     def lien(self, identifiant):
         modele = (self.reglage("format_lien") or self.format_lien).strip()

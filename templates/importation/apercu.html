@@ -1,46 +1,46 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Vérification · Importation{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Vérification · Importation" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">Importation</a> · {{ imp.get_type_display }}</div>
+    <div class="surtitre"><a href="{% url 'importation' %}?type={{ imp.type }}">{% translate "Importation" %}</a> · {{ imp.get_type_display }}</div>
     <h1>{{ imp.nom_fichier }}</h1>
-    <div class="sous">Voici ce que l'import va faire. Rien n'est écrit avant « Importer ».</div>
+    <div class="sous">{% translate "Voici ce que l'import va faire. Rien n'est écrit avant « Importer »." %}</div>
   </div>
 </div>
 {% include "importation/_etapes.html" with etape=3 %}
 
 <div class="indicateurs indicateurs--5">
-  <a class="indicateur" href="?voir=creer" {% if filtre == 'creer' %}aria-current="true"{% endif %}><div class="libelle">À créer</div><div class="valeur">{{ total.creer }}</div></a>
-  <a class="indicateur" href="?voir={% if imp.doublons == 'maj' %}maj{% else %}completer{% endif %}" {% if filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">{% if imp.doublons == 'maj' %}À mettre à jour{% else %}À compléter{% endif %}</div><div class="valeur">{{ total.completer|add:total.maj }}</div><div class="detail">fiches existantes</div></a>
-  <a class="indicateur" href="?voir=ignorer" {% if filtre == 'ignorer' %}aria-current="true"{% endif %}><div class="libelle">Doublons ignorés</div><div class="valeur">{{ total.ignorer }}</div></a>
-  <a class="indicateur{% if total.erreur %} indicateur--alerte{% endif %}" href="?voir=erreur" {% if filtre == 'erreur' %}aria-current="true"{% endif %}><div class="libelle">{% if total.erreur %}{% icone 'alerte' 15 %}{% endif %} En erreur</div><div class="valeur">{{ total.erreur }}</div><div class="detail">non importées</div></a>
-  <a class="indicateur" href="?voir=avertissements" {% if filtre == 'avertissements' %}aria-current="true"{% endif %}><div class="libelle">Avec remarques</div><div class="valeur">{{ total.avertissements }}</div><div class="detail">importées quand même</div></a>
+  <a class="indicateur" href="?voir=creer" {% if filtre == 'creer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "À créer" %}</div><div class="valeur">{{ total.creer }}</div></a>
+  <a class="indicateur" href="?voir={% if imp.doublons == 'maj' %}maj{% else %}completer{% endif %}" {% if filtre == 'completer' or filtre == 'maj' %}aria-current="true"{% endif %}><div class="libelle">{% if imp.doublons == 'maj' %}{% translate "À mettre à jour" %}{% else %}{% translate "À compléter" %}{% endif %}</div><div class="valeur">{{ total.completer|add:total.maj }}</div><div class="detail">{% translate "fiches existantes" %}</div></a>
+  <a class="indicateur" href="?voir=ignorer" {% if filtre == 'ignorer' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Doublons ignorés" %}</div><div class="valeur">{{ total.ignorer }}</div></a>
+  <a class="indicateur{% if total.erreur %} indicateur--alerte{% endif %}" href="?voir=erreur" {% if filtre == 'erreur' %}aria-current="true"{% endif %}><div class="libelle">{% if total.erreur %}{% icone 'alerte' 15 %}{% endif %} {% translate "En erreur" %}</div><div class="valeur">{{ total.erreur }}</div><div class="detail">{% translate "non importées" %}</div></a>
+  <a class="indicateur" href="?voir=avertissements" {% if filtre == 'avertissements' %}aria-current="true"{% endif %}><div class="libelle">{% translate "Avec remarques" %}</div><div class="valeur">{{ total.avertissements }}</div><div class="detail">{% translate "importées quand même" %}</div></a>
 </div>
 
 <form method="post" action="{% url 'importation_executer' imp.pk %}" class="panneau">{% csrf_token %}
-  <div class="panneau-tete"><h2>{% if filtre %}{{ nb_visibles }} ligne{{ nb_visibles|pluriel }} · <a class="petit" href="?">tout voir</a>{% else %}Toutes les lignes <span class="compteur">{{ nb_visibles }}</span>{% endif %}</h2>
-    {% if nb_visibles > apercu_max %}<span class="petit discret">{{ apercu_max }} premières affichées</span>{% endif %}</div>
+  <div class="panneau-tete"><h2>{% if filtre %}{% blocktranslate count n=nb_visibles %}{{ n }} ligne{% plural %}{{ n }} lignes{% endblocktranslate %} · <a class="petit" href="?">{% translate "tout voir" %}</a>{% else %}{% translate "Toutes les lignes" %} <span class="compteur">{{ nb_visibles }}</span>{% endif %}</h2>
+    {% if nb_visibles > apercu_max %}<span class="petit discret">{% blocktranslate %}{{ apercu_max }} premières affichées{% endblocktranslate %}</span>{% endif %}</div>
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th class="nombre">Ligne</th><th>Résultat</th><th>{% if imp.type == 'clients' %}Client{% else %}Article{% endif %}</th>
+    <thead><tr><th class="nombre">{% translate "Ligne" %}</th><th>{% translate "Résultat" %}</th><th>{% if imp.type == 'clients' %}{% translate "Client" %}{% else %}{% translate "Article" %}{% endif %}</th>
       {% for c in colonnes %}<th class="masque-mobile">{{ c.libelle }}</th>{% endfor %}
-      <th>Remarques</th></tr></thead>
+      <th>{% translate "Remarques" %}</th></tr></thead>
     <tbody>{% for l in lignes %}<tr>
       <td class="nombre discret">{{ l.numero }}</td>
-      <td>{% if l.action == 'creer' %}<span class="pastille pastille--ok">Créer</span>{% elif l.action == 'completer' %}<span class="pastille pastille--info">Compléter</span>{% elif l.action == 'maj' %}<span class="pastille pastille--info">Mettre à jour</span>{% elif l.action == 'ignorer' %}<span class="pastille pastille--attention">Ignorer</span>{% else %}<span class="pastille pastille--alerte">Erreur</span>{% endif %}</td>
+      <td>{% if l.action == 'creer' %}<span class="pastille pastille--ok">{% translate "Créer" %}</span>{% elif l.action == 'completer' %}<span class="pastille pastille--info">{% translate "Compléter" %}</span>{% elif l.action == 'maj' %}<span class="pastille pastille--info">{% translate "Mettre à jour" %}</span>{% elif l.action == 'ignorer' %}<span class="pastille pastille--attention">{% translate "Ignorer" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Erreur" %}</span>{% endif %}</td>
       <td><b>{{ l.titre|default:"—" }}</b>{% if l.sous_titre %}<div class="sous-ligne">{{ l.sous_titre }}</div>{% endif %}</td>
       {% for v in l.cellules %}<td class="masque-mobile">{{ v }}</td>{% endfor %}
       <td><ul class="import-remarques">
         {% for e in l.erreurs %}<li class="erreur">{{ e }}</li>{% endfor %}
-        {% if l.motif %}<li class="doublon">Doublon : {{ l.motif }}</li>{% endif %}
+        {% if l.motif %}<li class="doublon">{% blocktranslate with motif=l.motif %}Doublon : {{ motif }}{% endblocktranslate %}</li>{% endif %}
         {% for a in l.avertissements %}<li>{{ a|capfirst }}</li>{% endfor %}
       </ul></td>
-    </tr>{% empty %}<tr><td colspan="9" class="vide">Aucune ligne dans cette catégorie.</td></tr>{% endfor %}</tbody>
+    </tr>{% empty %}<tr><td colspan="9" class="vide">{% translate "Aucune ligne dans cette catégorie." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <div class="form-pied">
-    <button class="bouton bouton--principal"{% if not a_ecrire %} disabled{% endif %}>{% icone 'coche' 16 %} Importer {{ a_ecrire }} {{ nom_type|slice:":-1" }}{{ a_ecrire|pluriel }}</button>
-    <a class="bouton" href="{% url 'importation_mappage' imp.pk %}">{% icone 'retour' 16 %} Modifier les correspondances</a>
-    <button class="bouton bouton--discret a-droite" form="abandon">Abandonner</button>
+    <button class="bouton bouton--principal"{% if not a_ecrire %} disabled{% endif %}>{% icone 'coche' 16 %} {% if nom_type == "clients" %}{% blocktranslate count n=a_ecrire %}Importer {{ n }} client{% plural %}Importer {{ n }} clients{% endblocktranslate %}{% else %}{% blocktranslate count n=a_ecrire %}Importer {{ n }} article{% plural %}Importer {{ n }} articles{% endblocktranslate %}{% endif %}</button>
+    <a class="bouton" href="{% url 'importation_mappage' imp.pk %}">{% icone 'retour' 16 %} {% translate "Modifier les correspondances" %}</a>
+    <button class="bouton bouton--discret a-droite" form="abandon">{% translate "Abandonner" %}</button>
   </div>
 </form>
 <form id="abandon" method="post" action="{% url 'importation_abandonner' imp.pk %}">{% csrf_token %}</form>

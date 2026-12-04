@@ -15,6 +15,7 @@ from integrations.models import LienExterne
 from integrations.registre import connecteur
 
 from .models import AbonnementPax8
+from django.utils.translation import gettext as _
 
 
 def _pax8():
@@ -93,7 +94,9 @@ def rattacher(request, pk):
     lien.donnees = {**(lien.donnees or {}), "manuel": True}
     lien.save(update_fields=["client", "donnees", "modifie_le"])
     AbonnementPax8.objects.filter(societe_externe=lien.id_externe).update(client=lien.client)
-    messages.success(request, f"{lien.libelle} " + (f"est rattachée à {lien.client.nom}." if lien.client
-                                                    else "n'est plus rattachée."))
+    if lien.client:
+        messages.success(request, _("%(societe)s est rattachée à %(nom)s.") % {"societe": lien.libelle, "nom": lien.client.nom})
+    else:
+        messages.success(request, _("%(societe)s n'est plus rattachée.") % {"societe": lien.libelle})
     cible = str(request.POST.get("suivant", ""))
     return redirect(cible if cible.startswith("/integrations/pax8/") else "pax8_societes")

@@ -1,41 +1,41 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Sites UniFi{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Sites UniFi" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Sites UniFi</h1><div class="sous">Sites réseau des consoles UniFi et le client auquel chacun appartient.{% if integration.synchro_le %} Relu {{ integration.synchro_le|relatif }}.{% endif %}</div></div>
+  <div><h1>{% translate "Sites UniFi" %}</h1><div class="sous">{% translate "Sites réseau des consoles UniFi et le client auquel chacun appartient." %}{% if integration.synchro_le %} {% blocktranslate with synchro_le_relatif=integration.synchro_le|relatif %}Relu {{ synchro_le_relatif }}.{% endblocktranslate %}{% endif %}</div></div>
   <div class="boutons"><form method="post" action="{% url 'unifi_actualiser' %}">{% csrf_token %}
     <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
-    <button class="bouton" type="submit">{% icone 'actualiser' 17 %} Relire maintenant</button></form></div>
+    <button class="bouton" type="submit">{% icone 'actualiser' 17 %} {% translate "Relire maintenant" %}</button></form></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Site</th><th class="masque-mobile">État</th><th class="nombre masque-mobile">Équipements</th><th>Client</th></tr></thead>
+    <thead><tr><th>{% translate "Site" %}</th><th class="masque-mobile">{% translate "État" %}</th><th class="nombre masque-mobile">{% translate "Équipements" %}</th><th>{% translate "Client" %}</th></tr></thead>
     <tbody>
     {% for r in lignes %}
       <tr>
         <td><b>{{ r.lien.libelle }}</b>
-          <div class="sous-ligne">{% if r.site.passerelle %}{{ r.site.passerelle }}{% endif %}{% if r.site.fai %} · {{ r.site.fai }}{% endif %}{% if r.adresse %} · <a href="{{ r.adresse }}" target="_blank" rel="noopener">UniFi</a>{% endif %}</div>
+          <div class="sous-ligne">{% if r.site.passerelle %}{{ r.site.passerelle }}{% endif %}{% if r.site.fai %} · {{ r.site.fai }}{% endif %}{% if r.adresse %} · <a href="{{ r.adresse }}" target="_blank" rel="noopener">{% translate "UniFi" %}</a>{% endif %}</div>
           <div class="unifi-etat-mobile"><span class="pastille pastille--{{ r.ton }}">{{ r.etat }}</span></div></td>
         <td class="masque-mobile"><span class="pastille pastille--{{ r.ton }}">{{ r.etat }}</span></td>
         <td class="nombre masque-mobile">{{ r.en_ligne }} / {{ r.site.equipements|default:0 }}</td>
         <td><form method="post" action="{% url 'unifi_rattacher' r.lien.pk %}" class="unifi-rattacher">{% csrf_token %}
           <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
-          <select class="champ" aria-label="Client du site {{ r.lien.libelle }}" name="client" onchange="this.form.requestSubmit()">
-            <option value="">À rattacher…</option>
+          <select class="champ" aria-label="{% translate 'Client du site' %} {{ r.lien.libelle }}" name="client" onchange="this.form.requestSubmit()">
+            <option value="">{% translate "À rattacher…" %}</option>
             {% for c in clients %}<option value="{{ c.pk }}"{% if c.pk == r.lien.client_id %} selected{% endif %}>{{ c.nom }} ({{ c.code_client }})</option>{% endfor %}
           </select>
-          <noscript><button class="bouton bouton--petit" type="submit">Enregistrer</button></noscript>
-          {% if r.lien.client %}<a class="bouton bouton--petit bouton--discret" href="{% url 'client' r.lien.client.pk %}">Fiche</a>{% endif %}
+          <noscript><button class="bouton bouton--petit" type="submit">{% translate "Enregistrer" %}</button></noscript>
+          {% if r.lien.client %}<a class="bouton bouton--petit bouton--discret" href="{% url 'client' r.lien.client.pk %}">{% translate "Fiche" %}</a>{% endif %}
         </form></td>
       </tr>
     {% empty %}
-      <tr><td colspan="4" class="vide">{% if vue == 'tous' %}Aucun site lu pour l'instant. « Relire maintenant » interroge UniFi.{% else %}Aucun site dans cette vue.{% endif %}</td></tr>
+      <tr><td colspan="4" class="vide">{% if vue == 'tous' %}{% translate "Aucun site lu pour l'instant. « Relire maintenant » interroge UniFi." %}{% else %}{% translate "Aucun site dans cette vue." %}{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
-<p class="discret">Astuce : écrivez le code client (CUAAMM-XXXX) dans le nom de la console (ou du site) sur UniFi, il se rattache tout seul à la relecture suivante.</p>
+<p class="discret">{% translate "Astuce : écrivez le code client (CUAAMM-XXXX) dans le nom de la console (ou du site) sur UniFi, il se rattache tout seul à la relecture suivante." %}</p>
 <style>
 .unifi-rattacher { display: flex; gap: 6px; align-items: center; }
 .unifi-rattacher .champ { min-width: 0; max-width: 280px; }

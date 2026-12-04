@@ -1,32 +1,32 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Locataires Intune{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Locataires Intune" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Locataires Intune</h1><div class="sous">Le locataire Microsoft 365 de chaque client dont le PSA lit les appareils gérés.{% if integration.synchro_le %} Relu {{ integration.synchro_le|relatif }}.{% endif %}</div></div>
+  <div><h1>{% translate "Locataires Intune" %}</h1><div class="sous">{% translate "Le locataire Microsoft 365 de chaque client dont le PSA lit les appareils gérés." %}{% if integration.synchro_le %} {% blocktranslate with synchro_le_relatif=integration.synchro_le|relatif %}Relu {{ synchro_le_relatif }}.{% endblocktranslate %}{% endif %}</div></div>
   <div class="boutons"><form method="post" action="{% url 'intune_actualiser' %}">{% csrf_token %}
-    <button class="bouton" type="submit">{% icone 'actualiser' 17 %} Synchroniser maintenant</button></form></div>
+    <button class="bouton" type="submit">{% icone 'actualiser' 17 %} {% translate "Synchroniser maintenant" %}</button></form></div>
 </div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Client</th><th>Locataire</th><th class="masque-mobile">État</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Client" %}</th><th>{% translate "Locataire" %}</th><th class="masque-mobile">{% translate "État" %}</th><th></th></tr></thead>
     <tbody>
     {% for l in liens %}<tr>
-      <td>{% if l.client %}<a href="{% url 'client' l.client.pk %}"><b>{{ l.client.nom }}</b></a>{% else %}<span style="color:var(--attention)">Sans client</span>{% endif %}</td>
-      <td><code>{{ l.id_externe }}</code>{% if l.consentement %}<div class="sous-ligne"><a href="{{ l.consentement }}" target="_blank" rel="noopener">Lien de consentement</a> à envoyer à son administrateur</div>{% endif %}</td>
-      <td class="masque-mobile">{% if l.donnees.erreur %}<span class="pastille pastille--alerte" title="{{ l.donnees.erreur }}">Erreur</span>{% elif l.vu_le and l.donnees.appareils is not None %}<span class="pastille pastille--ok">{{ l.donnees.appareils }} appareil{{ l.donnees.appareils|pluriel }}</span>{% else %}<span class="pastille pastille--neutre">Pas encore lu</span>{% endif %}</td>
-      <td style="text-align:right"><form method="post" action="{% url 'intune_retirer' l.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">Retirer</button></form></td>
-    </tr>{% empty %}<tr><td colspan="4" class="vide">Aucun locataire pour l'instant.</td></tr>{% endfor %}
+      <td>{% if l.client %}<a href="{% url 'client' l.client.pk %}"><b>{{ l.client.nom }}</b></a>{% else %}<span style="color:var(--attention)">{% translate "Sans client" %}</span>{% endif %}</td>
+      <td><code>{{ l.id_externe }}</code>{% if l.consentement %}<div class="sous-ligne"><a href="{{ l.consentement }}" target="_blank" rel="noopener">{% translate "Lien de consentement" %}</a> {% translate "à envoyer à son administrateur" %}</div>{% endif %}</td>
+      <td class="masque-mobile">{% if l.donnees.erreur %}<span class="pastille pastille--alerte" title="{{ l.donnees.erreur }}">{% translate "Erreur" %}</span>{% elif l.vu_le and l.donnees.appareils is not None %}<span class="pastille pastille--ok">{% blocktranslate count n=l.donnees.appareils %}{{ n }} appareil{% plural %}{{ n }} appareils{% endblocktranslate %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Pas encore lu" %}</span>{% endif %}</td>
+      <td style="text-align:right"><form method="post" action="{% url 'intune_retirer' l.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret">{% translate "Retirer" %}</button></form></td>
+    </tr>{% empty %}<tr><td colspan="4" class="vide">{% translate "Aucun locataire pour l'instant." %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
 <form method="post" action="{% url 'intune_ajouter' %}" class="panneau" style="margin-top:16px">{% csrf_token %}
-  <div class="panneau-tete"><h2>Ajouter un locataire</h2></div>
+  <div class="panneau-tete"><h2>{% translate "Ajouter un locataire" %}</h2></div>
   <div class="panneau-corps ligne-saisie">
-    <select class="champ" name="client" required aria-label="Client"><option value="">Client…</option>
+    <select class="champ" name="client" required aria-label="{% translate 'Client' %}"><option value="">{% translate "Client…" %}</option>
       {% for c in clients %}<option value="{{ c.pk }}">{{ c.nom }}{% if c.code_client %} ({{ c.code_client }}){% endif %}</option>{% endfor %}</select>
-    <span class="grandit"><input class="champ" name="locataire" required placeholder="ID du locataire ou domaine.onmicrosoft.com" aria-label="ID du locataire" spellcheck="false" autocomplete="off"></span>
-    <button class="bouton bouton--principal">Ajouter</button>
+    <span class="grandit"><input class="champ" name="locataire" required placeholder="{% translate 'ID du locataire ou domaine.onmicrosoft.com' %}" aria-label="{% translate 'ID du locataire' %}" spellcheck="false" autocomplete="off"></span>
+    <button class="bouton bouton--principal">{% translate "Ajouter" %}</button>
   </div>
-  <p class="panneau-corps petit discret" style="margin:0">L'ID se lit dans le centre d'administration Entra du client (Vue d'ensemble › ID du locataire). Son administrateur approuve ensuite votre application avec le lien de consentement : lecture seule des appareils gérés.</p>
+  <p class="panneau-corps petit discret" style="margin:0">{% translate "L'ID se lit dans le centre d'administration Entra du client (Vue d'ensemble › ID du locataire). Son administrateur approuve ensuite votre application avec le lien de consentement : lecture seule des appareils gérés." %}</p>
 </form>
 {% endblock %}

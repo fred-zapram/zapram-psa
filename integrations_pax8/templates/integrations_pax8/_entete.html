@@ -1,10 +1,10 @@
 {# Onglets communs aux écrans Pax8 : actif = catalogue | abonnements | societes #}
-{% load espace %}<div class="entete">
-  <div><div class="surtitre">Grossiste · Pax8</div><h1>{{ titre }}</h1><div class="sous">{{ sous }}</div></div>
-  {% if request.user.is_superuser %}<div class="boutons"><a class="bouton bouton--discret" href="/reglages/integrations/pax8/">{% icone 'reglages' 17 %} Configuration</a></div>{% endif %}
+{% load espace i18n %}<div class="entete">
+  <div><div class="surtitre">{% translate "Grossiste · Pax8" %}</div><h1>{{ titre }}</h1><div class="sous">{{ sous }}</div></div>
+  {% if request.user.is_superuser %}<div class="boutons"><a class="bouton bouton--discret" href="/reglages/integrations/pax8/">{% icone 'reglages' 17 %} {% translate "Configuration" %}</a></div>{% endif %}
 </div>
-<nav class="onglets" aria-label="Pax8">
-  <a href="{% url 'pax8_catalogue' %}" {% if actif == 'catalogue' %}aria-current="true"{% endif %}>Catalogue</a>
-  <a href="{% url 'pax8_abonnements' %}" {% if actif == 'abonnements' %}aria-current="true"{% endif %}>Abonnements</a>
-  <a href="{% url 'pax8_societes' %}" {% if actif == 'societes' %}aria-current="true"{% endif %}>Sociétés</a>
+<nav class="onglets" aria-label="{% translate 'Pax8' %}">
+  <a href="{% url 'pax8_catalogue' %}" {% if actif == 'catalogue' %}aria-current="true"{% endif %}>{% translate "Catalogue" %}</a>
+  <a href="{% url 'pax8_abonnements' %}" {% if actif == 'abonnements' %}aria-current="true"{% endif %}>{% translate "Abonnements" %}</a>
+  <a href="{% url 'pax8_societes' %}" {% if actif == 'societes' %}aria-current="true"{% endif %}>{% translate "Sociétés" %}</a>
 </nav>

@@ -1,10 +1,10 @@
 {% load espace i18n %}<section class="panneau">
-  <div class="panneau-tete"><h2>{% icone 'nuage' 16 %} Infomaniak <span class="compteur">{{ produits|length }}</span></h2>
-    <a class="bouton bouton--petit bouton--discret" href="{% url 'infomaniak_produits' %}?q={{ client.nom|urlencode }}">Tout voir</a></div>
+  <div class="panneau-tete"><h2>{% icone 'nuage' 16 %} {% translate "Infomaniak" %} <span class="compteur">{{ produits|length }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'infomaniak_produits' %}?q={{ client.nom|urlencode }}">{% translate "Tout voir" %}</a></div>
   {% if produits %}<ul class="liste">
     {% for p in produits %}<li><div class="corps">
       <span class="titre">{{ p }}</span>
-      <div class="meta">{{ p.service_affiche }}{% if p.expire_le %} · échéance {{ p.expire_le|date:"SHORT_DATE_FORMAT" }}{% endif %}</div>
+      <div class="meta">{{ p.service_affiche }}{% if p.expire_le %} · {% blocktranslate with expire_le_date=p.expire_le|date:"SHORT_DATE_FORMAT" %}échéance {{ expire_le_date }}{% endblocktranslate %}{% endif %}</div>
     </div>{% if p.etat %}<div class="droite"><span class="pastille pastille--{{ p.etat.0 }}">{{ p.etat.1 }}</span></div>{% endif %}</li>{% endfor %}
-  </ul>{% else %}<div class="vide">Aucun produit chez Infomaniak.</div>{% endif %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun produit chez Infomaniak." %}</div>{% endif %}
 </section>

@@ -1,28 +1,28 @@
 {% extends "espace/base.html" %}{% load espace i18n %}
-{% block titre %}Abonnements Pax8{% endblock %}
+{% block titre %}{% translate "Abonnements Pax8" %}{% endblock %}
 {% block contenu %}
-{% include "integrations_pax8/_entete.html" with titre="Abonnements" sous="Licences et services cloud de vos clients chez Pax8." actif="abonnements" %}
+{% include "integrations_pax8/_entete.html" with titre=_("Abonnements") sous=_("Licences et services cloud de vos clients chez Pax8.") actif="abonnements" %}
 <div class="filtres">
   <div class="onglets" role="tablist">
-    <a href="?vue=actifs" {% if vue == 'actifs' %}aria-current="true"{% endif %}>Actifs</a>
-    <a href="?vue=a_rattacher" {% if vue == 'a_rattacher' %}aria-current="true"{% endif %}>Sans client</a>
-    <a href="?vue=tous" {% if vue == 'tous' %}aria-current="true"{% endif %}>Tous</a>
+    <a href="?vue=actifs" {% if vue == 'actifs' %}aria-current="true"{% endif %}>{% translate "Actifs" %}</a>
+    <a href="?vue=a_rattacher" {% if vue == 'a_rattacher' %}aria-current="true"{% endif %}>{% translate "Sans client" %}</a>
+    <a href="?vue=tous" {% if vue == 'tous' %}aria-current="true"{% endif %}>{% translate "Tous" %}</a>
   </div>
   <form method="get" class="cherche-liste"><input type="hidden" name="vue" value="{{ vue }}">
-    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="Produit, client" aria-label="Chercher un abonnement"></form>
+    <input class="champ" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Produit, client' %}" aria-label="{% translate 'Chercher un abonnement' %}"></form>
 </div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Produit</th><th>Client</th><th class="nombre">Quantité</th><th class="masque-mobile">Facturation</th><th class="nombre masque-mobile">Coût unitaire HT</th><th class="masque-mobile">Échéance</th></tr></thead>
+    <thead><tr><th>{% translate "Produit" %}</th><th>{% translate "Client" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="masque-mobile">{% translate "Facturation" %}</th><th class="nombre masque-mobile">{% translate "Coût unitaire HT" %}</th><th class="masque-mobile">{% translate "Échéance" %}</th></tr></thead>
     <tbody>
     {% for a in page %}<tr>
       <td><b>{{ a.produit }}</b><div class="sous-ligne"><span class="pastille pastille--{{ a.statut_affiche.0 }}">{{ a.statut_affiche.1 }}</span></div></td>
-      <td>{% if a.client %}<a href="{% url 'client' a.client.pk %}">{{ a.client.nom }}</a>{% else %}<a href="{% url 'pax8_societes' %}?filtre=a_rattacher" style="color:var(--attention)">À rattacher</a>{% endif %}</td>
+      <td>{% if a.client %}<a href="{% url 'client' a.client.pk %}">{{ a.client.nom }}</a>{% else %}<a href="{% url 'pax8_societes' %}?filtre=a_rattacher" style="color:var(--attention)">{% translate "À rattacher" %}</a>{% endif %}</td>
       <td class="nombre">{{ a.quantite|floatformat:"-2" }}</td>
       <td class="masque-mobile">{{ a.terme_affiche|default:"—" }}</td>
       <td class="nombre masque-mobile">{% if a.cout is not None %}{{ a.cout|euros:2 }}{% else %}—{% endif %}</td>
-      <td class="masque-mobile">{% if a.fin_engagement %}engagé jusqu'au {{ a.fin_engagement|date:"SHORT_DATE_FORMAT" }}{% elif a.fin %}{{ a.fin|date:"SHORT_DATE_FORMAT" }}{% else %}—{% endif %}</td>
-    </tr>{% empty %}<tr><td colspan="6" class="vide">Aucun abonnement dans cette vue. La synchronisation passe toutes les 6 heures.</td></tr>{% endfor %}
+      <td class="masque-mobile">{% if a.fin_engagement %}{% blocktranslate with fin_engagement_date=a.fin_engagement|date:"SHORT_DATE_FORMAT" %}engagé jusqu'au {{ fin_engagement_date }}{% endblocktranslate %}{% elif a.fin %}{{ a.fin|date:"SHORT_DATE_FORMAT" }}{% else %}—{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="vide">{% translate "Aucun abonnement dans cette vue. La synchronisation passe toutes les 6 heures." %}</td></tr>{% endfor %}
     </tbody>
   </table>
   {% with reste="&vue="|add:vue %}{% include "espace/_pagination.html" %}{% endwith %}

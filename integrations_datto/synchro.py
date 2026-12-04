@@ -3,6 +3,7 @@ import re
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from clients.models import Client
 from integrations.models import LienExterne
@@ -12,12 +13,13 @@ from support.models import Ticket
 
 from .api import horodatage
 from .models import CODE, RANG_PRIORITE, AlerteDatto, AppareilDatto, sites
+from django.utils.translation import gettext as _, gettext_lazy
 
 MOTIF_CODE_CLIENT = re.compile(r"\bCU\d{4}-\d{4,}\b", re.IGNORECASE)
 
 PRIORITE_TICKET = {"Critical": PrioriteTicket.URGENTE, "High": PrioriteTicket.HAUTE,
                    "Moderate": PrioriteTicket.NORMALE}
-ETIQUETTE = "Datto RMM"
+ETIQUETTE = gettext_lazy("Datto RMM")
 
 
 def client_par_code(*textes):
@@ -156,16 +158,16 @@ def _enregistrer_alerte(a, maintenant):
 
 
 def _description(alerte):
-    lignes = [f"Alerte Datto RMM ({alerte.get_priorite_display().lower()}) : {alerte.libelle_nature}.",
-              f"Appareil : {alerte.nom_appareil or 'inconnu'}"]
+    lignes = [(_("Alerte Datto RMM (%(priorite)s) : %(libelle_nature)s.") % {"priorite": alerte.get_priorite_display().lower(), "libelle_nature": alerte.libelle_nature}),
+              (_("Appareil : %(valeur)s") % {"valeur": alerte.nom_appareil or _("inconnu")})]
     if alerte.site:
-        lignes.append(f"Site Datto : {alerte.site.libelle}")
+        lignes.append((_("Site Datto : %(libelle)s") % {"libelle": alerte.site.libelle}))
     if alerte.ouverte_le:
-        lignes.append(f"Ouverte le {timezone.localtime(alerte.ouverte_le):%d/%m/%Y à %H:%M}")
+        lignes.append((_("Ouverte le %(date)s") % {"date": date_format(timezone.localtime(alerte.ouverte_le), "SHORT_DATETIME_FORMAT")}))
     if alerte.diagnostic:
         lignes += ["", alerte.diagnostic.strip()]
     if alerte.appareil and alerte.appareil.url_portail:
-        lignes += ["", f"Appareil dans Datto RMM : {alerte.appareil.url_portail}"]
+        lignes += ["", (_("Appareil dans Datto RMM : %(url_portail)s") % {"url_portail": alerte.appareil.url_portail})]
     return "\n".join(lignes)
 
 
@@ -192,7 +194,7 @@ def creer_ticket_si_besoin(alerte, connecteur):
         if jumelle:
             alerte.ticket = jumelle.ticket
             alerte.save(update_fields=["ticket"])
-            services.evenement(jumelle.ticket, f"Nouvelle alerte Datto RMM sur le même appareil : {alerte.resume}")
+            services.evenement(jumelle.ticket, (_("Nouvelle alerte Datto RMM sur le même appareil : %(resume)s") % {"resume": alerte.resume}))
             return None
     ticket = services.creer_ticket(
         sujet=f"{alerte.nom_appareil or 'Appareil'} : {alerte.resume}",
@@ -216,7 +218,7 @@ def _cloturer_disparues(connecteur, journal, vues, maintenant):
             continue
         if ticket.alertes_datto.filter(resolue_le__isnull=True).exists():
             continue  # une autre alerte de la même panne court encore
-        services.evenement(ticket, f"Alerte résolue dans Datto RMM : {alerte.resume}")
+        services.evenement(ticket, (_("Alerte résolue dans Datto RMM : %(resume)s") % {"resume": alerte.resume}))
         if resoudre and ticket.statut == Ticket.Statut.NOUVEAU:
             ticket.statut = Ticket.Statut.RESOLU
             ticket.save()

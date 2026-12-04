@@ -1,10 +1,10 @@
-{# Interrupteur activé / désactivé d'un connecteur. Variables : c, suite ("liste" ou vide). #}
+{% load i18n %}{# Interrupteur activé / désactivé d'un connecteur. Variables : c, suite ("liste" ou vide). #}
 <form method="post" action="{% url 'integration_interrupteur' c.code %}" class="interrupteur-form">{% csrf_token %}
   <input type="hidden" name="active" value="{% if c.integration.active %}0{% else %}1{% endif %}">
   {% if suite %}<input type="hidden" name="suite" value="{{ suite }}">{% endif %}
   <button type="submit" class="interrupteur" role="switch" aria-checked="{% if c.integration.active %}true{% else %}false{% endif %}"
-          aria-label="{{ c.nom }} : {% if c.integration.active %}activé, cliquer pour désactiver{% else %}désactivé, cliquer pour activer{% endif %}">
+          aria-label="{{ c.nom }} : {% if c.integration.active %}{% translate 'activé, cliquer pour désactiver' %}{% else %}{% translate 'désactivé, cliquer pour activer' %}{% endif %}">
     <span class="interrupteur-piste" aria-hidden="true"><span class="interrupteur-bouton"></span></span>
-    <span class="interrupteur-texte">{% if c.integration.active %}Activé{% else %}Désactivé{% endif %}</span>
+    <span class="interrupteur-texte">{% if c.integration.active %}{% translate "Activé" %}{% else %}{% translate "Désactivé" %}{% endif %}</span>
   </button>
 </form>

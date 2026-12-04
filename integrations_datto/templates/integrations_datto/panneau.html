@@ -1,10 +1,10 @@
-{% load espace support %}<section class="panneau">
-  <div class="panneau-tete"><h2>Parc supervisé <span class="compteur">{{ appareils|length }}</span></h2>
-    {% if 'support' in modules or request.user.is_superuser %}<a class="bouton bouton--petit bouton--discret" href="{% url 'datto_alertes' %}">Datto RMM</a>{% endif %}</div>
-  {% if hors_ligne or a_surveiller %}<div class="panneau-corps petit discret" style="padding-bottom:0">{% if hors_ligne %}{{ hors_ligne }} hors ligne{% endif %}{% if hors_ligne and a_surveiller %} · {% endif %}{% if a_surveiller %}{{ a_surveiller }} à surveiller{% endif %}</div>{% endif %}
+{% load espace support i18n %}<section class="panneau">
+  <div class="panneau-tete"><h2>{% translate "Parc supervisé" %} <span class="compteur">{{ appareils|length }}</span></h2>
+    {% if 'support' in modules or request.user.is_superuser %}<a class="bouton bouton--petit bouton--discret" href="{% url 'datto_alertes' %}">{% translate "Datto RMM" %}</a>{% endif %}</div>
+  {% if hors_ligne or a_surveiller %}<div class="panneau-corps petit discret" style="padding-bottom:0">{% if hors_ligne %}{% blocktranslate %}{{ hors_ligne }} hors ligne{% endblocktranslate %}{% endif %}{% if hors_ligne and a_surveiller %} · {% endif %}{% if a_surveiller %}{% blocktranslate %}{{ a_surveiller }} à surveiller{% endblocktranslate %}{% endif %}</div>{% endif %}
   {% if alertes %}<ul class="liste">
     {% for a in alertes %}<li><span class="avatar">{% icone 'alerte' 16 %}</span><div class="corps">
-      <span class="titre">{{ a.nom_appareil|default:"Appareil" }} · {{ a.resume }}</span>
+      <span class="titre">{{ a.nom_appareil|default:_("Appareil") }} · {{ a.resume }}</span>
       <div class="meta">{{ a.libelle_nature }}{% if a.ouverte_le %} · {{ a.ouverte_le|relatif }}{% endif %}{% if a.ticket %} · <a href="{% url 'ticket' a.ticket.numero %}">{{ a.ticket.reference }}</a>{% endif %}</div>
     </div><div class="droite"><span class="pastille pastille--{{ a.ton }}">{{ a.get_priorite_display }}</span></div></li>{% endfor %}
   </ul>{% endif %}
@@ -12,7 +12,7 @@
     {% for d in appareils %}{% with av=d.antivirus_affiche c=d.correctifs_affiches %}<li><div class="corps">
       {% if d.url_portail %}<a class="titre" href="{{ d.url_portail }}" target="_blank" rel="noopener">{{ d.nom_hote }}</a>{% else %}<span class="titre">{{ d.nom_hote }}</span>{% endif %}
       <div class="meta">{{ d.systeme|default:d.type|truncatechars:40 }}{% if d.dernier_utilisateur %} · {{ d.dernier_utilisateur }}{% endif %}</div>
-      {% if av.0 != "ok" or c.0 != "ok" %}<div class="meta">{% if av.0 != "ok" %}Antivirus <span class="pastille pastille--{{ av.0 }}" title="{{ d.antivirus }}">{{ av.1 }}</span>{% endif %}{% if c.0 != "ok" %} Correctifs <span class="pastille pastille--{{ c.0 }}">{{ c.1 }}</span>{% endif %}</div>{% endif %}
-    </div><div class="droite">{% if d.en_ligne %}<span class="pastille pastille--ok">En ligne</span>{% else %}<span class="pastille pastille--neutre">Hors ligne</span>{% if d.vu_le %}<div class="meta" style="font-size:12px">vu {{ d.vu_le|relatif }}</div>{% endif %}{% endif %}</div></li>{% endwith %}{% endfor %}
-  </ul>{% else %}<div class="vide">Aucun appareil remonté.{% if sites|length == 1 %} Site Datto : {{ sites.0.libelle }}.{% endif %}</div>{% endif %}
+      {% if av.0 != "ok" or c.0 != "ok" %}<div class="meta">{% if av.0 != "ok" %}{% translate "Antivirus" %} <span class="pastille pastille--{{ av.0 }}" title="{{ d.antivirus }}">{{ av.1 }}</span>{% endif %}{% if c.0 != "ok" %} {% translate "Correctifs" %} <span class="pastille pastille--{{ c.0 }}">{{ c.1 }}</span>{% endif %}</div>{% endif %}
+    </div><div class="droite">{% if d.en_ligne %}<span class="pastille pastille--ok">{% translate "En ligne" %}</span>{% else %}<span class="pastille pastille--neutre">{% translate "Hors ligne" %}</span>{% if d.vu_le %}<div class="meta" style="font-size:12px">{% blocktranslate with vu_le_relatif=d.vu_le|relatif %}vu {{ vu_le_relatif }}{% endblocktranslate %}</div>{% endif %}{% endif %}</div></li>{% endwith %}{% endfor %}
+  </ul>{% else %}<div class="vide">{% translate "Aucun appareil remonté." %}{% if sites|length == 1 %} {% blocktranslate with libelle=sites.0.libelle %}Site Datto : {{ libelle }}.{% endblocktranslate %}{% endif %}</div>{% endif %}
 </section>

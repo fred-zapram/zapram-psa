@@ -16,6 +16,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Support, portail client, parc et contrats MSP, prise en main à distance, visio, chrono,
   documentation et projets en anglais, mails aux clients compris. Les noms des champs des
   formulaires se traduisent aussi, sans migration.
+- Réglages en anglais : droits d'accès, importation CSV et les 18 intégrations (fiches,
+  écrans, messages de test et de synchronisation, panneaux des fiches clients). Les textes des
+  scripts suivent aussi la langue choisie.
 
 ## [1.0.0] - 2026-12-02
 

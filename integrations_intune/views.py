@@ -12,6 +12,7 @@ from integrations.execution import lancer
 from integrations.registre import connecteur
 
 from .models import CODE, GENRE, locataires
+from django.utils.translation import gettext as _
 
 # GUID du locataire, ou domaine (contoso.onmicrosoft.com, contoso.fr) que Microsoft accepte aussi.
 MOTIF_LOCATAIRE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
@@ -35,17 +36,16 @@ def ajouter(request):
     valeur = (request.POST.get("locataire") or "").strip().lower()
     client = get_object_or_404(Client, pk=request.POST.get("client") or 0)
     if not MOTIF_LOCATAIRE.fullmatch(valeur):
-        messages.error(request, "ID de locataire illisible : un GUID (Entra ID › Vue d'ensemble) ou un domaine "
-                                "comme client.onmicrosoft.com.")
+        messages.error(request, _("ID de locataire illisible : un GUID (Entra ID › Vue d'ensemble) ou un domaine "
+                                "comme client.onmicrosoft.com."))
         return redirect("intune_locataires")
     lien, cree = locataires().get_or_create(integration=CODE, genre=GENRE, id_externe=valeur,
                                             defaults={"client": client, "libelle": client.nom[:255],
                                                       "vu_le": timezone.now()})
     if not cree and lien.client_id != client.pk:
-        messages.error(request, f"Ce locataire est déjà rattaché à {lien.client or 'un autre client'}.")
+        messages.error(request, (_("Ce locataire est déjà rattaché à %(valeur)s.") % {"valeur": lien.client or _('un autre client')}))
     else:
-        messages.success(request, f"Locataire ajouté pour {client}. Faites approuver l'application par son "
-                                  "administrateur, puis synchronisez.")
+        messages.success(request, (_("Locataire ajouté pour %(client)s. Faites approuver l'application par son administrateur, puis synchronisez.") % {"client": client}))
     return redirect("intune_locataires")
 
 
@@ -54,7 +54,7 @@ def ajouter(request):
 def retirer(request, pk):
     lien = get_object_or_404(locataires(), pk=pk)
     lien.delete()
-    messages.info(request, "Locataire retiré, avec ses appareils.")
+    messages.info(request, _("Locataire retiré, avec ses appareils."))
     return redirect(suivant(request, "intune_locataires"))
 
 
@@ -63,5 +63,5 @@ def retirer(request, pk):
 def actualiser(request):
     journal = lancer(connecteur(CODE), "appareils", par=request.user)
     (messages.error if journal.statut == "erreur" else messages.success)(
-        request, f"Appareils Intune : {journal.message}")
+        request, (_("Appareils Intune : %(message)s") % {"message": journal.message}))
     return redirect(suivant(request, "intune_locataires"))

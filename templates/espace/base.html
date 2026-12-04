@@ -170,5 +170,6 @@
 {% endwith %}
 <script src="{% static 'zapram/crm.js' %}" defer></script>
 {% block scripts %}{% endblock %}
+{{ textes_js|json_script:"psa-textes" }}
 </body>
 </html>

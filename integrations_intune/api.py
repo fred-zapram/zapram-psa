@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from integrations.base import ErreurConnecteur
+from django.utils.translation import gettext as _
 
 GRAPH = "https://graph.microsoft.com/v1.0"
 CHAMPS = ("id,deviceName,operatingSystem,osVersion,manufacturer,model,serialNumber,userDisplayName,"
@@ -31,13 +32,13 @@ class ClientGraph:
                          "scope": "https://graph.microsoft.com/.default", "grant_type": "client_credentials"})
             self._jeton = reponse.get("access_token")
             if not self._jeton:
-                raise ErreurConnecteur("Microsoft n'a pas donné de jeton : consentement de l'administrateur "
-                                       "du client à vérifier.")
+                raise ErreurConnecteur(_("Microsoft n'a pas donné de jeton : consentement de l'administrateur "
+                                       "du client à vérifier."))
         return self._jeton
 
     def appareils(self, limite_pages=200):
         url = f"{GRAPH}/deviceManagement/managedDevices?$select={CHAMPS}&$top=200"
-        for _ in range(limite_pages):
+        for _x in range(limite_pages):
             page = self.c.requete("GET", url, jeton=self.jeton())
             yield from page.get("value") or []
             url = page.get("@odata.nextLink")

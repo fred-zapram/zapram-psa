@@ -1,10 +1,11 @@
 from django.core.management.base import BaseCommand, CommandError
 
 from droits.synchro import ErreurAuthentik, synchroniser
+from django.utils.translation import gettext_lazy as _
 
 
 class Command(BaseCommand):
-    help = "Relit les groupes Authentik et leurs membres (à planifier si besoin)."
+    help = _("Relit les groupes Authentik et leurs membres (à planifier si besoin).")
 
     def handle(self, *args, **options):
         try:

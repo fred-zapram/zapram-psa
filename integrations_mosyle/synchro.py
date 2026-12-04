@@ -17,6 +17,7 @@ from documentation.models import nom_coffre
 
 from .api import ClientMosyle, ErreurMosyle, Identifiants, URL_PAR_DEFAUT
 from .models import AppareilMosyle, LienMosyle
+from django.utils.translation import gettext as _
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ log = logging.getLogger(__name__)
 def identifiants_dedies(lien, url_defaut=URL_PAR_DEFAUT):
     """Identifiants du compte Mosyle du client, lus dans son coffre 1Password (jamais enregistrés)."""
     if not onepassword.actif():
-        raise ErreurMosyle("1Password Connect n'est pas configuré : compte Mosyle dédié illisible.")
+        raise ErreurMosyle(_("1Password Connect n'est pas configuré : compte Mosyle dédié illisible."))
     coffre = nom_coffre(lien.client)
     try:
         coffre = lien.client.documentation.coffre
@@ -163,12 +164,12 @@ def synchroniser(connecteur, journal, client=None, client_api=None):
             tous = api.tous_les_appareils()
         except ErreurMosyle as e:
             for l in partages:
-                _echec(l, journal, f"compte Mosyle de la société : {e}")
+                _echec(l, journal, (_("compte Mosyle de la société : %(e)s") % {"e": e}))
         else:
             for l in partages:
                 cle = l.etiquette_effective.lower()
                 siens = [a for a in tous if cle and cle in (t.lower() for t in _etiquettes(a.get("tags")))]
-                _ranger(l, siens, journal, f"étiquette « {l.etiquette_effective} »")
+                _ranger(l, siens, journal, (_("étiquette « %(etiquette_effective)s »") % {"etiquette_effective": l.etiquette_effective}))
     for l in liens:
         if l.mode != LienMosyle.Mode.DEDIE:
             continue
@@ -177,7 +178,7 @@ def synchroniser(connecteur, journal, client=None, client_api=None):
         except ErreurMosyle as e:
             _echec(l, journal, str(e))
             continue
-        _ranger(l, appareils, journal, "compte dédié")
+        _ranger(l, appareils, journal, _("compte dédié"))
     log.info("Synchronisation Mosyle : %s client(s)", len(liens))
 
 
@@ -187,9 +188,8 @@ def tester_connexion(connecteur):
     if not (ids.jeton_acces or ids.email or ids.mot_de_passe):
         dedies = LienMosyle.objects.filter(mode=LienMosyle.Mode.DEDIE).count()
         if dedies:
-            return (f"Pas de compte Mosyle de la société : {dedies} client(s) relié(s) par leur propre compte, "
-                    "testés à la synchronisation.")
-        raise ErreurMosyle("Ni compte Mosyle de la société (e-mail, jeton, mot de passe) ni client relié à un compte dédié.")
+            return ((_("Pas de compte Mosyle de la société : %(dedies)s client(s) relié(s) par leur propre compte, testés à la synchronisation.") % {"dedies": dedies}))
+        raise ErreurMosyle(_("Ni compte Mosyle de la société (e-mail, jeton, mot de passe) ni client relié à un compte dédié."))
     ok, message = ClientMosyle(ids).tester()
     if not ok:
         raise ErreurMosyle(message)

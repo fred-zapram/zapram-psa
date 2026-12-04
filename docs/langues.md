@@ -55,6 +55,19 @@ Une phrase se traduit **en entier** : pas de morceaux recollés autour d'un lien
 `{% blocktranslate %}Écrivez à <b>{{ email }}</b>.{% endblocktranslate %}`, et pour un lien,
 `{% url 'x' as url_x %}` avant le bloc.
 
+Les textes envoyés à un autre logiciel ou rangés comme données ne se traduisent pas : requêtes et
+filtres d'API, noms d'éléments 1Password, suffixes de groupes Authentik, synonymes de
+l'importation, données de départ (étapes, catégories, modèles).
+
+## Textes des scripts
+
+Les scripts (`static/zapram/crm.js`, `documentation.js`) ne passent pas par gettext. Leurs textes
+sont déclarés dans `textes_js` (`langues/context_processors.py`), traduits côté serveur et posés
+dans la page par `{{ textes_js|json_script:"psa-textes" }}`. Le script les lit avec
+`psaTexte("Texte français", {nom: valeur})`, qui remplace `%(nom)s` ; un texte absent reste en
+français. Dans un attribut `onclick` d'un gabarit :
+`{% filter escapejs %}{% translate "Copié" %}{% endfilter %}`.
+
 ## Noms des champs
 
 Un champ sans `verbose_name` traduisible (nom tiré du nom du champ, ou chaîne simple) est traduit

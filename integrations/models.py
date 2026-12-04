@@ -1,25 +1,27 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 
 class Integration(models.Model):
     """Interrupteur, réglages ordinaires et état d'un connecteur. Aucun secret ici."""
-    STATUTS = [("inconnu", "Jamais testé"), ("ok", "Connecté"), ("erreur", "Erreur")]
+    STATUTS = [("inconnu", _("Jamais testé")), ("ok", _("Connecté")), ("erreur", _("Erreur"))]
 
     code = models.SlugField("connecteur", max_length=50, unique=True)
-    active = models.BooleanField("activé", default=False)
-    reglages = models.JSONField("réglages", default=dict, blank=True)
+    active = models.BooleanField(_("activé"), default=False)
+    reglages = models.JSONField(_("réglages"), default=dict, blank=True)
     statut = models.CharField(max_length=10, choices=STATUTS, default="inconnu")
-    message = models.TextField("dernier message", blank=True)
-    teste_le = models.DateTimeField("dernier test le", null=True, blank=True)
-    synchro_le = models.DateTimeField("dernière synchro le", null=True, blank=True)
+    message = models.TextField(_("dernier message"), blank=True)
+    teste_le = models.DateTimeField(_("dernier test le"), null=True, blank=True)
+    synchro_le = models.DateTimeField(_("dernière synchro le"), null=True, blank=True)
     modifie_le = models.DateTimeField(auto_now=True)
     modifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="+")
 
     class Meta:
         ordering = ["code"]
-        verbose_name = "intégration"
+        verbose_name = _("intégration")
 
     def __str__(self):
         c = self.connecteur
@@ -34,10 +36,10 @@ class Integration(models.Model):
 
 class JournalSynchro(models.Model):
     """Une exécution : test de connexion, synchro manuelle ou planifiée, ou événement reçu."""
-    STATUTS = [("en_cours", "En cours"), ("ok", "Réussie"), ("partiel", "Réussie avec erreurs"), ("erreur", "Échec")]
-    ORIGINES = [("manuel", "À la demande"), ("planifie", "Planifiée"), ("test", "Test de connexion"),
-                ("evenement", "Événement reçu")]
-    SENS = [("entrant", "Vers le PSA"), ("sortant", "Vers le logiciel"), ("deux", "Dans les deux sens")]
+    STATUTS = [("en_cours", _("En cours")), ("ok", _("Réussie")), ("partiel", _("Réussie avec erreurs")), ("erreur", _("Échec"))]
+    ORIGINES = [("manuel", _("À la demande")), ("planifie", _("Planifiée")), ("test", _("Test de connexion")),
+                ("evenement", _("Événement reçu"))]
+    SENS = [("entrant", _("Vers le PSA")), ("sortant", _("Vers le logiciel")), ("deux", _("Dans les deux sens"))]
 
     integration = models.ForeignKey(Integration, on_delete=models.CASCADE, related_name="journal")
     action = models.CharField(max_length=50, blank=True)
@@ -59,7 +61,7 @@ class JournalSynchro(models.Model):
         ordering = ["-debut"]
         indexes = [models.Index(fields=["integration", "action", "-debut"])]
         verbose_name = "synchronisation"
-        verbose_name_plural = "journal des synchronisations"
+        verbose_name_plural = _("journal des synchronisations")
 
     def __str__(self):
         return f"{self.integration.code} {self.action} {self.debut:%d/%m %H:%M}"
@@ -93,13 +95,13 @@ class JournalSynchro(models.Model):
 
     @property
     def resume(self):
-        morceaux = []
-        for n, mot in ((self.crees, "créé"), (self.mis_a_jour, "mis à jour"), (self.ignores, "ignoré"),
-                       (self.erreurs, "erreur")):
-            if n:
-                pluriel = "s" if n > 1 else ""
-                morceaux.append(f"{n} {mot}{pluriel}" if mot != "mis à jour" else f"{n} {mot}")
-        return ", ".join(morceaux)
+        textes = (
+            (self.crees, lambda n: ngettext("%(n)s créé", "%(n)s créés", n)),
+            (self.mis_a_jour, lambda n: ngettext("%(n)s mis à jour", "%(n)s mis à jour", n)),
+            (self.ignores, lambda n: ngettext("%(n)s ignoré", "%(n)s ignorés", n)),
+            (self.erreurs, lambda n: ngettext("%(n)s erreur", "%(n)s erreurs", n)),
+        )
+        return ", ".join(texte(n) % {"n": n} for n, texte in textes if n)
 
 
 class LienExterne(models.Model):
@@ -110,12 +112,12 @@ class LienExterne(models.Model):
     """
     integration = models.CharField("connecteur", max_length=50, db_index=True)
     genre = models.CharField(max_length=50)
-    id_externe = models.CharField("identifiant distant", max_length=200)
+    id_externe = models.CharField(_("identifiant distant"), max_length=200)
     libelle = models.CharField(max_length=255, blank=True)
     client = models.ForeignKey("clients.Client", null=True, blank=True, on_delete=models.SET_NULL,
                                related_name="liens_externes")
     donnees = models.JSONField(default=dict, blank=True)
-    vu_le = models.DateTimeField("vu dans le logiciel le", null=True, blank=True)
+    vu_le = models.DateTimeField(_("vu dans le logiciel le"), null=True, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
 
@@ -123,8 +125,8 @@ class LienExterne(models.Model):
         ordering = ["integration", "genre", "libelle"]
         constraints = [models.UniqueConstraint(fields=["integration", "genre", "id_externe"], name="lien_externe_unique")]
         indexes = [models.Index(fields=["client", "integration"])]
-        verbose_name = "lien externe"
-        verbose_name_plural = "liens externes"
+        verbose_name = _("lien externe")
+        verbose_name_plural = _("liens externes")
 
     def __str__(self):
         return f"{self.integration} {self.genre} {self.libelle or self.id_externe}"

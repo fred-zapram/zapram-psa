@@ -1,10 +1,10 @@
 {% load espace i18n %}<section class="panneau">
-  <div class="panneau-tete"><h2>Commandes TD SYNNEX <span class="compteur">{{ nb_commandes }}</span></h2>
-    <a class="bouton bouton--petit bouton--discret" href="{% url 'tdsynnex_commandes' %}?q={{ client.nom|urlencode }}">Tout voir</a></div>
+  <div class="panneau-tete"><h2>{% translate "Commandes TD SYNNEX" %} <span class="compteur">{{ nb_commandes }}</span></h2>
+    <a class="bouton bouton--petit bouton--discret" href="{% url 'tdsynnex_commandes' %}?q={{ client.nom|urlencode }}">{% translate "Tout voir" %}</a></div>
   {% if commandes %}<ul class="liste">
     {% for c in commandes %}<li><div class="corps">
-      <a class="titre" href="{% url 'tdsynnex_commande' c.pk %}">Commande {{ c.id_externe }}</a>
-      <div class="meta">{{ c.passee_le|date:"SHORT_DATE_FORMAT"|default:"—" }} · {{ c.nb_articles }} article{{ c.nb_articles|pluralize }}</div>
+      <a class="titre" href="{% url 'tdsynnex_commande' c.pk %}">{% blocktranslate with id_externe=c.id_externe %}Commande {{ id_externe }}{% endblocktranslate %}</a>
+      <div class="meta">{% blocktranslate count n=c.nb_articles with passee_le_date=c.passee_le|date:"SHORT_DATE_FORMAT"|default:"—" %}{{ passee_le_date }} · {{ n }} article{% plural %}{{ passee_le_date }} · {{ n }} articles{% endblocktranslate %}</div>
     </div><div class="droite montant">{% if c.total is not None %}{{ c.total|euros:2 }}{% endif %}<div>{% pastille c.statut c.get_statut_display %}</div></div></li>{% endfor %}
-  </ul>{% else %}<div class="vide">Aucune commande TD SYNNEX pour {% for l in comptes %}{{ l.libelle }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
+  </ul>{% else %}<div class="vide">{% blocktranslate with comptes=noms_comptes %}Aucune commande TD SYNNEX pour {{ comptes }}.{% endblocktranslate %}</div>{% endif %}
 </section>

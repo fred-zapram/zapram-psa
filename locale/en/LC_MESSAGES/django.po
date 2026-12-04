@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:07+0100\n"
+"POT-Creation-Date: 2026-12-04 20:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1305,6 +1305,41 @@ msgstr "Quote: %(lower)s."
 msgid "Version %(version)s créée en brouillon."
 msgstr "Version %(version)s created as a draft."
 
+msgid "Comptes"
+msgstr "Accounts"
+
+msgid ""
+"DJANGO_ALLOWED_HOSTS est vide : déclarer le nom public de l'application (ex. "
+"psa.example.com)."
+msgstr ""
+"DJANGO_ALLOWED_HOSTS is empty: declare the application's public hostname (e."
+"g. psa.example.com)."
+
+msgid ""
+"OIDC_RP_CLIENT_ID est déclaré mais pas l'adresse du fournisseur : "
+"OIDC_AUTHENTIK_URL (Authentik) ou les variables OIDC_OP_*_ENDPOINT (autre "
+"fournisseur OpenID Connect)."
+msgstr ""
+"OIDC_RP_CLIENT_ID is set but the provider address is not: OIDC_AUTHENTIK_URL "
+"(Authentik) or the OIDC_OP_*_ENDPOINT variables (other OpenID Connect "
+"provider)."
+
+msgid ""
+"SUPPORT_OIDC_RP_CLIENT_ID est déclaré mais pas SUPPORT_HOTE_PORTAIL (nom du "
+"portail client)."
+msgstr ""
+"SUPPORT_OIDC_RP_CLIENT_ID is set but SUPPORT_HOTE_PORTAIL (client portal "
+"hostname) is not."
+
+msgid "Variables d'environnement à déclarer pour une installation réelle : "
+msgstr "Environment variables to declare for a production installation: "
+
+msgid "Voir .env.exemple."
+msgstr "See .env.exemple."
+
+msgid "base injoignable"
+msgstr "database unreachable"
+
 msgid "Documentation clients"
 msgstr "Client documentation"
 
@@ -1450,6 +1485,121 @@ msgstr ""
 #, python-format
 msgid "Copie chiffrée déposée dans Nextcloud : %(chemin)s"
 msgstr "Encrypted copy uploaded to Nextcloud: %(chemin)s"
+
+msgid "Droits d'accès"
+msgstr "Access rights"
+
+msgid "Relit les groupes Authentik et leurs membres (à planifier si besoin)."
+msgstr "Reads the Authentik groups and their members (schedule if needed)."
+
+msgid "identifiant Authentik"
+msgstr "Authentik ID"
+
+msgid "présent dans Authentik"
+msgstr "present in Authentik"
+
+msgid "Vide : pas encore vérifié par une synchronisation."
+msgstr "Empty: not yet checked by a sync."
+
+msgid "vu dans Authentik le"
+msgstr "seen in Authentik on"
+
+msgid "groupe Authentik"
+msgstr "Authentik group"
+
+msgid "groupes Authentik"
+msgstr "Authentik groups"
+
+msgid "ouvert à tous les utilisateurs"
+msgstr "open to all users"
+
+msgid "ordre du menu"
+msgstr "menu order"
+
+msgid "Relation client"
+msgstr "Customers"
+
+msgid "Clients et contacts."
+msgstr "Clients and contacts."
+
+msgid "Commerce"
+msgstr "Sales"
+
+msgid "Pipeline, pistes, devis, facturation, contrats, relances."
+msgstr "Pipeline, leads, quotes, invoicing, contracts, reminders."
+
+msgid ""
+"Bons de commande issus des devis signés : rendez-vous à prendre, commandes "
+"fournisseurs. Rangés dans le menu Commerce, entre Devis et Facturation."
+msgstr ""
+"Purchase orders created from signed quotes: appointments to book, supplier "
+"orders. Listed in the Sales menu, between Quotes and Invoicing."
+
+msgid "Support"
+msgstr "Support"
+
+msgid "Tickets, base de connaissances, rapports, invitations au portail."
+msgstr "Tickets, knowledge base, reports, portal invitations."
+
+msgid ""
+"Documentation permanente des clients et accès aux secrets 1Password. Rangée "
+"dans le menu Relation client, mais réservée à ses propres groupes."
+msgstr ""
+"Clients' permanent documentation and access to 1Password secrets. Listed in "
+"the Client relations menu, but restricted to its own groups."
+
+msgid "Projet"
+msgstr "Projects"
+
+msgid "Projets clients, tâches, modèles de tâches, temps passé."
+msgstr "Client projects, tasks, task templates, time spent."
+
+msgid "Catalogue des produits et services, grille des déplacements."
+msgstr "Product and service catalog, travel rates."
+
+msgid ""
+"La synchronisation n'est pas réglée : il manque le jeton Authentik du PSA "
+"(SUPPORT_AUTHENTIK_JETON)."
+msgstr ""
+"Synchronization is not configured: the PSA's Authentik token "
+"(SUPPORT_AUTHENTIK_JETON) is missing."
+
+#, python-format
+msgid "%(n)s groupe lu dans Authentik"
+msgid_plural "%(n)s groupes lus dans Authentik"
+msgstr[0] "%(n)s group read from Authentik"
+msgstr[1] "%(n)s groups read from Authentik"
+
+#, python-format
+msgid "dont %(n)s nouveau"
+msgid_plural "dont %(n)s nouveaux"
+msgstr[0] "including %(n)s new"
+msgstr[1] "including %(n)s new"
+
+#, python-format
+msgid "%(n)s introuvable"
+msgid_plural "%(n)s introuvables"
+msgstr[0] "%(n)s not found"
+msgstr[1] "%(n)s not found"
+
+#, python-format
+msgid "%(n)s compte du PSA mis à jour."
+msgid_plural "%(n)s comptes du PSA mis à jour."
+msgstr[0] "%(n)s PSA account updated."
+msgstr[1] "%(n)s PSA accounts updated."
+
+msgid ""
+"Droits d'accès enregistrés. Ils s'appliquent dès la prochaine page ouverte."
+msgstr "Access rights saved. They apply from the next page you open."
+
+msgid "connexion requise"
+msgstr "sign-in required"
+
+msgid "ordre illisible"
+msgstr "unreadable order"
+
+msgid "liste illisible"
+msgstr "unreadable list"
 
 msgid "Envois par e-mail"
 msgstr "Sent emails"
@@ -2345,17 +2495,4885 @@ msgstr ""
 msgid "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."
 msgstr "Draft created in Pennylane: review it there, then “Finalize”."
 
+msgid "Importation"
+msgstr "Import"
+
+msgid "Raison sociale ou nom"
+msgstr "Company or last name"
+
+msgid ""
+"Raison sociale pour un professionnel, nom de famille pour un particulier."
+msgstr "Company name for a business, last name for an individual."
+
+msgid "Prénom (particulier)"
+msgstr "First name (individual)"
+
+msgid "Ajouté après le nom pour un particulier : « DURAND Marie »."
+msgstr "Added after the last name for an individual: “DURAND Marie”."
+
+msgid "Type de client"
+msgstr "Client type"
+
+msgid "TPE, PME, Association, Collectivité ou Particulier."
+msgstr "Micro-business, SME, Non-profit, Public body or Individual."
+
+msgid "Statut"
+msgstr "Status"
+
+msgid ""
+"Suspect, Prospect, Client ou Ancien client. Vide : la valeur choisie au "
+"mappage."
+msgstr ""
+"Suspect, Prospect, Client or Former client. Empty: the value chosen during "
+"mapping."
+
+msgid "Ancien numéro client"
+msgstr "Former client number"
+
+msgid ""
+"Numéro dans l'ancien outil. Le PSA attribue toujours son propre code CUAAMM-"
+"XXXX."
+msgstr ""
+"Number in the previous tool. The PSA always assigns its own CUAAMM-XXXX code."
+
+msgid "SIREN ou SIRET"
+msgstr "SIREN or SIRET"
+
+msgid "9 chiffres (SIREN) ; un SIRET de 14 chiffres est réduit à son SIREN."
+msgstr "9 digits (SIREN); a 14-digit SIRET is reduced to its SIREN."
+
+msgid "Numéro D-U-N-S"
+msgstr "D-U-N-S number"
+
+msgid "N° de compte Apple (SAP)"
+msgstr "Apple account no. (SAP)"
+
+msgid "Secteur d'activité"
+msgstr "Industry"
+
+msgid "Effectif"
+msgstr "Headcount"
+
+msgid "E-mail principal"
+msgstr "Main email"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Origine"
+msgstr "Origin"
+
+msgid ""
+"Recommandation, Site web, Salon, LinkedIn, Appel entrant, Réseau ou Autre."
+msgstr ""
+"Referral, Website, Trade show, LinkedIn, Inbound call, Network or Other."
+
+msgid "Apporteur"
+msgstr "Referrer"
+
+msgid "Site principal"
+msgstr "Main site"
+
+msgid "Prénom du contact"
+msgstr "Contact first name"
+
+msgid "Contact principal"
+msgstr "Main contact"
+
+msgid "Nom du contact"
+msgstr "Contact last name"
+
+msgid "Rôle du contact"
+msgstr "Contact role"
+
+msgid "E-mail du contact"
+msgstr "Contact email"
+
+msgid "Téléphone du contact"
+msgstr "Contact phone"
+
+msgid "Mobile du contact"
+msgstr "Contact mobile"
+
+msgid "Libellé"
+msgstr "Label"
+
+msgid "Article"
+msgstr "Item"
+
+msgid "Type"
+msgstr "Type"
+
+msgid ""
+"Produit ou Service (matériel, licence → produit ; prestation, main d'œuvre → "
+"service). Vide : la valeur choisie au mappage."
+msgstr ""
+"Product or Service (hardware, license → product; professional service, labor "
+"→ service). Empty: the value chosen during mapping."
+
+msgid "Référence interne"
+msgstr "Internal reference"
+
+msgid "Vide : attribuée automatiquement (ART-00001)."
+msgstr "Empty: assigned automatically (ART-00001)."
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Marque"
+msgstr "Brand"
+
+msgid "Référence fabricant"
+msgstr "Manufacturer part number"
+
+msgid "Code EAN"
+msgstr "EAN code"
+
+msgid "Prix d'achat HT"
+msgstr "Purchase price excl. VAT"
+
+msgid "Prix"
+msgstr "Price"
+
+msgid "Prix de vente HT"
+msgstr "Sale price excl. VAT"
+
+msgid "Prix de vente TTC"
+msgstr "Sale price incl. VAT"
+
+msgid "Converti en HT avec le taux de TVA si le prix HT est absent."
+msgstr ""
+"Converted to excl. VAT using the VAT rate if the excl. VAT price is missing."
+
+msgid "Taux de TVA (%)"
+msgstr "VAT rate (%)"
+
+msgid "20 par défaut. « 20 », « 20 % » ou « 0,2 »."
+msgstr "20 by default. “20”, “20 %” or “0.2”."
+
+msgid "Unité"
+msgstr "Unit"
+
+msgid ""
+"Pièce, heure, jour, forfait, mois, an, poste / mois, utilisateur / mois."
+msgstr ""
+"Unit, hour, day, flat fee, month, year, computer / month, user / month."
+
+msgid "Récurrent"
+msgstr "Recurring"
+
+msgid "Oui ou non."
+msgstr "Yes or no."
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Oui ou non. Vide : actif."
+msgstr "Yes or no. Empty: active."
+
+msgid "Fiches clients, avec leur site principal et un contact."
+msgstr "Client records, with their main site and one contact."
+
+msgid "Articles"
+msgstr "Items"
+
+msgid "Produits et services du catalogue, avec leurs prix."
+msgstr "Catalog products and services, with their prices."
+
+msgid "Ignorer la ligne"
+msgstr "Skip the row"
+
+msgid "Compléter les champs vides de la fiche existante"
+msgstr "Fill in empty fields on the existing record"
+
+msgid "Mettre à jour la fiche existante"
+msgstr "Update the existing record"
+
+msgid "Mappage à faire"
+msgstr "Mapping needed"
+
+msgid "Prêt à importer"
+msgstr "Ready to import"
+
+msgid "Importé"
+msgstr "Imported"
+
+msgid "séparateur"
+msgstr "separator"
+
+msgid "en cas de doublon"
+msgstr "on duplicate"
+
+msgid "valeur par défaut"
+msgstr "default value"
+
+msgid ""
+"Statut d'un client ou type d'un article quand la colonne est absente ou vide."
+msgstr "Client status or item type when the column is missing or empty."
+
+msgid "importé le"
+msgstr "imported on"
+
+msgid "en-tête (normalisé)"
+msgstr "header (normalized)"
+
+msgid "Le fichier dépasse 5 Mo. Découpez-le en plusieurs imports."
+msgstr "The file exceeds 5 MB. Split it into several imports."
+
+msgid "Encodage du fichier non reconnu. Enregistrez-le en CSV UTF-8."
+msgstr "File encoding not recognized. Save it as UTF-8 CSV."
+
+#, python-format
+msgid "CSV mal formé : %(e)s."
+msgstr "Malformed CSV: %(e)s."
+
+msgid "Le fichier est vide."
+msgstr "The file is empty."
+
+msgid "Le fichier ne contient que la ligne d'en-têtes."
+msgstr "The file only contains the header row."
+
+#, python-format
+msgid ""
+"%(len)s lignes : l'import se limite à %(LIGNES_MAX)s lignes par fichier."
+msgstr "%(len)s rows: imports are limited to %(LIGNES_MAX)s rows per file."
+
+#, python-format
+msgid "« %(libelle)s » est choisi pour deux colonnes."
+msgstr "“%(libelle)s” is selected for two columns."
+
+#, python-format
+msgid "Choisissez la colonne qui donne « %(libelle)s » (obligatoire)."
+msgstr "Choose the column that provides “%(libelle)s” (required)."
+
+#, python-format
+msgid "%(champ)s tronqué à %(longueur)s caractères"
+msgstr "%(champ)s truncated to %(longueur)s characters"
+
+#, python-format
+msgid "SIREN « %(texte)s » : 9 chiffres attendus (ou un SIRET de 14)"
+msgstr "SIREN “%(texte)s”: 9 digits expected (or a 14-digit SIRET)"
+
+#, python-format
+msgid "D-U-N-S « %(texte)s » ignoré : 9 chiffres attendus"
+msgstr "D-U-N-S “%(texte)s” ignored: 9 digits expected"
+
+#, python-format
+msgid "e-mail « %(texte)s » ignoré : adresse invalide"
+msgstr "email “%(texte)s” ignored: invalid address"
+
+#, python-format
+msgid "%(libelle)s « %(texte)s » non reconnu"
+msgstr "%(libelle)s “%(texte)s” not recognized"
+
+#, python-format
+msgid "%(message)s, ignoré"
+msgstr "%(message)s, ignored"
+
+msgid "Raison sociale ou nom vide"
+msgstr "Company or last name is empty"
+
+msgid "prénom ignoré : le client n'est pas un particulier"
+msgstr "first name ignored: the client is not an individual"
+
+msgid "Un particulier n'a pas de SIREN"
+msgstr "An individual has no SIREN"
+
+msgid "ancien numéro"
+msgstr "previous number"
+
+#, python-format
+msgid "EAN « %(texte)s » ignoré : 8, 12, 13 ou 14 chiffres attendus"
+msgstr "EAN “%(texte)s” ignored: 8, 12, 13 or 14 digits expected"
+
+msgid "Libellé vide"
+msgstr "Label is empty"
+
+#, python-format
+msgid "même %(libelle)s que la ligne %(valeur)s du fichier"
+msgstr "same %(libelle)s as row %(valeur)s of the file"
+
+#, python-format
+msgid "même %(libelle)s que %(nom_existant)s"
+msgstr "same %(libelle)s as %(nom_existant)s"
+
+#, python-format
+msgid "Doublon : %(motif)s"
+msgstr "Duplicate: %(motif)s"
+
+#, python-format
+msgid "Écriture impossible (%(erreur)s)"
+msgstr "Could not write (%(erreur)s)"
+
+msgid "Motif du rejet"
+msgstr "Reason for rejection"
+
+msgid "Choisissez un fichier CSV."
+msgstr "Choose a CSV file."
+
+#, python-format
+msgid ""
+"Import terminé : créés %(crees)s, mis à jour %(maj)s, ignorés %(ignores)s, "
+"en erreur %(erreurs)s."
+msgstr ""
+"Import complete: %(crees)s created, %(maj)s updated, %(ignores)s skipped, "
+"%(erreurs)s with errors."
+
+msgid "Import abandonné : rien n'a été écrit."
+msgstr "Import canceled: nothing was written."
+
+msgid "Intégrations"
+msgstr "Integrations"
+
+msgid "vers le PSA"
+msgstr "to the PSA"
+
+msgid "vers le logiciel"
+msgstr "to the software"
+
+msgid "dans les deux sens"
+msgstr "both ways"
+
+#, python-format
+msgid "%(code)s ne déclare pas de secret « %(code2)s »"
+msgstr "%(code)s declares no “%(code2)s” secret"
+
+#, python-format
+msgid ""
+"%(libelle)s absent : variable %(variable_secret)s à déclarer dans les "
+"secrets du serveur (valeur dans %(fichier_coffre)s du coffre), puis "
+"redémarrer."
+msgstr ""
+"%(libelle)s missing: declare the %(variable_secret)s variable in the server "
+"secrets (value in %(fichier_coffre)s in the vault), then restart."
+
+msgid "Ce connecteur ne sait pas encore tester sa connexion."
+msgstr "This connector cannot test its connection yet."
+
+msgid "Ce connecteur ne propose pas de synchronisation."
+msgstr "This connector does not offer synchronization."
+
+#, python-format
+msgid ""
+"%(nom)s refuse l'accès (%(code)s) : clé ou droits à vérifier. %(detail)s"
+msgstr ""
+"%(nom)s denied access (%(code)s): check the key or permissions. %(detail)s"
+
+#, python-format
+msgid "%(nom)s limite le nombre d'appels (429). Réessayer plus tard."
+msgstr "%(nom)s is rate-limiting calls (429). Try again later."
+
+#, python-format
+msgid "%(nom)s a répondu %(code)s. %(detail)s"
+msgstr "%(nom)s responded %(code)s. %(detail)s"
+
+#, python-format
+msgid "%(nom)s ne répond pas (%(raison)s)."
+msgstr "%(nom)s is not responding (%(raison)s)."
+
+#, python-format
+msgid "%(nom)s a renvoyé une réponse illisible (pas du JSON)."
+msgstr "%(nom)s returned an unreadable response (not JSON)."
+
+msgid "Test de connexion"
+msgstr "Connection test"
+
+#, python-format
+msgid "Il manque : %(champs)s."
+msgstr "Missing: %(champs)s."
+
+msgid "Échec du test."
+msgstr "Test failed."
+
+msgid "Connexion réussie."
+msgstr "Connection successful."
+
+#, python-format
+msgid "Erreur inattendue : %(name)s. Voir les journaux de l'application."
+msgstr "Unexpected error: %(name)s. See the application logs."
+
+msgid "Synchronisation inconnue."
+msgstr "Unknown synchronization."
+
+#, python-format
+msgid "%(nom)s est désactivé."
+msgstr "%(nom)s is disabled."
+
+msgid "Cette synchronisation est déjà en cours."
+msgstr "This synchronization is already running."
+
+msgid "Rien à faire."
+msgstr "Nothing to do."
+
+msgid ""
+"Lance les synchronisations dues des connecteurs activés (ou une synchro "
+"précise)."
+msgstr ""
+"Runs the due synchronizations of enabled connectors (or one specific sync)."
+
+msgid "Connecteur (par défaut : tous les connecteurs activés)"
+msgstr "Connector (default: all enabled connectors)"
+
+msgid "Synchro à lancer maintenant, même si elle n'est pas due"
+msgstr "Sync to run now, even if it is not due"
+
+#, python-format
+msgid "Connecteur inconnu : %(code)s"
+msgstr "Unknown connector: %(code)s"
+
+#, python-format
+msgid "%(code)s est désactivé."
+msgstr "%(code)s is disabled."
+
+msgid "--action demande un connecteur."
+msgstr "--action requires a connector."
+
+msgid "Jamais testé"
+msgstr "Never tested"
+
+msgid "Connecté"
+msgstr "Connected"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "activé"
+msgstr "enabled"
+
+msgid "réglages"
+msgstr "settings"
+
+msgid "dernier message"
+msgstr "last message"
+
+msgid "dernier test le"
+msgstr "last tested on"
+
+msgid "dernière synchro le"
+msgstr "last synced on"
+
+msgid "intégration"
+msgstr "integration"
+
+msgid "Réussie"
+msgstr "Succeeded"
+
+msgid "Réussie avec erreurs"
+msgstr "Succeeded with errors"
+
+msgid "À la demande"
+msgstr "On demand"
+
+msgid "Planifiée"
+msgstr "Scheduled"
+
+msgid "Événement reçu"
+msgstr "Event received"
+
+msgid "Vers le PSA"
+msgstr "To the PSA"
+
+msgid "Vers le logiciel"
+msgstr "To the software"
+
+msgid "Dans les deux sens"
+msgstr "Both ways"
+
+msgid "journal des synchronisations"
+msgstr "sync log"
+
+#, python-format
+msgid "%(n)s créé"
+msgid_plural "%(n)s créés"
+msgstr[0] "%(n)s created"
+msgstr[1] "%(n)s created"
+
+#, python-format
+msgid "%(n)s mis à jour"
+msgid_plural "%(n)s mis à jour"
+msgstr[0] "%(n)s updated"
+msgstr[1] "%(n)s updated"
+
+#, python-format
+msgid "%(n)s ignoré"
+msgid_plural "%(n)s ignorés"
+msgstr[0] "%(n)s ignored"
+msgstr[1] "%(n)s ignored"
+
+#, python-format
+msgid "%(n)s erreur"
+msgid_plural "%(n)s erreurs"
+msgstr[0] "%(n)s error"
+msgstr[1] "%(n)s errors"
+
+msgid "identifiant distant"
+msgstr "remote ID"
+
+msgid "vu dans le logiciel le"
+msgstr "seen in the software on"
+
+msgid "lien externe"
+msgstr "external link"
+
+msgid "liens externes"
+msgstr "external links"
+
+#, python-format
+msgid "Code de connecteur invalide : %(code)s"
+msgstr "Invalid connector code: %(code)s"
+
+#, python-format
+msgid "Le connecteur %(code)s n'a pas de nom"
+msgstr "Connector %(code)s has no name"
+
+#, python-format
+msgid "Deux connecteurs portent le code %(code)s"
+msgstr "Two connectors share the code %(code)s"
+
+msgid "Factice"
+msgstr "Dummy"
+
+msgid "Support et parc informatique"
+msgstr "Support and devices"
+
+msgid ""
+"Supervision, gestion des appareils, réseau, prise en main à distance et "
+"annuaires des clients."
+msgstr ""
+"Monitoring, device management, networking, remote control and client "
+"directories."
+
+msgid "Signature des devis, facturation et comptabilité."
+msgstr "Quote signing, invoicing and accounting."
+
+msgid ""
+"Grossistes et places de marché : catalogue, prix, commandes et abonnements."
+msgstr ""
+"Distributors and marketplaces: catalog, prices, orders and subscriptions."
+
+msgid "Autres"
+msgstr "Other"
+
+msgid "Connecteurs sans module particulier."
+msgstr "Connectors not tied to a specific module."
+
+msgid "Désactivé"
+msgstr "Disabled"
+
+msgid "À configurer"
+msgstr "To configure"
+
+msgid "Activés"
+msgstr "Enabled"
+
+msgid "Réglages enregistrés."
+msgstr "Settings saved."
+
+msgid "Réglages à corriger."
+msgstr "Settings need correcting."
+
+#, python-format
+msgid "%(nom)s ne peut pas s'activer : il manque %(champs)s."
+msgstr "%(nom)s cannot be enabled: %(champs)s missing."
+
+#, python-format
+msgid "%(nom)s activé. %(message)s"
+msgstr "%(nom)s enabled. %(message)s"
+
+#, python-format
+msgid "%(nom)s activé. Le test de connexion a échoué : %(message)s"
+msgstr "%(nom)s enabled. The connection test failed: %(message)s"
+
+#, python-format
+msgid ""
+"%(nom)s désactivé : plus aucune synchronisation, ses écrans sont masqués."
+msgstr "%(nom)s disabled: no more syncs, and its screens are hidden."
+
+#, python-format
+msgid "Activez d'abord %(nom)s."
+msgstr "Enable %(nom)s first."
+
+#, python-format
+msgid "« %(libelle)s » est déjà en cours."
+msgstr "“%(libelle)s” is already running."
+
+#, python-format
+msgid "« %(libelle)s » lancée. Le journal se met à jour à la fin."
+msgstr "“%(libelle)s” started. The log updates when it finishes."
+
+msgid "Annuaires clients (Entra ID, Google Workspace, SCIM, Active Directory)"
+msgstr ""
+"Client directories (Entra ID, Google Workspace, SCIM, Active Directory)"
+
+msgid "Sans nom"
+msgstr "Untitled"
+
+#, python-format
+msgid "%(n)s parti"
+msgid_plural "%(n)s partis"
+msgstr[0] "%(n)s departed"
+msgstr[1] "%(n)s departed"
+
+#, python-format
+msgid "%(n)s revenu"
+msgid_plural "%(n)s revenus"
+msgstr[0] "%(n)s returned"
+msgstr[1] "%(n)s returned"
+
+#, python-format
+msgid "%(n)s inchangé"
+msgid_plural "%(n)s inchangés"
+msgstr[0] "%(n)s unchanged"
+msgstr[1] "%(n)s unchanged"
+
+msgid ""
+"L'annuaire n'a renvoyé aucun compte actif : synchronisation arrêtée par "
+"précaution (aucun contact marqué parti). Vérifier le groupe et les droits de "
+"l'application."
+msgstr ""
+"The directory returned no active accounts: synchronization stopped as a "
+"precaution (no contact marked as departed). Check the group and the "
+"application's permissions."
+
+msgid "Annuaires clients"
+msgstr "Client directories"
+
+msgid "Microsoft, Google, SCIM 2.0"
+msgstr "Microsoft, Google, SCIM 2.0"
+
+msgid "Annuaires"
+msgstr "Directories"
+
+msgid ""
+"Les contacts de chaque client tenus à jour depuis son annuaire : Microsoft "
+"365 (Entra ID), Google Workspace, tout IDP en SCIM (Okta, JumpCloud, "
+"Authentik…) ou Active Directory sur site. Un départ dans l'annuaire marque "
+"le contact parti et coupe son accès au portail."
+msgstr ""
+"Each client's contacts kept up to date from their directory: Microsoft 365 "
+"(Entra ID), Google Workspace, any SCIM IdP (Okta, JumpCloud, Authentik…) or "
+"on-premises Active Directory. A departure in the directory marks the contact "
+"as gone and revokes their portal access."
+
+msgid ""
+"Entra ID : votre application « multi-locataire » (portail Entra › "
+"Inscriptions d'applications), permissions d'application Microsoft Graph User."
+"Read.All et GroupMember.Read.All, un secret client. Google Workspace : votre "
+"compte de service (Google Cloud, API Admin SDK activée) et sa clé JSON. SCIM "
+"et Active Directory : rien à régler ici, chaque client reçoit son propre "
+"jeton sur sa fiche."
+msgstr ""
+"Entra ID: your “multi-tenant” application (Entra portal › App "
+"registrations), Microsoft Graph application permissions User.Read.All and "
+"GroupMember.Read.All, and a client secret. Google Workspace: your service "
+"account (Google Cloud, Admin SDK API enabled) and its JSON key. SCIM and "
+"Active Directory: nothing to configure here; each client gets its own token "
+"on its record."
+
+msgid "ID de votre application Entra"
+msgstr "Your Entra application ID"
+
+msgid ""
+"« ID d'application (client) » de l'application multi-locataire. Vide : Entra "
+"ID indisponible."
+msgstr ""
+"The multi-tenant application's “Application (client) ID”. Empty: Entra ID "
+"unavailable."
+
+msgid "Adresse de retour du consentement Entra"
+msgstr "Entra consent redirect URL"
+
+msgid ""
+"Déclarée dans l'application Entra (Authentification › URI de redirection, "
+"type Web)."
+msgstr ""
+"Declared in the Entra application (Authentication › Redirect URIs, Web type)."
+
+msgid "Secret client de l'application Entra"
+msgstr "Entra application client secret"
+
+msgid ""
+"Certificats et secrets › Nouveau secret client. Noter l'échéance pour le "
+"renouveler."
+msgstr ""
+"Certificates & secrets › New client secret. Note the expiry date so you can "
+"renew it."
+
+msgid "Clé JSON du compte de service Google"
+msgstr "Google service account JSON key"
+
+msgid "Le fichier JSON complet, sur une ligne ou encodé en base64."
+msgstr "The full JSON file, on one line or base64-encoded."
+
+msgid "Annuaires Entra ID et Google Workspace"
+msgstr "Entra ID and Google Workspace directories"
+
+msgid ""
+"Relit chaque heure les annuaires Microsoft 365 et Google Workspace des "
+"clients reliés. SCIM et Active Directory poussent leurs changements eux-"
+"mêmes."
+msgstr ""
+"Re-reads linked clients' Microsoft 365 and Google Workspace directories "
+"every hour. SCIM and Active Directory push their own changes."
+
+msgid "Entra ID prêt"
+msgstr "Entra ID ready"
+
+#, python-format
+msgid "Google Workspace prêt (%(valeur)s)"
+msgstr "Google Workspace ready (%(valeur)s)"
+
+msgid "SCIM prêt"
+msgstr "SCIM ready"
+
+#, python-format
+msgid " · %(n)s client(s) relié(s). Tester chaque client depuis sa fiche."
+msgstr " · %(n)s linked client(s). Test each client from its record."
+
+msgid "Cet annuaire envoie ses changements lui-même (SCIM) : rien à relire."
+msgstr "This directory pushes its own changes (SCIM): nothing to re-read."
+
+msgid "Aucun jeton SCIM : en générer un sur la fiche du client."
+msgstr "No SCIM token: generate one on the client record."
+
+msgid "Jeton SCIM en place : l'annuaire du client pousse ses changements."
+msgstr "SCIM token in place: the client's directory pushes its changes."
+
+msgid ""
+"ID de votre application Entra à renseigner dans Réglages › Intégrations."
+msgstr "Enter your Entra application ID in Settings › Integrations."
+
+msgid "Locataire Entra ID absent ou invalide sur la fiche du client."
+msgstr "Entra ID tenant missing or invalid on the client record."
+
+msgid ""
+"Entra ID n'a pas délivré de jeton : consentement de l'administrateur du "
+"client à vérifier."
+msgstr ""
+"Entra ID did not issue a token: check the client administrator's consent."
+
+#, python-format
+msgid "Groupe « %(groupe)s » introuvable dans l'annuaire Entra ID du client."
+msgstr "Group “%(groupe)s” not found in the client's Entra ID directory."
+
+#, python-format
+msgid "Connecté à l'annuaire Microsoft 365 de %(valeur)s."
+msgstr "Connected to the Microsoft 365 directory of %(valeur)s."
+
+msgid "Indiquez l'ID du locataire ou le domaine Microsoft 365 du client."
+msgstr "Enter the client's tenant ID or Microsoft 365 domain."
+
+msgid "Indiquez un administrateur Google Workspace du client."
+msgstr "Enter a Google Workspace administrator at the client."
+
+msgid ""
+"Clé Google illisible : JSON du compte de service attendu (brut ou en base64)."
+msgstr "Unreadable Google key: service account JSON expected (raw or base64)."
+
+msgid "Clé Google illisible : JSON du compte de service attendu."
+msgstr "Unreadable Google key: service account JSON expected."
+
+msgid "Clé Google incomplète (client_email ou private_key absent)."
+msgstr "Incomplete Google key (client_email or private_key missing)."
+
+msgid "Administrateur Google du client à renseigner sur sa fiche."
+msgstr "Enter the client's Google administrator on its record."
+
+msgid "Google n'a pas délivré de jeton : délégation du client à vérifier."
+msgstr "Google did not issue a token: check the client's delegation."
+
+#, python-format
+msgid "Connecté à l'annuaire Google Workspace de %(domaine)s."
+msgstr "Connected to the Google Workspace directory of %(domaine)s."
+
+msgid "Connecté à l'annuaire Google Workspace."
+msgstr "Connected to the Google Workspace directory."
+
+msgid "Microsoft 365 / Entra ID"
+msgstr "Microsoft 365 / Entra ID"
+
+msgid "Google Workspace"
+msgstr "Google Workspace"
+
+msgid "Autre IDP en SCIM (Okta, JumpCloud, Authentik…)"
+msgstr "Other SCIM IdP (Okta, JumpCloud, Authentik…)"
+
+msgid "Active Directory sur site (script via Datto RMM)"
+msgstr "On-premises Active Directory (script via Datto RMM)"
+
+msgid "synchronisation active"
+msgstr "sync enabled"
+
+msgid "locataire Entra ID"
+msgstr "Entra ID tenant"
+
+msgid ""
+"ID du locataire (GUID) ou domaine du client, ex. duval.fr ou duval."
+"onmicrosoft.com."
+msgstr ""
+"Tenant ID (GUID) or client domain, e.g. duval.com or duval.onmicrosoft.com."
+
+msgid "administrateur Google"
+msgstr "Google administrator"
+
+msgid ""
+"Compte administrateur du client que votre application emprunte, en lecture "
+"seule."
+msgstr "Client administrator account your application impersonates, read-only."
+
+msgid "groupe à synchroniser"
+msgstr "group to sync"
+
+msgid ""
+"Vide : tous les comptes actifs. Entra : ID ou nom du groupe. Google : "
+"adresse du groupe. SCIM et Active Directory : réglé côté client."
+msgstr ""
+"Empty: all active accounts. Entra: group ID or name. Google: group address. "
+"SCIM and Active Directory: set on the client side."
+
+msgid "créer les contacts manquants"
+msgstr "create missing contacts"
+
+msgid ""
+"Sinon, seuls les contacts déjà présents (même e-mail) sont tenus à jour."
+msgstr "Otherwise, only existing contacts (same email) are kept up to date."
+
+msgid "couper l'accès au portail au départ"
+msgstr "revoke portal access on departure"
+
+msgid "fin du jeton"
+msgstr "token expiry"
+
+msgid "dernière synchronisation"
+msgstr "last synchronization"
+
+msgid "dernier résultat"
+msgstr "last result"
+
+msgid "annuaire client"
+msgstr "client directory"
+
+msgid "annuaires clients"
+msgstr "client directories"
+
+msgid "identifiant SCIM"
+msgstr "SCIM ID"
+
+msgid "identifiant dans l'annuaire"
+msgstr "directory ID"
+
+msgid ""
+"Entra : id de l'utilisateur ; Google : id ; SCIM : externalId ou userName ; "
+"AD : objectGUID."
+msgstr ""
+"Entra: user id; Google: id; SCIM: externalId or userName; AD: objectGUID."
+
+msgid "nom d'utilisateur"
+msgstr "username"
+
+msgid "membre d'annuaire"
+msgstr "directory member"
+
+msgid "membres d'annuaire"
+msgstr "directory members"
+
+msgid "Connecteur Annuaires clients désactivé."
+msgstr "Client directories connector disabled."
+
+msgid "Jeton absent."
+msgstr "Token missing."
+
+msgid "Jeton inconnu ou annuaire désactivé."
+msgstr "Unknown token or directory disabled."
+
+msgid "JSON invalide."
+msgstr "Invalid JSON."
+
+msgid "Objet JSON attendu."
+msgstr "JSON object expected."
+
+msgid "Operations attendu."
+msgstr "Operations expected."
+
+msgid "Opération invalide."
+msgstr "Invalid operation."
+
+#, python-format
+msgid "Opération « %(get)s » inconnue."
+msgstr "Unknown operation “%(get)s”."
+
+msgid ""
+"Ce client n'accepte que les contacts déjà présents dans le PSA (même e-mail)."
+msgstr "This client only accepts contacts already in the PSA (same email)."
+
+#, python-format
+msgid "SCIM : %(contact)s (actif)."
+msgstr "SCIM: %(contact)s (active)."
+
+#, python-format
+msgid "SCIM : %(contact)s (parti)."
+msgstr "SCIM: %(contact)s (departed)."
+
+msgid "userName ou externalId obligatoire."
+msgstr "userName or externalId is required."
+
+msgid "Cet utilisateur existe déjà."
+msgstr "This user already exists."
+
+msgid "Méthode non prise en charge."
+msgstr "Method not supported."
+
+msgid "Filtre non pris en charge (userName, externalId ou emails avec eq)."
+msgstr "Filter not supported (userName, externalId or emails with eq)."
+
+msgid "startIndex et count doivent être des nombres."
+msgstr "startIndex and count must be numbers."
+
+msgid "Utilisateur inconnu."
+msgstr "Unknown user."
+
+#, python-format
+msgid "SCIM : %(contact)s parti."
+msgstr "SCIM: %(contact)s departed."
+
+msgid ""
+"Les groupes ne sont pas synchronisés : désactiver leur provisionnement côté "
+"client."
+msgstr ""
+"Groups are not synchronized: disable their provisioning on the client side."
+
+msgid "Jeton du client"
+msgstr "Client token"
+
+msgid "Jeton propre au client, généré sur sa fiche dans Zapram PSA."
+msgstr "Client-specific token, generated on its record in Zapram PSA."
+
+msgid "Contact du client dans Zapram PSA"
+msgstr "Client contact in Zapram PSA"
+
+msgid "Jeton de l'annuaire"
+msgstr "Directory token"
+
+msgid "Affiché une seule fois."
+msgstr "Shown only once."
+
+msgid ""
+"Copiez-le maintenant : le PSA n'en garde qu'une empreinte et ne pourra plus "
+"l'afficher. L'ancien jeton ne fonctionne plus."
+msgstr ""
+"Copy it now: the PSA only keeps a fingerprint and won't be able to show it "
+"again. The old token no longer works."
+
+msgid "Adresse SCIM (« Tenant URL »)"
+msgstr "SCIM address (“Tenant URL”)"
+
+msgid "Jeton (« Secret Token »)"
+msgstr "Token (“Secret Token”)"
+
+msgid "Copié"
+msgstr "Copied"
+
+msgid "Copier"
+msgstr "Copy"
+
+#, python-format
+msgid ""
+"Dans Datto RMM, créer un composant « Script PowerShell » avec <a "
+"href=\"%(url_script)s\">le script pour Datto RMM</a>."
+msgstr ""
+"In Datto RMM, create a “PowerShell Script” component with <a "
+"href=\"%(url_script)s\">the Datto RMM script</a>."
+
+msgid ""
+"Ajouter la variable <b>ZapramJeton</b> de type sécurisé avec ce jeton (et au "
+"besoin ZapramGroupe, ZapramBaseOU, ZapramEssai=1 pour un essai à blanc)."
+msgstr ""
+"Add the <b>ZapramJeton</b> variable as a secure type with this token (and if "
+"needed ZapramGroupe, ZapramBaseOU, ZapramEssai=1 for a dry run)."
+
+msgid ""
+"Le planifier toutes les heures sur un contrôleur de domaine du client (ou un "
+"poste avec RSAT)."
+msgstr ""
+"Schedule it hourly on one of the client's domain controllers (or a computer "
+"with RSAT)."
+
+msgid ""
+"Dans l'IDP du client, créer une application de provisionnement SCIM 2.0 "
+"(Entra : « Application non issue de la galerie » › Provisionnement "
+"automatique)."
+msgstr ""
+"In the client's IdP, create a SCIM 2.0 provisioning application (Entra: “Non-"
+"gallery application” › Automatic provisioning)."
+
+msgid ""
+"Coller l'adresse et le jeton ci-dessus, n'envoyer que les utilisateurs (pas "
+"les groupes)."
+msgstr "Paste the address and token above, and send users only (not groups)."
+
+msgid ""
+"Correspondance : userName, externalId, active, name.givenName, name."
+"familyName, emails[type eq \"work\"].value, title, phoneNumbers."
+msgstr ""
+"Mapping: userName, externalId, active, name.givenName, name.familyName, "
+"emails[type eq \"work\"].value, title, phoneNumbers."
+
+#, python-format
+msgid ""
+"Conservez ce jeton dans le coffre 1Password du client (« Client "
+"%(code_client)s »), pas dans un fichier."
+msgstr ""
+"Keep this token in the client's 1Password vault (“Client %(code_client)s”), "
+"not in a file."
+
+msgid "Revenir à la fiche"
+msgstr "Back to the record"
+
+msgid "Annuaire"
+msgstr "Directory"
+
+msgid "Contacts tenus à jour par l'annuaire"
+msgstr "Contacts kept up to date by the directory"
+
+msgid "Vérifier l'accès à l'annuaire du client"
+msgstr "Check access to the client's directory"
+
+msgid "Tester"
+msgstr "Test"
+
+msgid "Relire l'annuaire maintenant"
+msgstr "Re-read the directory now"
+
+msgid "Synchroniser"
+msgstr "Sync"
+
+msgid "Dernière synchronisation en échec."
+msgstr "Last sync failed."
+
+msgid "en pause"
+msgstr "paused"
+
+#, python-format
+msgid "%(n)s contact synchronisé"
+msgid_plural "%(n)s contacts synchronisés"
+msgstr[0] "%(n)s contact synced"
+msgstr[1] "%(n)s contacts synced"
+
+msgid "dernier envoi"
+msgstr "last push"
+
+msgid "relu"
+msgstr "re-read"
+
+msgid ""
+"Votre application Entra n'est pas encore configurée (Réglages › Intégrations "
+"› Annuaires clients)."
+msgstr ""
+"Your Entra application isn't configured yet (Settings › Integrations › "
+"Client directories)."
+
+msgid "Consentement de l'administrateur Microsoft 365 du client"
+msgstr "Consent from the client's Microsoft 365 administrator"
+
+msgid ""
+"Une seule fois, en lecture seule (utilisateurs et groupes). Ensuite : « "
+"Tester »."
+msgstr "Once only, read-only (users and groups). Then: “Test”."
+
+msgid "Lien copié"
+msgstr "Link copied"
+
+msgid "Copier le lien à envoyer"
+msgstr "Copy the link to send"
+
+msgid ""
+"Votre compte de service Google n'est pas encore configuré (Réglages › "
+"Intégrations › Annuaires clients)."
+msgstr ""
+"Your Google service account isn't configured yet (Settings › Integrations › "
+"Client directories)."
+
+msgid "À faire par l'administrateur Google du client"
+msgstr "To be done by the client's Google administrator"
+
+msgid ""
+"Console d'administration › Sécurité › Contrôle des accès et des données › "
+"Commandes des API › Délégation au niveau du domaine › Ajouter."
+msgstr ""
+"Admin console › Security › Access and data control › API controls › Domain-"
+"wide delegation › Add new."
+
+msgid "ID client :"
+msgstr "Client ID:"
+
+msgid "(voir la clé du compte de service)"
+msgstr "(see the service account key)"
+
+msgid "Champs d'application :"
+msgstr "OAuth scopes:"
+
+msgid "Adresse SCIM"
+msgstr "SCIM address"
+
+#, python-format
+msgid ""
+"Jeton en place (…%(jeton_indice)s, créé %(jeton_cree_le_relatif)s). Il n'est "
+"plus lisible : en générer un nouveau remplace l'ancien."
+msgstr ""
+"Token in place (…%(jeton_indice)s, created %(jeton_cree_le_relatif)s). It "
+"can no longer be read: generating a new one replaces the old one."
+
+msgid "Aucun jeton : générez-le pour le script Active Directory."
+msgstr "No token: generate one for the Active Directory script."
+
+msgid "Aucun jeton : générez-le pour l'IDP du client."
+msgstr "No token: generate one for the client's IdP."
+
+msgid "Le jeton actuel cessera de fonctionner. Continuer ?"
+msgstr "The current token will stop working. Continue?"
+
+msgid "Nouveau jeton"
+msgstr "New token"
+
+msgid "Générer le jeton"
+msgstr "Generate token"
+
+msgid "Script pour Datto RMM"
+msgstr "Datto RMM script"
+
+msgid ""
+"Pas relié. Reliez l'annuaire du client (Microsoft 365, Google Workspace, "
+"SCIM ou Active Directory) pour tenir ses contacts à jour : arrivées, "
+"changements et départs."
+msgstr ""
+"Not linked. Link the client's directory (Microsoft 365, Google Workspace, "
+"SCIM or Active Directory) to keep their contacts up to date: new starters, "
+"changes and leavers."
+
+msgid "Réglages de l'annuaire"
+msgstr "Directory settings"
+
+msgid "Relier l'annuaire"
+msgstr "Link directory"
+
+msgid "Où sont gérés ses comptes ?"
+msgstr "Where are their accounts managed?"
+
+msgid "Locataire Microsoft 365"
+msgstr "Microsoft 365 tenant"
+
+msgid "duval.fr ou 00000000-0000-…"
+msgstr "duval.com or 00000000-0000-…"
+
+msgid "ID du locataire ou un domaine Microsoft 365 du client."
+msgstr "Tenant ID or one of the client's Microsoft 365 domains."
+
+msgid "Administrateur Google Workspace"
+msgstr "Google Workspace administrator"
+
+msgid "Compte du client emprunté en lecture seule par votre application."
+msgstr "Client account impersonated read-only by your application."
+
+msgid "Groupe à synchroniser"
+msgstr "Group to sync"
+
+msgid "Vide : tous les comptes actifs"
+msgstr "Empty: all active accounts"
+
+msgid ""
+"Entra : nom ou ID du groupe. Google : adresse du groupe. Une personne "
+"retirée du groupe est marquée partie."
+msgstr ""
+"Entra: group name or ID. Google: group address. A person removed from the "
+"group is marked as gone."
+
+#, python-format
+msgid "%(creer_contacts)s Créer les contacts manquants"
+msgstr "%(creer_contacts)s Create missing contacts"
+
+#, python-format
+msgid "%(couper_portail)s Couper l'accès au portail au départ"
+msgstr "%(couper_portail)s Revoke portal access on departure"
+
+#, python-format
+msgid "%(active)s Synchronisation active"
+msgstr "%(active)s Sync enabled"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Détacher l'annuaire ? Les contacts restent sur la fiche."
+msgstr "Unlink the directory? The contacts stay on the record."
+
+msgid "Détacher"
+msgstr "Unlink"
+
+#, python-format
+msgid "Annuaire : %(message)s"
+msgstr "Directory: %(message)s"
+
+#, python-format
+msgid "Annuaire : %(dernier_resultat)s"
+msgstr "Directory: %(dernier_resultat)s"
+
+msgid ""
+"Annuaire détaché. Les contacts restent sur la fiche, ils ne sont plus tenus "
+"à jour."
+msgstr ""
+"Directory unlinked. The contacts stay on the record but are no longer kept "
+"up to date."
+
+#, python-format
+msgid "Annuaire non enregistré : %(erreurs)s"
+msgstr "Directory not saved: %(erreurs)s"
+
+msgid "Annuaire enregistré."
+msgstr "Directory saved."
+
+#, python-format
+msgid "Annuaire : %(e)s"
+msgstr "Directory: %(e)s"
+
+msgid "Le jeton ne sert qu'aux annuaires SCIM et Active Directory."
+msgstr "The token is only used for SCIM and Active Directory directories."
+
+msgid "Intégration AnyDesk"
+msgstr "AnyDesk integration"
+
+msgid "AnyDesk Software"
+msgstr "AnyDesk Software"
+
+msgid ""
+"Bouton « Prendre la main » sur les tickets pour les postes équipés "
+"d'AnyDesk : ouvre AnyDesk sur le bon ID ou alias, note la prise en main et "
+"lance le chrono."
+msgstr ""
+"“Take control” button on tickets for computers with AnyDesk: opens AnyDesk "
+"on the right ID or alias, logs the remote session and starts the timer."
+
+msgid ""
+"AnyDesk doit être installé sur votre poste : le bouton « Prendre la main » "
+"l'ouvre avec le lien anydesk:<ID>. Les alias (nom@ad) sont acceptés. Aucun "
+"mot de passe n'est enregistré dans le PSA."
+msgstr ""
+"AnyDesk must be installed on your computer: the “Remote control” button "
+"opens it with the anydesk:<ID> link. Aliases (name@ad) are accepted. No "
+"password is stored in the PSA."
+
+msgid "Lien de téléchargement pour les clients"
+msgstr "Download link for clients"
+
+msgid "Ou le lien de votre client AnyDesk personnalisé."
+msgstr "Or the link to your custom AnyDesk client."
+
+msgid "Merlot (Europe, Irlande)"
+msgstr "Merlot (Europe, Ireland)"
+
+msgid "Pinotage (Europe, Irlande)"
+msgstr "Pinotage (Europe, Ireland)"
+
+msgid "Concord (États-Unis Est)"
+msgstr "Concord (US East)"
+
+msgid "Vidal (États-Unis Est)"
+msgstr "Vidal (US East)"
+
+msgid "Zinfandel (États-Unis Ouest)"
+msgstr "Zinfandel (US West)"
+
+msgid "Syrah (Asie-Pacifique)"
+msgstr "Syrah (Asia-Pacific)"
+
+#, python-format
+msgid "Plateforme Datto RMM inconnue : %(plateforme)s"
+msgstr "Unknown Datto RMM platform: %(plateforme)s"
+
+msgid "Datto RMM limite le nombre de requêtes (HTTP 429)."
+msgstr "Datto RMM is rate-limiting requests (HTTP 429)."
+
+#, python-format
+msgid ""
+"Datto RMM refuse l'accès (HTTP %(code)s) : vérifiez la clé, le secret et que "
+"l'accès API est activé pour cet utilisateur."
+msgstr ""
+"Datto RMM denied access (HTTP %(code)s): check the key and secret, and that "
+"API access is enabled for this user."
+
+#, python-format
+msgid "Datto RMM a répondu HTTP %(code)s."
+msgstr "Datto RMM responded HTTP %(code)s."
+
+#, python-format
+msgid "Datto RMM injoignable : %(erreur)s"
+msgstr "Datto RMM unreachable: %(erreur)s"
+
+msgid "Réponse illisible de Datto RMM."
+msgstr "Unreadable response from Datto RMM."
+
+msgid "Clé ou secret d'API Datto RMM manquant."
+msgstr "Datto RMM API key or secret missing."
+
+msgid "Datto RMM n'a pas délivré de jeton."
+msgstr "Datto RMM did not issue a token."
+
+msgid "Adresse de pagination inattendue."
+msgstr "Unexpected pagination URL."
+
+msgid ""
+"Datto RMM limite le nombre de requêtes ; nouvel essai à la prochaine "
+"synchronisation."
+msgstr ""
+"Datto RMM is rate-limiting requests; will retry at the next synchronization."
+
+msgid "Datto RMM"
+msgstr "Datto RMM"
+
+msgid "Kaseya (Datto)"
+msgstr "Kaseya (Datto)"
+
+msgid "Supervision"
+msgstr "Monitoring"
+
+msgid ""
+"Postes et serveurs supervisés de chaque client sur sa fiche ; les alertes "
+"ouvrent des tickets dans le support."
+msgstr ""
+"Each client's monitored computers and servers on their record; alerts open "
+"tickets in support."
+
+msgid ""
+"Dans Datto RMM : Setup › Global Settings › Access Control, activer l'accès à "
+"l'API. Puis Setup › Users, choisir un utilisateur dédié (droits en lecture "
+"suffisent, plus « résoudre les alertes » si l'option est cochée) et « "
+"Generate API Keys ». Le secret ne s'affiche qu'une fois : le ranger aussitôt "
+"dans le coffre. Générer de nouvelles clés annule les anciennes. Pour "
+"rattacher un site Datto à un client, mettre son code client (CUAAMM-XXXX) "
+"dans le nom ou la description du site, ou choisir le client dans l'écran « "
+"Sites »."
+msgstr ""
+"In Datto RMM: Setup › Global Settings › Access Control, enable API access. "
+"Then Setup › Users, pick a dedicated user (read permissions are enough, plus "
+"“resolve alerts” if that option is ticked) and click “Generate API Keys”. "
+"The secret is shown only once: store it in the vault straight away. "
+"Generating new keys revokes the old ones. To link a Datto site to a client, "
+"put its client code (CUAAMM-XXXX) in the site name or description, or choose "
+"the client on the “Sites” screen."
+
+msgid "Plateforme"
+msgstr "Platform"
+
+msgid ""
+"Le début de l'adresse de connexion à Datto RMM, ex. merlot.rmm.datto.com."
+msgstr "The start of the Datto RMM sign-in address, e.g. merlot.rmm.datto.com."
+
+msgid "Créer des tickets depuis les alertes"
+msgstr "Create tickets from alerts"
+
+msgid "Priorité minimale pour un ticket"
+msgstr "Minimum priority for a ticket"
+
+msgid ""
+"Les alertes moins graves restent visibles sur la fiche client sans ouvrir de "
+"ticket."
+msgstr ""
+"Less severe alerts stay visible on the client record without opening a "
+"ticket."
+
+msgid "Tickets aussi pour les sites sans client"
+msgstr "Tickets also for sites without a client"
+
+msgid "Le ticket arrive alors « à qualifier », sans client."
+msgstr "The ticket then arrives as “to qualify”, without a client."
+
+msgid "Résoudre le ticket quand l'alerte disparaît"
+msgstr "Resolve the ticket when the alert clears"
+
+msgid "Seulement si personne n'a encore touché au ticket (statut Nouveau)."
+msgstr "Only if nobody has touched the ticket yet (New status)."
+
+msgid "Résoudre l'alerte dans Datto quand le ticket est résolu"
+msgstr "Resolve the alert in Datto when the ticket is resolved"
+
+msgid "Rattacher les sites par code client"
+msgstr "Link sites by client code"
+
+msgid ""
+"Un site dont le nom ou la description contient CUAAMM-XXXX est rattaché à ce "
+"client, sauf s'il a été rattaché à la main."
+msgstr ""
+"A site whose name or description contains CUAAMM-XXXX is linked to that "
+"client, unless it was linked manually."
+
+msgid "Clé d'API (API Key)"
+msgstr "API Key"
+
+msgid "Clé secrète d'API (API Secret Key)"
+msgstr "API Secret Key"
+
+msgid "Alertes vers tickets"
+msgstr "Alerts to tickets"
+
+msgid "Alertes ouvertes, tickets créés, alertes disparues."
+msgstr "Alerts opened, tickets created, alerts cleared."
+
+msgid "Sites et appareils"
+msgstr "Sites and devices"
+
+msgid "Sites Datto, appareils, état de l'antivirus et des correctifs."
+msgstr "Datto sites, devices, antivirus and patch status."
+
+msgid "Sites et clients"
+msgstr "Sites and clients"
+
+msgid "Alertes"
+msgstr "Alerts"
+
+msgid "compte inconnu"
+msgstr "unknown account"
+
+#, python-format
+msgid ", %(appareils)s appareil(s)"
+msgstr ", %(appareils)s device(s)"
+
+#, python-format
+msgid "Connecté au compte Datto RMM « %(nom)s » (%(reglage)s%(suite)s)."
+msgstr "Connected to Datto RMM account “%(nom)s” (%(reglage)s%(suite)s)."
+
+#, python-format
+msgid "Synchronisation inconnue : %(action)s"
+msgstr "Unknown synchronization: %(action)s"
+
+msgid "Critique"
+msgstr "Critical"
+
+msgid "Haute"
+msgstr "High"
+
+msgid "Moyenne"
+msgstr "Moderate"
+
+msgid "Basse"
+msgstr "Low"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Inconnue"
+msgstr "Unknown"
+
+msgid "catégorie"
+msgstr "category"
+
+msgid "système"
+msgstr "operating system"
+
+msgid "dernier utilisateur"
+msgstr "last user"
+
+msgid "vu le"
+msgstr "seen on"
+
+msgid "IP interne"
+msgstr "internal IP"
+
+msgid "IP externe"
+msgstr "external IP"
+
+msgid "état de l'antivirus"
+msgstr "antivirus status"
+
+msgid "état des correctifs"
+msgstr "patch status"
+
+msgid "redémarrage requis"
+msgstr "restart required"
+
+msgid "prise en main"
+msgstr "remote control"
+
+msgid "relu le"
+msgstr "reviewed on"
+
+msgid "appareil Datto RMM"
+msgstr "Datto RMM device"
+
+msgid "appareils Datto RMM"
+msgstr "Datto RMM devices"
+
+msgid "À jour"
+msgstr "Up to date"
+
+msgid "Pas à jour"
+msgstr "Not up to date"
+
+msgid "Arrêté"
+msgstr "Discontinued"
+
+msgid "Absent"
+msgstr "Not installed"
+
+msgid "En attente"
+msgstr "On hold"
+
+msgid "Redémarrage"
+msgstr "Reboot required"
+
+msgid "Sans politique"
+msgstr "No policy"
+
+msgid "Inconnu"
+msgstr "Unknown"
+
+msgid "priorité"
+msgstr "priority"
+
+msgid "Type de moniteur (@class du contexte Datto)."
+msgstr "Monitor type (@class from the Datto context)."
+
+msgid "ouverte le"
+msgstr "opened on"
+
+msgid "résolue le"
+msgstr "resolved on"
+
+msgid "alerte Datto RMM"
+msgstr "Datto RMM alert"
+
+msgid "alertes Datto RMM"
+msgstr "Datto RMM alerts"
+
+msgid "Appareil hors ligne"
+msgstr "Device offline"
+
+msgid "Ressources (processeur, mémoire)"
+msgstr "Resources (CPU, memory)"
+
+msgid "Espace disque"
+msgstr "Disk space"
+
+msgid "Compteur de performance"
+msgstr "Performance counter"
+
+msgid "Script de surveillance"
+msgstr "Monitoring script"
+
+msgid "Journal d'événements"
+msgstr "Event log"
+
+msgid "Correctifs"
+msgstr "Patches"
+
+msgid "Service Windows"
+msgstr "Windows service"
+
+msgid "Processus"
+msgstr "Process"
+
+msgid "Ressources d'un service"
+msgstr "Service resources"
+
+msgid "Ressources d'un processus"
+msgstr "Process resources"
+
+msgid "Fichier ou dossier"
+msgstr "File or folder"
+
+msgid "Santé du disque"
+msgstr "Disk health"
+
+#, python-format
+msgid "Alerte Datto RMM (%(priorite)s) : %(libelle_nature)s."
+msgstr "Datto RMM alert (%(priorite)s): %(libelle_nature)s."
+
+#, python-format
+msgid "Appareil : %(valeur)s"
+msgstr "Device: %(valeur)s"
+
+msgid "inconnu"
+msgstr "unknown"
+
+#, python-format
+msgid "Site Datto : %(libelle)s"
+msgstr "Datto site: %(libelle)s"
+
+#, python-format
+msgid "Ouverte le %(date)s"
+msgstr "Opened on %(date)s"
+
+#, python-format
+msgid "Appareil dans Datto RMM : %(url_portail)s"
+msgstr "Device in Datto RMM: %(url_portail)s"
+
+#, python-format
+msgid "Nouvelle alerte Datto RMM sur le même appareil : %(resume)s"
+msgstr "New Datto RMM alert on the same device: %(resume)s"
+
+#, python-format
+msgid "Alerte résolue dans Datto RMM : %(resume)s"
+msgstr "Alert resolved in Datto RMM: %(resume)s"
+
+msgid "Datto RMM · alertes"
+msgstr "Datto RMM · alerts"
+
+msgid ""
+"Relues toutes les 5 minutes. Une alerte assez grave d'un site rattaché ouvre "
+"un ticket ; quand elle disparaît de Datto, le ticket le note."
+msgstr ""
+"Re-read every 5 minutes. A serious enough alert from a linked site opens a "
+"ticket; when it disappears from Datto, the ticket notes it."
+
+msgid "Alerte"
+msgstr "Alert"
+
+msgid "Priorité"
+msgstr "Priority"
+
+msgid "Ticket"
+msgstr "Ticket"
+
+msgid "Appareil inconnu"
+msgstr "Unknown device"
+
+#, python-format
+msgid "ouverte %(ouverte_le_relatif)s"
+msgstr "opened %(ouverte_le_relatif)s"
+
+#, python-format
+msgid "résolue %(resolue_le_relatif)s"
+msgstr "resolved %(resolue_le_relatif)s"
+
+msgid "rattacher"
+msgstr "link"
+
+msgid "Aucune alerte résolue pour l'instant."
+msgstr "No resolved alerts yet."
+
+msgid "Aucune alerte en cours. Tout va bien."
+msgstr "No active alerts. All good."
+
+msgid "Parc supervisé"
+msgstr "Monitored devices"
+
+#, python-format
+msgid "%(hors_ligne)s hors ligne"
+msgstr "%(hors_ligne)s offline"
+
+#, python-format
+msgid "%(a_surveiller)s à surveiller"
+msgstr "%(a_surveiller)s to watch"
+
+msgid "Appareil"
+msgstr "Device"
+
+msgid "Antivirus"
+msgstr "Antivirus"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Hors ligne"
+msgstr "Offline"
+
+#, python-format
+msgid "vu %(vu_le_relatif)s"
+msgstr "seen %(vu_le_relatif)s"
+
+msgid "Aucun appareil remonté."
+msgstr "No devices reported."
+
+#, python-format
+msgid "Site Datto : %(libelle)s."
+msgstr "Datto site: %(libelle)s."
+
+msgid "Datto RMM · sites"
+msgstr "Datto RMM · sites"
+
+msgid ""
+"Chaque site Datto se rattache à un client : ses appareils s'affichent sur la "
+"fiche et ses alertes ouvrent des tickets. Un code client (CUAAMM-XXXX) dans "
+"le nom ou la description du site suffit à le rattacher tout seul."
+msgstr ""
+"Each Datto site is linked to a client: its devices show on the record and "
+"its alerts open tickets. A client code (CUAAMM-XXXX) in the site name or "
+"description is enough to link it automatically."
+
+msgid "Site Datto"
+msgstr "Datto site"
+
+msgid "Appareils"
+msgstr "Devices"
+
+#, python-format
+msgid "relu %(vu_le_relatif)s"
+msgstr "re-read %(vu_le_relatif)s"
+
+msgid "ouvrir dans Datto"
+msgstr "open in Datto"
+
+msgid "Client du site"
+msgstr "Site client"
+
+msgid "À rattacher"
+msgstr "To add"
+
+msgid "choisi à la main"
+msgstr "chosen manually"
+
+msgid ""
+"Aucun site dans cette vue. Les sites arrivent avec la synchronisation « "
+"Sites et appareils »."
+msgstr "No sites in this view. Sites arrive with the “Sites and devices” sync."
+
+msgid "Rattachés"
+msgstr "Linked"
+
+#, python-format
+msgid ""
+"Site « %(libelle)s » rattaché à %(nom)s. Ses alertes ouvriront des tickets à "
+"la prochaine synchronisation."
+msgstr ""
+"Site “%(libelle)s” linked to %(nom)s. Its alerts will open tickets at the "
+"next sync."
+
+#, python-format
+msgid "Site « %(libelle)s » détaché."
+msgstr "Site “%(libelle)s” unlinked."
+
+msgid "Ouvertes"
+msgstr "Open"
+
+msgid "Sans ticket"
+msgstr "No ticket"
+
+msgid "Résolues"
+msgstr "Resolved"
+
+msgid "Sign (Docuseal)"
+msgstr "Sign (Docuseal)"
+
+msgid "Signature électronique"
+msgstr "E-signature"
+
+msgid ""
+"Devis envoyés en signature électronique sur votre instance Docuseal. À la "
+"signature : devis accepté, affaire gagnée, PDF signé et piste d'audit dans "
+"le dossier Nextcloud du client."
+msgstr ""
+"Quotes sent for e-signature on your Docuseal instance. On signature: quote "
+"accepted, deal won, signed PDF and audit trail in the client's Nextcloud "
+"folder."
+
+msgid ""
+"Jeton d'API : dans Docuseal, avatar › Réglages › API, copier la clé (compte "
+"administrateur). Webhook : Réglages › Webhooks, adresse <adresse du PSA>/"
+"integrations/docuseal/webhook/, événements form.viewed, form.completed, form."
+"declined, submission.completed, submission.expired et submission.archived ; "
+"« Ajouter un secret » avec l'en-tête ci-dessous et la valeur du secret "
+"INTEGRATION_DOCUSEAL_WEBHOOK. Sans webhook, la synchro de 5 minutes suffit."
+msgstr ""
+"API token: in Docuseal, avatar › Settings › API, copy the key (administrator "
+"account). Webhook: Settings › Webhooks, URL <PSA address>/integrations/"
+"docuseal/webhook/, events form.viewed, form.completed, form.declined, "
+"submission.completed, submission.expired and submission.archived; “Add "
+"secret” with the header below and the value of the "
+"INTEGRATION_DOCUSEAL_WEBHOOK secret. Without a webhook, the 5-minute sync is "
+"enough."
+
+msgid "Adresse de Sign"
+msgstr "Sign URL"
+
+msgid "Adresse publique du PSA"
+msgstr "Public URL of the PSA"
+
+msgid ""
+"Sign y télécharge le PDF du devis au moment de l'import (adresse temporaire, "
+"valable 2 h)."
+msgstr ""
+"Sign downloads the quote PDF from it at import time (temporary URL, valid "
+"for 2 hours)."
+
+msgid "En-tête du secret du webhook"
+msgstr "Webhook secret header"
+
+msgid "Adresse de réponse des e-mails"
+msgstr "Reply-to address for emails"
+
+msgid "Le client qui répond à l'invitation à signer écrit à cette adresse."
+msgstr ""
+"The client who replies to the signing invitation writes to this address."
+
+msgid "Copie cachée du devis signé"
+msgstr "Blind copy of the signed quote"
+
+msgid "Facultatif : adresse qui reçoit aussi le PDF signé par e-mail."
+msgstr "Optional: an address that also receives the signed PDF by email."
+
+msgid "Jeton d'API"
+msgstr "API token"
+
+msgid "Clé de Réglages › API dans Sign."
+msgstr "Key from Settings › API in Sign."
+
+msgid "Secret du webhook"
+msgstr "Webhook secret"
+
+msgid ""
+"Valeur de l'en-tête envoyée par Sign avec chaque événement. Sans lui, les "
+"événements sont refusés et seule la synchro de 5 minutes met les devis à "
+"jour."
+msgstr ""
+"Header value sent by Sign with every event. Without it, events are rejected "
+"and only the 5-minute sync updates quotes."
+
+msgid "Suivi des signatures"
+msgstr "Signature tracking"
+
+msgid ""
+"Repère les devis importés dans Sign, lit l'état des demandes en cours et "
+"dépose les PDF signés. Rattrape un webhook manqué."
+msgstr ""
+"Finds quotes imported into Sign, reads the status of pending requests and "
+"uploads signed PDFs. Catches up on a missed webhook."
+
+msgid "Signatures"
+msgstr "Signatures"
+
+#, python-format
+msgid "Connecté à Sign (%(reglage)s)"
+msgstr "Connected to Sign (%(reglage)s)"
+
+#, python-format
+msgid " en tant que %(nom)s."
+msgstr " as %(nom)s."
+
+msgid "À importer dans Sign"
+msgstr "To import into Sign"
+
+msgid "Prête à envoyer"
+msgstr "Ready to send"
+
+msgid "Envoyée au client"
+msgstr "Sent to client"
+
+msgid "Ouverte par le client"
+msgstr "Opened by client"
+
+msgid "Signée"
+msgstr "Signed"
+
+msgid "Refusée"
+msgstr "Declined"
+
+msgid "Expirée"
+msgstr "Expired"
+
+msgid "nom dans Sign"
+msgstr "name in Sign"
+
+msgid "Clé de l'adresse temporaire du PDF, lue par Sign à l'import."
+msgstr "Key of the PDF's temporary address, read by Sign on import."
+
+msgid "Empreinte du devis au moment de la préparation."
+msgstr "Fingerprint of the quote at preparation time."
+
+msgid "annexes jointes"
+msgstr "attached appendices"
+
+msgid "modèle Sign"
+msgstr "Sign template"
+
+msgid "demande Sign"
+msgstr "Sign request"
+
+msgid "e-mail du signataire"
+msgstr "signer's email"
+
+msgid "préparée le"
+msgstr "prepared on"
+
+msgid "envoyée le"
+msgstr "sent on"
+
+msgid "signée le"
+msgstr "signed on"
+
+msgid "refusée le"
+msgstr "rejected on"
+
+msgid "motif du refus"
+msgstr "rejection reason"
+
+msgid "PDF signé"
+msgstr "signed PDF"
+
+msgid "Chemin du PDF signé dans le dossier Nextcloud du client."
+msgstr "Path of the signed PDF in the client's Nextcloud folder."
+
+msgid "piste d'audit"
+msgstr "audit trail"
+
+msgid "envoyée par"
+msgstr "sent by"
+
+msgid "signature de devis"
+msgstr "quote signature"
+
+msgid "signatures de devis"
+msgstr "quote signatures"
+
+msgid "Le devis n'a aucune ligne : rien à signer."
+msgstr "The quote has no lines: nothing to sign."
+
+#, python-format
+msgid ""
+"Un devis « %(statut)s » ne part plus en signature : créer une nouvelle "
+"version."
+msgstr ""
+"A “%(statut)s” quote can no longer be sent for signature: create a new "
+"version."
+
+msgid "La date de validité du devis est dépassée : la repousser avant l'envoi."
+msgstr "The quote's validity date has passed: extend it before sending."
+
+msgid ""
+"Aucune adresse e-mail pour le client : renseigner le contact de l'affaire."
+msgstr "No email address for the client: fill in the deal's contact."
+
+msgid ""
+"Ce devis est déjà chez le client pour signature : annuler la demande d'abord."
+msgstr ""
+"This quote is already with the client for signature: cancel the request "
+"first."
+
+msgid "Ce devis est déjà signé."
+msgstr "This quote is already signed."
+
+#, python-format
+msgid "Le PDF du devis n'a pas pu être fabriqué (%(e)s)."
+msgstr "The quote PDF could not be generated (%(e)s)."
+
+msgid ""
+"Sign n'a pas trouvé la zone de signature dans le PDF importé : ouvrir le "
+"modèle dans Sign et y placer un champ « Signature » pour le client."
+msgstr ""
+"Sign did not find the signature area in the imported PDF: open the template "
+"in Sign and add a “Signature” field for the client."
+
+#, python-format
+msgid "Signature « %(statut)s » : rien à envoyer."
+msgstr "Signature “%(statut)s”: nothing to send."
+
+msgid ""
+"Le devis a changé depuis sa préparation : cliquer de nouveau sur « Préparer "
+"dans Sign » pour importer la bonne version."
+msgstr ""
+"The quote has changed since it was prepared: click “Prepare in Sign” again "
+"to import the right version."
+
+msgid "La date de validité du devis est dépassée."
+msgstr "The quote's validity date has passed."
+
+msgid "Aucune adresse e-mail pour le client."
+msgstr "No email address for the client."
+
+msgid ""
+"Sign n'a pas encore le devis : cliquer sur « Préparer dans Sign », puis « "
+"Ouvrir » dans la page de Sign, et revenir ici."
+msgstr ""
+"Sign does not have the quote yet: click “Prepare in Sign”, then “Open” on "
+"the Sign page, and come back here."
+
+msgid "Sign n'a pas renvoyé le numéro de la demande de signature."
+msgstr "Sign did not return the signature request number."
+
+#, python-format
+msgid "%(nom_document)s : demande envoyée depuis Sign, reprise par le PSA."
+msgstr "%(nom_document)s: request sent from Sign, picked up by the PSA."
+
+#, python-format
+msgid "%(nom_document)s : demande retirée dans Sign."
+msgstr "%(nom_document)s: request withdrawn in Sign."
+
+#, python-format
+msgid "Signature refusée : %(nom_document)s"
+msgstr "Signature declined: %(nom_document)s"
+
+#, python-format
+msgid "%(nom_document)s : signature refusée par le client."
+msgstr "%(nom_document)s: signature declined by the client."
+
+#, python-format
+msgid "Devis non signé avant expiration : %(nom_document)s"
+msgstr "Quote not signed before expiry: %(nom_document)s"
+
+#, python-format
+msgid "%(nom_document)s : expiré sans signature."
+msgstr "%(nom_document)s: expired without signature."
+
+#, python-format
+msgid "%(nom_document)s : ouvert par le client."
+msgstr "%(nom_document)s: opened by the client."
+
+#, python-format
+msgid "%(nom_document)s : signé par %(valeur)s."
+msgstr "%(nom_document)s: signed by %(valeur)s."
+
+msgid "Sign n'a pas encore fourni le PDF signé."
+msgstr "Sign has not provided the signed PDF yet."
+
+#, python-format
+msgid ""
+"PDF signé non déposé dans Nextcloud (%(e)s) : nouvel essai à la prochaine "
+"synchro."
+msgstr ""
+"Signed PDF not saved to Nextcloud (%(e)s): will retry at the next sync."
+
+#, python-format
+msgid "%(nom_document)s : PDF signé déposé dans %(chemin)s."
+msgstr "%(nom_document)s: signed PDF saved to %(chemin)s."
+
+#, python-format
+msgid "%(nom_document)s : importé dans Sign, prêt à envoyer."
+msgstr "%(nom_document)s: imported into Sign, ready to send."
+
+#, python-format
+msgid ""
+"Refusée le %(refusee_le_date)s : « %(motif)s ». Une relance est à votre "
+"agenda."
+msgstr ""
+"Declined on %(refusee_le_date)s: “%(motif)s”. A follow-up is in your "
+"calendar."
+
+#, python-format
+msgid "Refusée le %(refusee_le_date)s. Une relance est à votre agenda."
+msgstr "Declined on %(refusee_le_date)s. A follow-up is in your calendar."
+
+msgid "Le client n'a pas signé avant la fin de validité."
+msgstr "The client didn't sign before the quote expired."
+
+msgid ""
+"<strong>Préparer dans Sign</strong> : un onglet s'ouvre sur Sign, cliquez "
+"sur « Ouvrir »."
+msgstr "<strong>Prepare in Sign</strong>: a tab opens on Sign; click “Open”."
+
+msgid ""
+"<strong>Revenir ici et envoyer</strong> : le client reçoit le lien par e-"
+"mail et signe sans compte."
+msgstr ""
+"<strong>Come back here and send</strong>: the client receives the link by "
+"email and signs without an account."
+
+msgid "Préparer dans Sign"
+msgstr "Prepare in Sign"
+
+msgid "Pour renvoyer en signature, créer une nouvelle version du devis."
+msgstr "To send for signature again, create a new version of the quote."
+
+msgid "Le devis est dans Sign."
+msgstr "The quote is in Sign."
+
+#, python-format
+msgid ""
+"Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis et son "
+"annexe."
+msgid_plural ""
+"Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis et ses "
+"%(n)s annexes."
+msgstr[0] "In the Sign tab, click “Open” to import the quote and its appendix."
+msgstr[1] ""
+"In the Sign tab, click “Open” to import the quote and its %(n)s appendices."
+
+msgid "Dans l'onglet de Sign, cliquez sur « Ouvrir » pour importer le devis."
+msgstr "In the Sign tab, click “Open” to import the quote."
+
+#, python-format
+msgid "Il partira à <strong>%(destinataire)s</strong>."
+msgstr "It will be sent to <strong>%(destinataire)s</strong>."
+
+msgid "Envoyer au client"
+msgstr "Send to the client"
+
+msgid "Rouvrir dans Sign"
+msgstr "Reopen in Sign"
+
+#, python-format
+msgid ""
+"Envoyé le %(envoyee_le_date)s à %(signataire_nom)s (%(signataire_email)s)"
+msgstr ""
+"Sent on %(envoyee_le_date)s to %(signataire_nom)s (%(signataire_email)s)"
+
+#, python-format
+msgid ", ouvert %(ouverte_le_relatif)s"
+msgstr ", opened %(ouverte_le_relatif)s"
+
+msgid "Le devis passera « accepté » et l'affaire « gagnée » dès la signature."
+msgstr ""
+"The quote will become “accepted” and the deal “won” as soon as it is signed."
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Annuler la demande"
+msgstr "Cancel request"
+
+#, python-format
+msgid "Signé le %(signee_le_date)s par %(signataire_nom_default)s."
+msgstr "Signed on %(signee_le_date)s by %(signataire_nom_default)s."
+
+msgid "Devis signé"
+msgstr "Signed quote"
+
+msgid "Piste d'audit"
+msgstr "Audit trail"
+
+#, python-format
+msgid "Rangés dans %(chemin_nextcloud_slice)s…"
+msgstr "Filed in %(chemin_nextcloud_slice)s…"
+
+msgid "Dépôt du PDF signé dans Nextcloud en cours."
+msgstr "Uploading the signed PDF to Nextcloud."
+
+msgid "Sign"
+msgstr "Sign"
+
+msgid "Signatures des devis"
+msgstr "Quote signatures"
+
+msgid "Devis envoyés en signature électronique sur Sign (Docuseal)."
+msgstr "Quotes sent for e-signature on Sign (Docuseal)."
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Signataire"
+msgstr "Signer"
+
+msgid "Dernier mouvement"
+msgstr "Last activity"
+
+msgid ""
+"Aucun devis envoyé en signature. Depuis un devis, « Préparer dans Sign »."
+msgstr "No quotes sent for signature. From a quote, use “Prepare in Sign”."
+
+#, python-format
+msgid "Envoi en signature : %(nom_document)s"
+msgstr "Sent for signature: %(nom_document)s"
+
+#, python-format
+msgid "Demande envoyée à %(signataire_email)s."
+msgstr "Request sent to %(signataire_email)s."
+
+#, python-format
+msgid ""
+"Devis envoyé en signature à %(signataire_nom)s (%(signataire_email)s). Il "
+"passera « accepté » dès qu'il sera signé."
+msgstr ""
+"Quote sent for signature to %(signataire_nom)s (%(signataire_email)s). It "
+"will become “accepted” once signed."
+
+msgid "Le devis est bien dans Sign : il ne reste qu'à l'envoyer."
+msgstr "The quote is in Sign: all that's left is to send it."
+
+msgid ""
+"Sign n'a pas encore le devis. Avez-vous cliqué sur « Ouvrir » dans Sign ?"
+msgstr "Sign doesn't have the quote yet. Did you click “Open” in Sign?"
+
+msgid "Signature mise à jour."
+msgstr "Signature updated."
+
+msgid "Rien de nouveau dans Sign."
+msgstr "Nothing new in Sign."
+
+#, python-format
+msgid "Signature annulée : %(nom_document)s"
+msgstr "Signature canceled: %(nom_document)s"
+
+msgid "Demande retirée dans Sign."
+msgstr "Request withdrawn in Sign."
+
+msgid ""
+"Demande de signature annulée. Le lien reçu par le client ne fonctionne plus."
+msgstr ""
+"Signature request canceled. The link the client received no longer works."
+
+msgid "secret invalide"
+msgstr "invalid secret"
+
+msgid "JSON illisible"
+msgstr "unreadable JSON"
+
+msgid "demande inconnue du PSA"
+msgstr "request unknown to the PSA"
+
+#, python-format
+msgid "Événement %(type_evenement)s"
+msgstr "Event %(type_evenement)s"
+
+msgid "Rien de nouveau."
+msgstr "Nothing new."
+
+#, python-format
+msgid "Erreur inattendue : %(name)s."
+msgstr "Unexpected error: %(name)s."
+
+msgid "Intégration Infomaniak"
+msgstr "Infomaniak integration"
+
+msgid "Hébergement"
+msgstr "Hosting"
+
+msgid ""
+"Domaines, hébergements, messageries et kSuite gérés chez Infomaniak, avec "
+"leurs échéances, sur la fiche de chaque client."
+msgstr ""
+"Domains, hosting, email and kSuite managed at Infomaniak, with their renewal "
+"dates, on each client's record."
+
+msgid ""
+"Dans le Manager Infomaniak : menu du profil › Développeur › Jetons API, "
+"créez un jeton (les droits de lecture suffisent). Il va dans le coffre puis "
+"dans les secrets du serveur, jamais ici. Le PSA ne fait que lire. Rattachez "
+"ensuite chaque compte Infomaniak à son client dans l'écran « Comptes ». Les "
+"produits des clients qui vous ont délégué leur gestion (programme "
+"partenaire) devraient apparaître avec leur propre compte : c'est à vérifier "
+"à la première synchronisation."
+msgstr ""
+"In the Infomaniak Manager: profile menu › Developer › API tokens, create a "
+"token (read permissions are enough). It goes into the vault and then into "
+"the server secrets, never here. The PSA only reads. Then link each "
+"Infomaniak account to its client on the “Accounts” screen. Products of "
+"clients who have delegated their management to you (partner program) should "
+"appear under their own account: check this at the first synchronization."
+
+msgid "Adresse de l'API"
+msgstr "API URL"
+
+msgid "Produits"
+msgstr "Products"
+
+msgid ""
+"Produits visibles avec le jeton, et les comptes Infomaniak qui les portent."
+msgstr ""
+"Products visible with the token, and the Infomaniak accounts that hold them."
+
+#, python-format
+msgid "Infomaniak a refusé : %(valeur)s."
+msgstr "Infomaniak refused: %(valeur)s."
+
+msgid "Infomaniak a renvoyé une liste de forme inattendue."
+msgstr "Infomaniak returned a list in an unexpected format."
+
+msgid "Connecté à Infomaniak"
+msgstr "Connected to Infomaniak"
+
+#, python-format
+msgid " (%(total)s produit(s) visibles)."
+msgstr " (%(total)s product(s) visible)."
+
+#, python-format
+msgid "Synchronisation inconnue : %(action)s."
+msgstr "Unknown synchronization: %(action)s."
+
+msgid "Domaine"
+msgstr "Area"
+
+msgid "Hébergement web"
+msgstr "Web hosting"
+
+msgid "Messagerie"
+msgstr "Email"
+
+msgid "Serveur cloud"
+msgstr "Cloud server"
+
+msgid "Public Cloud"
+msgstr "Public Cloud"
+
+msgid "Swiss Backup"
+msgstr "Swiss Backup"
+
+msgid "Serveur dédié"
+msgstr "Dedicated server"
+
+msgid "Certificat SSL"
+msgstr "SSL certificate"
+
+msgid "identifiant Infomaniak"
+msgstr "Infomaniak ID"
+
+msgid "compte Infomaniak"
+msgstr "Infomaniak account"
+
+msgid "dernière synchro"
+msgstr "last sync"
+
+msgid "produit Infomaniak"
+msgstr "Infomaniak product"
+
+msgid "produits Infomaniak"
+msgstr "Infomaniak products"
+
+msgid "Expire bientôt"
+msgstr "Expiring soon"
+
+msgid "Hébergement · Infomaniak"
+msgstr "Hosting · Infomaniak"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Infomaniak"
+msgstr "Infomaniak"
+
+msgid "Comptes Infomaniak"
+msgstr "Infomaniak accounts"
+
+msgid ""
+"Organisations Infomaniak qui portent les produits. Rattachez-les à un client "
+"du PSA pour voir ses produits sur sa fiche."
+msgstr ""
+"Infomaniak organizations that hold the products. Link them to a PSA client "
+"to see their products on the record."
+
+msgid "Compte Infomaniak"
+msgstr "Infomaniak account"
+
+msgid "Client du PSA"
+msgstr "PSA client"
+
+#, python-format
+msgid "n° %(id_externe)s · %(n)s produit"
+msgid_plural "n° %(id_externe)s · %(n)s produits"
+msgstr[0] "no. %(id_externe)s · %(n)s product"
+msgstr[1] "no. %(id_externe)s · %(n)s products"
+
+msgid "Client du PSA pour"
+msgstr "PSA client for"
+
+msgid "Non rattaché"
+msgstr "Not linked"
+
+msgid "Tous les comptes sont rattachés."
+msgstr "All accounts are linked."
+
+msgid ""
+"Aucun compte pour l'instant. La synchronisation « Produits » passe une fois "
+"par jour."
+msgstr "No accounts yet. The “Products” sync runs once a day."
+
+msgid ""
+"Votre propre compte Infomaniak se rattache à la fiche client de votre propre "
+"société. Astuce : un compte dont le nom contient le code client (CUAAMM-"
+"XXXX) se rattache tout seul."
+msgstr ""
+"Your own Infomaniak account is linked to your own company's client record. "
+"Tip: an account whose name contains the client code (CUAAMM-XXXX) is linked "
+"automatically."
+
+msgid "Tout voir"
+msgstr "View all"
+
+#, python-format
+msgid "échéance %(expire_le_date)s"
+msgstr "renews %(expire_le_date)s"
+
+msgid "Aucun produit chez Infomaniak."
+msgstr "No products at Infomaniak."
+
+msgid "Produits Infomaniak"
+msgstr "Infomaniak products"
+
+msgid "Domaines, hébergements, messageries et kSuite gérés chez Infomaniak."
+msgstr "Domains, hosting, email and kSuite managed at Infomaniak."
+
+msgid "Par échéance"
+msgstr "By renewal date"
+
+msgid "Sans client"
+msgstr "No client"
+
+msgid "Produit, client"
+msgstr "Product, client"
+
+msgid "Chercher un produit"
+msgstr "Search products"
+
+msgid "Échéance"
+msgstr "Due date"
+
+msgid ""
+"Aucun produit dans cette vue. La synchronisation passe une fois par jour."
+msgstr "No products in this view. The sync runs once a day."
+
+#, python-format
+msgid "%(compte)s est rattaché à %(nom)s."
+msgstr "%(compte)s is linked to %(nom)s."
+
+#, python-format
+msgid "%(compte)s n'est plus rattaché."
+msgstr "%(compte)s is no longer linked."
+
+msgid "Ingram Micro n'a pas délivré de jeton : identifiants à vérifier."
+msgstr "Ingram Micro did not issue a token: check the credentials."
+
+msgid "Numéro de compte revendeur Ingram Micro absent (réglage du connecteur)."
+msgstr "Ingram Micro reseller account number missing (connector setting)."
+
+msgid "Ingram Micro"
+msgstr "Ingram Micro"
+
+msgid "Ingram Micro (Xvantage)"
+msgstr "Ingram Micro (Xvantage)"
+
+msgid "Grossistes"
+msgstr "Distributors"
+
+msgid ""
+"Catalogue, prix d'achat et stock en direct, commandes et numéros de suivi, "
+"rattachés aux fiches clients."
+msgstr ""
+"Live catalog, purchase prices and stock, orders and tracking numbers, linked "
+"to client records."
+
+msgid ""
+"Sur developer.ingrammicro.com (compte revendeur Ingram Micro France), créer "
+"une application « Zapram PSA » liée à l'API Reseller v6 : elle donne un "
+"identifiant client (Client ID) et un secret (Client Secret), d'abord pour le "
+"bac à sable puis pour la production après validation par Ingram. Ranger "
+"chacun dans votre coffre à secrets, le déclarer en variable d'environnement "
+"secrète puis redémarrer le PSA. Pour rattacher une commande à un client, "
+"mettre son code client (CUAAMM-XXXX) dans la référence de commande."
+msgstr ""
+"On developer.ingrammicro.com (Ingram Micro France reseller account), create "
+"a “Zapram PSA” application linked to the Reseller API v6: it provides a "
+"Client ID and a Client Secret, first for the sandbox, then for production "
+"once Ingram has approved it. Store each one in your secrets vault, declare "
+"it as a secret environment variable, then restart the PSA. To link an order "
+"to a client, put its client code (CUAAMM-XXXX) in the order reference."
+
+msgid "Numéro de compte revendeur"
+msgstr "Reseller account number"
+
+msgid "Numéro client Ingram Micro (en-tête IM-CustomerNumber), ex. 20-222222."
+msgstr ""
+"Ingram Micro customer number (IM-CustomerNumber header), e.g. 20-222222."
+
+msgid "Pays du compte"
+msgstr "Country of the account"
+
+msgid "Code pays à deux lettres (en-tête IM-CountryCode)."
+msgstr "Two-letter country code (IM-CountryCode header)."
+
+msgid "Environnement"
+msgstr "Environment"
+
+msgid "Bac à sable (données de test)"
+msgstr "Sandbox (test data)"
+
+msgid "Nom de l'application"
+msgstr "Application name"
+
+msgid "Envoyé à Ingram Micro dans l'en-tête IM-SenderID."
+msgstr "Sent to Ingram Micro in the IM-SenderID header."
+
+msgid "Pages de commandes lues à chaque synchro"
+msgstr "Order pages read at each sync"
+
+msgid "100 commandes par page, les plus récentes d'abord."
+msgstr "100 orders per page, most recent first."
+
+msgid "Identifiant de l'application (Client ID)"
+msgstr "Application ID (Client ID)"
+
+msgid "Secret de l'application (Client Secret)"
+msgstr "Application secret (Client Secret)"
+
+msgid "Commandes et suivi"
+msgstr "Orders and tracking"
+
+msgid "Commandes récentes, statut, lignes et numéros de suivi des colis."
+msgstr "Recent orders, status, lines and parcel tracking numbers."
+
+msgid "Catalogue"
+msgstr "Catalog"
+
+msgid "Commandes"
+msgstr "Orders"
+
+msgid "bac à sable"
+msgstr "sandbox"
+
+#, python-format
+msgid ""
+"Connecté à Ingram Micro (%(lieu)s, compte %(reglage)s) : %(total)s produits "
+"pour « apple »."
+msgstr ""
+"Connected to Ingram Micro (%(lieu)s, account %(reglage)s): %(total)s "
+"products for “apple”."
+
+#, python-format
+msgid "Synchro inconnue : %(action)s"
+msgstr "Unknown sync: %(action)s"
+
+msgid "Terminée"
+msgstr "Completed"
+
+msgid "n° de commande Ingram"
+msgstr "Ingram order no."
+
+msgid "commandée le"
+msgstr "ordered on"
+
+msgid "référence interne (bon de commande)"
+msgstr "internal reference (sales order)"
+
+msgid "client final"
+msgstr "end client"
+
+msgid "statut chez Ingram"
+msgstr "Ingram status"
+
+msgid "total HT"
+msgstr "total excl. VAT"
+
+msgid "numéros de suivi"
+msgstr "tracking numbers"
+
+msgid "détail lu le"
+msgstr "details read on"
+
+msgid "vue chez Ingram le"
+msgstr "seen in Ingram on"
+
+msgid "commande Ingram Micro"
+msgstr "Ingram Micro order"
+
+msgid "commandes Ingram Micro"
+msgstr "Ingram Micro orders"
+
+msgid "Grossiste · Ingram Micro"
+msgstr "Distributor · Ingram Micro"
+
+msgid "Réglages du connecteur"
+msgstr "Connector settings"
+
+msgid "Catalogue Ingram Micro"
+msgstr "Ingram Micro catalog"
+
+msgid ""
+"Prix d'achat HT et stock lus en direct chez Ingram Micro, au moment de la "
+"recherche."
+msgstr ""
+"Purchase prices excl. VAT and stock read live from Ingram Micro at search "
+"time."
+
+msgid "Désignation, référence fabricant, référence Ingram, EAN…"
+msgstr "Description, manufacturer part number, Ingram part number, EAN…"
+
+msgid "Chercher dans le catalogue Ingram Micro"
+msgstr "Search the Ingram Micro catalog"
+
+msgid "Chercher"
+msgstr "Search"
+
+msgid "Fabricant"
+msgstr "Manufacturer"
+
+msgid "Prix public"
+msgstr "List price"
+
+msgid "Stock"
+msgstr "Stock"
+
+#, python-format
+msgid "Réf. fabricant %(ref_fabricant_default)s · Ingram %(reference)s"
+msgstr "Mfr. part no. %(ref_fabricant_default)s · Ingram %(reference)s"
+
+msgid "Non autorisé à l'achat"
+msgstr "Not authorized for purchase"
+
+#, python-format
+msgid "%(stock)s en stock"
+msgstr "%(stock)s in stock"
+
+msgid "Sur commande"
+msgstr "On order"
+
+#, python-format
+msgid "Aucun produit ne correspond à « %(q)s »."
+msgstr "No products match “%(q)s”."
+
+msgid "Pages"
+msgstr "Pages"
+
+msgid "Précédente"
+msgstr "Previous"
+
+#, python-format
+msgid "Page %(page)s sur %(pages)s · %(n)s produit"
+msgid_plural "Page %(page)s sur %(pages)s · %(n)s produits"
+msgstr[0] "Page %(page)s of %(pages)s · %(n)s product"
+msgstr[1] "Page %(page)s of %(pages)s · %(n)s products"
+
+msgid "Suivante"
+msgstr "Next"
+
+msgid ""
+"Cherchez un produit pour voir son prix d'achat et son stock chez Ingram "
+"Micro. Rien n'est recopié dans le PSA : les chiffres sont ceux de l'instant."
+msgstr ""
+"Search for a product to see its purchase price and stock at Ingram Micro. "
+"Nothing is copied into the PSA: the figures are live."
+
+#, python-format
+msgid "Commande Ingram %(numero)s"
+msgstr "Ingram order %(numero)s"
+
+msgid "Commandes Ingram Micro"
+msgstr "Ingram Micro orders"
+
+#, python-format
+msgid "Commande %(numero)s"
+msgstr "Order %(numero)s"
+
+#, python-format
+msgid "Passée le %(date_date)s"
+msgstr "Placed on %(date_date)s"
+
+#, python-format
+msgid "référence %(reference)s"
+msgstr "reference %(reference)s"
+
+msgid "Commande"
+msgstr "Order"
+
+msgid "Client final"
+msgstr "End client"
+
+msgid "Statut Ingram"
+msgstr "Ingram status"
+
+msgid "Total HT"
+msgstr "Total excl. VAT"
+
+msgid "Mise à jour"
+msgstr "Updated"
+
 msgid "d/m/Y à H:i"
 msgstr "m/d/Y g:i A"
 
-msgid "Langues"
-msgstr "Languages"
+#, python-format
+msgid "(retenu pour les prochaines commandes de « %(client_final)s »)"
+msgstr "(kept for future orders from “%(client_final)s”)"
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Rattacher"
+msgstr "Add"
+
+msgid "Voir la fiche"
+msgstr "View record"
+
+msgid "Suivi des colis"
+msgstr "Parcel tracking"
+
+msgid "Transporteur"
+msgstr "Carrier"
+
+#, python-format
+msgid "Livré le %(livre_le)s"
+msgstr "Delivered on %(livre_le)s"
+
+#, python-format
+msgid "Expédié le %(expedie_le)s"
+msgstr "Shipped on %(expedie_le)s"
+
+msgid "En préparation"
+msgstr "Being prepared"
+
+msgid "Suivre"
+msgstr "Track"
+
+msgid "Pas encore de numéro de suivi."
+msgstr "No tracking number yet."
+
+msgid "Lignes"
+msgstr "Lines"
+
+msgid "Qté"
+msgstr "Qty"
+
+msgid "Prix unitaire HT"
+msgstr "Unit price excl. VAT"
+
+#, python-format
+msgid "Réf. %(ref_fabricant_default)s · Ingram %(reference)s"
+msgstr "Ref. %(ref_fabricant_default)s · Ingram %(reference)s"
+
+#, python-format
+msgid "prévue le %(livraison_prevue)s"
+msgstr "expected %(livraison_prevue)s"
+
+msgid "Détail pas encore lu : il arrive à la prochaine synchronisation."
+msgstr "Details not read yet: they'll arrive at the next sync."
+
+msgid "Commandes passées chez Ingram Micro, leur statut et le suivi des colis."
+msgstr "Orders placed with Ingram Micro, their status and parcel tracking."
+
+#, python-format
+msgid ""
+"%(n)s commande sans client. Mettez le code client (CUAAMM-XXXX) dans la "
+"référence de vos commandes, ou rattachez-les depuis leur page."
+msgid_plural ""
+"%(n)s commandes sans client. Mettez le code client (CUAAMM-XXXX) dans la "
+"référence de vos commandes, ou rattachez-les depuis leur page."
+msgstr[0] ""
+"%(n)s order without a client. Put the client code (CUAAMM-XXXX) in your "
+"order reference, or link it from its page."
+msgstr[1] ""
+"%(n)s orders without a client. Put the client code (CUAAMM-XXXX) in your "
+"order references, or link them from their page."
+
+msgid "N° Ingram, référence, client, fabricant…"
+msgstr "Ingram no., reference, client, manufacturer…"
+
+msgid "Filtrer les commandes"
+msgstr "Filter orders"
+
+msgid "Colis"
+msgstr "Parcels"
+
+msgid "Aucune commande dans cette vue."
+msgstr "No orders in this view."
+
+msgid ""
+"Aucune commande pour l'instant. Elles arrivent avec la synchronisation « "
+"Commandes et suivi » (toutes les heures)."
+msgstr ""
+"No orders yet. They arrive with the “Orders and tracking” sync (hourly)."
+
+#, python-format
+msgid "Dernière synchronisation : %(quand)s."
+msgstr "Last sync: %(quand)s."
+
+#, python-format
+msgid "%(en_cours)s en cours"
+msgstr "%(en_cours)s in progress"
+
+msgid "suivre le colis"
+msgstr "track parcel"
+
+#, python-format
+msgid "colis %(numero)s"
+msgstr "parcel %(numero)s"
+
+#, python-format
+msgid " et %(n)s autre(s) commande(s) de « %(client_final)s »"
+msgstr " and %(n)s other order(s) from “%(client_final)s”"
+
+#, python-format
+msgid "Commande %(numero)s%(suite)s rattachée à %(nom)s."
+msgstr "Order %(numero)s%(suite)s linked to %(nom)s."
+
+#, python-format
+msgid "Commande %(numero)s détachée."
+msgstr "Order %(numero)s unlinked."
+
+msgid ""
+"Microsoft n'a pas donné de jeton : consentement de l'administrateur du "
+"client à vérifier."
+msgstr ""
+"Microsoft did not issue a token: check the client administrator's consent."
+
+msgid "Intégration Microsoft Intune"
+msgstr "Microsoft Intune integration"
+
+msgid "Microsoft Intune"
+msgstr "Microsoft Intune"
+
+msgid "Gestion des appareils (MDM)"
+msgstr "Device management (MDM)"
+
+msgid ""
+"Postes Windows et Mac, iPhone et Android gérés par Intune chez chaque "
+"client, sur sa fiche : modèle, utilisateur, conformité, chiffrement, "
+"dernière synchro."
+msgstr ""
+"Windows and Mac computers, iPhones and Android devices managed by Intune at "
+"each client, on their record: model, user, compliance, encryption, last sync."
+
+msgid ""
+"Une seule application pour le PSA dans Entra ID (portail Azure › "
+"Inscriptions d'applications), « multilocataire », avec la permission "
+"d'application Microsoft Graph DeviceManagementManagedDevices.Read.All. Créez "
+"un secret client : il va dans le coffre puis dans les secrets du serveur, "
+"jamais ici. Pour chaque client, ajoutez l'ID de son locataire dans l'écran « "
+"Locataires » et faites approuver l'application par son administrateur avec "
+"le lien de consentement."
+msgstr ""
+"A single application for the PSA in Entra ID (Azure portal › App "
+"registrations), “multi-tenant”, with the Microsoft Graph application "
+"permission DeviceManagementManagedDevices.Read.All. Create a client secret: "
+"it goes into the vault and then into the server secrets, never here. For "
+"each client, add its tenant ID on the “Tenants” screen and have its "
+"administrator approve the application using the consent link."
+
+msgid "ID d'application (client)"
+msgstr "Application (client) ID"
+
+msgid "Inscriptions d'applications › votre application › Vue d'ensemble."
+msgstr "App registrations › your application › Overview."
+
+msgid "Secret client de l'application"
+msgstr "Application client secret"
+
+msgid "Appareils des clients"
+msgstr "Client devices"
+
+msgid ""
+"Appareils gérés de chaque locataire rattaché à un client, toutes les 6 "
+"heures."
+msgstr "Managed devices of each tenant linked to a client, every 6 hours."
+
+msgid "Locataires"
+msgstr "Tenants"
+
+msgid ""
+"Aucun locataire rattaché à un client : ajoutez-en un dans « Locataires »."
+msgstr "No tenant linked to a client: add one in “Tenants”."
+
+#, python-format
+msgid ""
+"Connecté au locataire de %(client)s (%(nb)s appareil(s) lu(s) sur la "
+"première page)."
+msgstr ""
+"Connected to the tenant of %(client)s (%(nb)s device(s) read on the first "
+"page)."
+
+msgid "modèle"
+msgstr "model"
+
+msgid "numéro de série"
+msgstr "serial number"
+
+msgid "e-mail de l'utilisateur"
+msgstr "user email"
+
+msgid "conformité"
+msgstr "compliance"
+
+msgid "chiffré"
+msgstr "encrypted"
+
+msgid "dernière synchro Intune"
+msgstr "last Intune sync"
+
+msgid "appareil Intune"
+msgstr "Intune device"
+
+msgid "appareils Intune"
+msgstr "Intune devices"
+
+msgid "Conforme"
+msgstr "Compliant"
+
+msgid "Non conforme"
+msgstr "Not compliant"
+
+msgid "Délai de grâce"
+msgstr "Grace period"
+
+msgid "Conflit"
+msgstr "Conflict"
+
+msgid "Configuration Manager"
+msgstr "Configuration Manager"
+
+msgid "Locataires Intune"
+msgstr "Intune tenants"
+
+msgid ""
+"Le locataire Microsoft 365 de chaque client dont le PSA lit les appareils "
+"gérés."
+msgstr ""
+"Each client's Microsoft 365 tenant whose managed devices the PSA reads."
+
+#, python-format
+msgid "Relu %(synchro_le_relatif)s."
+msgstr "Re-read %(synchro_le_relatif)s."
+
+msgid "Synchroniser maintenant"
+msgstr "Sync now"
+
+msgid "Locataire"
+msgstr "Tenant"
+
+msgid "État"
+msgstr "Status"
+
+msgid "Lien de consentement"
+msgstr "Consent link"
+
+msgid "à envoyer à son administrateur"
+msgstr "to send to their administrator"
+
+#, python-format
+msgid "%(n)s appareil"
+msgid_plural "%(n)s appareils"
+msgstr[0] "%(n)s device"
+msgstr[1] "%(n)s devices"
+
+msgid "Pas encore lu"
+msgstr "Not read yet"
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Aucun locataire pour l'instant."
+msgstr "No tenants yet."
+
+msgid "Ajouter un locataire"
+msgstr "Add a tenant"
+
+msgid "Client…"
+msgstr "Client…"
+
+msgid "ID du locataire ou domaine.onmicrosoft.com"
+msgstr "Tenant ID or domain.onmicrosoft.com"
+
+msgid "ID du locataire"
+msgstr "Tenant ID"
+
+msgid "Ajouter"
+msgstr "Add"
+
+msgid ""
+"L'ID se lit dans le centre d'administration Entra du client (Vue d'ensemble "
+"› ID du locataire). Son administrateur approuve ensuite votre application "
+"avec le lien de consentement : lecture seule des appareils gérés."
+msgstr ""
+"The ID is shown in the client's Entra admin center (Overview › Tenant ID). "
+"Their administrator then approves your application with the consent link: "
+"read-only access to managed devices."
+
+msgid "Intune"
+msgstr "Intune"
+
+#, python-format
+msgid "vu %(dernier_contact_relatif)s"
+msgstr "seen %(dernier_contact_relatif)s"
+
+msgid "jamais vu"
+msgstr "never seen"
+
+msgid "non chiffré"
+msgstr "not encrypted"
+
+msgid "Pas de synchro Intune depuis plus de 30 jours"
+msgstr "No Intune sync for more than 30 days"
+
+msgid "Silencieux"
+msgstr "Silent"
+
+msgid "Aucun appareil lu dans Intune pour l'instant."
+msgstr "No devices read from Intune yet."
+
+#, python-format
+msgid "%(n)s non conforme"
+msgid_plural "%(n)s non conformes"
+msgstr[0] "%(n)s non-compliant"
+msgstr[1] "%(n)s non-compliant"
+
+#, python-format
+msgid "%(silencieux)s silencieux"
+msgstr "%(silencieux)s silent"
+
+msgid ""
+"ID de locataire illisible : un GUID (Entra ID › Vue d'ensemble) ou un "
+"domaine comme client.onmicrosoft.com."
+msgstr ""
+"Unreadable tenant ID: a GUID (Entra ID › Overview) or a domain such as "
+"client.onmicrosoft.com."
+
+#, python-format
+msgid "Ce locataire est déjà rattaché à %(valeur)s."
+msgstr "This tenant is already linked to %(valeur)s."
+
+msgid "un autre client"
+msgstr "another client"
+
+#, python-format
+msgid ""
+"Locataire ajouté pour %(client)s. Faites approuver l'application par son "
+"administrateur, puis synchronisez."
+msgstr ""
+"Tenant added for %(client)s. Have their administrator approve the "
+"application, then sync."
+
+msgid "Locataire retiré, avec ses appareils."
+msgstr "Tenant removed, along with its devices."
+
+#, python-format
+msgid "Appareils Intune : %(message)s"
+msgstr "Intune devices: %(message)s"
+
+msgid "Jamf Pro n'a pas donné de jeton : client API à vérifier."
+msgstr "Jamf Pro did not issue a token: check the API client."
+
+msgid "Intégration Jamf Pro"
+msgstr "Jamf Pro integration"
+
+msgid "Jamf Pro"
+msgstr "Jamf Pro"
+
+msgid ""
+"Mac, iPhone et iPad gérés par Jamf Pro, un site Jamf par client, sur sa "
+"fiche : modèle, système, utilisateur, dernier inventaire."
+msgstr ""
+"Macs, iPhones and iPads managed by Jamf Pro, one Jamf site per client, on "
+"their record: model, OS, user, last inventory."
+
+msgid ""
+"Dans Jamf Pro : Réglages › Système › Rôles et clients API. Créez un rôle en "
+"lecture seule (Read Computers, Read Mobile Devices, Read Sites), puis un "
+"client API avec ce rôle et générez son secret : il va dans le coffre puis "
+"dans les secrets du serveur, jamais ici. Un site Jamf par client : mettez "
+"son code client (CUAAMM-XXXX) dans le nom du site, ou rattachez-le dans "
+"l'écran « Sites »."
+msgstr ""
+"In Jamf Pro: Settings › System › API roles and clients. Create a read-only "
+"role (Read Computers, Read Mobile Devices, Read Sites), then an API client "
+"with that role, and generate its secret: it goes into the vault and then "
+"into the server secrets, never here. One Jamf site per client: put its "
+"client code (CUAAMM-XXXX) in the site name, or link it on the “Sites” screen."
+
+msgid "Adresse de Jamf Pro"
+msgstr "Jamf Pro URL"
+
+msgid "Ex. https://votre-societe.jamfcloud.com"
+msgstr "E.g. https://your-company.jamfcloud.com"
+
+msgid "ID du client API"
+msgstr "API client ID"
+
+msgid "Secret du client API"
+msgstr "API client secret"
+
+msgid "Sites Jamf, Mac et appareils mobiles, toutes les 6 heures."
+msgstr "Jamf sites, Macs and mobile devices, every 6 hours."
+
+#, python-format
+msgid "Connecté à Jamf Pro %(version)s (%(len)s site(s))."
+msgstr "Connected to Jamf Pro %(version)s (%(len)s site(s))."
+
+msgid "Mac"
+msgstr "Mac"
+
+msgid "iPhone ou iPad"
+msgstr "iPhone or iPad"
+
+msgid "dernier inventaire"
+msgstr "last inventory"
+
+msgid "appareil Jamf"
+msgstr "Jamf device"
+
+msgid "appareils Jamf"
+msgstr "Jamf devices"
+
+msgid "Sites"
+msgstr "Sites"
+
+#, python-format
+msgid "inventaire %(dernier_contact_relatif)s"
+msgstr "inventory %(dernier_contact_relatif)s"
+
+msgid "jamais inventorié"
+msgstr "never inventoried"
+
+msgid "Aucun inventaire depuis plus de 30 jours"
+msgstr "No inventory for more than 30 days"
+
+#, python-format
+msgid "Aucun appareil dans %(sites)s."
+msgstr "No devices in %(sites)s."
+
+msgid "Sites Jamf Pro"
+msgstr "Jamf Pro sites"
+
+msgid "Un site Jamf par client."
+msgstr "One Jamf site per client."
+
+msgid "Site"
+msgstr "Site"
+
+msgid "À rattacher…"
+msgstr "To link…"
+
+msgid ""
+"Aucun site lu pour l'instant. « Synchroniser maintenant » interroge Jamf Pro."
+msgstr "No sites read yet. “Sync now” queries Jamf Pro."
+
+msgid ""
+"Astuce : écrivez le code client (CUAAMM-XXXX) dans le nom du site Jamf, il "
+"se rattache tout seul à la synchronisation suivante."
+msgstr ""
+"Tip: put the client code (CUAAMM-XXXX) in the Jamf site name and it will be "
+"linked automatically at the next sync."
+
+#, python-format
+msgid "Site « %(libelle)s » rattaché à %(client)s."
+msgstr "Site “%(libelle)s” linked to %(client)s."
+
+#, python-format
+msgid "Site « %(libelle)s » détaché de son client."
+msgstr "Site “%(libelle)s” unlinked from its client."
+
+#, python-format
+msgid "Jamf Pro : %(message)s"
+msgstr "Jamf Pro: %(message)s"
+
+msgid "Identifiants Mosyle incomplets (jeton d'accès, e-mail et mot de passe)."
+msgstr "Incomplete Mosyle credentials (access token, email and password)."
+
+msgid ""
+"Mosyle a refusé les identifiants (jeton d'accès ou compte administrateur)."
+msgstr ""
+"Mosyle rejected the credentials (access token or administrator account)."
+
+msgid "Mosyle limite le nombre d'appels : réessayer dans quelques minutes."
+msgstr "Mosyle is rate-limiting calls: try again in a few minutes."
+
+#, python-format
+msgid "Mosyle a répondu %(code)s."
+msgstr "Mosyle responded %(code)s."
+
+msgid "API Mosyle injoignable."
+msgstr "Mosyle API unreachable."
+
+msgid "Réponse de Mosyle illisible."
+msgstr "Unreadable response from Mosyle."
+
+msgid "Connexion Mosyle refusée (pas de jeton en retour)."
+msgstr "Mosyle connection refused (no token returned)."
+
+#, python-format
+msgid "Mosyle : %(statut)s."
+msgstr "Mosyle: %(statut)s."
+
+#, python-format
+msgid "Connexion Mosyle réussie (%(n)s Mac visible)."
+msgid_plural "Connexion Mosyle réussie (%(n)s Mac visibles)."
+msgstr[0] "Mosyle connection successful (%(n)s Mac visible)."
+msgstr[1] "Mosyle connection successful (%(n)s Macs visible)."
+
+#, python-format
+msgid "Mosyle : %(valeur)s."
+msgstr "Mosyle: %(valeur)s."
+
+msgid "Mosyle (MDM Apple)"
+msgstr "Mosyle (Apple MDM)"
+
+msgid "Appareils Apple"
+msgstr "Apple devices"
+
+msgid ""
+"Les Mac, iPhone et iPad gérés de chaque client sur sa fiche : modèle, "
+"système, utilisateur, dernier contact."
+msgstr ""
+"Each client's managed Macs, iPhones and iPads on their record: model, OS, "
+"user, last check-in."
+
+msgid ""
+"Dans Mosyle Business : Organisation › API Integration, activer l'API et "
+"créer un jeton d'accès. L'API exige aussi l'e-mail et le mot de passe d'un "
+"administrateur Mosyle (sans double authentification) : créez un "
+"administrateur dédié « Zapram PSA » en lecture seule. Sur la fiche d'un "
+"client, « Relier à Mosyle » choisit entre ce compte de votre société "
+"(appareils étiquetés du code client) et un compte Mosyle propre au client "
+"(identifiants dans son coffre 1Password)."
+msgstr ""
+"In Mosyle Business: Organization › API Integration, enable the API and "
+"create an access token. The API also requires the email and password of a "
+"Mosyle administrator (without two-factor authentication): create a dedicated "
+"read-only “Zapram PSA” administrator. On a client record, “Connect to "
+"Mosyle” lets you choose between your company's account (devices tagged with "
+"the client code) and a Mosyle account belonging to the client (credentials "
+"in its 1Password vault)."
+
+msgid ""
+"Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle."
+"com/v2."
+msgstr ""
+"Mosyle Business. For Mosyle Manager (schools): https://managerapi.mosyle.com/"
+"v2."
+
+msgid "E-mail de l'administrateur Mosyle"
+msgstr "Mosyle administrator email"
+
+msgid ""
+"Compte de votre société. Laisser vide si chaque client a son propre compte "
+"Mosyle."
+msgstr ""
+"Your company's account. Leave empty if each client has its own Mosyle "
+"account."
+
+msgid "Jeton d'accès (accessToken)"
+msgstr "Access token (accessToken)"
+
+msgid "Organisation › API Integration de la console Mosyle."
+msgstr "Organization › API Integration in the Mosyle console."
+
+msgid "Mot de passe de l'administrateur Mosyle"
+msgstr "Mosyle administrator password"
+
+msgid ""
+"Remplace la liste des appareils de chaque client relié, toutes les 6 heures."
+msgstr "Replaces the device list of each linked client, every 6 hours."
+
+msgid "Compte Mosyle de la société, appareils étiquetés"
+msgstr "Company Mosyle account, tagged devices"
+
+msgid "Compte Mosyle dédié au client (identifiants dans 1Password)"
+msgstr "Mosyle account dedicated to the client (credentials in 1Password)"
+
+msgid "étiquette Mosyle"
+msgstr "Mosyle tag"
+
+msgid ""
+"Tag porté par les appareils du client dans Mosyle. Vide : le code client."
+msgstr "Tag carried by the client's devices in Mosyle. Empty: the client code."
+
+msgid "élément 1Password"
+msgstr "1Password item"
+
+msgid "lien Mosyle"
+msgstr "Mosyle link"
+
+msgid "liens Mosyle"
+msgstr "Mosyle links"
+
+#, python-format
+msgid "Mosyle · %(client)s"
+msgstr "Mosyle · %(client)s"
+
+msgid "numéro d'inventaire"
+msgstr "asset number"
+
+msgid "supervisé"
+msgstr "supervised"
+
+msgid "dernier contact"
+msgstr "last check-in"
+
+msgid "vu par la synchronisation"
+msgstr "seen by sync"
+
+msgid "appareil Mosyle"
+msgstr "Mosyle device"
+
+msgid "appareils Mosyle"
+msgstr "Mosyle devices"
+
+msgid "1Password Connect n'est pas configuré : compte Mosyle dédié illisible."
+msgstr ""
+"1Password Connect is not configured: dedicated Mosyle account unreadable."
+
+#, python-format
+msgid "compte Mosyle de la société : %(e)s"
+msgstr "company Mosyle account: %(e)s"
+
+#, python-format
+msgid "étiquette « %(etiquette_effective)s »"
+msgstr "tag “%(etiquette_effective)s”"
+
+msgid "compte dédié"
+msgstr "dedicated account"
+
+#, python-format
+msgid ""
+"Pas de compte Mosyle de la société : %(dedies)s client(s) relié(s) par leur "
+"propre compte, testés à la synchronisation."
+msgstr ""
+"No company Mosyle account: %(dedies)s client(s) connected through their own "
+"account, tested at synchronization."
+
+msgid ""
+"Ni compte Mosyle de la société (e-mail, jeton, mot de passe) ni client relié "
+"à un compte dédié."
+msgstr ""
+"Neither a company Mosyle account (email, token, password) nor a client "
+"connected to a dedicated account."
+
+msgid "Relire les appareils dans Mosyle"
+msgstr "Re-read devices from Mosyle"
+
+msgid "Modèle inconnu"
+msgstr "Unknown model"
+
+#, python-format
+msgid "inv. %(numero_inventaire)s"
+msgstr "asset %(numero_inventaire)s"
+
+#, python-format
+msgid "%(disque_libre_go_nombre)s Go libres sur %(disque_total_go_nombre)s"
+msgstr "%(disque_libre_go_nombre)s GB free of %(disque_total_go_nombre)s"
+
+msgid "Aucun contact avec Mosyle depuis plus de 30 jours"
+msgstr "No check-in with Mosyle for more than 30 days"
+
+msgid "Appareil non supervisé : gestion limitée"
+msgstr "Unsupervised device: limited management"
+
+msgid "Non supervisé"
+msgstr "Unsupervised"
+
+#, python-format
+msgid ""
+"Aucun appareil remonté par Mosyle avec l'étiquette « %(etiquette_effective)s "
+"»."
+msgstr "No devices reported by Mosyle with the tag “%(etiquette_effective)s”."
+
+msgid "Aucun appareil remonté par Mosyle."
+msgstr "No devices reported by Mosyle."
+
+msgid ""
+"Pas relié à Mosyle. Reliez le client pour voir ses Mac, iPhone et iPad gérés."
+msgstr ""
+"Not linked to Mosyle. Link the client to see their managed Macs, iPhones and "
+"iPads."
+
+#, python-format
+msgid "synchronisé %(derniere_synchro_relatif)s"
+msgstr "synced %(derniere_synchro_relatif)s"
+
+msgid "Lien Mosyle"
+msgstr "Mosyle link"
+
+msgid "Relier à Mosyle"
+msgstr "Link to Mosyle"
+
+msgid "Où sont gérés ses appareils ?"
+msgstr "Where are their devices managed?"
+
+msgid ""
+"Le compte Mosyle de la société n'est pas encore configuré sur le serveur."
+msgstr "The company Mosyle account isn't configured on the server yet."
+
+msgid "Étiquette Mosyle"
+msgstr "Mosyle tag"
+
+msgid "Tag porté par ses appareils dans Mosyle. Vide : le code client."
+msgstr "Tag carried by their devices in Mosyle. Empty: the client code."
+
+msgid "Élément 1Password"
+msgstr "1Password item"
+
+msgid ""
+"Élément de son coffre 1Password avec les champs accessToken, username et "
+"password."
+msgstr ""
+"Item in their 1Password vault with the accessToken, username and password "
+"fields."
+
+msgid "Enregistrer et synchroniser"
+msgstr "Save and sync"
+
+msgid "Relier et synchroniser"
+msgstr "Link and sync"
+
+msgid "Retirer le lien"
+msgstr "Remove link"
+
+#, python-format
+msgid "Mosyle : %(message)s"
+msgstr "Mosyle: %(message)s"
+
+#, python-format
+msgid "Mosyle : %(dernier_resultat)s"
+msgstr "Mosyle: %(dernier_resultat)s"
+
+msgid "Lien Mosyle retiré, appareils effacés de la fiche."
+msgstr "Mosyle link removed, devices cleared from the record."
+
+msgid "Lien Mosyle non enregistré : vérifiez les champs."
+msgstr "Mosyle link not saved: check the fields."
+
+msgid "Intégration Pax8"
+msgstr "Pax8 integration"
+
+msgid ""
+"Catalogue cloud et prix d'achat en direct (Microsoft 365, sécurité, "
+"sauvegarde…), abonnements de chaque client sur sa fiche."
+msgstr ""
+"Live cloud catalog and purchase prices (Microsoft 365, security, backup…), "
+"each client's subscriptions on their record."
+
+msgid ""
+"Dans l'application Pax8 : Integrations › Pax8 API (ou Paramètres › "
+"Developer), créez des identifiants d'API. Le Client ID se saisit ci-"
+"dessous ; le Client Secret va dans le coffre puis dans les secrets du "
+"serveur, jamais ici. Le PSA ne fait que lire : catalogue, prix, sociétés et "
+"abonnements. Rattachez ensuite chaque société Pax8 à son client dans l'écran "
+"« Sociétés »."
+msgstr ""
+"In the Pax8 app: Integrations › Pax8 API (or Settings › Developer), create "
+"API credentials. Enter the Client ID below; the Client Secret goes into the "
+"vault and then into the server secrets, never here. The PSA only reads: "
+"catalog, prices, companies and subscriptions. Then link each Pax8 company to "
+"its client on the “Companies” screen."
+
+msgid "Client ID"
+msgstr "Client ID"
+
+msgid "Coefficient de revente"
+msgstr "Resale multiplier"
+
+msgid ""
+"Sert seulement quand Pax8 ne donne pas de prix public conseillé : vente = "
+"achat × coefficient."
+msgstr ""
+"Only used when Pax8 gives no recommended retail price: sale price = cost × "
+"multiplier."
+
+msgid "Client Secret"
+msgstr "Client Secret"
+
+msgid "Sociétés"
+msgstr "Companies"
+
+msgid ""
+"Sociétés (clients finaux) du compte Pax8, à rattacher aux clients du PSA."
+msgstr "Companies (end clients) in the Pax8 account, to link to PSA clients."
+
+msgid "Abonnements"
+msgstr "Subscriptions"
+
+msgid "Abonnements de chaque société : produit, quantité, coût, échéance."
+msgstr "Each company's subscriptions: product, quantity, cost, renewal date."
+
+msgid "Pax8 n'a pas renvoyé de jeton d'accès : identifiants d'API à vérifier."
+msgstr "Pax8 did not return an access token: check the API credentials."
+
+msgid "Connecté à Pax8"
+msgstr "Connected to Pax8"
+
+#, python-format
+msgid " (%(total)s société(s))."
+msgstr " (%(total)s company/companies)."
+
+msgid "Résilié"
+msgstr "Canceled"
+
+msgid "Résiliation demandée"
+msgstr "Cancellation requested"
+
+msgid "Infos attendues"
+msgstr "Details required"
+
+msgid "Essai"
+msgstr "Trial"
+
+msgid "Converti"
+msgstr "Converted"
+
+msgid "À approuver"
+msgstr "Awaiting approval"
+
+msgid "Mensuel"
+msgstr "Monthly"
+
+msgid "Annuel"
+msgstr "Annual"
+
+msgid "2 ans"
+msgstr "2 years"
+
+msgid "3 ans"
+msgstr "3 years"
+
+msgid "Unique"
+msgstr "One-time"
+
+msgid "identifiant Pax8"
+msgstr "Pax8 ID"
+
+msgid "société Pax8"
+msgstr "Pax8 company"
+
+msgid "prix de vente unitaire"
+msgstr "unit sale price"
+
+msgid "coût d'achat unitaire"
+msgstr "unit purchase cost"
+
+msgid "fin d'engagement"
+msgstr "commitment end"
 
 msgid "abonnement Pax8"
 msgstr "Pax8 subscription"
 
 msgid "abonnements Pax8"
 msgstr "Pax8 subscriptions"
+
+msgid "Grossiste · Pax8"
+msgstr "Distributor · Pax8"
+
+msgid "Pax8"
+msgstr "Pax8"
+
+msgid "Abonnements Pax8"
+msgstr "Pax8 subscriptions"
+
+msgid "Licences et services cloud de vos clients chez Pax8."
+msgstr "Your clients' cloud licenses and services at Pax8."
+
+msgid "Actifs"
+msgstr "Active"
+
+msgid "Chercher un abonnement"
+msgstr "Search subscriptions"
+
+msgid "Quantité"
+msgstr "Quantity"
+
+msgid "Coût unitaire HT"
+msgstr "Unit cost excl. VAT"
+
+#, python-format
+msgid "engagé jusqu'au %(fin_engagement_date)s"
+msgstr "committed until %(fin_engagement_date)s"
+
+msgid ""
+"Aucun abonnement dans cette vue. La synchronisation passe toutes les 6 "
+"heures."
+msgstr "No subscriptions in this view. The sync runs every 6 hours."
+
+msgid "Catalogue Pax8"
+msgstr "Pax8 catalog"
+
+msgid "Produits cloud lus en direct chez Pax8, rien n'est copié dans le PSA."
+msgstr "Cloud products read live from Pax8; nothing is copied into the PSA."
+
+msgid "Produit, éditeur…"
+msgstr "Product, vendor…"
+
+msgid "Chercher dans le catalogue Pax8"
+msgstr "Search the Pax8 catalog"
+
+msgid "Parcourir tout le catalogue"
+msgstr "Browse the full catalog"
+
+msgid "Éditeur"
+msgstr "Vendor"
+
+msgid "avec engagement"
+msgstr "with commitment"
+
+msgid "Voir les prix"
+msgstr "View prices"
+
+msgid "Le catalogue est vide pour ce compte."
+msgstr "The catalog is empty for this account."
+
+msgid "Précédent"
+msgstr "Previous"
+
+#, python-format
+msgid "Page %(page)s sur %(total_pages)s"
+msgstr "Page %(page)s of %(total_pages)s"
+
+#, python-format
+msgid "%(total_nombre)s produits"
+msgstr "%(total_nombre)s products"
+
+msgid "Suivant"
+msgstr "Next"
+
+msgid "Cherchez une licence ou un service cloud."
+msgstr "Search for a license or a cloud service."
+
+msgid ""
+"Les prix viennent de votre compte partenaire Pax8 au moment de la recherche."
+msgstr "Prices come from your Pax8 partner account at search time."
+
+#, python-format
+msgid "%(quantite_floatformat)s × %(terme_affiche)s"
+msgstr "%(quantite_floatformat)s × %(terme_affiche)s"
+
+msgid "Aucun abonnement actif chez Pax8."
+msgstr "No active subscriptions at Pax8."
+
+#, python-format
+msgid "Coût d'achat mensuel : %(mensuel_euros)s HT"
+msgstr "Monthly purchase cost: %(mensuel_euros)s excl. VAT"
+
+msgid "Prix Pax8"
+msgstr "Pax8 price"
+
+msgid "Prix du produit"
+msgstr "Product price"
+
+msgid "Prix lus à l'instant chez Pax8, hors taxes, par unité."
+msgstr "Prices read just now from Pax8, excl. tax, per unit."
+
+msgid "Engagement"
+msgstr "Commitment"
+
+msgid "Achat HT"
+msgstr "Purchase excl. VAT"
+
+msgid "Vente conseillée HT"
+msgstr "Suggested sale price excl. VAT"
+
+msgid "Sans"
+msgstr "None"
+
+#, python-format
+msgid "%(de)s à %(a)s"
+msgstr "%(de)s to %(a)s"
+
+#, python-format
+msgid "%(de)s et plus"
+msgstr "%(de)s and up"
+
+msgid "calculé"
+msgstr "calculated"
+
+msgid "Pax8 ne donne pas de prix pour ce produit."
+msgstr "Pax8 gives no price for this product."
+
+msgid "Sociétés Pax8"
+msgstr "Pax8 companies"
+
+msgid ""
+"Clients finaux déclarés chez Pax8. Rattachez-les à un client du PSA pour "
+"voir leurs abonnements sur sa fiche."
+msgstr ""
+"End clients registered at Pax8. Link them to a PSA client to see their "
+"subscriptions on the record."
+
+msgid "Société Pax8"
+msgstr "Pax8 company"
+
+#, python-format
+msgid "réf. %(reference)s"
+msgstr "ref. %(reference)s"
+
+msgid "Non rattachée"
+msgstr "Not linked"
+
+msgid "Toutes les sociétés sont rattachées."
+msgstr "All companies are linked."
+
+msgid ""
+"Aucune société pour l'instant. La synchronisation « Sociétés » passe une "
+"fois par jour."
+msgstr "No companies yet. The “Companies” sync runs once a day."
+
+msgid ""
+"Astuce : mettez le code client (CUAAMM-XXXX) dans le champ « External ID » "
+"de la société chez Pax8, elle se rattache toute seule."
+msgstr ""
+"Tip: put the client code (CUAAMM-XXXX) in the company's “External ID” field "
+"at Pax8 and it will be linked automatically."
+
+#, python-format
+msgid "%(societe)s est rattachée à %(nom)s."
+msgstr "%(societe)s is linked to %(nom)s."
+
+#, python-format
+msgid "%(societe)s n'est plus rattachée."
+msgstr "%(societe)s is no longer linked."
+
+msgid "Pennylane a refusé la demande"
+msgstr "Pennylane rejected the request"
+
+msgid "Jeton Pennylane refusé (expiré ou révoqué) : en générer un nouveau"
+msgstr "Pennylane token rejected (expired or revoked): generate a new one"
+
+msgid ""
+"Le jeton Pennylane n'a pas les droits nécessaires (choisir « Read and write "
+"» pour l'API V2)"
+msgstr ""
+"The Pennylane token lacks the required permissions (choose “Read and write” "
+"for API V2)"
+
+msgid "Élément introuvable dans Pennylane"
+msgstr "Item not found in Pennylane"
+
+msgid "Pennylane a déjà un élément avec cette référence"
+msgstr "Pennylane already has an item with this reference"
+
+msgid "Pennylane a refusé les données"
+msgstr "Pennylane rejected the data"
+
+msgid "Jeton Pennylane absent."
+msgstr "Pennylane token missing."
+
+msgid ""
+"Pennylane limite les appels (25 toutes les 5 secondes) : réessayer dans une "
+"minute."
+msgstr ""
+"Pennylane is rate-limiting calls (25 every 5 seconds): try again in a minute."
+
+#, python-format
+msgid "Pennylane ne répond pas (%(erreur)s)."
+msgstr "Pennylane is not responding (%(erreur)s)."
+
+msgid "Pennylane a renvoyé une réponse illisible (pas du JSON)."
+msgstr "Pennylane returned an unreadable response (not JSON)."
+
+msgid "Pennylane"
+msgstr "Pennylane"
+
+msgid "Exonéré (franchise en base de TVA)"
+msgstr "Exempt (VAT franchise scheme)"
+
+msgid "Comptabilité"
+msgstr "Accounting"
+
+msgid ""
+"Clients rattachés par leur code client, propositions envoyées en devis, "
+"factures et reste à payer sur la fiche client."
+msgstr ""
+"Clients linked by their client code, proposals sent as quotes, invoices and "
+"balances due on the client record."
+
+msgid ""
+"Jeton à créer dans Pennylane : Paramètres › Connectivité › Développeurs › « "
+"Générer un jeton d'API », nommé « Zapram PSA », API V2 en « Read and write "
+"». Offre Essentiel ou plus, rôle dirigeant ou expert-comptable. Il n'est "
+"montré qu'une fois. Pour essayer sans risque : menu du profil › « "
+"Environnement de test », qui a son propre jeton."
+msgstr ""
+"Create the token in Pennylane: Settings › Connectivity › Developers › "
+"“Generate an API token”, named “Zapram PSA”, API V2 set to “Read and write”. "
+"Essential plan or higher, executive or chartered accountant role. It is "
+"shown only once. To try it out safely: profile menu › “Test environment”, "
+"which has its own token."
+
+msgid "À changer seulement pour un autre point d'accès fourni par Pennylane."
+msgstr "Only change this for another endpoint provided by Pennylane."
+
+msgid "Taux de TVA des devis"
+msgstr "VAT rate for quotes"
+
+msgid ""
+"Appliqué à chaque ligne des devis créés depuis une proposition, et taux de "
+"départ de la facturation d'un devis accepté."
+msgstr ""
+"Applied to every line of quotes created from a proposal, and the starting "
+"rate when invoicing an accepted quote."
+
+msgid "Créer les clients dans Pennylane au besoin"
+msgstr "Create clients in Pennylane when needed"
+
+msgid ""
+"À l'envoi d'une proposition, crée le client chez Pennylane s'il n'y est pas "
+"encore."
+msgstr ""
+"When sending a proposal, creates the client in Pennylane if it is not there "
+"yet."
+
+msgid "Jeton d'entreprise, droits « Read and write » sur l'API V2."
+msgstr "Company token, “Read and write” permissions on API V2."
+
+msgid ""
+"Lit les clients Pennylane et les rattache aux fiches du PSA par code client "
+"(référence externe), sinon par SIREN."
+msgstr ""
+"Reads Pennylane clients and links them to PSA records by client code "
+"(external reference), otherwise by SIREN."
+
+msgid "Devis et factures"
+msgstr "Quotes and invoices"
+
+msgid ""
+"Copie les devis et factures (montants, statuts, reste à payer). Un devis "
+"accepté ou refusé dans Pennylane met à jour la proposition du PSA."
+msgstr ""
+"Copies quotes and invoices (amounts, statuses, balances due). A quote "
+"accepted or declined in Pennylane updates the PSA proposal."
+
+msgid ""
+"Prépare les mensualités dues des devis acceptés et les crée dans Pennylane "
+"(en brouillon, ou finalisées si l'échéancier le prévoit)."
+msgstr ""
+"Prepares the monthly invoices due on accepted quotes and creates them in "
+"Pennylane (as drafts, or finalized if the billing schedule says so)."
+
+msgid "Factures et devis"
+msgstr "Invoices and quotes"
+
+msgid "Clients à rattacher"
+msgstr "Clients to link"
+
+#, python-format
+msgid "Connecté à Pennylane : %(societe)s"
+msgstr "Connected to Pennylane: %(societe)s"
+
+msgid "Connecté à Pennylane."
+msgstr "Connected to Pennylane."
+
+msgid "client Pennylane"
+msgstr "Pennylane client"
+
+msgid "montant TTC"
+msgstr "amount incl. VAT"
+
+msgid "reste à payer TTC"
+msgstr "balance due incl. VAT"
+
+msgid "référence externe"
+msgstr "external reference"
+
+msgid "lu le"
+msgstr "read on"
+
+msgid "document Pennylane"
+msgstr "Pennylane document"
+
+msgid "documents Pennylane"
+msgstr "Pennylane documents"
+
+msgid "À échoir"
+msgstr "Not yet due"
+
+msgid "Payée en partie"
+msgstr "Partly paid"
+
+msgid "Annulée en partie"
+msgstr "Partly canceled"
+
+#, python-format
+msgid ""
+"Adresse de facturation manquante pour %(nom)s : renseigner l'adresse, le "
+"code postal et la commune d'un site de la fiche client."
+msgstr ""
+"Billing address missing for %(nom)s: fill in the address, ZIP code and city "
+"of a site on the client record."
+
+#, python-format
+msgid ""
+"%(nom)s n'existe pas dans Pennylane (code client %(code_client)s) : le créer "
+"là-bas avec ce code en référence externe, ou utiliser « Envoyer à Pennylane "
+"» sur la fiche."
+msgstr ""
+"%(nom)s does not exist in Pennylane (client code %(code_client)s): create it "
+"there with this code as the external reference, or use “Send to Pennylane” "
+"on the record."
+
+#, python-format
+msgid ""
+"%(nom)s est « particulier » dans Pennylane : corriger le type d'un côté ou "
+"de l'autre."
+msgstr ""
+"%(nom)s is an “individual” in Pennylane: correct the type on one side or the "
+"other."
+
+#, python-format
+msgid ""
+"%(nom)s est « professionnel » dans Pennylane : corriger le type d'un côté ou "
+"de l'autre."
+msgstr ""
+"%(nom)s is a “business” in Pennylane: correct the type on one side or the "
+"other."
+
+#, python-format
+msgid " (remise %(remise)s %% sur %(prix)s €)"
+msgstr " (%(remise)s %% discount on €%(prix)s)"
+
+msgid "La proposition n'a aucune ligne : rien à envoyer."
+msgstr "The proposal has no lines: nothing to send."
+
+#, python-format
+msgid "Cette proposition est déjà dans Pennylane (devis %(valeur)s)."
+msgstr "This proposal is already in Pennylane (quote %(valeur)s)."
+
+msgid "La facture n'a aucune ligne : rien à envoyer."
+msgstr "The invoice has no lines: nothing to send."
+
+msgid "La facture corrigée par cet avoir n'est pas dans Pennylane."
+msgstr "The invoice corrected by this credit note is not in Pennylane."
+
+msgid "Cette facture est déjà dans Pennylane."
+msgstr "This invoice is already in Pennylane."
+
+msgid "Émettre d'abord les factures d'acompte."
+msgstr "Issue the deposit invoices first."
+
+msgid "Seul un brouillon déjà dans Pennylane se finalise."
+msgstr "Only a draft already in Pennylane can be finalized."
+
+msgid ""
+"Le PDF n'est pas encore prêt dans Pennylane : réessayer dans un instant."
+msgstr "The PDF is not ready in Pennylane yet: try again in a moment."
+
+msgid "Devis créé dans Pennylane"
+msgstr "Quote created in Pennylane"
+
+#, python-format
+msgid "Devis %(numero_default)s"
+msgstr "Quote %(numero_default)s"
+
+msgid ""
+"Crée le devis dans Pennylane avec les lignes de cette proposition (et le "
+"client s'il n'y est pas)"
+msgstr ""
+"Creates the quote in Pennylane with the lines of this proposal (and the "
+"client if it isn't there yet)"
+
+msgid "Devis Pennylane"
+msgstr "Pennylane quote"
+
+msgid "Clients Pennylane"
+msgstr "Pennylane clients"
+
+msgid ""
+"Le code client du PSA est la référence externe du client dans Pennylane. Les "
+"clients créés là-bas sans ce code sont rattachés par SIREN, sinon ici."
+msgstr ""
+"The PSA client code is the client's external reference in Pennylane. Clients "
+"created there without this code are linked by SIREN, or else here."
+
+msgid "Sans fiche dans le PSA"
+msgstr "No record in the PSA"
+
+#, python-format
+msgid "SIREN %(siren)s"
+msgstr "SIREN %(siren)s"
+
+msgid "Fiche du PSA"
+msgstr "PSA record"
+
+msgid "Choisir la fiche…"
+msgstr "Choose the record…"
+
+msgid "Tous les clients Pennylane ont leur fiche."
+msgstr "All Pennylane clients have a record."
+
+#, python-format
+msgid "%(code_client)s · dans Pennylane : %(libelle)s"
+msgstr "%(code_client)s · in Pennylane: %(libelle)s"
+
+msgid "Aucun rattachement pour l'instant."
+msgstr "No links yet."
+
+msgid "Pennylane fait foi : les devis et factures s'y créent et s'y envoient."
+msgstr ""
+"Pennylane is the source of truth: quotes and invoices are created and sent "
+"there."
+
+#, python-format
+msgid "dernière lecture %(derniere_relatif)s"
+msgstr "last read %(derniere_relatif)s"
+
+msgid "À encaisser"
+msgstr "To collect"
+
+msgid "reste à payer TTC des factures émises"
+msgstr "balance due incl. VAT on issued invoices"
+
+#, python-format
+msgid "%(n)s facture après échéance"
+msgid_plural "%(n)s factures après échéance"
+msgstr[0] "%(n)s invoice past due"
+msgstr[1] "%(n)s invoices past due"
+
+msgid "Devis en attente"
+msgstr "Pending quotes"
+
+#, python-format
+msgid "%(nb_devis_attente)s devis HT sans réponse"
+msgstr "%(nb_devis_attente)s excl. VAT in quotes awaiting a reply"
+
+#, python-format
+msgid "%(n)s document sans fiche"
+msgid_plural "%(n)s documents sans fiche"
+msgstr[0] "%(n)s document without a record"
+msgstr[1] "%(n)s documents without a record"
+
+msgid "clients Pennylane sans fiche"
+msgstr "Pennylane clients without a record"
+
+msgid "Numéro, client, code client…"
+msgstr "Number, client, client code…"
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Montant TTC"
+msgstr "Amount incl. VAT"
+
+msgid "Reste dû"
+msgstr "Balance due"
+
+msgid "Ouvrir le PDF dans Pennylane"
+msgstr "Open the PDF in Pennylane"
+
+msgid "Sans numéro"
+msgstr "No number"
+
+#, python-format
+msgid "Aucun résultat pour « %(q)s »."
+msgstr "No result for “%(q)s”."
+
+msgid "Rien à encaisser."
+msgstr "Nothing to collect."
+
+msgid ""
+"Rien pour l'instant : la lecture se fait toutes les 30 minutes, ou depuis "
+"les réglages du connecteur."
+msgstr ""
+"Nothing yet: reading runs every 30 minutes, or from the connector settings."
+
+msgid "Mettre à jour nom, adresse, SIREN, e-mail et téléphone dans Pennylane"
+msgstr "Update name, address, SIREN, email and phone in Pennylane"
+
+msgid "Créer ce client dans Pennylane avec son code client"
+msgstr "Create this client in Pennylane with their client code"
+
+msgid "Mettre à jour"
+msgstr "Update"
+
+msgid "Envoyer"
+msgstr "Send"
+
+#, python-format
+msgid "%(retards)s en retard"
+msgstr "%(retards)s overdue"
+
+#, python-format
+msgid "Dans Pennylane : %(libelle)s"
+msgstr "In Pennylane: %(libelle)s"
+
+#, python-format
+msgid ""
+"Pas encore dans Pennylane. Le code client %(code_client)s servira de "
+"référence."
+msgstr ""
+"Not in Pennylane yet. Client code %(code_client)s will be used as the "
+"reference."
+
+#, python-format
+msgid "Facture %(numero_default)s"
+msgstr "Invoice %(numero_default)s"
+
+#, python-format
+msgid "échéance %(echeance_date)s"
+msgstr "due %(echeance_date)s"
+
+msgid "Aucun devis ni facture."
+msgstr "No quotes or invoices."
+
+msgid "Toutes les factures"
+msgstr "All invoices"
+
+#, python-format
+msgid "%(nom)s est déjà rattaché à un autre client Pennylane."
+msgstr "%(nom)s is already linked to another Pennylane client."
+
+#, python-format
+msgid "« %(libelle)s » rattaché à %(nom)s (%(code_client)s)."
+msgstr "“%(libelle)s” linked to %(nom)s (%(code_client)s)."
+
+#, python-format
+msgid "« %(libelle)s » détaché."
+msgstr "“%(libelle)s” unlinked."
+
+#, python-format
+msgid "Envoi de %(code_client)s"
+msgstr "Sending %(code_client)s"
+
+#, python-format
+msgid "%(nom)s créé dans Pennylane (référence %(code_client)s)."
+msgstr "%(nom)s created in Pennylane (reference %(code_client)s)."
+
+#, python-format
+msgid "Coordonnées de %(nom)s mises à jour dans Pennylane."
+msgstr "Contact details of %(nom)s updated in Pennylane."
+
+#, python-format
+msgid "Devis depuis %(numero)s"
+msgstr "Quote from %(numero)s"
+
+#, python-format
+msgid "Devis créé dans Pennylane%(valeur)s."
+msgstr "Quote created in Pennylane%(valeur)s."
+
+msgid " Il s'envoie au client depuis Pennylane."
+msgstr " It is sent to the client from Pennylane."
+
+msgid "Intégration RustDesk"
+msgstr "RustDesk integration"
+
+msgid "RustDesk (Purslane Ltd)"
+msgstr "RustDesk (Purslane Ltd)"
+
+msgid ""
+"Bouton « Prendre la main » sur les tickets : ouvre RustDesk sur le poste du "
+"demandeur, note la prise en main dans le ticket et lance le chrono. Avec "
+"votre propre serveur."
+msgstr ""
+"“Take control” button on tickets: opens RustDesk on the requester's "
+"computer, logs the remote session in the ticket and starts the timer. With "
+"your own server."
+
+msgid ""
+"Indiquez l'adresse de votre serveur RustDesk (celle saisie dans RustDesk › "
+"Réglages › Réseau › Serveur d'ID) et sa clé publique (contenu du fichier "
+"id_ed25519.pub du serveur). Le test vérifie que le serveur répond sur les "
+"ports 21116 et 21117. Sur votre poste, RustDesk doit être installé et réglé "
+"sur ce serveur : le bouton « Prendre la main » l'ouvre avec le lien "
+"rustdesk://. Aucun mot de passe n'est enregistré dans le PSA."
+msgstr ""
+"Enter the address of your RustDesk server (the one entered in RustDesk › "
+"Settings › Network › ID server) and its public key (contents of the server's "
+"id_ed25519.pub file). The test checks that the server responds on ports "
+"21116 and 21117. On your computer, RustDesk must be installed and set to use "
+"this server: the “Remote control” button opens it with the rustdesk:// link. "
+"No password is stored in the PSA."
+
+msgid "Serveur d'ID"
+msgstr "ID server"
+
+msgid ""
+"Nom ou adresse du serveur hbbs, sans https://, ex. rustdesk.example.com."
+msgstr ""
+"Hostname or address of the hbbs server, without https://, e.g. rustdesk."
+"example.com."
+
+msgid "Clé publique du serveur"
+msgstr "Server public key"
+
+msgid ""
+"Contenu de id_ed25519.pub. Elle n'est pas secrète : les clients la "
+"saisissent pour se connecter à votre serveur, le portail la leur montre."
+msgstr ""
+"Contents of id_ed25519.pub. It is not secret: clients enter it to connect to "
+"your server, and the portal shows it to them."
+
+msgid ""
+"Page où vos clients téléchargent RustDesk (ou votre client déjà réglé sur "
+"votre serveur)."
+msgstr ""
+"Page where your clients download RustDesk (or your client already set up for "
+"your server)."
+
+msgid "Serveur d'ID non renseigné."
+msgstr "ID server not set."
+
+msgid "ID (hbbs)"
+msgstr "ID (hbbs)"
+
+msgid "relais (hbbr)"
+msgstr "relay (hbbr)"
+
+#, python-format
+msgid "%(role)s sur %(port)s"
+msgstr "%(role)s on %(port)s"
+
+#, python-format
+msgid "%(role)s sur %(port)s (%(erreur)s)"
+msgstr "%(role)s on %(port)s (%(erreur)s)"
+
+#, python-format
+msgid "%(hote)s ne répond pas : %(ports)s."
+msgstr "%(hote)s is not responding: %(ports)s."
+
+#, python-format
+msgid "Serveur %(hote)s joignable : %(ports)s. Pas de réponse du %(muets)s."
+msgstr "Server %(hote)s reachable: %(ports)s. No response from %(muets)s."
+
+#, python-format
+msgid "Serveur %(hote)s joignable : %(ports)s."
+msgstr "Server %(hote)s reachable: %(ports)s."
+
+msgid "Intégration Slack"
+msgstr "Slack integration"
+
+msgid "Messagerie d'équipe"
+msgstr "Team messaging"
+
+msgid ""
+"Prévient un canal Slack des nouveaux tickets, des pannes générales et des "
+"escalades au niveau 2."
+msgstr ""
+"Notifies a Slack channel of new tickets, major outages and tier 2 "
+"escalations."
+
+msgid ""
+"Sur api.slack.com/apps : créez une application dans votre espace Slack, "
+"donnez-lui le droit de bot chat:write, installez-la, puis invitez-la dans le "
+"canal (/invite @nom-de-l-application). Le jeton de bot (xoxb-…) va dans le "
+"coffre puis dans les secrets du serveur, jamais ici. Les messages donnent la "
+"référence, le sujet et le client du ticket, pas le texte de la demande."
+msgstr ""
+"On api.slack.com/apps: create an app in your Slack workspace, give it the "
+"chat:write bot scope, install it, then invite it to the channel (/invite "
+"@app-name). The bot token (xoxb-…) goes into the vault and then into the "
+"server secrets, never here. Messages give the ticket's reference, subject "
+"and client, not the text of the request."
+
+msgid "Canal"
+msgstr "Channel"
+
+msgid ""
+"Identifiant du canal (ex. C0123ABCD, dans « Afficher les détails du canal ») "
+"ou son nom (#support)."
+msgstr ""
+"Channel ID (e.g. C0123ABCD, under “View channel details”) or its name "
+"(#support)."
+
+msgid "Nouveaux tickets arrivés par mail ou par le portail"
+msgstr "New tickets received by email or through the portal"
+
+msgid "Pannes générales et tickets urgents, quel que soit leur canal"
+msgstr "Major outages and urgent tickets, whatever their channel"
+
+msgid "Escalades au niveau 2"
+msgstr "Escalations to Tier 2"
+
+msgid "Jeton de bot (xoxb-…)"
+msgstr "Bot token (xoxb-…)"
+
+msgid "erreur inconnue"
+msgstr "unknown error"
+
+msgid "jeton refusé"
+msgstr "token rejected"
+
+msgid "jeton absent"
+msgstr "token missing"
+
+msgid "jeton révoqué"
+msgstr "token revoked"
+
+msgid "canal introuvable : vérifiez son identifiant"
+msgstr "channel not found: check its ID"
+
+msgid "l'application n'est pas dans le canal : invitez-la avec /invite"
+msgstr "the app is not in the channel: invite it with /invite"
+
+msgid "il manque le droit chat:write à l'application"
+msgstr "the app is missing the chat:write scope"
+
+msgid "le canal est archivé"
+msgstr "the channel is archived"
+
+#, python-format
+msgid "Slack a refusé : %(get)s."
+msgstr "Slack refused: %(get)s."
+
+#, python-format
+msgid "Connecté à l'espace Slack « %(get)s » (application %(get2)s)."
+msgstr "Connected to Slack workspace “%(get)s” (app %(get2)s)."
+
+msgid "client inconnu"
+msgstr "unknown client"
+
+#, python-format
+msgid ":rotating_light: *Panne générale* %(ticket)s"
+msgstr ":rotating_light: *Major outage* %(ticket)s"
+
+#, python-format
+msgid ":rotating_light: *Ticket urgent* %(ticket)s"
+msgstr ":rotating_light: *Urgent ticket* %(ticket)s"
+
+#, python-format
+msgid ":ticket: *Nouveau ticket* %(ticket)s"
+msgstr ":ticket: *New ticket* %(ticket)s"
+
+msgid "Intégration Nextcloud Talk"
+msgstr "Nextcloud Talk integration"
+
+msgid "Nextcloud Talk"
+msgstr "Nextcloud Talk"
+
+msgid ""
+"Bouton « Lancer une visio » sur les tickets et les rendez-vous : crée une "
+"salle Talk sur votre Nextcloud et envoie le lien au client, qui rejoint "
+"depuis son navigateur."
+msgstr ""
+"“Start a video call” button on tickets and appointments: creates a Talk room "
+"on your Nextcloud and sends the link to the client, who joins from their "
+"browser."
+
+msgid ""
+"Rien à saisir : le PSA crée les salles avec son compte de service Nextcloud, "
+"celui des dossiers clients et de l'agenda. L'application Talk doit être "
+"installée sur ce Nextcloud. Chaque visio est une salle publique : toute "
+"personne qui a le lien peut entrer, donnez-le seulement au client concerné."
+msgstr ""
+"Nothing to enter: the PSA creates rooms with its Nextcloud service account, "
+"the one used for client folders and the calendar. The Talk app must be "
+"installed on this Nextcloud. Each video call is a public room: anyone with "
+"the link can join, so only give it to the client concerned."
+
+msgid ""
+"Le compte de service Nextcloud du PSA n'est pas réglé sur ce serveur "
+"(NEXTCLOUD_URL, NEXTCLOUD_UTILISATEUR, NEXTCLOUD_MOT_DE_PASSE)."
+msgstr ""
+"The PSA's Nextcloud service account is not configured on this server "
+"(NEXTCLOUD_URL, NEXTCLOUD_UTILISATEUR, NEXTCLOUD_MOT_DE_PASSE)."
+
+msgid "Compte de service Nextcloud (variables NEXTCLOUD_*)"
+msgstr "Nextcloud service account (NEXTCLOUD_* variables)"
+
+msgid "Nextcloud Talk n'a pas renvoyé de salle."
+msgstr "Nextcloud Talk did not return a room."
+
+#, python-format
+msgid "Connecté à %(serveur)s : Talk est disponible pour le compte %(compte)s."
+msgstr ""
+"Connected to %(serveur)s: Talk is available for the %(compte)s account."
+
+msgid "Intégration TD SYNNEX"
+msgstr "TD SYNNEX integration"
+
+msgid "TD SYNNEX (StreamOne Ion)"
+msgstr "TD SYNNEX (StreamOne Ion)"
+
+msgid ""
+"Catalogue et prix d'achat en direct, commandes et leur suivi, clients finaux "
+"rattachés aux fiches clients."
+msgstr ""
+"Live catalog and purchase prices, orders and tracking, end clients linked to "
+"client records."
+
+msgid ""
+"Ouvrez le portail StreamOne Ion (compte revendeur TD SYNNEX France), menu "
+"Paramètres › API : notez le numéro de compte (accountId) et générez un jeton "
+"de rafraîchissement. Le numéro va ci-dessous ; le jeton va dans votre coffre "
+"à secrets puis dans la variable d'environnement secrète "
+"INTEGRATION_TDSYNNEX_JETON, avant redémarrage du PSA."
+msgstr ""
+"Open the StreamOne Ion portal (TD SYNNEX France reseller account), Settings "
+"› API menu: note the account number (accountId) and generate a refresh "
+"token. The number goes below; the token goes into your secrets vault and "
+"then into the secret environment variable INTEGRATION_TDSYNNEX_JETON, before "
+"restarting the PSA."
+
+msgid "Numéro de compte StreamOne Ion"
+msgstr "StreamOne Ion account number"
+
+msgid "accountId, visible dans le portail StreamOne Ion."
+msgstr "accountId, shown in the StreamOne Ion portal."
+
+msgid ""
+"Prix de vente conseillé = prix d'achat × coefficient (1,25 = marge de 25 %)."
+msgstr "Recommended sale price = cost price × multiplier (1.25 = 25% markup)."
+
+msgid "Jeton de rafraîchissement StreamOne Ion"
+msgstr "StreamOne Ion refresh token"
+
+msgid "Recopie les commandes du compte et met à jour leur statut."
+msgstr "Copies the account's orders and updates their status."
+
+msgid "Clients finaux"
+msgstr "End clients"
+
+msgid "Liste les clients finaux du compte Ion, à rattacher aux clients du PSA."
+msgstr "Lists the end clients in the Ion account, to link to PSA clients."
+
+msgid "Numéro de compte StreamOne Ion absent : à saisir dans la configuration."
+msgstr "StreamOne Ion account number missing: enter it in the configuration."
+
+msgid ""
+"TD SYNNEX n'a pas renvoyé de jeton d'accès : jeton de rafraîchissement à "
+"vérifier."
+msgstr "TD SYNNEX did not return an access token: check the refresh token."
+
+#, python-format
+msgid ""
+"Connecté au compte StreamOne Ion %(compte)s (%(total)s produits au "
+"catalogue)."
+msgstr ""
+"Connected to StreamOne Ion account %(compte)s (%(total)s products in the "
+"catalog)."
+
+#, python-format
+msgid "Connecté au compte StreamOne Ion %(compte)s."
+msgstr "Connected to StreamOne Ion account %(compte)s."
+
+msgid "Envoyée"
+msgstr "Sent"
+
+msgid "En traitement"
+msgstr "Processing"
+
+msgid "Livrée"
+msgstr "Delivered"
+
+msgid "numéro TD SYNNEX"
+msgstr "TD SYNNEX number"
+
+msgid "client final TD SYNNEX"
+msgstr "TD SYNNEX end client"
+
+msgid "statut TD SYNNEX"
+msgstr "TD SYNNEX status"
+
+msgid "passée le"
+msgstr "placed on"
+
+msgid "modifiée chez TD SYNNEX le"
+msgstr "modified in TD SYNNEX on"
+
+msgid "commande TD SYNNEX"
+msgstr "TD SYNNEX order"
+
+msgid "commandes TD SYNNEX"
+msgstr "TD SYNNEX orders"
+
+#, python-format
+msgid "Commande TD SYNNEX %(id_externe)s"
+msgstr "TD SYNNEX order %(id_externe)s"
+
+msgid "Grossiste · TD SYNNEX"
+msgstr "Distributor · TD SYNNEX"
+
+msgid "Catalogue TD SYNNEX"
+msgstr "TD SYNNEX catalog"
+
+msgid ""
+"Prix d'achat lus en direct chez TD SYNNEX, rien n'est copié dans le PSA."
+msgstr ""
+"Purchase prices read live from TD SYNNEX; nothing is copied into the PSA."
+
+msgid "Produit, référence, éditeur…"
+msgstr "Product, reference, vendor…"
+
+msgid "Chercher dans le catalogue TD SYNNEX"
+msgstr "Search the TD SYNNEX catalog"
+
+#, python-format
+msgid "Disponibilité : %(stock)s"
+msgstr "Availability: %(stock)s"
+
+#, python-format
+msgid ""
+"Vente conseillée = achat × %(coefficient)s (réglable dans la configuration "
+"du connecteur)."
+msgstr ""
+"Suggested sale price = purchase × %(coefficient)s (adjustable in the "
+"connector settings)."
+
+msgid "Cherchez un produit ou une licence."
+msgstr "Search for a product or a license."
+
+msgid ""
+"Les prix et la disponibilité viennent de votre compte revendeur TD SYNNEX au "
+"moment de la recherche."
+msgstr ""
+"Prices and availability come from your TD SYNNEX reseller account at search "
+"time."
+
+msgid "Clients finaux TD SYNNEX"
+msgstr "TD SYNNEX end clients"
+
+msgid ""
+"Clients déclarés dans StreamOne Ion. Rattachez-les à un client du PSA pour "
+"voir leurs commandes sur sa fiche."
+msgstr ""
+"Clients registered in StreamOne Ion. Link them to a PSA client to see their "
+"orders on the record."
+
+msgid "Client final TD SYNNEX"
+msgstr "TD SYNNEX end client"
+
+msgid "Tous les clients finaux sont rattachés."
+msgstr "All end clients are linked."
+
+msgid ""
+"Aucun client final pour l'instant. La synchronisation « Clients finaux » "
+"passe une fois par jour."
+msgstr "No end clients yet. The “End clients” sync runs once a day."
+
+#, python-format
+msgid "Commande %(id_externe)s"
+msgstr "Order %(id_externe)s"
+
+msgid "Commandes TD SYNNEX"
+msgstr "TD SYNNEX orders"
+
+#, python-format
+msgid "statut TD SYNNEX « %(statut_distant)s »"
+msgstr "TD SYNNEX status “%(statut_distant)s”"
+
+msgid "Aucun article transmis par TD SYNNEX."
+msgstr "No items sent by TD SYNNEX."
+
+msgid "Passée le"
+msgstr "Placed on"
+
+msgid "Modifiée chez TD SYNNEX"
+msgstr "Modified at TD SYNNEX"
+
+msgid "Dernière synchro"
+msgstr "Last sync"
+
+msgid "Note"
+msgstr "Note"
+
+msgid ""
+"Commandes du compte TD SYNNEX et leur suivi, mises à jour toutes les heures."
+msgstr "TD SYNNEX account orders and their tracking, updated hourly."
+
+msgid "Numéro, client, note…"
+msgstr "Number, client, note…"
+
+msgid "Tous les statuts"
+msgstr "All statuses"
+
+msgid "Passée"
+msgstr "Placed"
+
+msgid "Aucune commande ne correspond à ces filtres."
+msgstr "No orders match these filters."
+
+msgid ""
+"Pas encore de commande recopiée. La synchronisation « Commandes et suivi » "
+"passe toutes les heures."
+msgstr "No orders copied yet. The “Orders and tracking” sync runs hourly."
+
+#, python-format
+msgid "%(passee_le_date)s · %(n)s article"
+msgid_plural "%(passee_le_date)s · %(n)s articles"
+msgstr[0] "%(passee_le_date)s · %(n)s item"
+msgstr[1] "%(passee_le_date)s · %(n)s items"
+
+#, python-format
+msgid "Aucune commande TD SYNNEX pour %(comptes)s."
+msgstr "No TD SYNNEX orders for %(comptes)s."
+
+#, python-format
+msgid "%(libelle)s est rattaché à %(nom)s."
+msgstr "%(libelle)s is linked to %(nom)s."
+
+#, python-format
+msgid "%(libelle)s n'est plus rattaché."
+msgstr "%(libelle)s is no longer linked."
+
+msgid "Intégration TeamViewer"
+msgstr "TeamViewer integration"
+
+msgid ""
+"Bouton « Prendre la main » sur les tickets pour les postes équipés de "
+"TeamViewer : ouvre TeamViewer sur le bon ID, note la prise en main dans le "
+"ticket et lance le chrono."
+msgstr ""
+"“Take control” button on tickets for computers with TeamViewer: opens "
+"TeamViewer on the right ID, logs the remote session in the ticket and starts "
+"the timer."
+
+msgid ""
+"TeamViewer doit être installé sur votre poste : le bouton « Prendre la main "
+"» l'ouvre avec le lien teamviewer10://control?device=<ID>. Vos clients "
+"utilisent TeamViewer QuickSupport (ou le module personnalisé de votre "
+"licence). Aucun mot de passe n'est enregistré dans le PSA."
+msgstr ""
+"TeamViewer must be installed on your computer: the “Remote control” button "
+"opens it with the teamviewer10://control?device=<ID> link. Your clients use "
+"TeamViewer QuickSupport (or the custom module included with your license). "
+"No password is stored in the PSA."
+
+msgid ""
+"Ex. la page de TeamViewer QuickSupport, ou le lien de votre module "
+"personnalisé."
+msgstr ""
+"E.g. the TeamViewer QuickSupport page, or the link to your custom module."
+
+msgid "Site sans nom"
+msgstr "Unnamed site"
+
+#, python-format
+msgid "%(n)s hors ligne"
+msgstr "%(n)s offline"
+
+msgid "Internet perturbé"
+msgstr "Internet disrupted"
+
+msgid "alerte critique"
+msgstr "critical alert"
+
+msgid "Mise à jour en attente"
+msgstr "Update pending"
+
+msgid "Tout est en ligne"
+msgstr "All online"
+
+msgid "Intégration UniFi"
+msgstr "UniFi integration"
+
+msgid "Réseau"
+msgstr "Network"
+
+msgid ""
+"Sites et équipements réseau des clients (passerelles, commutateurs, bornes "
+"Wi-Fi) avec leur état en ligne, sur la fiche client."
+msgstr ""
+"Clients' network sites and devices (gateways, switches, Wi-Fi access points) "
+"with their online status, on the client record."
+
+msgid ""
+"Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le "
+"compte UI qui administre les consoles des clients : elle voit toutes les "
+"consoles dont ce compte est propriétaire ou super-administrateur, en lecture "
+"seule. Pour rattacher un site tout seul, écrivez le code client (CUAAMM-"
+"XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le "
+"dans « Sites UniFi »."
+msgstr ""
+"Create the API key on unifi.ui.com › API (“Create API Key”), with the UI "
+"account that manages the clients' consoles: it sees every console this "
+"account owns or is a super admin of, read-only. To link a site "
+"automatically, write the client code (CUAAMM-XXXX) in the console or site "
+"name in UniFi; otherwise link it in “UniFi sites”."
+
+msgid "API Site Manager d'Ubiquiti. Ne changer que pour un essai."
+msgstr "Ubiquiti Site Manager API. Only change this for testing."
+
+msgid "Clé d'API"
+msgstr "API key"
+
+msgid "Envoyée dans l'en-tête X-API-Key."
+msgstr "Sent in the X-API-Key header."
+
+msgid "Sites et équipements"
+msgstr "Sites and equipment"
+
+msgid "Relit les sites, leurs compteurs et l'état des équipements."
+msgstr "Re-reads sites, their counters and device status."
+
+msgid "Sites UniFi"
+msgstr "UniFi sites"
+
+msgid "Clé acceptée, mais aucune console UniFi n'est visible avec ce compte."
+msgstr "Key accepted, but no UniFi console is visible with this account."
+
+#, python-format
+msgid "Connecté à UniFi : %(consoles)s, %(sites)s."
+msgstr "Connected to UniFi: %(consoles)s, %(sites)s."
+
+#, python-format
+msgid "%(n)s console"
+msgid_plural "%(n)s consoles"
+msgstr[0] "%(n)s console"
+msgstr[1] "%(n)s consoles"
+
+#, python-format
+msgid "%(n)s site"
+msgid_plural "%(n)s sites"
+msgstr[0] "%(n)s site"
+msgstr[1] "%(n)s sites"
+
+msgid "Jamais lu"
+msgstr "Never read"
+
+msgid "Plus vu dans UniFi"
+msgstr "No longer seen in UniFi"
+
+msgid "Réseau UniFi"
+msgstr "UniFi network"
+
+msgid "Tous les sites"
+msgstr "All sites"
+
+#, python-format
+msgid "%(en_ligne)s sur %(n)s équipement en ligne"
+msgid_plural "%(en_ligne)s sur %(n)s équipements en ligne"
+msgstr[0] "%(en_ligne)s of %(n)s device online"
+msgstr[1] "%(en_ligne)s of %(n)s devices online"
+
+msgid "Aucun équipement"
+msgstr "No devices"
+
+#, python-format
+msgid "%(n)s appareil connecté"
+msgid_plural "%(n)s appareils connectés"
+msgstr[0] "%(n)s device connected"
+msgstr[1] "%(n)s devices connected"
+
+#, python-format
+msgid "Internet %(disponibilite_wan_floatformat)s %%"
+msgstr "Internet %(disponibilite_wan_floatformat)s%%"
+
+#, python-format
+msgid "%(n)s équipement"
+msgid_plural "%(n)s équipements"
+msgstr[0] "%(n)s device"
+msgstr[1] "%(n)s devices"
+
+msgid "hors ligne"
+msgstr "offline"
+
+msgid "mise à jour disponible"
+msgstr "update available"
+
+#, python-format
+msgid "Lu %(vu_le_relatif)s"
+msgstr "Read %(vu_le_relatif)s"
+
+msgid "Ouvrir dans UniFi"
+msgstr "Open in UniFi"
+
+msgid "Sites réseau des consoles UniFi et le client auquel chacun appartient."
+msgstr "UniFi console network sites and the client each one belongs to."
+
+msgid "Relire maintenant"
+msgstr "Refresh now"
+
+msgid "Équipements"
+msgstr "Equipment"
+
+msgid "UniFi"
+msgstr "UniFi"
+
+msgid "Fiche"
+msgstr "Record"
+
+msgid "Aucun site lu pour l'instant. « Relire maintenant » interroge UniFi."
+msgstr "No sites read yet. “Refresh now” queries UniFi."
+
+msgid "Aucun site dans cette vue."
+msgstr "No sites in this view."
+
+msgid ""
+"Astuce : écrivez le code client (CUAAMM-XXXX) dans le nom de la console (ou "
+"du site) sur UniFi, il se rattache tout seul à la relecture suivante."
+msgstr ""
+"Tip: write the client code (CUAAMM-XXXX) in the console (or site) name in "
+"UniFi and it links itself at the next refresh."
+
+msgid "En alerte"
+msgstr "In alert"
+
+#, python-format
+msgid "« %(libelle)s » est rattaché à %(client)s."
+msgstr "“%(libelle)s” is linked to %(client)s."
+
+#, python-format
+msgid "« %(libelle)s » n'est plus rattaché à un client."
+msgstr "“%(libelle)s” is no longer linked to a client."
+
+#, python-format
+msgid "Sites UniFi relus : %(message)s"
+msgstr "UniFi sites refreshed: %(message)s"
+
+msgid "Intégration Zoom"
+msgstr "Zoom integration"
+
+msgid ""
+"Bouton « Lancer une visio » sur les tickets et les rendez-vous : crée une "
+"réunion Zoom et envoie le lien au client."
+msgstr ""
+"“Start a video call” button on tickets and appointments: creates a Zoom "
+"meeting and sends the link to the client."
+
+msgid ""
+"Sur marketplace.zoom.us : Develop › Build App › Server-to-Server OAuth. "
+"Donnez à l'application le droit de créer des réunions (meeting:write:meeting:"
+"admin), puis activez-la. L'Account ID et le Client ID se saisissent ci-"
+"dessous ; le Client Secret va dans le coffre puis dans les secrets du "
+"serveur, jamais ici."
+msgstr ""
+"On marketplace.zoom.us: Develop › Build App › Server-to-Server OAuth. Give "
+"the app permission to create meetings (meeting:write:meeting:admin), then "
+"activate it. Enter the Account ID and Client ID below; the Client Secret "
+"goes into the vault and then into the server secrets, never here."
+
+msgid "Account ID"
+msgstr "Account ID"
+
+msgid "Compte Zoom qui organise les réunions"
+msgstr "Zoom account that hosts the meetings"
+
+msgid ""
+"Adresse mail du compte Zoom organisateur. « me » ne convient que si "
+"l'application appartient à ce compte."
+msgstr ""
+"Email address of the hosting Zoom account. “me” only works if the app "
+"belongs to that account."
+
+msgid "Durée prévue d'une visio de ticket (minutes)"
+msgstr "Planned length of a ticket video call (minutes)"
+
+msgid ""
+"Zoom n'a pas renvoyé de jeton d'accès : identifiants de l'application à "
+"vérifier."
+msgstr "Zoom did not return an access token: check the app credentials."
+
+msgid "Zoom n'a pas renvoyé de lien de réunion."
+msgstr "Zoom did not return a meeting link."
+
+msgid ""
+"Connecté à Zoom, mais l'application n'a pas le droit de créer des réunions : "
+"ajoutez meeting:write:meeting:admin dans ses « Scopes »."
+msgstr ""
+"Connected to Zoom, but the app is not allowed to create meetings: add "
+"meeting:write:meeting:admin to its “Scopes”."
+
+msgid "Connecté à Zoom : l'application peut créer des réunions."
+msgstr "Connected to Zoom: the app can create meetings."
+
+msgid "Langues"
+msgstr "Languages"
+
+msgid "Recherche…"
+msgstr "Searching…"
+
+msgid "Aucune entreprise trouvée. Saisie manuelle ci-dessous."
+msgstr "No company found. Enter the details manually below."
+
+msgid "Cessée"
+msgstr "Ceased trading"
+
+msgid "Déjà dans le CRM"
+msgstr "Already in the CRM"
+
+msgid "L'annuaire ne répond pas. Saisie manuelle possible."
+msgstr ""
+"The company register is not responding. You can enter the details manually."
+
+#, python-format
+msgid "Fiche préremplie avec %(nom)s."
+msgstr "Record prefilled with %(nom)s."
+
+#, python-format
+msgid "Fiche préremplie avec %(nom)s (dirigeant : %(dirigeant)s)."
+msgstr "Record prefilled with %(nom)s (director: %(dirigeant)s)."
+
+msgid "Vérifier puis enregistrer."
+msgstr "Check, then save."
+
+msgid "replié"
+msgstr "collapsed"
+
+msgid "déplié"
+msgstr "expanded"
+
+msgid "Clé du secret (titre de l'élément dans 1Password) :"
+msgstr "Secret key (item title in 1Password):"
+
+msgid "Lecture impossible"
+msgstr "Could not read"
+
+msgid "Copie impossible"
+msgstr "Could not copy"
+
+msgid "copié"
+msgstr "copied"
+
+msgid "copier"
+msgstr "copy"
+
+msgid "Lettres, chiffres, _ . - uniquement."
+msgstr "Letters, digits, _ . - only."
 
 msgid "actif"
 msgstr "active"
@@ -2365,12 +7383,6 @@ msgstr "action"
 
 msgid "activités"
 msgstr "activities"
-
-msgid "activé"
-msgstr "enabled"
-
-msgid "administrateur Google"
-msgstr "Google administrator"
 
 msgid "adresse"
 msgstr "address"
@@ -2390,23 +7402,8 @@ msgstr "added on"
 msgid "ajoutee par"
 msgstr "added by"
 
-msgid "alerte Datto RMM"
-msgstr "Datto RMM alert"
-
 msgid "alerte sla le"
 msgstr "SLA alert on"
-
-msgid "alertes Datto RMM"
-msgstr "Datto RMM alerts"
-
-msgid "annexes jointes"
-msgstr "attached appendices"
-
-msgid "annuaire client"
-msgstr "client directory"
-
-msgid "annuaires clients"
-msgstr "client directories"
 
 msgid "antivirus"
 msgstr "antivirus"
@@ -2414,32 +7411,8 @@ msgstr "antivirus"
 msgid "appareil"
 msgstr "device"
 
-msgid "appareil Datto RMM"
-msgstr "Datto RMM device"
-
-msgid "appareil Intune"
-msgstr "Intune device"
-
-msgid "appareil Jamf"
-msgstr "Jamf device"
-
-msgid "appareil Mosyle"
-msgstr "Mosyle device"
-
 msgid "appareils"
 msgstr "devices"
-
-msgid "appareils Datto RMM"
-msgstr "Datto RMM devices"
-
-msgid "appareils Intune"
-msgstr "Intune devices"
-
-msgid "appareils Jamf"
-msgstr "Jamf devices"
-
-msgid "appareils Mosyle"
-msgstr "Mosyle devices"
 
 msgid "apporteur"
 msgstr "referrer"
@@ -2471,9 +7444,6 @@ msgstr "draft"
 msgid "canal"
 msgstr "channel"
 
-msgid "catégorie"
-msgstr "category"
-
 msgid "catégories"
 msgstr "categories"
 
@@ -2485,9 +7455,6 @@ msgstr "field"
 
 msgid "chapitre"
 msgstr "chapter"
-
-msgid "chiffré"
-msgstr "encrypted"
 
 msgid "chrono"
 msgstr "timer"
@@ -2504,15 +7471,6 @@ msgstr "key"
 msgid "client"
 msgstr "client"
 
-msgid "client final"
-msgstr "end client"
-
-msgid "client final TD SYNNEX"
-msgstr "TD SYNNEX end client"
-
-msgid "client Pennylane"
-msgstr "Pennylane client"
-
 msgid "clients"
 msgstr "clients"
 
@@ -2522,32 +7480,11 @@ msgstr "code"
 msgid "code postal"
 msgstr "ZIP code"
 
-msgid "commande Ingram Micro"
-msgstr "Ingram Micro order"
-
-msgid "commande TD SYNNEX"
-msgstr "TD SYNNEX order"
-
-msgid "commandes Ingram Micro"
-msgstr "Ingram Micro orders"
-
-msgid "commandes TD SYNNEX"
-msgstr "TD SYNNEX orders"
-
-msgid "commandée le"
-msgstr "ordered on"
-
 msgid "commune"
 msgstr "city"
 
-msgid "compte Infomaniak"
-msgstr "Infomaniak account"
-
 msgid "concurrents"
 msgstr "competitors"
-
-msgid "conformité"
-msgstr "compliance"
 
 msgid "connecteur"
 msgstr "connector"
@@ -2585,12 +7522,6 @@ msgstr "mapping"
 msgid "correspondances"
 msgstr "mappings"
 
-msgid "couper l'accès au portail au départ"
-msgstr "revoke portal access on departure"
-
-msgid "coût d'achat unitaire"
-msgstr "unit purchase cost"
-
 msgid "cree le"
 msgstr "created on"
 
@@ -2599,9 +7530,6 @@ msgstr "created by"
 
 msgid "crees"
 msgstr "created"
-
-msgid "créer les contacts manquants"
-msgstr "create missing contacts"
 
 msgid "date"
 msgstr "date"
@@ -2612,44 +7540,11 @@ msgstr "from"
 msgid "debut"
 msgstr "start"
 
-msgid "demande Sign"
-msgstr "Sign request"
-
 msgid "demandeur"
 msgstr "requester"
 
-msgid "dernier contact"
-msgstr "last check-in"
-
-msgid "dernier inventaire"
-msgstr "last inventory"
-
-msgid "dernier message"
-msgstr "last message"
-
-msgid "dernier résultat"
-msgstr "last result"
-
-msgid "dernier test le"
-msgstr "last tested on"
-
-msgid "dernier utilisateur"
-msgstr "last user"
-
 msgid "derniere prise par"
 msgstr "last remote session by"
-
-msgid "dernière synchro"
-msgstr "last sync"
-
-msgid "dernière synchro Intune"
-msgstr "last Intune sync"
-
-msgid "dernière synchro le"
-msgstr "last synced on"
-
-msgid "dernière synchronisation"
-msgstr "last synchronization"
 
 msgid "description"
 msgstr "description"
@@ -2672,17 +7567,11 @@ msgstr "free disk (GB)"
 msgid "disque total go"
 msgstr "total disk (GB)"
 
-msgid "document Pennylane"
-msgstr "Pennylane document"
-
 msgid "documentation"
 msgstr "documentation"
 
 msgid "documentations"
 msgstr "documentation"
-
-msgid "documents Pennylane"
-msgstr "Pennylane documents"
 
 msgid "domaine"
 msgstr "domain"
@@ -2690,17 +7579,8 @@ msgstr "domain"
 msgid "donnees"
 msgstr "data"
 
-msgid "détail lu le"
-msgstr "details read on"
-
 msgid "e-mail"
 msgstr "email"
-
-msgid "e-mail de l'utilisateur"
-msgstr "user email"
-
-msgid "e-mail du signataire"
-msgstr "signer's email"
 
 msgid "echeancier"
 msgstr "billing schedule"
@@ -2711,9 +7591,6 @@ msgstr "headcount"
 msgid "empreinte"
 msgstr "fingerprint"
 
-msgid "en cas de doublon"
-msgstr "on duplicate"
-
 msgid "en erreur"
 msgstr "failed"
 
@@ -2722,9 +7599,6 @@ msgstr "online"
 
 msgid "en pause depuis"
 msgstr "paused since"
-
-msgid "en-tête (normalisé)"
-msgstr "header (normalized)"
 
 msgid "encodage"
 msgstr "encoding"
@@ -2736,12 +7610,6 @@ msgid "envoyee au client"
 msgstr "sent to client"
 
 msgid "envoyee par"
-msgstr "sent by"
-
-msgid "envoyée le"
-msgstr "sent on"
-
-msgid "envoyée par"
 msgstr "sent by"
 
 msgid "erreur"
@@ -2783,12 +7651,6 @@ msgstr "file"
 msgid "fin"
 msgstr "end"
 
-msgid "fin d'engagement"
-msgstr "commitment end"
-
-msgid "fin du jeton"
-msgstr "token expiry"
-
 msgid "finale"
 msgstr "final"
 
@@ -2807,41 +7669,14 @@ msgstr "generated on"
 msgid "genre"
 msgstr "type"
 
-msgid "groupe Authentik"
-msgstr "Authentik group"
-
-msgid "groupe à synchroniser"
-msgstr "group to sync"
-
 msgid "groupes"
 msgstr "groups"
-
-msgid "groupes Authentik"
-msgstr "Authentik groups"
 
 msgid "historique"
 msgstr "history"
 
 msgid "ID"
 msgstr "ID"
-
-msgid "identifiant Authentik"
-msgstr "Authentik ID"
-
-msgid "identifiant dans l'annuaire"
-msgstr "directory ID"
-
-msgid "identifiant distant"
-msgstr "remote ID"
-
-msgid "identifiant Infomaniak"
-msgstr "Infomaniak ID"
-
-msgid "identifiant Pax8"
-msgstr "Pax8 ID"
-
-msgid "identifiant SCIM"
-msgstr "SCIM ID"
 
 msgid "ignores"
 msgstr "ignored"
@@ -2852,9 +7687,6 @@ msgstr "import"
 msgid "importations"
 msgstr "imports"
 
-msgid "importé le"
-msgstr "imported on"
-
 msgid "inscription"
 msgstr "sign-up"
 
@@ -2864,17 +7696,8 @@ msgstr "integration"
 msgid "intervenant"
 msgstr "technician"
 
-msgid "intégration"
-msgstr "integration"
-
 msgid "intégrations"
 msgstr "integrations"
-
-msgid "IP externe"
-msgstr "external IP"
-
-msgid "IP interne"
-msgstr "internal IP"
 
 msgid "jeton"
 msgstr "token"
@@ -2885,26 +7708,11 @@ msgstr "token created on"
 msgid "jeton empreinte"
 msgstr "token fingerprint"
 
-msgid "journal des synchronisations"
-msgstr "sync log"
-
 msgid "le"
 msgstr "on"
 
 msgid "libelle"
 msgstr "label"
-
-msgid "lien externe"
-msgstr "external link"
-
-msgid "lien Mosyle"
-msgstr "Mosyle link"
-
-msgid "liens externes"
-msgstr "external links"
-
-msgid "liens Mosyle"
-msgstr "Mosyle links"
 
 msgid "lieu"
 msgstr "location"
@@ -2924,14 +7732,8 @@ msgstr "lines"
 msgid "locataire"
 msgstr "tenant"
 
-msgid "locataire Entra ID"
-msgstr "Entra ID tenant"
-
 msgid "logiciel"
 msgstr "software"
-
-msgid "lu le"
-msgstr "read on"
 
 msgid "manager"
 msgstr "manager"
@@ -2939,14 +7741,8 @@ msgstr "manager"
 msgid "marque"
 msgstr "brand"
 
-msgid "membre d'annuaire"
-msgstr "directory member"
-
 msgid "membres"
 msgstr "members"
-
-msgid "membres d'annuaire"
-msgstr "directory members"
 
 msgid "mensuel"
 msgstr "monthly"
@@ -2984,26 +7780,11 @@ msgstr "modified by"
 msgid "modifiee le"
 msgstr "modified on"
 
-msgid "modifiée chez TD SYNNEX le"
-msgstr "modified in TD SYNNEX on"
-
 msgid "module"
 msgstr "module"
 
 msgid "modules"
 msgstr "modules"
-
-msgid "modèle"
-msgstr "model"
-
-msgid "modèle Sign"
-msgstr "Sign template"
-
-msgid "montant TTC"
-msgstr "amount incl. VAT"
-
-msgid "motif du refus"
-msgstr "rejection reason"
 
 msgid "nature"
 msgstr "nature"
@@ -3014,12 +7795,6 @@ msgstr "tier"
 msgid "nom"
 msgstr "name"
 
-msgid "nom d'utilisateur"
-msgstr "username"
-
-msgid "nom dans Sign"
-msgstr "name in Sign"
-
 msgid "nom interne"
 msgstr "internal name"
 
@@ -3028,21 +7803,6 @@ msgstr "note"
 
 msgid "notes"
 msgstr "notes"
-
-msgid "numéro d'inventaire"
-msgstr "asset number"
-
-msgid "numéro de série"
-msgstr "serial number"
-
-msgid "numéro TD SYNNEX"
-msgstr "TD SYNNEX number"
-
-msgid "numéros de suivi"
-msgstr "tracking numbers"
-
-msgid "n° de commande Ingram"
-msgstr "Ingram order no."
 
 msgid "object id"
 msgstr "object ID"
@@ -3056,9 +7816,6 @@ msgstr "deals"
 msgid "ordre"
 msgstr "order"
 
-msgid "ordre du menu"
-msgstr "menu order"
-
 msgid "ordre du menus"
 msgstr "menu orders"
 
@@ -3067,12 +7824,6 @@ msgstr "origin"
 
 msgid "outil"
 msgstr "tool"
-
-msgid "ouvert à tous les utilisateurs"
-msgstr "open to all users"
-
-msgid "ouverte le"
-msgstr "opened on"
 
 msgid "par"
 msgstr "by"
@@ -3083,20 +7834,11 @@ msgstr "participant"
 msgid "partie"
 msgstr "part"
 
-msgid "passée le"
-msgstr "placed on"
-
 msgid "pdf"
 msgstr "PDF"
 
-msgid "PDF signé"
-msgstr "signed PDF"
-
 msgid "piste"
 msgstr "lead"
-
-msgid "piste d'audit"
-msgstr "audit trail"
 
 msgid "pistes"
 msgstr "leads"
@@ -3107,17 +7849,8 @@ msgstr "position"
 msgid "prestation"
 msgstr "service"
 
-msgid "priorité"
-msgstr "priority"
-
-msgid "prise en main"
-msgstr "remote control"
-
 msgid "prix"
 msgstr "price"
-
-msgid "prix de vente unitaire"
-msgstr "unit sale price"
 
 msgid "probleme"
 msgstr "problem"
@@ -3131,12 +7864,6 @@ msgstr "product"
 msgid "produit id"
 msgstr "product ID"
 
-msgid "produit Infomaniak"
-msgstr "Infomaniak product"
-
-msgid "produits Infomaniak"
-msgstr "Infomaniak products"
-
 msgid "projet"
 msgstr "project"
 
@@ -3149,23 +7876,8 @@ msgstr "quote"
 msgid "proposition commerciales"
 msgstr "commercial proposals"
 
-msgid "préparée le"
-msgstr "prepared on"
-
-msgid "présent dans Authentik"
-msgstr "present in Authentik"
-
 msgid "rapport"
 msgstr "report"
-
-msgid "redémarrage requis"
-msgstr "restart required"
-
-msgid "refusée le"
-msgstr "rejected on"
-
-msgid "relu le"
-msgstr "reviewed on"
 
 msgid "rendez vous"
 msgstr "appointment"
@@ -3179,9 +7891,6 @@ msgstr "fallbacks"
 msgid "responsable"
 msgstr "owner"
 
-msgid "reste à payer TTC"
-msgstr "balance due incl. VAT"
-
 msgid "resume"
 msgstr "summary"
 
@@ -3190,18 +7899,6 @@ msgstr "successful"
 
 msgid "rubrique"
 msgstr "topic"
-
-msgid "référence externe"
-msgstr "external reference"
-
-msgid "référence interne (bon de commande)"
-msgstr "internal reference (sales order)"
-
-msgid "réglages"
-msgstr "settings"
-
-msgid "résolue le"
-msgstr "resolved on"
 
 msgid "saisi a la main"
 msgstr "entered manually"
@@ -3233,15 +7930,6 @@ msgstr "short name"
 msgid "signataire"
 msgstr "signer"
 
-msgid "signature de devis"
-msgstr "quote signature"
-
-msgid "signatures de devis"
-msgstr "quote signatures"
-
-msgid "signée le"
-msgstr "signed on"
-
 msgid "SIREN"
 msgstr "SIREN"
 
@@ -3257,44 +7945,23 @@ msgstr "situation"
 msgid "slug"
 msgstr "slug"
 
-msgid "société Pax8"
-msgstr "Pax8 company"
-
 msgid "source"
 msgstr "source"
 
 msgid "statut"
 msgstr "status"
 
-msgid "statut chez Ingram"
-msgstr "Ingram status"
-
 msgid "statut pennylane"
 msgstr "Pennylane status"
-
-msgid "statut TD SYNNEX"
-msgstr "TD SYNNEX status"
 
 msgid "sujet"
 msgstr "subject"
 
-msgid "supervisé"
-msgstr "supervised"
-
 msgid "synchronisation"
 msgstr "synchronization"
 
-msgid "synchronisation active"
-msgstr "sync enabled"
-
 msgid "synchronisations"
 msgstr "synchronizations"
-
-msgid "système"
-msgstr "operating system"
-
-msgid "séparateur"
-msgstr "separator"
 
 msgid "tache"
 msgstr "task"
@@ -3329,9 +7996,6 @@ msgstr "title"
 msgid "total"
 msgstr "total"
 
-msgid "total HT"
-msgstr "total excl. VAT"
-
 msgid "TVA"
 msgstr "VAT"
 
@@ -3362,9 +8026,6 @@ msgstr "user"
 msgid "utilisateur email"
 msgstr "user email"
 
-msgid "valeur par défaut"
-msgstr "default value"
-
 msgid "vcard etag"
 msgstr "vCard ETag"
 
@@ -3380,35 +8041,8 @@ msgstr "video call"
 msgid "visios"
 msgstr "video calls"
 
-msgid "vu dans Authentik le"
-msgstr "seen in Authentik on"
-
-msgid "vu dans le logiciel le"
-msgstr "seen in the software on"
-
-msgid "vu le"
-msgstr "seen on"
-
-msgid "vu par la synchronisation"
-msgstr "seen by sync"
-
-msgid "vue chez Ingram le"
-msgstr "seen in Ingram on"
-
 msgid "vues"
 msgstr "views"
-
-msgid "élément 1Password"
-msgstr "1Password item"
-
-msgid "état de l'antivirus"
-msgstr "antivirus status"
-
-msgid "état des correctifs"
-msgstr "patch status"
-
-msgid "étiquette Mosyle"
-msgstr "Mosyle tag"
 
 msgid "langue"
 msgstr "language"
@@ -3439,9 +8073,6 @@ msgid "dans %(n)s j"
 msgid_plural "dans %(n)s j"
 msgstr[0] "in %(n)s day"
 msgstr[1] "in %(n)s days"
-
-msgid "Catalogue"
-msgstr "Catalog"
 
 msgid "Tableau de bord"
 msgstr "Dashboard"
@@ -3479,29 +8110,14 @@ msgstr ""
 msgid "Mosyle"
 msgstr "Mosyle"
 
-msgid "Jamf Pro"
-msgstr "Jamf Pro"
-
-msgid "Datto RMM"
-msgstr "Datto RMM"
-
-msgid "Intune"
-msgstr "Intune"
-
 msgid "Ordinateur"
 msgstr "Computer"
-
-msgid "Téléphone"
-msgstr "Phone"
 
 msgid "Tablette"
 msgstr "Tablet"
 
 msgid "Serveur"
 msgstr "Server"
-
-msgid "Réseau"
-msgstr "Network"
 
 msgid "Imprimante"
 msgstr "Printer"
@@ -3660,9 +8276,6 @@ msgstr "even though the client has an active MSP contract."
 msgid "Voir le périmètre"
 msgstr "View scope"
 
-msgid "Appareil"
-msgstr "Device"
-
 msgid "Utilisateur"
 msgstr "User"
 
@@ -3765,9 +8378,6 @@ msgstr "Users"
 msgid "contacts couverts"
 msgstr "covered contacts"
 
-msgid "Appareils"
-msgstr "Devices"
-
 msgid "aucun"
 msgstr "none"
 
@@ -3779,9 +8389,6 @@ msgid "%(n)s ligne"
 msgid_plural "%(n)s lignes"
 msgstr[0] "%(n)s line"
 msgstr[1] "%(n)s lines"
-
-msgid "À rattacher"
-msgstr "To add"
 
 msgid "appareil sans contrat"
 msgid_plural "appareils sans contrat"
@@ -3842,9 +8449,6 @@ msgid_plural "%(n)s appareils hors contrat"
 msgstr[0] "%(n)s device excluded from contracts"
 msgstr[1] "%(n)s devices excluded from contracts"
 
-msgid "Rattacher"
-msgstr "Add"
-
 msgid "Utilisateurs couverts"
 msgstr "Covered users"
 
@@ -3853,9 +8457,6 @@ msgstr "via a device"
 
 msgid "Ne plus compter"
 msgstr "Stop counting"
-
-msgid "Retirer"
-msgstr "Remove"
 
 msgid "Aucun utilisateur."
 msgstr "No users."
@@ -3873,9 +8474,6 @@ msgstr "Contact to add"
 msgid "Ajouter un contact…"
 msgstr "Add a contact…"
 
-msgid "Ajouter"
-msgstr "Add"
-
 #, python-format
 msgid "%(n)s retiré à la main"
 msgid_plural "%(n)s retirés à la main"
@@ -3887,9 +8485,6 @@ msgstr "Count again"
 
 msgid "Services couverts"
 msgstr "Covered services"
-
-msgid "Quantité"
-msgstr "Quantity"
 
 #, python-format
 msgid "Retirer « %(libelle)s » du contrat ?"
@@ -3921,9 +8516,6 @@ msgid ""
 msgstr ""
 "The user of a covered device, linked to a contact by email, counts toward "
 "the contract."
-
-msgid "Enregistrer"
-msgstr "Save"
 
 msgid ""
 "Ce contrat ne couvrira plus d'appareils, d'utilisateurs ni de services. Les "
@@ -4095,6 +8687,14 @@ msgstr "Start the timer when taking control (box checked by default)"
 
 msgid "Format du lien"
 msgstr "Link format"
+
+#, python-brace-format
+msgid ""
+"{id} est remplacé par l'ID du poste. À ne changer que si votre version du "
+"logiciel attend un autre format."
+msgstr ""
+"{id} is replaced by the computer's ID. Only change this if your version of "
+"the software expects a different format."
 
 #, python-format
 msgid ""
@@ -4406,20 +9006,11 @@ msgstr "Remote"
 msgid "À faire"
 msgstr "To do"
 
-msgid "En attente"
-msgstr "On hold"
-
 msgid "Faite"
 msgstr "Done"
 
-msgid "Basse"
-msgstr "Low"
-
 msgid "Normale"
 msgstr "Normal"
-
-msgid "Haute"
-msgstr "High"
 
 msgid "assignée à"
 msgstr "assigned to"
@@ -4454,9 +9045,6 @@ msgstr "Preparation"
 
 msgid "Installation"
 msgstr "Installation"
-
-msgid "Configuration"
-msgstr "Configuration"
 
 msgid "Recette"
 msgstr "Acceptance"
@@ -4537,9 +9125,6 @@ msgstr "If (conditions met, all true)"
 
 msgid "Alors"
 msgstr "Then"
-
-msgid "Support"
-msgstr "Support"
 
 msgid "Authentik refuse le jeton du CRM (droits insuffisants ou jeton expiré)."
 msgstr ""
@@ -4674,9 +9259,6 @@ msgstr "In a few words"
 
 msgid "Ex. : l'imprimante du bureau ne répond plus"
 msgstr "E.g.: the office printer isn't responding"
-
-msgid "Domaine"
-msgstr "Area"
 
 msgid "Je ne sais pas"
 msgstr "I don't know"
@@ -6311,23 +10893,11 @@ msgstr "Label, reference, brand, EAN…"
 msgid "Filtrer le catalogue"
 msgstr "Filter the catalog"
 
-msgid "Article"
-msgstr "Item"
-
 msgid "Marque, fournisseur"
 msgstr "Brand, supplier"
 
-msgid "Type"
-msgstr "Type"
-
-msgid "Achat HT"
-msgstr "Purchase excl. VAT"
-
 msgid "Vente HT"
 msgstr "Sale excl. VAT"
-
-msgid "Unité"
-msgstr "Unit"
 
 msgid "inactif"
 msgstr "inactive"
@@ -6507,9 +11077,6 @@ msgstr "Copy the link"
 msgid "Renvoyer"
 msgstr "Resend"
 
-msgid "Envoyer"
-msgstr "Send"
-
 msgid "le lien au client"
 msgstr "the link to the client"
 
@@ -6592,9 +11159,6 @@ msgstr "Cancel this appointment?"
 msgid "Aucun rendez-vous."
 msgstr "No appointment."
 
-msgid "Projet"
-msgstr "Projects"
-
 msgid ""
 "Suivez la réalisation avec des tâches, à partir des lignes de ce bon de "
 "commande ou d'un modèle de tâches."
@@ -6605,23 +11169,11 @@ msgstr ""
 msgid "Créer le projet"
 msgstr "Create the project"
 
-msgid "Lignes"
-msgstr "Lines"
-
 msgid "Désignation"
 msgstr "Description"
 
-msgid "Qté"
-msgstr "Qty"
-
 msgid "PU HT"
 msgstr "Unit price excl. VAT"
-
-msgid "Total HT"
-msgstr "Total excl. VAT"
-
-msgid "Mensuel"
-msgstr "Monthly"
 
 #, python-format
 msgid "remise %(remise_nombre)s %%"
@@ -6692,9 +11244,6 @@ msgid ""
 msgstr ""
 "Created as drafts as soon as a quote is signed. They show what is left to "
 "do: book the appointment, order the equipment, invoice."
-
-msgid "Statut"
-msgstr "Status"
 
 msgid "Ponctuel HT"
 msgstr "One-off excl. VAT"
@@ -6791,9 +11340,6 @@ msgstr "Deal lost"
 msgid "Étape de l'affaire"
 msgstr "Deal stage"
 
-msgid "Récurrent"
-msgstr "Recurring"
-
 #, python-format
 msgid "%(montant_mensuel_euros)s HT / mois"
 msgstr "%(montant_mensuel_euros)s excl. VAT / month"
@@ -6815,9 +11361,6 @@ msgstr "To choose"
 
 msgid "Personne ne suit cette affaire."
 msgstr "Nobody is following this deal."
-
-msgid "Origine"
-msgstr "Origin"
 
 msgid "Piste"
 msgstr "Lead"
@@ -6869,24 +11412,14 @@ msgid "Client · %(code_client)s"
 msgstr "Client · %(code_client)s"
 
 #, python-format
-msgid "SIREN %(siren)s"
-msgstr "SIREN %(siren)s"
-
-#, python-format
 msgid "À l'attention de %(prenom)s %(nom)s"
 msgstr "For the attention of %(prenom)s %(nom)s"
-
-msgid "Date"
-msgstr "Date"
 
 msgid "Valable jusqu'au"
 msgstr "Valid until"
 
 msgid "Affaire"
 msgstr "Deal"
-
-msgid "Prix unitaire HT"
-msgstr "Unit price excl. VAT"
 
 msgid "Remise"
 msgstr "Discount"
@@ -7066,9 +11599,6 @@ msgstr "New quote"
 msgid "Du catalogue"
 msgstr "From the catalog"
 
-msgid "Libellé"
-msgstr "Label"
-
 msgid ""
 "Les totaux du dernier devis non refusé deviennent le montant de l'affaire "
 "dans le pipeline."
@@ -7129,9 +11659,6 @@ msgstr "%(redigees)s/%(total)s written"
 msgid ", %(a_completer)s à compléter"
 msgstr ", %(a_completer)s to complete"
 
-msgid "Réglages"
-msgstr "Settings"
-
 msgid "Rédaction"
 msgstr "Writing"
 
@@ -7169,9 +11696,6 @@ msgstr "Other site…"
 
 msgid "Nom du site"
 msgstr "Site name"
-
-msgid "Site"
-msgstr "Site"
 
 #, python-format
 msgid "Modifiée %(modifie_le_relatif)s"
@@ -7394,17 +11918,11 @@ msgstr "Access log"
 msgid "Filtrer les clients"
 msgstr "Filter clients"
 
-msgid "Filtrer"
-msgstr "Filter"
-
 msgid "Diffusion"
 msgstr "Distribution"
 
 msgid "Avancement"
 msgstr "Progress"
-
-msgid "Mise à jour"
-msgstr "Updated"
 
 #, python-format
 msgid "%(a_completer)s à compléter"
@@ -7457,9 +11975,6 @@ msgstr "Key (1Password title)"
 msgid "Secret"
 msgstr "Secret"
 
-msgid "copier"
-msgstr "copy"
-
 msgid "documenté"
 msgstr "documented"
 
@@ -7477,6 +11992,147 @@ msgstr "1Password reference"
 
 msgid "Aucun secret cité pour l'instant."
 msgstr "No secrets referenced yet."
+
+msgid ""
+"Chaque module de la barre latérale s'ouvre à tous les utilisateurs ou à des "
+"groupes Authentik. Les administrateurs voient tout."
+msgstr ""
+"Each sidebar module is open to all users or to specific Authentik groups. "
+"Administrators see everything."
+
+msgid "Il manque le jeton Authentik du PSA"
+msgstr "The PSA's Authentik token is missing"
+
+msgid "Synchroniser avec Authentik"
+msgstr "Synchronize with Authentik"
+
+msgid ""
+"ce groupe n'est pas encore trouvé dans Authentik. Tant qu'il n'existe pas, "
+"seuls les administrateurs ouvrent les modules concernés. Créez-le dans "
+"Authentik, ajoutez-y les personnes, puis synchronisez."
+msgid_plural ""
+"ces groupes ne sont pas encore trouvés dans Authentik. Tant qu'ils "
+"n'existent pas, seuls les administrateurs ouvrent les modules concernés. "
+"Créez-les dans Authentik, ajoutez-y les personnes, puis synchronisez."
+msgstr[0] ""
+"this group has not been found in Authentik yet. Until it exists, only "
+"administrators can open the modules concerned. Create it in Authentik, add "
+"the people to it, then synchronize."
+msgstr[1] ""
+"these groups have not been found in Authentik yet. Until they exist, only "
+"administrators can open the modules concerned. Create them in Authentik, add "
+"the people to them, then synchronize."
+
+msgid "Modules"
+msgstr "Modules"
+
+msgid "qui ouvre quoi"
+msgstr "who opens what"
+
+msgid "Accès au module"
+msgstr "Module access"
+
+msgid "Tous les utilisateurs"
+msgstr "All users"
+
+msgid "Pas trouvé dans Authentik"
+msgstr "Not found in Authentik"
+
+msgid "Ajouter un groupe Authentik au module"
+msgstr "Add an Authentik group to the module"
+
+msgid "Ajouter un groupe Authentik…"
+msgstr "Add an Authentik group…"
+
+#, python-format
+msgid "« Tous les utilisateurs » = tout le groupe « %(groupe_utilisateurs)s »."
+msgstr "“All users” = the whole “%(groupe_utilisateurs)s” group."
+
+msgid "Groupes utilisés"
+msgstr "Groups in use"
+
+#, python-format
+msgid "%(n)s autre groupe Authentik ignoré"
+msgid_plural "%(n)s autres groupes Authentik ignorés"
+msgstr[0] "%(n)s other Authentik group ignored"
+msgstr[1] "%(n)s other Authentik groups ignored"
+
+msgid "Groupe"
+msgstr "Group"
+
+msgid "Comptes du PSA"
+msgstr "PSA accounts"
+
+msgid "Dans Authentik"
+msgstr "In Authentik"
+
+msgid "Introuvable"
+msgstr "Not found"
+
+msgid "Pas encore vu"
+msgstr "Not seen yet"
+
+msgid "Aucun groupe rattaché à un module."
+msgstr "No group linked to a module."
+
+#, python-format
+msgid "Dernière synchronisation %(le_relatif)s"
+msgstr "Last synchronization %(le_relatif)s"
+
+#, python-format
+msgid "par %(par_personne)s"
+msgstr "by %(par_personne)s"
+
+#, python-format
+msgid "échec, %(resume)s"
+msgstr "failed, %(resume)s"
+
+msgid ""
+"Pas encore synchronisé. En attendant, les groupes apparaissent à la "
+"connexion de chacun."
+msgstr ""
+"Not synchronized yet. Meanwhile, groups appear as each person signs in."
+
+msgid ""
+"Jeton Authentik absent : les groupes sont relus à chaque connexion seulement."
+msgstr ""
+"Authentik token missing: groups are only refreshed when someone signs in."
+
+msgid "Qui voit quoi"
+msgstr "Who sees what"
+
+msgid "comptes connus du PSA"
+msgstr "accounts known to the PSA"
+
+msgid "Administrateur : tous les modules"
+msgstr "Administrator: all modules"
+
+msgid "Aucun module"
+msgstr "No modules"
+
+msgid "Personne ne s'est encore connecté."
+msgstr "Nobody has signed in yet."
+
+msgid "Accès réservé"
+msgstr "Restricted access"
+
+#, python-format
+msgid "Module %(nom)s réservé"
+msgstr "%(nom)s module restricted"
+
+msgid "Réservé aux administrateurs"
+msgstr "Administrators only"
+
+msgid ""
+"Votre compte n'appartient à aucun groupe qui ouvre ce module. Si vous en "
+"avez besoin, demandez à un administrateur de vous ajouter au bon groupe dans "
+"Authentik."
+msgstr ""
+"Your account does not belong to any group that opens this module. If you "
+"need it, ask an administrator to add you to the right group in Authentik."
+
+msgid "Cette page sert aux réglages de Zapram PSA."
+msgstr "This page is for Zapram PSA settings."
 
 #, python-format
 msgid "à %(destinataires)s"
@@ -7527,15 +12183,9 @@ msgstr "Follow-up"
 msgid "(facultatif)"
 msgstr "(optional)"
 
-msgid "Précédent"
-msgstr "Previous"
-
 #, python-format
 msgid "Page %(number)s sur %(num_pages)s"
 msgstr "Page %(number)s of %(num_pages)s"
-
-msgid "Suivant"
-msgstr "Next"
 
 msgid "Module en préparation."
 msgstr "Module in preparation."
@@ -7554,16 +12204,10 @@ msgid ""
 "l'ordre"
 msgstr "Sales: Enter to collapse or expand, up and down arrows to reorder"
 
-msgid "Commerce"
-msgstr "Sales"
-
 msgid ""
 "Relation client : Entrée pour replier ou déplier, flèches haut et bas pour "
 "changer l'ordre"
 msgstr "Customers: Enter to collapse or expand, up and down arrows to reorder"
-
-msgid "Relation client"
-msgstr "Customers"
 
 msgid ""
 "Support : Entrée pour replier ou déplier, flèches haut et bas pour changer "
@@ -7603,15 +12247,6 @@ msgstr "Travel"
 msgid "Réglages : Entrée pour replier ou déplier"
 msgstr "Settings: Enter to collapse or expand"
 
-msgid "Droits d'accès"
-msgstr "Access rights"
-
-msgid "Intégrations"
-msgstr "Integrations"
-
-msgid "Importation"
-msgstr "Import"
-
 msgid "Administration"
 msgstr "Administration"
 
@@ -7647,9 +12282,6 @@ msgstr "Timer paused"
 
 msgid "Chronos"
 msgstr "Timers"
-
-msgid "Ticket"
-msgstr "Ticket"
 
 msgid "Navigation"
 msgstr "Navigation"
@@ -7716,9 +12348,6 @@ msgstr "Client code"
 
 msgid "Secteur, effectif et siège depuis l'annuaire officiel des entreprises"
 msgstr "Sector, headcount and head office from the official company directory"
-
-msgid "Mettre à jour"
-msgstr "Update"
 
 msgid "Sections de la fiche"
 msgstr "Record sections"
@@ -7820,27 +12449,15 @@ msgstr "No contact matches."
 msgid "Ajouter le premier"
 msgstr "Add the first one"
 
-msgid "Fiche"
-msgstr "Record"
-
-msgid "Ancien numéro client"
-msgstr "Former client number"
-
 #, python-format
 msgid "ex %(reference_externe)s"
 msgstr "formerly %(reference_externe)s"
-
-msgid "Type de client"
-msgstr "Client type"
 
 msgid "À préciser"
 msgstr "To be specified"
 
 msgid "D-U-N-S"
 msgstr "D-U-N-S"
-
-msgid "Effectif"
-msgstr "Headcount"
 
 msgid "Pour reconnaître ses collaborateurs sur le portail support"
 msgstr "To recognize their staff on the support portal"
@@ -7972,9 +12589,6 @@ msgstr "Name, client code, town, contact…"
 msgid "Tous les types"
 msgstr "All types"
 
-msgid "Contact principal"
-msgstr "Main contact"
-
 msgid "Affaires en cours"
 msgstr "Deals in progress"
 
@@ -8103,9 +12717,6 @@ msgstr "Grid"
 
 msgid "Distance aller-retour"
 msgstr "Round-trip distance"
-
-msgid "Prix"
-msgstr "Price"
 
 #, python-format
 msgid "De %(depuis)s à %(jusqu_a_km)s km"
@@ -8424,18 +13035,11 @@ msgstr "Reference %(reference)s"
 msgid "du %(date_date)s"
 msgstr "dated %(date_date)s"
 
-#, python-format
-msgid "échéance %(echeance_date)s"
-msgstr "due %(echeance_date)s"
-
 msgid "corrige"
 msgstr "corrects"
 
 msgid "Renvoyer au client"
 msgstr "Resend to the client"
-
-msgid "Envoyer au client"
-msgstr "Send to the client"
 
 msgid ""
 "Une facture émise ne se modifie pas : l'avoir l'annule, puis on refait une "
@@ -8583,10 +13187,6 @@ msgstr "Accepted quotes without a billing schedule"
 msgid "Numéro, référence, client…"
 msgstr "Number, reference, client…"
 
-#, python-format
-msgid "Aucun résultat pour « %(q)s »."
-msgstr "No result for “%(q)s”."
-
 msgid ""
 "Rien à émettre. Les factures d'acompte se préparent toutes seules quand un "
 "devis est accepté."
@@ -8712,14 +13312,506 @@ msgstr ""
 msgid "Factures d'interventions de %(debut_date)s"
 msgstr "Service invoices for %(debut_date)s"
 
+msgid "Étapes de l'import"
+msgstr "Import steps"
+
+msgid "Fichier"
+msgstr "File"
+
+msgid "Correspondances"
+msgstr "Mapping"
+
+msgid "Vérification"
+msgstr "Review"
+
+msgid "Résultat"
+msgstr "Result"
+
+msgid ""
+"Reprendre des clients ou des articles depuis un fichier CSV. Rien n'est "
+"écrit avant votre validation, après un aperçu ligne à ligne."
+msgstr ""
+"Bring in clients or items from a CSV file. Nothing is written until you "
+"confirm, after a row-by-row preview."
+
+#, python-format
+msgid "Importer des %(nom)s"
+msgstr "Import %(nom)s"
+
+#, python-format
+msgid ""
+"<a href=\"%(url_modele)s\">Téléchargez le modèle CSV</a> : une ligne d'en-"
+"têtes et deux exemples à remplacer. Votre propre export convient aussi, les "
+"colonnes se choisissent à l'étape suivante."
+msgstr ""
+"<a href=\"%(url_modele)s\">Download the CSV template</a>: a header row and "
+"two examples to replace. Your own export works too; you choose the columns "
+"in the next step."
+
+msgid ""
+"Enregistrez au format CSV (séparateur point-virgule ou virgule, UTF-8 de "
+"préférence)."
+msgstr "Save it as CSV (semicolon or comma separator, preferably UTF-8)."
+
+msgid ""
+"Envoyez-le : le PSA propose les correspondances, puis montre ce qui sera "
+"créé avant d'écrire quoi que ce soit."
+msgstr ""
+"Upload it: the PSA suggests the mapping, then shows what will be created "
+"before writing anything."
+
+msgid "Choisir un fichier CSV"
+msgstr "Choose a CSV file"
+
+#, python-format
+msgid "%(lignes_max)s lignes et %(taille_max)s Mo au plus"
+msgstr "%(lignes_max)s rows and %(taille_max)s MB at most"
+
+msgid ""
+"Chaque client créé reçoit le code client suivant (CUAAMM-XXXX, mois de "
+"l'import), comme une création à la main. L'ancien numéro peut être gardé "
+"dans « Ancien numéro client »."
+msgstr ""
+"Each client created gets the next client code (CUAAMM-XXXX, month of the "
+"import), just like a manual creation. The previous number can be kept in "
+"“Previous client number”."
+
+#, python-format
+msgid ""
+"Un article sans référence reçoit la suivante (ART-00001…). Les articles "
+"arrivent dans <a href=\"%(url_produits)s\">Produits et services › Catalogue</"
+"a>."
+msgstr ""
+"An item without a reference gets the next one (ART-00001…). Items go into <a "
+"href=\"%(url_produits)s\">Products and services › Catalog</a>."
+
+msgid "Envoyer et choisir les colonnes"
+msgstr "Upload and choose columns"
+
+msgid "Modèle CSV"
+msgstr "CSV template"
+
+msgid "Champs reconnus"
+msgstr "Recognized fields"
+
+msgid "obligatoire"
+msgstr "required"
+
+msgid "Derniers imports"
+msgstr "Recent imports"
+
+#, python-format
+msgid ""
+"créés %(crees)s, mis à jour %(maj)s, ignorés %(ignores)s, en erreur "
+"%(erreurs)s"
+msgstr ""
+"created %(crees)s, updated %(maj)s, ignored %(ignores)s, with errors "
+"%(erreurs)s"
+
+msgid "Aucun import pour l'instant."
+msgstr "No imports yet."
+
+msgid "Vérification · Importation"
+msgstr "Review · Import"
+
+msgid "Voici ce que l'import va faire. Rien n'est écrit avant « Importer »."
+msgstr ""
+"Here is what the import will do. Nothing is written before you click "
+"“Import”."
+
+msgid "À créer"
+msgstr "To create"
+
+msgid "À mettre à jour"
+msgstr "To update"
+
+msgid "fiches existantes"
+msgstr "existing records"
+
+msgid "Doublons ignorés"
+msgstr "Duplicates ignored"
+
+msgid "En erreur"
+msgstr "With errors"
+
+msgid "non importées"
+msgstr "not imported"
+
+msgid "Avec remarques"
+msgstr "With notes"
+
+msgid "importées quand même"
+msgstr "imported anyway"
+
+msgid "tout voir"
+msgstr "see all"
+
+msgid "Toutes les lignes"
+msgstr "All rows"
+
+#, python-format
+msgid "%(apercu_max)s premières affichées"
+msgstr "first %(apercu_max)s shown"
+
+msgid "Ligne"
+msgstr "Row"
+
+msgid "Remarques"
+msgstr "Notes"
+
+msgid "Créer"
+msgstr "Create"
+
+msgid "Compléter"
+msgstr "Complete"
+
+msgid "Ignorer"
+msgstr "Ignore"
+
+msgid "Aucune ligne dans cette catégorie."
+msgstr "No rows in this category."
+
+#, python-format
+msgid "Importer %(n)s client"
+msgid_plural "Importer %(n)s clients"
+msgstr[0] "Import %(n)s client"
+msgstr[1] "Import %(n)s clients"
+
+#, python-format
+msgid "Importer %(n)s article"
+msgid_plural "Importer %(n)s articles"
+msgstr[0] "Import %(n)s item"
+msgstr[1] "Import %(n)s items"
+
+msgid "Modifier les correspondances"
+msgstr "Edit mapping"
+
+msgid "Correspondances · Importation"
+msgstr "Mapping · Import"
+
+#, python-format
+msgid "%(n)s colonne"
+msgid_plural "%(n)s colonnes"
+msgstr[0] "%(n)s column"
+msgstr[1] "%(n)s columns"
+
+msgid "séparateur « tabulation »"
+msgstr "“tab” separator"
+
+#, python-format
+msgid "séparateur « %(sep)s »"
+msgstr "“%(sep)s” separator"
+
+msgid "Où va chaque colonne ?"
+msgstr "Where does each column go?"
+
+msgid "Correspondances proposées d'après les en-têtes ; modifiables."
+msgstr "Mapping suggested from the headers; you can change it."
+
+msgid "Colonne du fichier"
+msgstr "File column"
+
+msgid "Exemples"
+msgstr "Examples"
+
+msgid "Champ du PSA"
+msgstr "PSA field"
+
+#, python-format
+msgid "%(n)s valeur sur %(nb_lignes)s"
+msgid_plural "%(n)s valeurs sur %(nb_lignes)s"
+msgstr[0] "%(n)s value out of %(nb_lignes)s"
+msgstr[1] "%(n)s values out of %(nb_lignes)s"
+
+msgid "Choix mémorisé lors d'un import précédent"
+msgstr "Choice remembered from a previous import"
+
+msgid "mémorisé"
+msgstr "remembered"
+
+msgid "vide"
+msgstr "empty"
+
+msgid "Champ du PSA pour la colonne"
+msgstr "PSA field for the column"
+
+msgid "Ne pas importer"
+msgstr "Do not import"
+
+msgid "Si le client existe déjà"
+msgstr "If the client already exists"
+
+msgid "Si l'article existe déjà"
+msgstr "If the item already exists"
+
+msgid "Repéré par l'ancien numéro, le SIREN, l'e-mail ou le nom."
+msgstr "Matched by previous number, SIREN, email or name."
+
+msgid "Repéré par la référence, la référence fabricant, l'EAN ou le libellé."
+msgstr "Matched by reference, manufacturer part number, EAN or label."
+
+msgid "Statut d'un client sans statut"
+msgstr "Status for a client without one"
+
+msgid "Type d'un article sans type"
+msgstr "Type for an item without one"
+
+msgid "Mémoriser ces correspondances pour les prochains fichiers"
+msgstr "Remember this mapping for future files"
+
+msgid "Voir l'aperçu"
+msgstr "Preview"
+
+msgid "Rien n'est encore écrit."
+msgstr "Nothing has been written yet."
+
+msgid "Résultat · Importation"
+msgstr "Result · Import"
+
+msgid "Importé le"
+msgstr "Imported on"
+
+#, python-format
+msgid "par %(cree_par_personne)s"
+msgstr "by %(cree_par_personne)s"
+
+msgid "Lignes non importées (CSV)"
+msgstr "Rows not imported (CSV)"
+
+msgid "Voir les clients"
+msgstr "View clients"
+
+msgid "Voir le catalogue"
+msgstr "View catalog"
+
+msgid "Créés"
+msgstr "Created"
+
+msgid "Mis à jour"
+msgstr "Updated"
+
+msgid "Ignorés"
+msgstr "Ignored"
+
+msgid "doublons"
+msgstr "duplicates"
+
+#, python-format
+msgid ""
+"%(n)s ligne non importée. Le fichier « Lignes non importées » les reprend "
+"avec leur motif : corrigez-les et importez-le à nouveau."
+msgid_plural ""
+"%(n)s lignes non importées. Le fichier « Lignes non importées » les reprend "
+"avec leur motif : corrigez-les et importez-le à nouveau."
+msgstr[0] ""
+"%(n)s row not imported. The “Rows not imported” file lists it with the "
+"reason: correct it and import the file again."
+msgstr[1] ""
+"%(n)s rows not imported. The “Rows not imported” file lists them with the "
+"reason: correct them and import the file again."
+
+msgid "Rapport ligne à ligne"
+msgstr "Row-by-row report"
+
+msgid "Détail"
+msgstr "Details"
+
+msgid "Créé"
+msgstr "Created"
+
+msgid "Complété"
+msgstr "Completed"
+
+msgid "Ignoré"
+msgstr "Ignored"
+
+msgid "Rien dans cette catégorie."
+msgstr "Nothing in this category."
+
+msgid "activé, cliquer pour désactiver"
+msgstr "enabled, click to disable"
+
+msgid "désactivé, cliquer pour activer"
+msgstr "disabled, click to enable"
+
+msgid "Activé"
+msgstr "Enabled"
+
+#, python-format
+msgid "%(nom)s · Intégrations"
+msgstr "%(nom)s · Integrations"
+
+msgid "Site de l'éditeur"
+msgstr "Vendor website"
+
+msgid "À configurer avant activation :"
+msgstr "To configure before enabling:"
+
+#, python-format
+msgid "Dernier test le %(quand)s."
+msgstr "Last tested on %(quand)s."
+
+msgid "Pas encore testée."
+msgstr "Not tested yet."
+
+msgid "Réglages ou clés manquants"
+msgstr "Settings or keys missing"
+
+msgid "Tester la connexion"
+msgstr "Test connection"
+
+msgid "Clés et secrets"
+msgstr "Keys and secrets"
+
+msgid "jamais affichés"
+msgstr "never displayed"
+
+msgid "Secret du serveur"
+msgstr "Server secret"
+
+msgid "coffre"
+msgstr "vault"
+
+msgid "Présent"
+msgstr "Present"
+
+msgid ""
+"Pour poser ou changer une clé : la ranger dans votre coffre à secrets, la "
+"déclarer comme variable d'environnement secrète de l'instance, puis "
+"redémarrer le PSA."
+msgstr ""
+"To set or change a key: store it in your secrets vault, declare it as a "
+"secret environment variable of the instance, then restart the PSA."
+
+#, python-format
+msgid "Modifié le %(modifie_le_date)s par %(modifie_par_personne)s"
+msgstr "Modified on %(modifie_le_date)s by %(modifie_par_personne)s"
+
+msgid "Synchronisations"
+msgstr "Synchronizations"
+
+msgid "automatique, toutes les heures"
+msgstr "automatic, every hour"
+
+msgid "automatique, chaque jour"
+msgstr "automatic, every day"
+
+#, python-format
+msgid "automatique, toutes les %(heures)s h"
+msgstr "automatic, every %(heures)s hours"
+
+#, python-format
+msgid "automatique, toutes les %(intervalle)s min"
+msgstr "automatic, every %(intervalle)s min"
+
+msgid "à la demande"
+msgstr "on demand"
+
 msgid "d/m à H:i"
 msgstr "m/d \\a\\t g:i A"
+
+#, python-format
+msgid "Dernière : %(quand)s"
+msgstr "Last: %(quand)s"
+
+msgid "Activer d'abord le connecteur"
+msgstr "Enable the connector first"
+
+msgid "Déjà en cours"
+msgstr "Already running"
+
+msgid "Lancer maintenant"
+msgstr "Run now"
+
+msgid "Lancer"
+msgstr "Run"
+
+#, python-format
+msgid "Écrans %(nom)s"
+msgstr "%(nom)s screens"
+
+msgid "Journal"
+msgstr "Log"
+
+#, python-format
+msgid "%(rattaches)s rattaché à un client sur %(n)s objet distant"
+msgid_plural "%(rattaches)s rattachés à un client sur %(n)s objets distants"
+msgstr[0] "%(rattaches)s linked to a client out of %(n)s remote object"
+msgstr[1] "%(rattaches)s linked to a client out of %(n)s remote objects"
+
+msgid "Quand"
+msgstr "When"
+
+msgid "Quoi"
+msgstr "What"
 
 msgid "d/m H:i"
 msgstr "m/d g:i A"
 
 msgid "d/m/Y à H:i:s"
 msgstr "m/d/Y \\a\\t g:i:s A"
+
+#, python-format
+msgid ", le %(quand)s"
+msgstr ", on %(quand)s"
+
+#, python-format
+msgid "durée %(total_seconds_floatformat)s s"
+msgstr "duration %(total_seconds_floatformat)s s"
+
+msgid "Erreurs"
+msgstr "Errors"
+
+#, python-format
+msgid "Retour à %(nom)s"
+msgstr "Back to %(nom)s"
+
+msgid ""
+"Les logiciels branchés à Zapram PSA. Un interrupteur suffit pour activer ou "
+"couper un connecteur ; ses clés restent dans le coffre et dans les secrets "
+"du serveur, jamais ici."
+msgstr ""
+"The software connected to Zapram PSA. A single switch enables or disables a "
+"connector; its keys stay in the vault and in the server secrets, never here."
+
+#, python-format
+msgid "%(n)s activé sur %(nb)s"
+msgid_plural "%(n)s activés sur %(nb)s"
+msgstr[0] "%(n)s enabled out of %(nb)s"
+msgstr[1] "%(n)s enabled out of %(nb)s"
+
+msgid "Chercher un logiciel, un éditeur…"
+msgstr "Search for software, a vendor…"
+
+msgid "Chercher une intégration"
+msgstr "Search integrations"
+
+#, python-format
+msgid "%(n)s activé"
+msgid_plural "%(n)s activés"
+msgstr[0] "%(n)s enabled"
+msgstr[1] "%(n)s enabled"
+
+msgid "Dernière synchro le"
+msgstr "Last sync on"
+
+msgid "Configurer"
+msgstr "Configure"
+
+#, python-format
+msgid "Aucune intégration ne correspond à « %(q)s »."
+msgstr "No integration matches “%(q)s”."
+
+msgid ""
+"Aucun connecteur activé pour l'instant. L'onglet « Tous » les montre tous."
+msgstr "No connector enabled yet. The “All” tab shows them all."
+
+msgid ""
+"Aucun connecteur installé pour l'instant. Chaque connecteur arrive avec une "
+"mise à jour du PSA, puis s'active ici."
+msgstr ""
+"No connector installed yet. Each connector arrives with a PSA update, then "
+"is enabled here."
 
 msgid "Langue"
 msgstr "Language"
@@ -8957,12 +14049,6 @@ msgstr "Template"
 msgid "Estimation"
 msgstr "Estimate"
 
-msgid "État"
-msgstr "Status"
-
-msgid "Actif"
-msgstr "Active"
-
 msgid "Retiré"
 msgstr "Retired"
 
@@ -9078,9 +14164,6 @@ msgstr "Views"
 msgid "Utile"
 msgstr "Helpful"
 
-msgid "Mis à jour"
-msgstr "Updated"
-
 msgid "Sans rubrique"
 msgstr "No topic"
 
@@ -9157,9 +14240,6 @@ msgstr "Search help: password, printer, backup…"
 msgid "Rechercher dans l'aide"
 msgstr "Search help"
 
-msgid "Chercher"
-msgstr "Search"
-
 msgid "Que voulez-vous faire ?"
 msgstr "What would you like to do?"
 
@@ -9179,9 +14259,6 @@ msgstr "New starter or leaver, application, appointment."
 
 msgid "Une application à installer, un rendez-vous."
 msgstr "An application to install, an appointment."
-
-msgid "Devis et factures"
-msgstr "Quotes and invoices"
 
 msgid "Vos devis à signer et vos factures, en PDF."
 msgstr "Your quotes to sign and your invoices, as PDFs."
@@ -9363,12 +14440,6 @@ msgstr "%(montant)s / month"
 
 msgid "Aucun devis pour le moment."
 msgstr "No quotes at the moment."
-
-msgid "Échéance"
-msgstr "Due date"
-
-msgid "Montant TTC"
-msgstr "Amount incl. VAT"
 
 #, python-format
 msgid "Reste %(reste)s"
@@ -9610,18 +14681,11 @@ msgid "ouvert %(cree_le_relatif)s"
 msgstr "opened %(cree_le_relatif)s"
 
 #, python-format
-msgid "par %(cree_par_personne)s"
-msgstr "by %(cree_par_personne)s"
-
-#, python-format
 msgid "résolu le %(resolu_le_date)s"
 msgstr "resolved on %(resolu_le_date)s"
 
 msgid "Incidents rattachés"
 msgstr "Linked incidents"
-
-msgid "Détacher"
-msgstr "Unlink"
 
 msgid "Aucun incident rattaché pour l'instant."
 msgstr "No linked incidents yet."
@@ -9724,9 +14788,6 @@ msgstr "%(seuil)s or more similar incidents in %(jours)s days, not yet linked"
 msgid "%(motif)s · %(tickets)s incidents"
 msgstr "%(motif)s · %(tickets)s incidents"
 
-msgid "Priorité"
-msgstr "Priority"
-
 msgid "Incidents"
 msgstr "Incidents"
 
@@ -9820,9 +14881,6 @@ msgstr "Time spent per client"
 
 msgid "Temps"
 msgstr "Time"
-
-msgid "Sans client"
-msgstr "No client"
 
 msgid "Aucun temps saisi sur la période."
 msgstr "No time logged in this period."
@@ -10148,9 +15206,6 @@ msgstr "No tickets here."
 msgid "Visioconférence"
 msgstr "Video conferencing"
 
-msgid "Nextcloud Talk"
-msgstr "Nextcloud Talk"
-
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -10208,9 +15263,6 @@ msgstr "link sent to client"
 
 msgid "Copier le lien de la visio"
 msgstr "Copy the video call link"
-
-msgid "Copier"
-msgstr "Copy"
 
 msgid "Nouvelle visio"
 msgstr "New video call"

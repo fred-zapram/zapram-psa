@@ -3,6 +3,7 @@ from integrations.base import Champ, Connecteur, Secret, Synchro
 from integrations.registre import enregistrer
 
 from .api import URL_PAR_DEFAUT
+from django.utils.translation import gettext_lazy as _
 
 
 @enregistrer
@@ -10,31 +11,31 @@ class Mosyle(Connecteur):
     code = "mosyle"
     nom = "Mosyle"
     editeur = "Mosyle"
-    categorie = "Appareils Apple"
-    description = ("Les Mac, iPhone et iPad gérés de chaque client sur sa fiche : modèle, système, "
-                   "utilisateur, dernier contact.")
+    categorie = _("Appareils Apple")
+    description = (_("Les Mac, iPhone et iPad gérés de chaque client sur sa fiche : modèle, système, "
+                   "utilisateur, dernier contact."))
     icone = "ordinateur"
     site = "https://mosyle.com"
-    aide = ("Dans Mosyle Business : Organisation › API Integration, activer l'API et créer un jeton d'accès. "
+    aide = (_("Dans Mosyle Business : Organisation › API Integration, activer l'API et créer un jeton d'accès. "
             "L'API exige aussi l'e-mail et le mot de passe d'un administrateur Mosyle (sans double "
             "authentification) : créez un administrateur dédié « Zapram PSA » en lecture seule. "
             "Sur la fiche d'un client, « Relier à Mosyle » choisit entre ce compte de votre société (appareils "
-            "étiquetés du code client) et un compte Mosyle propre au client (identifiants dans son coffre 1Password).")
+            "étiquetés du code client) et un compte Mosyle propre au client (identifiants dans son coffre 1Password)."))
     module = "support"
     champs = (
-        Champ("url_api", "Adresse de l'API", type="url", defaut=URL_PAR_DEFAUT,
-              aide="Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle.com/v2."),
-        Champ("email", "E-mail de l'administrateur Mosyle", type="email",
-              aide="Compte de votre société. Laisser vide si chaque client a son propre compte Mosyle."),
+        Champ("url_api", _("Adresse de l'API"), type="url", defaut=URL_PAR_DEFAUT,
+              aide=_("Mosyle Business. Pour Mosyle Manager (écoles) : https://managerapi.mosyle.com/v2.")),
+        Champ("email", _("E-mail de l'administrateur Mosyle"), type="email",
+              aide=_("Compte de votre société. Laisser vide si chaque client a son propre compte Mosyle.")),
     )
     secrets = (
-        Secret("jeton", "Jeton d'accès (accessToken)", obligatoire=False,
-               aide="Organisation › API Integration de la console Mosyle."),
-        Secret("mot_de_passe", "Mot de passe de l'administrateur Mosyle", obligatoire=False),
+        Secret("jeton", _("Jeton d'accès (accessToken)"), obligatoire=False,
+               aide=_("Organisation › API Integration de la console Mosyle.")),
+        Secret("mot_de_passe", _("Mot de passe de l'administrateur Mosyle"), obligatoire=False),
     )
     synchros = (
-        Synchro("appareils", "Appareils des clients", sens="entrant", intervalle=360,
-                description="Remplace la liste des appareils de chaque client relié, toutes les 6 heures."),
+        Synchro("appareils", _("Appareils des clients"), sens="entrant", intervalle=360,
+                description=_("Remplace la liste des appareils de chaque client relié, toutes les 6 heures.")),
     )
     urls = "integrations_mosyle.urls"
     panneau_client = "integrations_mosyle/panneau.html"

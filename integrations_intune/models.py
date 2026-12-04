@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 
 from integrations.models import LienExterne
+from django.utils.translation import gettext_lazy as _
 
 CODE = "intune"
 GENRE = "locataire"
@@ -21,29 +22,29 @@ class AppareilIntune(models.Model):
     uid = models.CharField(max_length=64, unique=True)
     locataire = models.ForeignKey(LienExterne, on_delete=models.CASCADE, related_name="appareils_intune")
     nom = models.CharField(max_length=200)
-    systeme = models.CharField("système", max_length=50, blank=True)
+    systeme = models.CharField(_("système"), max_length=50, blank=True)
     version_systeme = models.CharField("version", max_length=50, blank=True)
     fabricant = models.CharField(max_length=100, blank=True)
-    modele = models.CharField("modèle", max_length=200, blank=True)
-    numero_serie = models.CharField("numéro de série", max_length=100, blank=True)
+    modele = models.CharField(_("modèle"), max_length=200, blank=True)
+    numero_serie = models.CharField(_("numéro de série"), max_length=100, blank=True)
     utilisateur = models.CharField(max_length=200, blank=True)
-    utilisateur_email = models.CharField("e-mail de l'utilisateur", max_length=254, blank=True)
-    conformite = models.CharField("conformité", max_length=30, blank=True)
-    chiffre = models.BooleanField("chiffré", default=False)
-    dernier_contact = models.DateTimeField("dernière synchro Intune", null=True, blank=True)
-    relu_le = models.DateTimeField("relu le", auto_now=True)
+    utilisateur_email = models.CharField(_("e-mail de l'utilisateur"), max_length=254, blank=True)
+    conformite = models.CharField(_("conformité"), max_length=30, blank=True)
+    chiffre = models.BooleanField(_("chiffré"), default=False)
+    dernier_contact = models.DateTimeField(_("dernière synchro Intune"), null=True, blank=True)
+    relu_le = models.DateTimeField(_("relu le"), auto_now=True)
 
     class Meta:
         ordering = ["nom"]
-        verbose_name = "appareil Intune"
-        verbose_name_plural = "appareils Intune"
+        verbose_name = _("appareil Intune")
+        verbose_name_plural = _("appareils Intune")
 
     def __str__(self):
         return self.nom
 
-    CONFORMITE = {"compliant": ("ok", "Conforme"), "noncompliant": ("alerte", "Non conforme"),
-                  "inGracePeriod": ("attention", "Délai de grâce"), "conflict": ("attention", "Conflit"),
-                  "error": ("alerte", "Erreur"), "configManager": ("neutre", "Configuration Manager"),
+    CONFORMITE = {"compliant": ("ok", _("Conforme")), "noncompliant": ("alerte", _("Non conforme")),
+                  "inGracePeriod": ("attention", _("Délai de grâce")), "conflict": ("attention", _("Conflit")),
+                  "error": ("alerte", _("Erreur")), "configManager": ("neutre", _("Configuration Manager")),
                   "unknown": ("neutre", "Inconnue")}
 
     @property

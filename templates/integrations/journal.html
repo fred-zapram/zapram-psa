@@ -3,9 +3,9 @@
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'integrations' %}">Intégrations</a> · <a href="{% url 'integration' c.code %}">{{ c.nom }}</a></div>
+    <div class="surtitre"><a href="{% url 'integrations' %}">{% translate "Intégrations" %}</a> · <a href="{% url 'integration' c.code %}">{{ c.nom }}</a></div>
     <h1>{{ j.libelle|default:j.action }}</h1>
-    <div class="sous">{{ j.get_origine_display }}{% if j.action != 'test' and j.action != 'etat' %}, {{ j.get_sens_display|lower }}{% endif %}, le {{ j.debut|date:_("d/m/Y à H:i:s") }}{% if j.par %} par {{ j.par|personne }}{% endif %}{% if j.duree %} · durée {{ j.duree.total_seconds|floatformat:0 }} s{% endif %}</div>
+    <div class="sous">{{ j.get_origine_display }}{% if j.action != 'test' and j.action != 'etat' %}, {{ j.get_sens_display|lower }}{% endif %}{% blocktranslate with quand=j.debut|date:_("d/m/Y à H:i:s") %}, le {{ quand }}{% endblocktranslate %}{% if j.par %} {% blocktranslate with par_personne=j.par|personne %}par {{ par_personne }}{% endblocktranslate %}{% endif %}{% if j.duree %} · {% blocktranslate with total_seconds_floatformat=j.duree.total_seconds|floatformat:0 %}durée {{ total_seconds_floatformat }} s{% endblocktranslate %}{% endif %}</div>
   </div>
   <div class="boutons"><span class="pastille pastille--{% if j.statut == 'ok' %}ok{% elif j.statut == 'partiel' %}attention{% elif j.statut == 'erreur' %}alerte{% else %}info{% endif %}">{{ j.get_statut_display }}</span></div>
 </div>
@@ -13,11 +13,11 @@
   <div class="panneau-corps">
     {% if j.message %}<p class="integ-message integ-message--{{ j.statut }}">{{ j.message }}</p>{% endif %}
     <dl class="donnees integ-compteurs">
-      <dt>Créés</dt><dd>{{ j.crees }}</dd><dt>Mis à jour</dt><dd>{{ j.mis_a_jour }}</dd>
-      <dt>Ignorés</dt><dd>{{ j.ignores }}</dd><dt>Erreurs</dt><dd>{{ j.erreurs }}</dd>
+      <dt>{% translate "Créés" %}</dt><dd>{{ j.crees }}</dd><dt>{% translate "Mis à jour" %}</dt><dd>{{ j.mis_a_jour }}</dd>
+      <dt>{% translate "Ignorés" %}</dt><dd>{{ j.ignores }}</dd><dt>{% translate "Erreurs" %}</dt><dd>{{ j.erreurs }}</dd>
     </dl>
   </div>
   {% if j.details %}<ul class="liste">{% for d in j.details %}<li>{% if d.genre == 'erreur' %}{% icone 'alerte' 16 %}{% else %}{% icone 'autre' 16 %}{% endif %}<div class="corps">{{ d.texte }}</div></li>{% endfor %}</ul>{% endif %}
 </section>
-<p style="margin-top:14px"><a class="bouton bouton--discret" href="{% url 'integration' c.code %}">{% icone 'retour' 16 %} Retour à {{ c.nom }}</a></p>
+<p style="margin-top:14px"><a class="bouton bouton--discret" href="{% url 'integration' c.code %}">{% icone 'retour' 16 %} {% blocktranslate with nom=c.nom %}Retour à {{ nom }}{% endblocktranslate %}</a></p>
 {% endblock %}
