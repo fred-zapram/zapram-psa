@@ -16,7 +16,7 @@
       </form>
       {% if nextcloud %}<form class="panneau-corps" method="post" action="{% url 'doc_deposer' client.pk %}" style="padding-top:0">{% csrf_token %}
         <input type="hidden" name="finale" value="{% if options.finale %}1{% endif %}">
-        <button class="bouton bouton--large">{% icone 'dossier' 15 %} Déposer le .tex dans Nextcloud</button></form>{% endif %}
+        <button class="bouton bouton--large">{% icone 'dossier' 15 %} Déposer le .tex dans {{ serveur_fichiers }}</button></form>{% endif %}
     </section>
     <section class="panneau"><div class="panneau-tete"><h2>Avant envoi</h2></div>
       <ul class="liste doc-controles">
@@ -35,7 +35,7 @@
           <button class="bouton" name="copie" value="interne">{% icone 'proposition' 15 %} PDF interne</button>
           <button class="bouton bouton--principal" name="copie" value="client">{% icone 'cadenas' 15 %} Copie client chiffrée</button>
         </div>
-        {% if nextcloud %}<label class="doc-case" style="margin-top:10px"><input type="checkbox" name="deposer" value="1" checked> Déposer aussi la copie chiffrée dans Nextcloud</label>{% endif %}
+        {% if nextcloud %}<label class="doc-case" style="margin-top:10px"><input type="checkbox" name="deposer" value="1" checked> Déposer aussi la copie chiffrée dans {{ serveur_fichiers }}</label>{% endif %}
         <p class="discret">Copie client : PDF chiffré AES-256, ouvert avec le mot de passe de l'élément « {{ noms_mot_de_passe.0 }} » (à défaut « {{ noms_mot_de_passe.1 }} ») du coffre. Le PDF interne n'est jamais enregistré. Chaque génération est inscrite au journal (qui et quand).</p>
       </form>
       {% else %}

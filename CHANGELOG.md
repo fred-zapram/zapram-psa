@@ -5,6 +5,12 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS`) : Nextcloud ou kDrive d'Infomaniak
+  (WebDAV, variables `KDRIVE_*`), avec une carte par fournisseur dans *Réglages › Intégrations*
+  (thématique « Serveur de fichiers ») et une vérification au démarrage. Les installations qui
+  renseignent `NEXTCLOUD_URL` sans `SERVEUR_FICHIERS` restent sur Nextcloud.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

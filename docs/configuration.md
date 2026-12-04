@@ -156,11 +156,32 @@ Voir [identite.md](identite.md) pour le pas à pas par fournisseur.
 | `SUPPORT_AUTHENTIK_JETON` | — | **Secret.** Jeton du compte de service Authentik. |
 | `SUPPORT_INVITATION_DUREE` | `days=7` | Validité du lien d'invitation au portail. |
 
+## Serveur de fichiers
+
+Les dossiers des clients (pièces jointes du support, annexes des devis, PDF signés, documentation
+permanente) vont sur **un** serveur de fichiers, choisi à l'installation. Sa carte apparaît dans
+*Réglages › Intégrations*, thématique « Serveur de fichiers », avec l'état des variables et un test
+de connexion ; son interrupteur suit le choix à chaque `migrate`. `manage.py check` signale une valeur
+inconnue ou une variable manquante.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `SERVEUR_FICHIERS` | vide | `nextcloud`, `kdrive` ou `local`. Vide : `nextcloud` si `NEXTCLOUD_URL` est renseigné, sinon `local` (dossier `DJANGO_MEDIA_ROOT`, pour les essais). |
+| `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs (nom historique, vaut pour tous les fournisseurs). |
+| `KDRIVE_ID` | vide | kDrive : le nombre qui suit `/drive/` dans l'adresse de kDrive. |
+| `KDRIVE_UTILISATEUR` | vide | kDrive : adresse e-mail du compte Infomaniak. |
+| `KDRIVE_MOT_DE_PASSE` | — | **Secret.** kDrive : mot de passe d'application (obligatoire avec la double authentification). |
+| `KDRIVE_DOSSIER` | vide | kDrive : dossier qui contient la racine des clients (ex. `Common documents`). Vide : racine du kDrive. |
+| `KDRIVE_URL` | `https://<KDRIVE_ID>.connect.kdrive.infomaniak.com` | kDrive : adresse WebDAV, à changer seulement si Infomaniak la change. |
+
+kDrive passe par WebDAV, absent des offres kSuite Free, kSuite Standard et my kSuite. Nextcloud reste
+utilisé pour l'agenda et Talk quand `NEXTCLOUD_URL` est renseigné, quel que soit le serveur de fichiers.
+
 ## Nextcloud, documentation, intégrations
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |
-| `NEXTCLOUD_URL` | vide | Serveur Nextcloud (pièces jointes, dossiers clients, agenda). Vide : désactivé. |
+| `NEXTCLOUD_URL` | vide | Serveur Nextcloud (dossiers clients si `SERVEUR_FICHIERS` est vide ou `nextcloud`, agenda, Talk). Vide : désactivé. |
 | `NEXTCLOUD_UTILISATEUR` | vide | Compte de service. |
 | `NEXTCLOUD_MOT_DE_PASSE` | — | **Secret.** Mot de passe d'application. |
 | `NEXTCLOUD_RACINE_CLIENTS` | `CLIENTS` | Dossier des clients, tel qu'affiché aux utilisateurs. |

@@ -19,6 +19,8 @@ THEMES = (
           "Supervision, gestion des appareils, réseau, prise en main à distance et annuaires des clients.",
           ("support", "documentation", "projet")),
     Theme("commerce", "Commerce", "Signature des devis, facturation et comptabilité.", ("commercial", "commandes")),
+    Theme("fichiers", "Serveur de fichiers",
+          "Où sont rangés les dossiers des clients : un seul serveur, choisi à l'installation (SERVEUR_FICHIERS)."),
     Theme("produits", "Produits et services", "Grossistes et places de marché : catalogue, prix, commandes et abonnements.",
           ("produits",)),
     Theme("autres", "Autres", "Connecteurs sans module particulier."),

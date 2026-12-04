@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+import fichiers
 from commercial.models import Proposition
 from documentation.rendu import html as md_html
 from espace.views import ecran
@@ -46,7 +47,7 @@ def ajouter(request, pk):
     except ValidationError as e:
         messages.error(request, " ".join(e.messages))
     except OSError:
-        messages.error(request, "Nextcloud n'a pas accepté le fichier. Réessayez dans un instant.")
+        messages.error(request, f"{fichiers.nom_serveur().capitalize()} n'a pas accepté le fichier. Réessayez dans un instant.")
     else:
         n = len(pieces)
         messages.success(request, f"{n} pièce{'s' if n > 1 else ''} jointe{'s' if n > 1 else ''} au devis.")
@@ -136,7 +137,7 @@ def _generer(request, pc, finale):
         messages.error(request, f"{e} {e.journal[:600]}".strip())
         return redirect("annexes_proposition", pk=pc.devis_id)
     except OSError:
-        messages.error(request, "Le PDF est prêt mais Nextcloud ne l'a pas accepté. Réessayez dans un instant.")
+        messages.error(request, f"Le PDF est prêt mais {fichiers.nom_serveur()} ne l'a pas accepté. Réessayez dans un instant.")
         return redirect("annexes_proposition", pk=pc.devis_id)
     messages.success(request, "Proposition commerciale générée et jointe au devis."
                      + ("" if finale else " Version intermédiaire : elle porte un filigrane."))

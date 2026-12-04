@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Seules les variables du PSA sont concernées (d'autres outils posent aussi des *_FILE).
-_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_",
+_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_", "KDRIVE_",
                      "INTEGRATION_", "ONEPASSWORD_", "CALDIY_", "PSA_")
 
 
@@ -222,7 +222,7 @@ STORAGES = {
     },
 }
 
-# Fichiers déposés : en local seulement si Nextcloud n'est pas configuré (essais).
+# Fichiers déposés : en local seulement sans serveur de fichiers (SERVEUR_FICHIERS=local, essais).
 MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
@@ -334,7 +334,6 @@ DEPLACEMENT_DEPART = os.environ.get("DEPLACEMENT_DEPART", "").strip() or "vos lo
 DEPLACEMENT_MAJORATION_MONTAGNE = int(os.environ.get("DEPLACEMENT_MAJORATION_MONTAGNE", "30"))
 # Anciens préfixes de tickets encore reconnus dans les objets de mails et les liens (ex. « ZAP,INC »).
 SUPPORT_PREFIXES_ANCIENS = [p.upper() for p in env_liste("SUPPORT_PREFIXES_ANCIENS", "")]
-NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
 # Facturation des tickets (cumul mensuel) : articles du catalogue qui donnent le tarif horaire HT
 # (le taux horaire d'un contrat de régie passe avant), et délai de paiement hors devis (jours).
 FACTURATION_ARTICLE_HEURE_DISTANCE = os.environ.get("FACTURATION_ARTICLE_HEURE_DISTANCE", "SUPPORT-DISTANCE")
@@ -352,7 +351,22 @@ DEVIS_EMETTEUR = {
 DEVIS_MENTIONS = [l.strip() for l in os.environ.get(
     "DEVIS_MENTIONS", "Devis gratuit. Prix en euros. Toute prestation non prévue au devis fera l'objet d'un "
     "devis complémentaire.").split("|") if l.strip()]
-# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application).
+# --- Serveur de fichiers (dossiers des clients) : choisi à l'installation -----------------------
+# nextcloud, kdrive ou local (voir le paquet « fichiers »). Vide : Nextcloud si NEXTCLOUD_URL est
+# renseigné, sinon le dossier local.
+SERVEUR_FICHIERS = os.environ.get("SERVEUR_FICHIERS", "").strip().lower()
+# Dossier des clients sur le serveur de fichiers, tel qu'affiché aux utilisateurs (nom historique,
+# valable pour tous les fournisseurs).
+NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
+# kDrive d'Infomaniak (WebDAV) : ID du kDrive, e-mail du compte, mot de passe d'application,
+# dossier du kDrive qui contient la racine des clients (vide : racine du kDrive).
+KDRIVE_ID = os.environ.get("KDRIVE_ID", "").strip()
+KDRIVE_UTILISATEUR = os.environ.get("KDRIVE_UTILISATEUR", "").strip()
+KDRIVE_MOT_DE_PASSE = os.environ.get("KDRIVE_MOT_DE_PASSE", "")
+KDRIVE_DOSSIER = os.environ.get("KDRIVE_DOSSIER", "").strip()
+KDRIVE_URL = os.environ.get("KDRIVE_URL", "").strip()  # facultatif : remplace https://<ID>.connect.kdrive.infomaniak.com
+# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application). Sert aussi à l'agenda
+# et à Nextcloud Talk, quel que soit le serveur de fichiers.
 NEXTCLOUD_URL = os.environ.get("NEXTCLOUD_URL", "")
 NEXTCLOUD_UTILISATEUR = os.environ.get("NEXTCLOUD_UTILISATEUR", "")
 NEXTCLOUD_MOT_DE_PASSE = os.environ.get("NEXTCLOUD_MOT_DE_PASSE", "")
