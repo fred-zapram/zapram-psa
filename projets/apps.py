@@ -35,7 +35,7 @@ def brancher_chrono():
         from .chrono import consigner, invitation, libelle, url, FormulaireArret
         cibles.enregistrer(_tache(), libelle=libelle, url=url, consigner=consigner,
                            invitation=invitation, formulaire=FormulaireArret,
-                           designation=_("cette tâche"))
+                           designation=gettext_lazy("cette tâche"))
     except Exception:  # le PSA doit démarrer même si l'interface du chrono change
         journal.exception("Chrono non branché sur les tâches de projet")
 
