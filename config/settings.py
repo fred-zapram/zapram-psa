@@ -218,6 +218,9 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGES = [(x.code, x.nom) for x in LANGUES]
 PSA_LANGUE = (os.environ.get("PSA_LANGUE") or "fr").strip().lower()
 LANGUAGE_CODE = PSA_LANGUE if PSA_LANGUE in dict(LANGUAGES) else "fr"
+# Devise principale (prix de vente, devis, factures, tableaux de bord) : EUR, USD, GBP, CHF ou CAD.
+# L'assistant d'installation (étape Société) la remplace ; voir langues/devises.py.
+PSA_DEVISE = (os.environ.get("PSA_DEVISE") or "EUR").strip().upper()
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = ["langues.formats"]
 LANGUAGE_COOKIE_NAME = "psa_langue"

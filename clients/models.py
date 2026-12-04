@@ -14,6 +14,8 @@ from django.db.models.functions import Cast, Substr
 from django.utils import timezone
 from django.utils.text import slugify
 
+from langues.nombres import montant
+
 FORMAT_CODE_CLIENT = "CUAAMM-XXXX"
 
 
@@ -193,7 +195,7 @@ class TrancheDeplacement(models.Model):
 
     def __str__(self):
         borne = f"moins de {self.jusqu_a_km} km A/R" if self.jusqu_a_km else "au-delà"
-        prix = "sur devis" if self.prix is None else f"{self.prix} €"
+        prix = "sur devis" if self.prix is None else montant(self.prix, 2)
         return f"{borne} : {prix}"
 
 

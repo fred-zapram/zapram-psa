@@ -10,10 +10,21 @@ register = template.Library()
 
 @register.filter
 def euros(valeur, decimales=0):
-    """12345.6 → « 12 346 € » en français, « €12,346 » en anglais (selon la langue active)."""
+    """Montant dans la devise principale de l'installation, au format de la langue active :
+    12345.6 → « 12 346 € » en français, « €12,346 » en anglais, « $12,346 » si la devise est l'USD.
+    Le nom est resté « euros » : les gabarits l'emploient partout."""
     if valeur in (None, ""):
         return "—"
     return nombres.montant(valeur, decimales)
+
+
+@register.filter
+def en_devise(valeur, devise):
+    """Montant dans une devise donnée (prix d'un fournisseur, commande en USD), deux décimales :
+    {{ prix|en_devise:offre.devise }} → « 1 234,50 $ » en français, « $1,234.50 » en anglais."""
+    if valeur in (None, ""):
+        return "—"
+    return nombres.montant(valeur, 2, devise or None)
 
 
 @register.filter

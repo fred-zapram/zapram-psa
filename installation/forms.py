@@ -6,6 +6,7 @@ from django import forms
 
 from config.theme import COULEURS_NEUTRES
 from espace.forms import Disposition
+from langues.devises import choix as choix_devises, devise_principale
 
 from .catalogue import OPTIONS
 from .models import Installation, Logo
@@ -42,15 +43,23 @@ def svg_sur(contenu):
 
 
 class SocieteForm(Disposition, forms.ModelForm):
-    rangs = [("societe_nom", "sigle")]
+    rangs = [("societe_nom", "sigle"), ("devise",)]
 
     class Meta:
         model = Installation
-        fields = ["societe_nom", "sigle"]
+        fields = ["societe_nom", "sigle", "devise"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["societe_nom"].required = True
+        devise = self.fields["devise"]
+        devise.required = False  # sans réponse : PSA_DEVISE, sinon l'euro
+        devise.choices = choix_devises()
+        devise.help_text = ("Prix de vente, devis, factures et tableaux de bord, au format de la langue "
+                            "(« 12 345,60 $ », « $12,345.60 »). Changer de devise ne convertit pas les "
+                            "montants déjà saisis. Les achats en devises gardent leur taux par commande.")
+        if not self.instance.devise:
+            self.initial["devise"] = devise_principale()
 
 
 class CharteForm(Disposition, forms.Form):

@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from langues.devises import DEVISES
+
 
 class Installation(models.Model):
     """Choix faits dans l'assistant d'installation : une seule ligne (pk=1).
@@ -12,6 +14,9 @@ class Installation(models.Model):
     societe_nom = models.CharField("nom de la société", max_length=120, blank=True)
     sigle = models.CharField("sigle", max_length=20, blank=True,
                              help_text="Affiché en haut du menu. Vide : le nom en majuscules.")
+    devise = models.CharField(
+        "devise principale", max_length=3, blank=True, choices=[(d.code, d.code) for d in DEVISES],
+        help_text="Prix de vente, devis, factures et tableaux de bord. Vide : PSA_DEVISE, sinon l'euro.")
     couleurs = models.JSONField("couleurs", default=dict, blank=True)
     technos = models.JSONField("technologies", default=dict, blank=True)  # question -> code du choix
     options = models.JSONField("options", default=list, blank=True)  # codes de PSA_OPTIONS

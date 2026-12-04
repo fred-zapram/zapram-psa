@@ -17,6 +17,10 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
   par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion
   ([docs/langues.md](docs/langues.md)). Premiers écrans traduits : menu et connexion.
+- Devise principale de l'installation (EUR, USD, GBP, CHF, CAD), choisie dans l'assistant
+  d'installation (étape Société) ou par `PSA_DEVISE`, et modifiable ensuite dans
+  *Réglages › Installation*. Les montants s'écrivent selon la langue : `12 345,60 $` en français,
+  `$12,345.60` en anglais. Les prix des distributeurs (TD SYNNEX) s'affichent dans leur propre devise.
 
 ## [1.0.0] - 2026-12-02
 

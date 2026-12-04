@@ -197,7 +197,8 @@ OPTIONS = (
 OPTIONS_PAR_CODE = {o.code: o for o in OPTIONS}
 
 ETAPES = (
-    Etape("societe", "Société", "Le nom affiché dans l'interface, les e-mails, les devis et le portail client."),
+    Etape("societe", "Société", "Le nom affiché dans l'interface, les e-mails, les devis et le portail client, "
+                                "et la devise des prix."),
     Etape("charte", "Charte graphique", "Couleurs et logos de la société."),
     Etape("identite", "Identité", "Connexion de l'équipe.", (IDENTITE,)),
     Etape("proxy", "Proxy", "Accès HTTPS au PSA.", (PROXY,)),

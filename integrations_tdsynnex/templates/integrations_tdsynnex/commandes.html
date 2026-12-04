@@ -19,7 +19,7 @@
         <td>{% if c.client %}<a href="{% url 'client' c.client.pk %}">{{ c.client.nom }}</a>{% elif c.client_externe %}<span class="discret">Non rattaché</span>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td>{% pastille c.statut c.get_statut_display %}</td>
         <td class="nombre masque-mobile">{{ c.nb_articles }}</td>
-        <td class="nombre">{% if c.total is not None %}{{ c.total|euros:2 }}{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if c.total is not None %}{{ c.total|en_devise:c.devise }}{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="masque-mobile discret">{{ c.passee_le|relatif }}</td>
       </tr>
     {% empty %}

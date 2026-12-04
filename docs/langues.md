@@ -24,6 +24,33 @@ pas celle de la personne qui les prépare.
 Les formats sont dans `langues/formats/<locale>/formats.py`, la place du symbole monétaire dans
 `langues/catalogue.py` (`motif_montant`).
 
+## Devise principale
+
+La devise des prix de vente, devis, factures et tableaux de bord est un réglage de l'installation,
+indépendant de la langue : la langue décide de l'écriture, la devise du symbole.
+
+| Devise | `fr` | `en-gb` / `en-us` |
+| --- | --- | --- |
+| `EUR` | 12 345,60 € | €12,345.60 |
+| `USD` | 12 345,60 $ | $12,345.60 |
+| `GBP` | 12 345,60 £ | £12,345.60 |
+| `CHF` | 12 345,60 CHF | CHF 12,345.60 |
+| `CAD` | 12 345,60 CA$ | CA$12,345.60 |
+
+1. **Assistant d'installation**, étape *Société* (on y revient par *Réglages › Installation*).
+2. Sinon `PSA_DEVISE` (environnement).
+3. Sinon l'euro.
+
+Changer de devise ne convertit pas les montants déjà saisis : c'est un réglage d'affichage, à
+choisir au lancement. Les achats en devises (commandes fournisseur, distributeurs) gardent leur
+propre devise et s'affichent avec le filtre `en_devise` ; Pennylane, comptabilité française,
+reste en euros.
+
+Dans le code : filtre `euros` (le nom est historique : il suit la devise principale), `en_devise`
+pour un montant dans une autre devise (`{{ prix|en_devise:offre.devise }}`), et en Python
+`langues.nombres.montant()` et `langues.devises.devise_principale()`. Ajouter une devise : une
+ligne dans `langues/devises.py`, puis la traduction de son nom.
+
 ## Organisation des traductions
 
 - Les textes du code sont écrits **en français** : c'est la langue source, sans catalogue.

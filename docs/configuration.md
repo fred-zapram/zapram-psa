@@ -39,6 +39,7 @@ remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installatio
 | `PSA_SOCIETE_NOM` | vide | Société qui exploite l'installation : e-mails, devis, portail, PDF. **À régler.** |
 | `PSA_THEME` | `neutre` | Thème graphique. Un thème maison se range dans `PSA_THEMES_DOSSIER/<nom>/` (`theme.json`, logo, feuille de style, identité LaTeX). |
 | `PSA_LANGUE` | `fr` | Langue par défaut de l'interface et des documents envoyés aux clients : `fr`, `en-gb` ou `en-us`. Chacun peut choisir la sienne en bas du menu (voir [langues.md](langues.md)). |
+| `PSA_DEVISE` | `EUR` | Devise principale : prix de vente, devis, factures, tableaux de bord. `EUR`, `USD`, `GBP`, `CHF` ou `CAD`. Le choix fait dans l'assistant d'installation (étape Société) la remplace. Le format suit la langue : `12 345,60 $` en français, `$12,345.60` en anglais (voir [langues.md](langues.md#devise-principale)). |
 | `PSA_THEMES_DOSSIER` | vide | Dossier des thèmes maison, hors de l'image (monté en lecture seule). |
 | `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |

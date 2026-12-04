@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 19:21+0100\n"
+"POT-Creation-Date: 2026-12-04 21:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,21 @@ msgstr ""
 
 msgid "Langues"
 msgstr "Languages"
+
+msgid "Euro"
+msgstr "Euro"
+
+msgid "Dollar américain"
+msgstr "US dollar"
+
+msgid "Livre sterling"
+msgstr "Pound sterling"
+
+msgid "Franc suisse"
+msgstr "Swiss franc"
+
+msgid "Dollar canadien"
+msgstr "Canadian dollar"
 
 msgid "langue"
 msgstr "language"
@@ -173,6 +188,9 @@ msgstr "Access rights"
 
 msgid "Intégrations"
 msgstr "Integrations"
+
+msgid "Installation"
+msgstr "Installation"
 
 msgid "Importation"
 msgstr "Import"

@@ -6,8 +6,7 @@ from django.utils.formats import date_format, get_format
 from django.utils.translation import gettext as _, ngettext
 
 from .catalogue import langue
-
-SYMBOLES = {"EUR": "€", "GBP": "£", "USD": "$", "CHF": "CHF"}
+from .devises import devise_principale, symbole
 
 
 def _decimal(valeur):
@@ -34,15 +33,19 @@ def nombre(valeur, decimales=None, grouper=True):
                                thousand_sep=get_format("THOUSAND_SEPARATOR"), force_grouping=grouper)
 
 
-def montant(valeur, decimales=0, devise="EUR"):
-    """12345.6 → « 12 346 € » en français, « €12,346 » en anglais."""
+def montant(valeur, decimales=0, devise=None):
+    """12345.6 → « 12 346 € » en français, « €12,346 » en anglais. Sans devise : la devise principale
+    de l'installation (langues/devises.py)."""
     v = _decimal(valeur)
     if v is None:
         return valeur
     texte = nombre(abs(v), int(decimales))
-    signe = "-" if v < 0 and texte.strip("0.,   ") else ""
+    signe = "-" if v < 0 and texte.strip("0.,\u202f\u00a0 ") else ""
+    s = symbole(devise or devise_principale())
     motif = langue(translation.get_language()).motif_montant
-    return signe + motif.format(n=texte, s=SYMBOLES.get(devise, devise))
+    if motif.startswith("{s}{n}") and s[-1:].isalpha():  # « CHF 12,345 », pas « CHF12,345 »
+        motif = motif.replace("{s}{n}", "{s}\u00a0{n}", 1)
+    return signe + motif.format(n=texte, s=s)
 
 
 def relatif(d):

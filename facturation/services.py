@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from commercial.models import Proposition
+from langues import nombres
 
 from .models import Echeancier, Facture, LigneFacture, arrondi
 
@@ -125,7 +126,8 @@ def preparer_acompte(echeancier, pourcentage=None, utilisateur=None):
 
 
 def _euros(montant):
-    return f"{montant:,.2f}".replace(",", " ").replace(".", ",") + " €"
+    """Montant en devise principale, au format de la langue active."""
+    return nombres.montant(montant, 2)
 
 
 @transaction.atomic

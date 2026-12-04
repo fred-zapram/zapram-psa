@@ -22,6 +22,7 @@ from django.utils import timezone
 
 from config.theme import societe_nom
 from clients.models import Note
+from langues import nombres
 
 from .models import Envoi
 
@@ -105,8 +106,8 @@ def _signature(user):
 
 
 def _euros(montant):
-    texte = f"{montant:,.2f}".replace(",", " ").replace(".", ",")
-    return f"{texte} €"
+    """Montant en devise principale, au format de la langue active."""
+    return nombres.montant(montant, 2)
 
 
 def message_devis(prop, user=None):

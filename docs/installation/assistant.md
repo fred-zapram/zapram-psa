@@ -5,7 +5,7 @@ Il décrit l'installation en sept étapes, toutes facultatives :
 
 | Étape | Contenu | Rangé |
 | --- | --- | --- |
-| Société | Nom et sigle affichés dans l'interface, les e-mails, les devis, le portail et les PDF | en base |
+| Société | Nom et sigle affichés dans l'interface, les e-mails, les devis, le portail et les PDF ; devise principale (EUR, USD, GBP, CHF, CAD) | en base |
 | Charte graphique | Six couleurs et quatre logos importés (SVG, PNG, JPEG, WebP, 2 Mo au plus) | en base |
 | Identité | Authentik, Keycloak, Microsoft Entra ID, Google Workspace, autre OpenID Connect, ou comptes locaux | en base (choix) |
 | Proxy | Caddy (fourni), Traefik, Nginx, Nginx Proxy Manager, HAProxy, autre | en base (choix) |
