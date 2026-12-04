@@ -34,6 +34,12 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Réglages en anglais : droits d'accès, importation CSV et les 18 intégrations (fiches,
   écrans, messages de test et de synchronisation, panneaux des fiches clients). Les textes des
   scripts suivent aussi la langue choisie.
+### Ajouté
+- Serveur de fichiers choisi à l'installation (`SERVEUR_FICHIERS` ou l'assistant d'installation) :
+  Nextcloud, kDrive d'Infomaniak (WebDAV), Dropbox, NAS Synology ou autre partage SMB
+  (`smbprotocol`), Google Drive (drive partagé) ou OneDrive / SharePoint (Microsoft Graph), avec une carte par fournisseur dans *Réglages › Intégrations*
+  (thématique « Serveur de fichiers ») et une vérification au démarrage. Les installations qui
+  renseignent `NEXTCLOUD_URL` sans `SERVEUR_FICHIERS` restent sur Nextcloud.
 
 ## [1.0.0] - 2026-12-02
 

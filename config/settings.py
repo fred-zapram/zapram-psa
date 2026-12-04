@@ -16,7 +16,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Seules les variables du PSA sont concernées (d'autres outils posent aussi des *_FILE).
-_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_",
+_PREFIXES_SECRETS = ("DJANGO_", "DATABASE_", "POSTGRES_", "OIDC_", "SUPPORT_", "EMAIL_", "ENVOIS_", "NEXTCLOUD_", "KDRIVE_", "DROPBOX_", "SMB_", "GOOGLE_DRIVE_",
+                     "ONEDRIVE_",
                      "INTEGRATION_", "ONEPASSWORD_", "CALDIY_", "PSA_")
 
 
@@ -242,7 +243,7 @@ STORAGES = {
     },
 }
 
-# Fichiers déposés : en local seulement si Nextcloud n'est pas configuré (essais).
+# Fichiers déposés : en local seulement sans serveur de fichiers (SERVEUR_FICHIERS=local, essais).
 MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
@@ -354,7 +355,6 @@ DEPLACEMENT_DEPART = os.environ.get("DEPLACEMENT_DEPART", "").strip() or "vos lo
 DEPLACEMENT_MAJORATION_MONTAGNE = int(os.environ.get("DEPLACEMENT_MAJORATION_MONTAGNE", "30"))
 # Anciens préfixes de tickets encore reconnus dans les objets de mails et les liens (ex. « ZAP,INC »).
 SUPPORT_PREFIXES_ANCIENS = [p.upper() for p in env_liste("SUPPORT_PREFIXES_ANCIENS", "")]
-NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
 # Facturation des tickets (cumul mensuel) : articles du catalogue qui donnent le tarif horaire HT
 # (le taux horaire d'un contrat de régie passe avant), et délai de paiement hors devis (jours).
 FACTURATION_ARTICLE_HEURE_DISTANCE = os.environ.get("FACTURATION_ARTICLE_HEURE_DISTANCE", "SUPPORT-DISTANCE")
@@ -372,7 +372,46 @@ DEVIS_EMETTEUR = {
 DEVIS_MENTIONS = [l.strip() for l in os.environ.get(
     "DEVIS_MENTIONS", "Devis gratuit. Prix en euros. Toute prestation non prévue au devis fera l'objet d'un "
     "devis complémentaire.").split("|") if l.strip()]
-# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application).
+# --- Serveur de fichiers (dossiers des clients) : choisi à l'installation -----------------------
+# nextcloud, kdrive, dropbox, smb, google_drive, onedrive ou local (voir le paquet « fichiers »). Vide : Nextcloud si NEXTCLOUD_URL est
+# renseigné, sinon le dossier local.
+SERVEUR_FICHIERS = os.environ.get("SERVEUR_FICHIERS", "").strip().lower()
+# Dossier des clients sur le serveur de fichiers, tel qu'affiché aux utilisateurs (nom historique,
+# valable pour tous les fournisseurs).
+NEXTCLOUD_RACINE_CLIENTS = os.environ.get("NEXTCLOUD_RACINE_CLIENTS", "CLIENTS")
+# kDrive d'Infomaniak (WebDAV) : ID du kDrive, e-mail du compte, mot de passe d'application,
+# dossier du kDrive qui contient la racine des clients (vide : racine du kDrive).
+KDRIVE_ID = os.environ.get("KDRIVE_ID", "").strip()
+KDRIVE_UTILISATEUR = os.environ.get("KDRIVE_UTILISATEUR", "").strip()
+KDRIVE_MOT_DE_PASSE = os.environ.get("KDRIVE_MOT_DE_PASSE", "")
+KDRIVE_DOSSIER = os.environ.get("KDRIVE_DOSSIER", "").strip()
+KDRIVE_URL = os.environ.get("KDRIVE_URL", "").strip()  # facultatif : remplace https://<ID>.connect.kdrive.infomaniak.com
+# Dropbox (API v2) : clé et secret de l'application, jeton de renouvellement (hors ligne).
+DROPBOX_CLE_APP = os.environ.get("DROPBOX_CLE_APP", "").strip()
+DROPBOX_SECRET_APP = os.environ.get("DROPBOX_SECRET_APP", "").strip()
+DROPBOX_JETON_RENOUVELLEMENT = os.environ.get("DROPBOX_JETON_RENOUVELLEMENT", "").strip()
+DROPBOX_DOSSIER = os.environ.get("DROPBOX_DOSSIER", "").strip()
+# NAS Synology ou autre partage SMB 2/3 (port 445 joignable depuis le PSA).
+SMB_SERVEUR = os.environ.get("SMB_SERVEUR", "").strip()
+SMB_PARTAGE = os.environ.get("SMB_PARTAGE", "").strip()
+SMB_UTILISATEUR = os.environ.get("SMB_UTILISATEUR", "").strip()
+SMB_MOT_DE_PASSE = os.environ.get("SMB_MOT_DE_PASSE", "")
+SMB_DOSSIER = os.environ.get("SMB_DOSSIER", "").strip()
+SMB_PORT = int(os.environ.get("SMB_PORT", "445"))
+SMB_CHIFFREMENT = env_bool("SMB_CHIFFREMENT", True)
+# Google Drive : drive partagé et clé JSON d'un compte de service qui en est membre.
+GOOGLE_DRIVE_ID = os.environ.get("GOOGLE_DRIVE_ID", "").strip()
+GOOGLE_DRIVE_CLE_JSON = os.environ.get("GOOGLE_DRIVE_CLE_JSON", "").strip()
+GOOGLE_DRIVE_DOSSIER = os.environ.get("GOOGLE_DRIVE_DOSSIER", "").strip()
+# OneDrive / SharePoint (Microsoft Graph, application Entra ID) : lecteur d'un compte ou ID de lecteur.
+ONEDRIVE_LOCATAIRE = os.environ.get("ONEDRIVE_LOCATAIRE", "").strip()
+ONEDRIVE_CLIENT_ID = os.environ.get("ONEDRIVE_CLIENT_ID", "").strip()
+ONEDRIVE_SECRET_CLIENT = os.environ.get("ONEDRIVE_SECRET_CLIENT", "").strip()
+ONEDRIVE_UTILISATEUR = os.environ.get("ONEDRIVE_UTILISATEUR", "").strip()
+ONEDRIVE_LECTEUR = os.environ.get("ONEDRIVE_LECTEUR", "").strip()
+ONEDRIVE_DOSSIER = os.environ.get("ONEDRIVE_DOSSIER", "").strip()
+# Accès WebDAV à Nextcloud (compte de service, mot de passe d'application). Sert aussi à l'agenda
+# et à Nextcloud Talk, quel que soit le serveur de fichiers.
 NEXTCLOUD_URL = os.environ.get("NEXTCLOUD_URL", "")
 NEXTCLOUD_UTILISATEUR = os.environ.get("NEXTCLOUD_UTILISATEUR", "")
 NEXTCLOUD_MOT_DE_PASSE = os.environ.get("NEXTCLOUD_MOT_DE_PASSE", "")
