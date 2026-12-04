@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:46+0100\n"
+"POT-Creation-Date: 2026-12-04 22:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -260,8 +260,9 @@ msgstr ""
 "This quote is no longer a draft: create a new version to change its "
 "attachments."
 
-msgid "Nextcloud n'a pas accepté le fichier. Réessayez dans un instant."
-msgstr "Nextcloud did not accept the file. Try again in a moment."
+#, python-format
+msgid "%(serveur)s n'a pas accepté le fichier. Réessayez dans un instant."
+msgstr "%(serveur)s did not accept the file. Try again in a moment."
 
 #, python-format
 msgid "%(n)s pièce jointe au devis."
@@ -276,10 +277,12 @@ msgstr "“%(nom)s” removed from the quote."
 msgid "Proposition commerciale enregistrée."
 msgstr "Commercial proposal saved."
 
+#, python-format
 msgid ""
-"Le PDF est prêt mais Nextcloud ne l'a pas accepté. Réessayez dans un instant."
+"Le PDF est prêt mais %(serveur)s ne l'a pas accepté. Réessayez dans un "
+"instant."
 msgstr ""
-"The PDF is ready but Nextcloud did not accept it. Try again in a moment."
+"The PDF is ready but %(serveur)s did not accept it. Try again in a moment."
 
 msgid "Proposition commerciale générée et jointe au devis."
 msgstr "Commercial proposal generated and attached to the quote."
@@ -591,6 +594,9 @@ msgstr "travel price grid"
 #, python-format
 msgid "moins de %(jusqu_a_km)s km A/R"
 msgstr "under %(jusqu_a_km)s km round trip"
+
+msgid "au-delà"
+msgstr "beyond"
 
 msgid "sur devis"
 msgstr "on quote"
@@ -1455,16 +1461,16 @@ msgstr "Documentation"
 msgid "Documentation permanente.tex"
 msgstr "Permanent documentation.tex"
 
-msgid "Nextcloud n'est pas configuré (NEXTCLOUD_URL)."
-msgstr "Nextcloud is not configured (NEXTCLOUD_URL)."
+msgid "Aucun serveur de fichiers n'est configuré (SERVEUR_FICHIERS)."
+msgstr "No file server is configured (SERVEUR_FICHIERS)."
 
 #, python-format
-msgid "Dépôt dans Nextcloud impossible : %(e)s"
-msgstr "Could not upload to Nextcloud: %(e)s"
+msgid "Dépôt dans %(serveur)s impossible : %(e)s"
+msgstr "Could not upload to %(serveur)s: %(e)s"
 
 #, python-format
-msgid "Déposé dans Nextcloud : %(chemin)s"
-msgstr "Uploaded to Nextcloud: %(chemin)s"
+msgid "Déposé dans %(serveur)s : %(chemin)s"
+msgstr "Uploaded to %(serveur)s: %(chemin)s"
 
 #, python-format
 msgid "Absents de 1Password, imprimés « REDACTED » : %(join)s."
@@ -1483,8 +1489,8 @@ msgstr ""
 "vault."
 
 #, python-format
-msgid "Copie chiffrée déposée dans Nextcloud : %(chemin)s"
-msgstr "Encrypted copy uploaded to Nextcloud: %(chemin)s"
+msgid "Copie chiffrée déposée dans %(serveur)s : %(chemin)s"
+msgstr "Encrypted copy uploaded to %(serveur)s: %(chemin)s"
 
 msgid "Droits d'accès"
 msgstr "Access rights"
@@ -2178,6 +2184,9 @@ msgstr "Monthly invoice"
 msgid "Facture d'interventions"
 msgstr "Service invoice"
 
+msgid "Échéance de contrat"
+msgstr "Contract instalment"
+
 msgid "À émettre"
 msgstr "To issue"
 
@@ -2394,12 +2403,18 @@ msgid "Déplacement du %(date)s%(lieu)s (%(reference)s)"
 msgstr "Travel on %(date)s%(lieu)s (%(reference)s)"
 
 #, python-format
-msgid ""
-"Interventions de %(nom_du_mois)s : %(refs)s. Temps compté au quart d'heure "
-"entamé, une heure minimum sur place."
-msgstr ""
-"Services for %(nom_du_mois)s: %(refs)s. Time counted per quarter hour "
-"started, one hour minimum on site."
+msgid "Temps compté %(regle)s."
+msgstr "Time counted %(regle)s."
+
+msgid "Temps compté selon les règles d'arrondi de chaque contrat."
+msgstr "Time counted according to each contract's rounding rules."
+
+msgid "Temps compté au quart d'heure entamé, une heure minimum sur place."
+msgstr "Time counted per quarter hour started, one hour minimum on site."
+
+#, python-format
+msgid "Interventions de %(nom_du_mois)s : %(refs)s."
+msgstr "Services for %(nom_du_mois)s: %(refs)s."
 
 msgid " Comprend des interventions antérieures pas encore facturées."
 msgstr " Includes earlier services not yet invoiced."
@@ -3045,6 +3060,16 @@ msgstr ""
 
 msgid "Signature des devis, facturation et comptabilité."
 msgstr "Quote signing, invoicing and accounting."
+
+msgid "Serveur de fichiers"
+msgstr "File server"
+
+msgid ""
+"Où sont rangés les dossiers des clients : un seul serveur, choisi à "
+"l'installation (SERVEUR_FICHIERS)."
+msgstr ""
+"Where client folders are stored: a single server, chosen at installation "
+"(SERVEUR_FICHIERS)."
 
 msgid ""
 "Grossistes et places de marché : catalogue, prix, commandes et abonnements."
@@ -4523,10 +4548,10 @@ msgstr "Sign has not provided the signed PDF yet."
 
 #, python-format
 msgid ""
-"PDF signé non déposé dans Nextcloud (%(e)s) : nouvel essai à la prochaine "
+"PDF signé non déposé dans %(serveur)s (%(e)s) : nouvel essai à la prochaine "
 "synchro."
 msgstr ""
-"Signed PDF not saved to Nextcloud (%(e)s): will retry at the next sync."
+"Signed PDF not saved to %(serveur)s (%(e)s): will retry at the next sync."
 
 #, python-format
 msgid "%(nom_document)s : PDF signé déposé dans %(chemin)s."
@@ -7383,6 +7408,21 @@ msgstr "copy"
 msgid "Lettres, chiffres, _ . - uniquement."
 msgstr "Letters, digits, _ . - only."
 
+msgid "Euro"
+msgstr "Euro"
+
+msgid "Dollar américain"
+msgstr "US dollar"
+
+msgid "Livre sterling"
+msgstr "Pound sterling"
+
+msgid "Franc suisse"
+msgstr "Swiss franc"
+
+msgid "Dollar canadien"
+msgstr "Canadian dollar"
+
 msgid "actif"
 msgstr "active"
 
@@ -7428,8 +7468,17 @@ msgstr "referrer"
 msgid "approvisionnement"
 msgstr "procurement"
 
+msgid "arrondi du temps (min)"
+msgstr "time rounding (min)"
+
 msgid "article"
 msgstr "article"
+
+msgid "assistant terminé le"
+msgstr "assistant completed on"
+
+msgid "au"
+msgstr "to"
 
 msgid "auteur"
 msgstr "author"
@@ -7440,11 +7489,23 @@ msgstr "author contact"
 msgid "auteur email"
 msgstr "author email"
 
+msgid "banque"
+msgstr "bank"
+
 msgid "batterie"
 msgstr "battery"
 
 msgid "bon commande"
 msgstr "sales order"
+
+msgid "bon de livraison"
+msgstr "delivery note"
+
+msgid "bon livraison"
+msgstr "delivery note"
+
+msgid "bons de livraison"
+msgstr "delivery notes"
 
 msgid "brouillon"
 msgstr "draft"
@@ -7488,11 +7549,35 @@ msgstr "code"
 msgid "code postal"
 msgstr "ZIP code"
 
+msgid "commande"
+msgstr "order"
+
+msgid "commande fournisseur"
+msgstr "supplier order"
+
+msgid "commandes fournisseurs"
+msgstr "supplier orders"
+
 msgid "commune"
 msgstr "city"
 
+msgid "compte"
+msgstr "account"
+
+msgid "compte bancaire Pennylane"
+msgstr "Pennylane bank account"
+
+msgid "comptes bancaires Pennylane"
+msgstr "Pennylane bank accounts"
+
 msgid "concurrents"
 msgstr "competitors"
+
+msgid "conditions"
+msgstr "terms"
+
+msgid "conditions de contrat"
+msgstr "contract terms"
 
 msgid "connecteur"
 msgstr "connector"
@@ -7524,11 +7609,23 @@ msgstr "contract"
 msgid "contrats"
 msgstr "contracts"
 
+msgid "contrôle avec le parc"
+msgstr "check against the fleet"
+
+msgid "contrôler les quantités avec le parc"
+msgstr "check quantities against the fleet"
+
 msgid "correspondance"
 msgstr "mapping"
 
 msgid "correspondances"
 msgstr "mappings"
+
+msgid "couleurs"
+msgstr "colors"
+
+msgid "coût unitaire (€)"
+msgstr "unit cost"
 
 msgid "cree le"
 msgstr "created on"
@@ -7548,8 +7645,14 @@ msgstr "from"
 msgid "debut"
 msgstr "start"
 
+msgid "demande par"
+msgstr "requested by"
+
 msgid "demandeur"
 msgstr "requester"
+
+msgid "demandé le"
+msgstr "requested on"
 
 msgid "derniere prise par"
 msgstr "last remote session by"
@@ -7565,6 +7668,9 @@ msgstr "quote"
 
 msgid "devise"
 msgstr "currency"
+
+msgid "devise principale"
+msgstr "main currency"
 
 msgid "diagnostic"
 msgstr "diagnostics"
@@ -7587,14 +7693,38 @@ msgstr "domain"
 msgid "donnees"
 msgstr "data"
 
+msgid "du"
+msgstr "from"
+
+msgid "durée d'engagement (mois)"
+msgstr "commitment period (months)"
+
+msgid "début de la facturation"
+msgstr "billing start"
+
+msgid "délai de livraison (jours)"
+msgstr "delivery lead time (days)"
+
+msgid "désignation"
+msgstr "description"
+
+msgid "détail du périmètre sur la facture"
+msgstr "scope detail on the invoice"
+
 msgid "e-mail"
 msgstr "email"
+
+msgid "e-mail des commandes"
+msgstr "orders e-mail"
 
 msgid "echeancier"
 msgstr "billing schedule"
 
 msgid "effectif"
 msgstr "headcount"
+
+msgid "emplacement"
+msgstr "location"
 
 msgid "empreinte"
 msgstr "fingerprint"
@@ -7613,6 +7743,18 @@ msgstr "encoding"
 
 msgid "entetes"
 msgstr "headers"
+
+msgid "entrepot"
+msgstr "warehouse"
+
+msgid "entrepôt"
+msgstr "warehouse"
+
+msgid "entrepôt par défaut"
+msgstr "default warehouse"
+
+msgid "entrepôts"
+msgstr "warehouses"
 
 msgid "envoyee au client"
 msgstr "sent to client"
@@ -7635,6 +7777,12 @@ msgstr "tags"
 msgid "exclu"
 msgstr "excluded"
 
+msgid "export FEC Pennylane"
+msgstr "Pennylane FEC export"
+
+msgid "exports FEC Pennylane"
+msgstr "Pennylane FEC exports"
+
 msgid "fabricant"
 msgstr "manufacturer"
 
@@ -7644,8 +7792,17 @@ msgstr "billable"
 msgid "facturation"
 msgstr "billing"
 
+msgid "facture fournisseur Pennylane"
+msgstr "Pennylane supplier invoice"
+
+msgid "facturer les échéances"
+msgstr "invoice the instalments"
+
 msgid "factures"
 msgstr "invoices"
+
+msgid "factures fournisseurs Pennylane"
+msgstr "Pennylane supplier invoices"
 
 msgid "fait"
 msgstr "done"
@@ -7659,6 +7816,9 @@ msgstr "file"
 msgid "fin"
 msgstr "end"
 
+msgid "fin de l'IBAN"
+msgstr "end of IBAN"
+
 msgid "finale"
 msgstr "final"
 
@@ -7667,6 +7827,15 @@ msgstr "block of hours"
 
 msgid "fournisseur"
 msgstr "supplier"
+
+msgid "fournisseur habituel"
+msgstr "usual supplier"
+
+msgid "fournisseurs"
+msgstr "suppliers"
+
+msgid "frais de port HT"
+msgstr "shipping excl. VAT"
 
 msgid "fusionne dans"
 msgstr "merged into"
@@ -7686,6 +7855,12 @@ msgstr "history"
 msgid "ID"
 msgstr "ID"
 
+msgid "identifiant dans l'ancien outil"
+msgstr "ID in the previous tool"
+
+msgid "identifiant dans le PSA"
+msgstr "ID in the PSA"
+
 msgid "ignores"
 msgstr "ignored"
 
@@ -7697,6 +7872,9 @@ msgstr "imports"
 
 msgid "inscription"
 msgstr "sign-up"
+
+msgid "installation"
+msgstr "installation"
 
 msgid "integration"
 msgstr "integration"
@@ -7716,6 +7894,9 @@ msgstr "token created on"
 msgid "jeton empreinte"
 msgstr "token fingerprint"
 
+msgid "justificatif attendu"
+msgstr "receipt expected"
+
 msgid "le"
 msgstr "on"
 
@@ -7728,14 +7909,56 @@ msgstr "location"
 msgid "ligne"
 msgstr "line"
 
+msgid "ligne client"
+msgstr "client line"
+
+msgid "ligne commande"
+msgstr "order line"
+
 msgid "ligne de bon de commandes"
 msgstr "sales order line"
+
+msgid "ligne de commande fournisseur"
+msgstr "supplier order line"
+
+msgid "ligne de commande fournisseurs"
+msgstr "supplier order lines"
+
+msgid "ligne de contrat"
+msgstr "contract line"
 
 msgid "ligne de factures"
 msgstr "invoice line"
 
+msgid "ligne livraison"
+msgstr "delivery line"
+
+msgid "ligne livraisons"
+msgstr "delivery lines"
+
+msgid "ligne reception"
+msgstr "receipt line"
+
+msgid "ligne receptions"
+msgstr "receipt lines"
+
 msgid "lignes"
 msgstr "lines"
+
+msgid "lignes de bons de commande servies"
+msgstr "sales order lines fulfilled"
+
+msgid "lignes de contrat"
+msgstr "contract lines"
+
+msgid "livraison prévue le"
+msgstr "delivery expected on"
+
+msgid "livré le"
+msgstr "delivered on"
+
+msgid "livrée à l'entrepôt"
+msgstr "delivered to the warehouse"
 
 msgid "locataire"
 msgstr "tenant"
@@ -7743,8 +7966,20 @@ msgstr "tenant"
 msgid "logiciel"
 msgstr "software"
 
+msgid "logo"
+msgstr "logo"
+
+msgid "logos"
+msgstr "logos"
+
 msgid "manager"
 msgstr "manager"
+
+msgid "mandat de prélèvement Pennylane"
+msgstr "Pennylane direct debit mandate"
+
+msgid "mandats de prélèvement Pennylane"
+msgstr "Pennylane direct debit mandates"
 
 msgid "marque"
 msgstr "brand"
@@ -7763,6 +7998,12 @@ msgstr "message ID"
 
 msgid "messages"
 msgstr "messages"
+
+msgid "minimum sur place (min)"
+msgstr "on-site minimum (min)"
+
+msgid "minimum à distance (min)"
+msgstr "remote minimum (min)"
 
 msgid "mis a jour"
 msgstr "updated"
@@ -7794,6 +8035,15 @@ msgstr "module"
 msgid "modules"
 msgstr "modules"
 
+msgid "montant"
+msgstr "amount"
+
+msgid "mouvement de stock"
+msgstr "stock movement"
+
+msgid "mouvements de stock"
+msgstr "stock movements"
+
 msgid "nature"
 msgstr "nature"
 
@@ -7802,6 +8052,12 @@ msgstr "tier"
 
 msgid "nom"
 msgstr "name"
+
+msgid "nom de la société"
+msgstr "company name"
+
+msgid "nom fichier"
+msgstr "file name"
 
 msgid "nom interne"
 msgstr "internal name"
@@ -7812,14 +8068,44 @@ msgstr "note"
 msgid "notes"
 msgstr "notes"
 
+msgid "notes (imprimées)"
+msgstr "notes (printed)"
+
+msgid "notre n° de client"
+msgstr "our customer no."
+
+msgid "numéros de série"
+msgstr "serial numbers"
+
+msgid "n° de commande chez le fournisseur"
+msgstr "supplier order no."
+
+msgid "n° de série"
+msgstr "serial no."
+
+msgid "n° de TVA intracommunautaire"
+msgstr "EU VAT no."
+
+msgid "n° du bon de livraison fournisseur"
+msgstr "supplier delivery note no."
+
 msgid "object id"
 msgstr "object ID"
 
 msgid "objet"
 msgstr "subject"
 
+msgid "objet repris"
+msgstr "imported record"
+
+msgid "objets repris"
+msgstr "imported records"
+
 msgid "opportunités"
 msgstr "deals"
+
+msgid "options"
+msgstr "options"
 
 msgid "ordre"
 msgstr "order"
@@ -7845,6 +8131,12 @@ msgstr "part"
 msgid "pdf"
 msgstr "PDF"
 
+msgid "pennylane client id"
+msgstr "Pennylane client ID"
+
+msgid "pennylane fournisseur id"
+msgstr "Pennylane supplier ID"
+
 msgid "piste"
 msgstr "lead"
 
@@ -7859,6 +8151,21 @@ msgstr "service"
 
 msgid "prix"
 msgstr "price"
+
+msgid "prix d'achat HT"
+msgstr "purchase price excl. VAT"
+
+msgid "prix du"
+msgstr "price from"
+
+msgid "prix fournisseur"
+msgstr "supplier price"
+
+msgid "prix fournisseurs"
+msgstr "supplier prices"
+
+msgid "prix unitaire mensuel HT"
+msgstr "monthly unit price excl. VAT"
 
 msgid "probleme"
 msgstr "problem"
@@ -7884,8 +8191,29 @@ msgstr "quote"
 msgid "proposition commerciales"
 msgstr "commercial proposals"
 
+msgid "prorata de la dernière période"
+msgstr "pro rata for the last period"
+
+msgid "préavis de résiliation (mois)"
+msgstr "termination notice (months)"
+
+msgid "périodicité de facturation"
+msgstr "billing frequency"
+
+msgid "quantité reçue"
+msgstr "quantity received"
+
 msgid "rapport"
 msgstr "report"
+
+msgid "rapprochée"
+msgstr "reconciled"
+
+msgid "reception"
+msgstr "receipt"
+
+msgid "reconduction tacite"
+msgstr "automatic renewal"
 
 msgid "rendez vous"
 msgstr "appointment"
@@ -7895,6 +8223,9 @@ msgstr "appointment"
 
 msgid "replis"
 msgstr "fallbacks"
+
+msgid "repris le"
+msgstr "imported on"
 
 msgid "responsable"
 msgstr "owner"
@@ -7907,6 +8238,21 @@ msgstr "successful"
 
 msgid "rubrique"
 msgstr "topic"
+
+msgid "réception"
+msgstr "receipt"
+
+msgid "réceptions"
+msgstr "receipts"
+
+msgid "référence (RUM)"
+msgstr "mandate reference (UMR)"
+
+msgid "réglage de stock"
+msgstr "stock adjustment"
+
+msgid "réglage de stocks"
+msgstr "stock adjustments"
 
 msgid "saisi a la main"
 msgstr "entered manually"
@@ -7938,11 +8284,23 @@ msgstr "short name"
 msgid "signataire"
 msgstr "signer"
 
+msgid "signé le"
+msgstr "signed on"
+
 msgid "SIREN"
 msgstr "SIREN"
 
+msgid "SIREN du fournisseur"
+msgstr "supplier SIREN"
+
 msgid "site"
 msgstr "site"
+
+msgid "site de livraison"
+msgstr "delivery site"
+
+msgid "site web"
+msgstr "website"
 
 msgid "sites"
 msgstr "sites"
@@ -7953,14 +8311,29 @@ msgstr "situation"
 msgid "slug"
 msgstr "slug"
 
+msgid "solde"
+msgstr "balance"
+
+msgid "sortie de l'entrepôt"
+msgstr "issued from the warehouse"
+
 msgid "source"
 msgstr "source"
 
 msgid "statut"
 msgstr "status"
 
+msgid "statut paiement"
+msgstr "payment status"
+
 msgid "statut pennylane"
 msgstr "Pennylane status"
+
+msgid "stock minimum"
+msgstr "minimum stock"
+
+msgid "suivi par numéro de série"
+msgstr "tracked by serial number"
 
 msgid "sujet"
 msgstr "subject"
@@ -7976,6 +8349,12 @@ msgstr "task"
 
 msgid "taille"
 msgstr "size"
+
+msgid "taux de change"
+msgstr "exchange rate"
+
+msgid "technologies"
+msgstr "technologies"
 
 msgid "temps probleme"
 msgstr "problem time"
@@ -8003,6 +8382,12 @@ msgstr "title"
 
 msgid "total"
 msgstr "total"
+
+msgid "transaction Pennylane"
+msgstr "Pennylane transaction"
+
+msgid "transactions Pennylane"
+msgstr "Pennylane transactions"
 
 msgid "TVA"
 msgstr "VAT"
@@ -8051,6 +8436,12 @@ msgstr "video calls"
 
 msgid "vues"
 msgstr "views"
+
+msgid "émettre sans relecture"
+msgstr "issue without review"
+
+msgid "étapes"
+msgstr "steps"
 
 msgid "langue"
 msgstr "language"
@@ -10221,11 +10612,6 @@ msgstr "salesperson to be chosen on the deal."
 msgid "notre service commercial"
 msgstr "our sales team"
 
-msgid ""
-"Les pièces jointes se téléchargent par le CRM ou le portail (accès contrôlé)."
-msgstr ""
-"Attachments can be downloaded from the CRM or the portal (access controlled)."
-
 #, python-format
 msgid "Support %(societe)s · %(portail)s"
 msgstr "%(societe)s Support · %(portail)s"
@@ -11193,6 +11579,9 @@ msgstr "%(libelle)s × %(quantite_nombre)s"
 msgid "Prix et stock %(nom)s"
 msgstr "%(nom)s prices and stock"
 
+msgid "Préparer la commande fournisseur"
+msgstr "Prepare the supplier order"
+
 msgid "Noter les commandes passées"
 msgstr "Record the orders placed"
 
@@ -11838,8 +12227,9 @@ msgstr "Generate · %(nom)s"
 msgid "Script du Mac"
 msgstr "Mac script"
 
-msgid "Déposer le .tex dans Nextcloud"
-msgstr "Upload the .tex to Nextcloud"
+#, python-format
+msgid "Déposer le .tex dans %(serveur_fichiers)s"
+msgstr "Upload the .tex to %(serveur_fichiers)s"
 
 msgid "Avant envoi"
 msgstr "Before sending"
@@ -11900,8 +12290,9 @@ msgstr "Internal PDF"
 msgid "Copie client chiffrée"
 msgstr "Encrypted client copy"
 
-msgid "Déposer aussi la copie chiffrée dans Nextcloud"
-msgstr "Also upload the encrypted copy to Nextcloud"
+#, python-format
+msgid "Déposer aussi la copie chiffrée dans %(serveur_fichiers)s"
+msgstr "Also upload the encrypted copy to %(serveur_fichiers)s"
 
 #, python-format
 msgid ""
@@ -12320,6 +12711,25 @@ msgstr ""
 
 msgid "Déplacements"
 msgstr "Travel"
+
+msgid ""
+"Achats et stock : Entrée pour replier ou déplier, flèches haut et bas pour "
+"changer l'ordre"
+msgstr ""
+"Purchasing and stock: Enter to collapse or expand, up and down arrows to "
+"reorder"
+
+msgid "Achats et stock"
+msgstr "Purchasing and stock"
+
+msgid "Achats"
+msgstr "Purchasing"
+
+msgid "Bons de livraison"
+msgstr "Delivery notes"
+
+msgid "Livraisons"
+msgstr "Deliveries"
 
 msgid "Réglages : Entrée pour replier ou déplier"
 msgstr "Settings: Enter to collapse or expand"
@@ -12748,6 +13158,9 @@ msgstr "No contact yet."
 
 msgid "Maintenance, forfaits, régie et heures prépayées."
 msgstr "Maintenance, packages, time and materials and prepaid hours."
+
+msgid "Échéances"
+msgstr "Deadlines"
 
 msgid "Période"
 msgstr "Period"
@@ -13206,6 +13619,9 @@ msgid ""
 msgstr ""
 "The PSA prepares the invoices for accepted quotes; Pennylane numbers, issues "
 "and sends them."
+
+msgid "Contrats récurrents"
+msgstr "Recurring contracts"
 
 msgid "Encaissements"
 msgstr "Payments received"
@@ -15133,9 +15549,6 @@ msgid ""
 msgstr ""
 "Ticket closed. If the client writes again, a new linked ticket will be "
 "opened."
-
-msgid "Échéances"
-msgstr "Deadlines"
 
 msgid "1re réponse"
 msgstr "1st response"

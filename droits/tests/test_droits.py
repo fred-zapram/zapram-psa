@@ -18,7 +18,8 @@ def membre(user, *noms):
 class ReglageDeDepartTests(TestCase):
     def test_modules_et_groupes_de_depart(self):
         attendu = {"relation_client": (True, []), "commercial": (False, ["Sales"]), "commandes": (False, ["IT", "Sales"]),
-                   "support": (False, ["IT"]), "documentation": (False, ["IT"]), "projet": (False, ["IT"]), "produits": (False, ["Office"])}
+                   "support": (False, ["IT"]), "documentation": (False, ["IT"]), "projet": (False, ["IT"]), "produits": (False, ["Office"]),
+                   "achats": (False, ["Office"])}
         for m in Module.objects.all():
             self.assertEqual((m.tous, sorted(g.nom for g in m.groupes.all())), attendu[m.code], m.code)
 

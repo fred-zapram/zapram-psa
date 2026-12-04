@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from config.theme import societe_nom
 from commercial.models import Activite, Proposition
 from espace.views import ecran
 
@@ -66,7 +67,19 @@ def fiche(request, pk):
         "agenda_configure": agenda.agenda_configure(),
         "maintenant": timezone.now(),
         "fournisseurs": fournisseurs_actifs(bc),
+        "achats": achats_du_bc(request, bc),
     })
+
+
+def achats_du_bc(request, bc):
+    """Commandes fournisseurs et bons de livraison du BC, si le module Achats et stock est ouvert."""
+    from droits.modules import peut
+    if not peut(request, "achats"):
+        return None
+    from achats.models import BonLivraison, CommandeFournisseur
+    return {"commandes": CommandeFournisseur.objects.filter(lignes__lignes_client__bon_commande=bc)
+                         .select_related("fournisseur").distinct(),
+            "livraisons": BonLivraison.objects.filter(bon_commande=bc)}
 
 
 def fournisseurs_actifs(bc):
@@ -167,14 +180,14 @@ def message_par_defaut(bc, lien, user):
     bonjour = (_("Bonjour %(valeur)s,") % {"valeur": contact.prenom or contact.nom}) if contact else _("Bonjour,")
     lignes = "\n".join(f"  - {l.libelle}" for l in bc.lignes_sur_place) or f"  - {bc.objet}"
     devis = (_("votre devis %(numero)s") % {"numero": bc.proposition.numero}) if bc.proposition else _("votre commande")
-    signature = user.get_full_name() or (_("L'équipe %(PSA_SOCIETE_NOM)s") % {"PSA_SOCIETE_NOM": settings.PSA_SOCIETE_NOM})
+    signature = user.get_full_name() or (_("L'équipe %(PSA_SOCIETE_NOM)s") % {"PSA_SOCIETE_NOM": societe_nom()})
     corps = _("Merci pour votre confiance : %(devis)s est validé.\n"
               "Pour l'intervention prévue :\n%(lignes)s\n\n"
               "choisissez le créneau qui vous convient ici :\n%(lien)s\n\n"
               "Vous recevrez une confirmation par e-mail avec tous les détails.") % {
         "devis": devis, "lignes": lignes, "lien": lien}
     return (f"{bonjour}\n\n{corps}\n\n" + _("Bien cordialement,")
-            + f"\n{signature}\n{settings.PSA_SOCIETE_NOM}")
+            + f"\n{signature}\n{societe_nom()}")
 
 
 @ecran
@@ -188,7 +201,7 @@ def proposer_rdv(request, pk):
         "destinataire": bc.email_rdv, "message": message_par_defaut(bc, lien, request.user)})
     if request.method == "POST" and form.is_valid():
         mail = EmailMessage(
-            subject=(_("%(PSA_SOCIETE_NOM)s · choisissez la date de votre intervention (%(numero)s)") % {"PSA_SOCIETE_NOM": settings.PSA_SOCIETE_NOM, "numero": bc.numero}),
+            subject=(_("%(PSA_SOCIETE_NOM)s · choisissez la date de votre intervention (%(numero)s)") % {"PSA_SOCIETE_NOM": societe_nom(), "numero": bc.numero}),
             body=form.cleaned_data["message"], from_email=settings.DEFAULT_FROM_EMAIL,
             to=[form.cleaned_data["destinataire"]],
             reply_to=[request.user.email] if request.user.email else None)

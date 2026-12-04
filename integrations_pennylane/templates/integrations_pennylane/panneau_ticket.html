@@ -1,0 +1,5 @@
+{% load espace %}<section class="panneau" id="impayes-pennylane" role="alert">
+  <div class="panneau-tete"><h2>{% icone 'facture' 16 %} Impayés</h2></div>
+  <div class="panneau-corps"><span class="pastille pastille--alerte">{{ alerte.retards }} facture{{ alerte.retards|pluralize }} en retard</span>
+    <div class="meta">{{ t.client }} doit {{ alerte.reste|euros:2 }} TTC. Voir avec la comptabilité avant d'engager du temps non couvert.</div></div>
+</section>

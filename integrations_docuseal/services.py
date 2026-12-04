@@ -20,6 +20,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.text import get_valid_filename
 
+import fichiers
 from commercial.models import Activite, Proposition
 from commercial.pdf import CHAMP_DATE, CHAMP_NOM, CHAMP_SIGNATURE, html_devis, pdf_a_signer
 from commercial.services import marquer_acceptee, marquer_envoyee
@@ -401,7 +402,7 @@ def _deposer(api, sig, donnees, journal=None):
                                   ContentFile(api.telecharger(donnees["audit_log_url"])))
     except Exception as e:  # noqa: BLE001 : la signature reste acquise, le dépôt sera retenté
         log.exception("Dépôt du devis signé %s", sig.nom_document)
-        message = (_("PDF signé non déposé dans Nextcloud (%(e)s) : nouvel essai à la prochaine synchro.") % {"e": e})
+        message = _("PDF signé non déposé dans %(serveur)s (%(e)s) : nouvel essai à la prochaine synchro.") % {"serveur": fichiers.nom_serveur(), "e": e}
         Signature.objects.filter(pk=sig.pk).update(erreur=message)
         if journal is not None:
             journal.erreur(f"{sig.nom_document} : {message}")

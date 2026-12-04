@@ -274,7 +274,7 @@ class NextcloudTests(TestCase):
 
         from django.core.files.base import ContentFile
         s = NextcloudStorage(url="https://cloud.exemple.fr", utilisateur="crm", mot_de_passe="x")
-        with mock.patch("support.stockage.urlopen", faux_urlopen):
+        with mock.patch("fichiers.webdav.urlopen", faux_urlopen):
             s._save("EXEMPLE/CLIENTS/DUVAL/Espace client/Support/ASK-0001/a b.png", ContentFile(b"x"))
         self.assertEqual([m for m, _ in appels], ["MKCOL"] * 6 + ["PUT"])
         self.assertEqual(appels[-1][1], "https://cloud.exemple.fr/remote.php/dav/files/crm/"
@@ -291,7 +291,7 @@ class NextcloudTests(TestCase):
 
         from django.core.files.base import ContentFile
         s = NextcloudStorage(url="https://cloud.exemple.fr", utilisateur="zapram-psa", mot_de_passe="x")
-        with mock.patch("support.stockage.urlopen", faux_urlopen):
+        with mock.patch("fichiers.webdav.urlopen", faux_urlopen):
             s._save("EXEMPLE/CLIENTS/CU2701-0001/Espace client/Support/ASK-0001/a.png", ContentFile(b"x"))
         base = "https://cloud.exemple.fr/remote.php/dav/files/zapram-psa/"
         self.assertEqual(appels[0], ("MKCOL", base + "CLIENTS"))

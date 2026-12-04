@@ -1,0 +1,34 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{% if cf %}Modifier {{ cf.numero }}{% else %}Nouvelle commande fournisseur{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'achats_commandes' %}">Commandes fournisseurs</a>{% if cf %} <span>›</span> <a href="{% url 'achats_commande' cf.pk %}">{{ cf.numero }}</a>{% endif %}</div>
+  <h1>{% if cf %}Modifier la commande {{ cf.numero }}{% else %}Nouvelle commande fournisseur{% endif %}</h1>
+  <div class="sous">Prix dans la devise de la commande. Hors euro, le taux de change donne la valeur en euros du stock reçu.</div>
+</div></div>
+<form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">Lignes</h2>
+    {{ lignes.management_form }}
+    {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>Article du catalogue</th><th>Désignation</th><th>Réf. fournisseur</th><th>Qté</th><th>PU HT</th><th>Retirer</th></tr></thead>
+      <tbody>{% for f in lignes %}<tr>
+        <td style="min-width:200px">{{ f.id }}{{ f.article }}</td>
+        <td style="min-width:220px">{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
+          {% if f.instance.pk %}{% with servies=f.instance.lignes_client.all %}{% if servies %}<div class="sous-ligne">pour {% for lbc in servies %}{{ lbc.bon_commande.numero }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}{% endwith %}{% endif %}</td>
+        <td>{{ f.reference }}</td>
+        <td>{{ f.quantite }}{% for e in f.quantite.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.prix_unitaire }}</td>
+        <td style="text-align:center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="discret petit" style="padding:8px 22px 0;margin:0">Laissez la désignation vide pour reprendre le libellé de l'article. Les lignes vides sont ignorées.</p>
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{% if cf %}{% url 'achats_commande' cf.pk %}{% else %}{% url 'achats_commandes' %}{% endif %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

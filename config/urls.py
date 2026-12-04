@@ -5,6 +5,7 @@ from django.views.generic import RedirectView
 
 from comptes.views import sante
 from droits import views as droits_vues
+from installation import views as installation_vues
 
 admin.site.site_header = "Zapram PSA · administration"
 admin.site.site_title = "Zapram PSA"
@@ -22,9 +23,12 @@ urlpatterns = [
     path("documentation/", include("documentation.urls")),
     path("reglages/integrations/", include("integrations.urls_reglages")),
     path("reglages/importation/", include("importation.urls")),
+    path("reglages/installation/", include("installation.urls")),
+    path("installation/logo/<slug:cle>/", installation_vues.logo, name="installation_logo"),
     path("reglages/", include("droits.urls")),
     path("integrations/", include("integrations.urls")),
     path("commandes/", include("commandes.urls")),
+    path("achats/", include("achats.urls")),
     path("facturation/", include("facturation.urls")),
     path("facturation/", include("envois.urls_factures")),
     path("projets/", include("projets.urls")),

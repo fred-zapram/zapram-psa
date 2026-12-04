@@ -19,7 +19,7 @@ class ThemeTests(TestCase):
         self.assertIn("icone", t["fichiers"])
         page = self.client.get("/connexion/").content.decode()
         self.assertIn("Exemple SARL", page)
-        self.assertIn("--klein: #1F5F6B", page)
+        self.assertIn("--klein: #157175", page)
         self.assertNotIn("Zapram ·", page)
         self.assertNotIn("themes/zapram", page)
 

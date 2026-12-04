@@ -142,7 +142,7 @@ def ticket(request, numero):
             sans_texte = not (d["texte"] or "").strip() and not d["fichiers"]
             messages.success(request, (_("Ticket mis à jour") if sans_texte else
                                        _("Ajouté à la note privée") if interne else _("Réponse envoyée au client"))
-                             + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode']))})
+                             + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode'], t.contrat))})
                                 if par_chrono else "."))
             return redirect("ticket", numero=numero)
     else:

@@ -5,6 +5,9 @@
   <div><div class="surtitre">Pennylane</div><h1>{% translate "Factures et devis" %}</h1>
     <div class="sous"><span>{% translate "Pennylane fait foi : les devis et factures s'y créent et s'y envoient." %}</span>{% if derniere %}<span>{% blocktranslate with derniere_relatif=derniere|relatif %}dernière lecture {{ derniere_relatif }}{% endblocktranslate %}</span>{% endif %}</div></div>
   <div class="boutons">
+    {% if finance %}<a class="bouton" href="{% url 'pennylane_tresorerie' %}">{% icone 'facture' 16 %} Trésorerie</a>
+    <a class="bouton" href="{% url 'pennylane_achats' %}">{% icone 'facture' 16 %} Factures fournisseurs</a>
+    {% if user.is_superuser %}<a class="bouton" href="{% url 'pennylane_comptabilite' %}">{% icone 'facture' 16 %} Export comptable</a>{% endif %}{% endif %}
     <a class="bouton" href="{% url 'pennylane_clients' %}">{% icone 'clients' 16 %} {% translate "Clients à rattacher" %}</a>
     {% if user.is_superuser %}<a class="bouton" href="/reglages/integrations/pennylane/">{% icone 'reglages' 16 %} {% translate "Réglages" %}</a>{% endif %}
   </div>

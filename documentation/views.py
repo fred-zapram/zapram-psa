@@ -1,5 +1,4 @@
 """Écrans de la documentation permanente : rédaction, secrets 1Password, génération, journal."""
-from django.conf import settings
 from django.contrib import messages
 from django.core.files.base import ContentFile
 from django.db.models import Q
@@ -12,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from clients.models import Client
 from espace.views import ecran
+import fichiers
 
 from . import compilation, generation, onepassword, plan, rendu
 from .forms import GenerationForm, ReglagesForm
@@ -210,7 +210,7 @@ def generer(request, pk):
         "doc": doc, "client": doc.client, "form": form, "options": options, "avancement": doc.avancement(),
         "cites": cites, "manquants": [k for k in cites if k not in elements] if elements else None,
         "erreur_connect": erreur, "connect_actif": onepassword.actif(), "apercu": apercu,
-        "nextcloud": bool(getattr(settings, "NEXTCLOUD_URL", "")), "query": request.GET.urlencode(),
+        "nextcloud": fichiers.distant(), "serveur_fichiers": fichiers.nom_serveur(), "query": request.GET.urlencode(),
         "serveur": compilation.disponible(), "noms_mot_de_passe": compilation.noms_mot_de_passe_copie(doc)})
 
 
@@ -223,22 +223,21 @@ def _telecharger(texte, nom, type_):
 @ecran
 @require_POST
 def deposer(request, pk):
-    """Dépose le .tex dans <dossier client>/Documentation permanente/ sur Nextcloud."""
-    from support.stockage import NextcloudStorage
+    """Dépose le .tex dans <dossier client>/Documentation permanente/ sur le serveur de fichiers."""
     doc = _doc(pk)
-    if not getattr(settings, "NEXTCLOUD_URL", ""):
-        messages.error(request, _("Nextcloud n'est pas configuré (NEXTCLOUD_URL)."))
+    if not fichiers.distant():
+        messages.error(request, _("Aucun serveur de fichiers n'est configuré (SERVEUR_FICHIERS)."))
         return redirect("doc_generer", pk=pk)
     finale = bool(request.POST.get("finale"))
     chemin = f"{doc.client.dossier_nextcloud.rstrip('/')}/Documentation permanente/Documentation permanente.tex"
     try:
-        stockage = NextcloudStorage()
+        stockage = fichiers.stockage()
         stockage.delete(chemin)
         stockage.save(chemin, ContentFile(generation.tex(doc, finale=finale).encode()))
-    except Exception as e:  # noqa: BLE001 (réseau, droits Nextcloud)
-        messages.error(request, (_("Dépôt dans Nextcloud impossible : %(e)s") % {"e": e}))
+    except Exception as e:  # noqa: BLE001 (réseau, droits sur le serveur de fichiers)
+        messages.error(request, _("Dépôt dans %(serveur)s impossible : %(e)s") % {"serveur": fichiers.nom_serveur(), "e": e})
     else:
-        messages.success(request, (_("Déposé dans Nextcloud : %(chemin)s") % {"chemin": chemin}))
+        messages.success(request, _("Déposé dans %(serveur)s : %(chemin)s") % {"serveur": fichiers.nom_serveur(), "chemin": chemin})
     return redirect("doc_generer", pk=pk)
 
 
@@ -285,7 +284,7 @@ def pdf(request, pk):
     nom = f"{base}{'' if copie_client else ' - INTERNE'}.pdf"
     if copie_client:
         messages.success(request, (_("Copie client chiffrée. Mot de passe : élément « %(nom_mdp)s » du coffre « %(coffre)s ».") % {"nom_mdp": nom_mdp, "coffre": doc.coffre}))
-        if request.POST.get("deposer") and getattr(settings, "NEXTCLOUD_URL", ""):
+        if request.POST.get("deposer") and fichiers.distant():
             _deposer_pdf(request, doc, nom, octets)
     r = HttpResponse(octets, content_type="application/pdf")
     r["Content-Disposition"] = f'attachment; filename="{get_valid_filename(nom)}"'
@@ -294,17 +293,16 @@ def pdf(request, pk):
 
 
 def _deposer_pdf(request, doc, nom, octets):
-    """La copie chiffrée seulement : un PDF en clair ne va jamais dans Nextcloud."""
-    from support.stockage import NextcloudStorage
+    """La copie chiffrée seulement : un PDF en clair ne va jamais sur le serveur de fichiers."""
     chemin = f"{doc.client.dossier_nextcloud.rstrip('/')}/Documentation permanente/{nom}"
     try:
-        stockage = NextcloudStorage()
+        stockage = fichiers.stockage()
         stockage.delete(chemin)
         stockage.save(chemin, ContentFile(octets))
-    except Exception as e:  # noqa: BLE001 (réseau, droits Nextcloud)
-        messages.error(request, (_("Dépôt dans Nextcloud impossible : %(e)s") % {"e": e}))
+    except Exception as e:  # noqa: BLE001 (réseau, droits sur le serveur de fichiers)
+        messages.error(request, _("Dépôt dans %(serveur)s impossible : %(e)s") % {"serveur": fichiers.nom_serveur(), "e": e})
     else:
-        messages.success(request, (_("Copie chiffrée déposée dans Nextcloud : %(chemin)s") % {"chemin": chemin}))
+        messages.success(request, _("Copie chiffrée déposée dans %(serveur)s : %(chemin)s") % {"serveur": fichiers.nom_serveur(), "chemin": chemin})
 
 
 @ecran

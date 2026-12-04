@@ -20,6 +20,8 @@ THEMES = (
           _("Supervision, gestion des appareils, réseau, prise en main à distance et annuaires des clients."),
           ("support", "documentation", "projet")),
     Theme("commerce", _("Commerce"), _("Signature des devis, facturation et comptabilité."), ("commercial", "commandes")),
+    Theme("fichiers", _("Serveur de fichiers"),
+          _("Où sont rangés les dossiers des clients : un seul serveur, choisi à l'installation (SERVEUR_FICHIERS).")),
     Theme("produits", _("Produits et services"), _("Grossistes et places de marché : catalogue, prix, commandes et abonnements."),
           ("produits",)),
     Theme("autres", _("Autres"), _("Connecteurs sans module particulier.")),

@@ -1,0 +1,32 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Commandes fournisseurs{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Commandes fournisseurs</h1><div class="sous">Achats passés chez les fournisseurs, reliés aux bons de commande clients qu'ils servent. La réception fait entrer le matériel en stock.</div></div>
+  <div class="boutons">
+    {% if nb_besoins %}<a class="bouton" href="{% url 'achats_besoins' %}">{% icone 'camion' 16 %} {{ nb_besoins }} ligne{{ nb_besoins|pluralize }} à commander</a>{% endif %}
+    <a class="bouton bouton--principal" href="{% url 'achats_commande_nouvelle' %}">{% icone 'plus' 16 %} Nouvelle commande</a>
+  </div>
+</div>
+{% include "achats/_onglets_achats.html" with section="commandes" %}
+<div class="filtres">{% include "espace/_onglets.html" with param="filtre" actif=filtre %}</div>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Commande</th><th>Fournisseur</th><th>Statut</th><th class="masque-mobile">Commandée le</th><th class="masque-mobile">Livraison prévue</th><th class="nombre">Total HT</th></tr></thead>
+    <tbody>
+    {% for cf in commandes %}
+      <tr>
+        <td><a class="lien-ligne" href="{% url 'achats_commande' cf.pk %}">{{ cf.numero }}</a>{% if cf.reference_fournisseur %}<div class="sous-ligne">n° {{ cf.reference_fournisseur }}</div>{% endif %}</td>
+        <td>{{ cf.fournisseur }}</td>
+        <td><span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></td>
+        <td class="masque-mobile">{{ cf.commandee_le|date:"d/m/Y"|default:"—" }}</td>
+        <td class="masque-mobile">{{ cf.livraison_prevue|date:"d/m/Y"|default:"—" }}</td>
+        <td class="nombre">{{ cf.total|nombre }} {{ cf.devise }}{% if cf.devise != 'EUR' %}<div class="sous-ligne">{{ cf.total_eur|euros:2 }}</div>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vide">Aucune commande fournisseur ici.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

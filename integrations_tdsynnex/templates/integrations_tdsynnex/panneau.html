@@ -5,6 +5,6 @@
     {% for c in commandes %}<li><div class="corps">
       <a class="titre" href="{% url 'tdsynnex_commande' c.pk %}">{% blocktranslate with id_externe=c.id_externe %}Commande {{ id_externe }}{% endblocktranslate %}</a>
       <div class="meta">{% blocktranslate count n=c.nb_articles with passee_le_date=c.passee_le|date:"SHORT_DATE_FORMAT"|default:"—" %}{{ passee_le_date }} · {{ n }} article{% plural %}{{ passee_le_date }} · {{ n }} articles{% endblocktranslate %}</div>
-    </div><div class="droite montant">{% if c.total is not None %}{{ c.total|euros:2 }}{% endif %}<div>{% pastille c.statut c.get_statut_display %}</div></div></li>{% endfor %}
+    </div><div class="droite montant">{% if c.total is not None %}{{ c.total|en_devise:c.devise }}{% endif %}<div>{% pastille c.statut c.get_statut_display %}</div></div></li>{% endfor %}
   </ul>{% else %}<div class="vide">{% blocktranslate with comptes=noms_comptes %}Aucune commande TD SYNNEX pour {{ comptes }}.{% endblocktranslate %}</div>{% endif %}
 </section>

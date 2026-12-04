@@ -15,6 +15,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
 
+from langues.nombres import montant
+
 FORMAT_CODE_CLIENT = "CUAAMM-XXXX"
 
 
@@ -193,8 +195,8 @@ class TrancheDeplacement(models.Model):
         verbose_name_plural = gettext_lazy("grille des déplacements")
 
     def __str__(self):
-        borne = _("moins de %(jusqu_a_km)s km A/R") % {"jusqu_a_km": self.jusqu_a_km} if self.jusqu_a_km else "au-delà"
-        prix = _("sur devis") if self.prix is None else f"{self.prix} €"
+        borne = _("moins de %(jusqu_a_km)s km A/R") % {"jusqu_a_km": self.jusqu_a_km} if self.jusqu_a_km else _("au-delà")
+        prix = _("sur devis") if self.prix is None else montant(self.prix, 2)
         return f"{borne} : {prix}"
 
 
@@ -412,7 +414,8 @@ class DomaineMail(models.Model):
         if self.domaine in DOMAINES_PUBLICS:
             raise ValidationError({"domaine": _("%(domaine)s est une messagerie grand public : elle ne peut pas désigner un client.") % {"domaine": self.domaine}})
         if self.domaine == domaine_de(settings.SUPPORT_EMAIL):
-            raise ValidationError({"domaine": _("Le domaine de %(PSA_SOCIETE_NOM)s ne peut pas désigner un client.") % {"PSA_SOCIETE_NOM": settings.PSA_SOCIETE_NOM}})
+            from config.theme import societe_nom
+            raise ValidationError({"domaine": _("Le domaine de %(PSA_SOCIETE_NOM)s ne peut pas désigner un client.") % {"PSA_SOCIETE_NOM": societe_nom()}})
 
     @classmethod
     def client_pour(cls, email):

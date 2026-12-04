@@ -14,7 +14,7 @@
         <thead><tr><th>{% translate "Produit" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th><th class="nombre">{% translate "Total HT" %}</th></tr></thead>
         <tbody>{% for l in commande.lignes %}
           <tr><td>{{ l.libelle|default:l.produit }}<div class="sous-ligne"><span class="code-client">{{ l.produit }}</span></div></td>
-          <td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.prix_unitaire|euros:2 }}</td><td class="nombre">{{ l.total|euros:2 }}</td></tr>
+          <td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.prix_unitaire|en_devise:commande.devise }}</td><td class="nombre">{{ l.total|en_devise:commande.devise }}</td></tr>
         {% empty %}<tr><td colspan="4" class="vide">{% translate "Aucun article transmis par TD SYNNEX." %}</td></tr>{% endfor %}</tbody>
       </table>
     </section>
@@ -24,7 +24,7 @@
       <div class="panneau-tete"><h2>{% translate "Suivi" %}</h2></div>
       <div class="panneau-corps"><dl class="donnees">
         <dt>{% translate "Client" %}</dt><dd>{% if commande.client %}<a href="{% url 'client' commande.client.pk %}">{{ commande.client.nom }}</a>{% elif commande.client_externe %}{% translate "Non rattaché" %} · <a href="{% url 'tdsynnex_clients' %}?filtre=a_rattacher">{% translate "rattacher" %}</a>{% else %}—{% endif %}</dd>
-        <dt>{% translate "Total HT" %}</dt><dd>{% if commande.total is not None %}{{ commande.total|euros:2 }}{% else %}—{% endif %}</dd>
+        <dt>{% translate "Total HT" %}</dt><dd>{% if commande.total is not None %}{{ commande.total|en_devise:commande.devise }}{% else %}—{% endif %}</dd>
         <dt>{% translate "Passée le" %}</dt><dd>{{ commande.passee_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
         <dt>{% translate "Modifiée chez TD SYNNEX" %}</dt><dd>{{ commande.maj_distante_le|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>
         <dt>{% translate "Dernière synchro" %}</dt><dd>{{ commande.vu_le|date:"SHORT_DATETIME_FORMAT" }}</dd>

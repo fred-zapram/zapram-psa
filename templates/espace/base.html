@@ -78,11 +78,20 @@
         <a href="{% url 'deplacements' %}" data-libelle="{% translate 'Déplacements' %}" {% if r == 'deplacements' %}aria-current="page"{% endif %}>{% icone 'deplacements' %}<span class="libelle">{% translate "Déplacements" %}</span></a>
       </div>
       {% endif %}
+      {% if 'achats' in modules %}
+      <div class="nav-groupe{% if 'achats' in menu_replis %} nav-groupe--replie{% endif %}" data-module="achats" style="order:{{ ordre_menu.achats }}">
+        <div class="nav-titre" data-poignee data-repli tabindex="0" role="button" aria-expanded="{% if 'achats' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate "Achats et stock : Entrée pour replier ou déplier, flèches haut et bas pour changer l'ordre" %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Achats et stock" %}</span>{% icone 'poignee' 14 'poignee' %}</div>
+        <a href="{% url 'achats_commandes' %}" data-libelle="{% translate 'Commandes fournisseurs' %}" {% if r == 'achats_commandes' or 'achats_commande' in r or r == 'achats_besoins' or r == 'achats_recevoir' or 'achats_fournisseur' in r %}aria-current="page"{% endif %}>{% icone 'achats' %}<span class="libelle">{% translate "Achats" %}</span></a>
+        <a href="{% url 'achats_stock' %}" data-libelle="{% translate 'Stock' %}" {% if 'achats_stock' in r or r == 'achats_mouvements' or r == 'achats_series' or 'achats_entrepot' in r %}aria-current="page"{% endif %}>{% icone 'stock' %}<span class="libelle">{% translate "Stock" %}</span></a>
+        <a href="{% url 'achats_livraisons' %}" data-libelle="{% translate 'Bons de livraison' %}" {% if 'achats_livraison' in r %}aria-current="page"{% endif %}>{% icone 'livraison' %}<span class="libelle">{% translate "Livraisons" %}</span></a>
+      </div>
+      {% endif %}
       {% if user.is_superuser %}
       <div class="nav-groupe nav-groupe--fin{% if 'reglages' in menu_replis %} nav-groupe--replie{% endif %}" data-repli-code="reglages">
         <div class="nav-titre" data-repli tabindex="0" role="button" aria-expanded="{% if 'reglages' in menu_replis %}false{% else %}true{% endif %}" aria-label="{% translate 'Réglages : Entrée pour replier ou déplier' %}">{% icone 'chevron' 12 'chevron' %}<span class="libelle">{% translate "Réglages" %}</span></div>
         <a href="{% url 'droits' %}" data-libelle="{% translate "Droits d'accès" %}" {% if r == 'droits' %}aria-current="page"{% endif %}>{% icone 'droits' %}<span class="libelle">{% translate "Droits d'accès" %}</span></a>
         <a href="{% url 'integrations' %}" data-libelle="{% translate 'Intégrations' %}" {% if r|slice:':11' == 'integration' %}aria-current="page"{% endif %}>{% icone 'integration' %}<span class="libelle">{% translate "Intégrations" %}</span></a>
+        <a href="{% url 'installation' %}" data-libelle="{% translate 'Installation' %}" {% if r|slice:':12' == 'installation' %}aria-current="page"{% endif %}>{% icone 'reglages' %}<span class="libelle">{% translate "Installation" %}</span></a>
         <a href="{% url 'importation' %}" data-libelle="{% translate 'Importation' %}" {% if r|slice:':11' == 'importation' %}aria-current="page"{% endif %}>{% icone 'importer' %}<span class="libelle">{% translate "Importation" %}</span></a>
         <a href="/admin/" data-libelle="{% translate 'Administration' %}">{% icone 'reglages' %}<span class="libelle">{% translate "Administration" %}</span></a>
       </div>
@@ -160,6 +169,9 @@
       {% if 'projet' in modules %}<a href="{% url 'projets' %}">{% icone 'projet' 20 %}{% translate "Projets" %}</a>{% endif %}
       {% if 'produits' in modules %}<a href="{% url 'produits' %}">{% icone 'produits' 20 %}{% translate "Produits et services" %}</a>
       <a href="{% url 'deplacements' %}">{% icone 'deplacements' 20 %}{% translate "Déplacements" %}</a>{% endif %}
+      {% if 'achats' in modules %}<a href="{% url 'achats_commandes' %}">{% icone 'achats' 20 %}{% translate "Achats" %}</a>
+      <a href="{% url 'achats_stock' %}">{% icone 'stock' 20 %}{% translate "Stock" %}</a>
+      <a href="{% url 'achats_livraisons' %}">{% icone 'livraison' 20 %}{% translate "Bons de livraison" %}</a>{% endif %}
       {% if user.is_superuser %}<a href="{% url 'droits' %}">{% icone 'droits' 20 %}{% translate "Droits d'accès" %}</a>
       <a href="{% url 'integrations' %}">{% icone 'integration' 20 %}{% translate "Intégrations" %}</a>
       <a href="{% url 'importation' %}">{% icone 'importer' 20 %}{% translate "Importation" %}</a>

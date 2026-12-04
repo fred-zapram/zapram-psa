@@ -130,7 +130,8 @@ def corps_client(client, creation):
         corps["phone"] = client.telephone
     if creation:
         corps["external_reference"] = client.code_client
-    return corps
+    from .finance import completer_corps_client  # option « pennylane » : TVA intracom, destinataires
+    return completer_corps_client(client, corps)
 
 
 def type_pennylane(client):
@@ -420,13 +421,22 @@ def emettre_mensualites(api, journal, creer_client=True):
     """Tâche planifiée : prépare les mensualités dues et les envoie (brouillon ou finalisée selon l'échéancier)."""
     from facturation.models import Facture
     from facturation.services import generer_mensualites
+    from facturation import contrats
     for f in generer_mensualites():
         journal.note(f"Mensualité {f.reference} préparée.")
-    a_envoyer = Facture.objects.filter(genre=Facture.Genre.MENSUELLE, statut=Facture.Statut.A_EMETTRE,
+    genres = [Facture.Genre.MENSUELLE]
+    if contrats.contrats_actifs():  # option « contrats_recurrents »
+        creees, alertes = contrats.generer_echeances()
+        for f in creees:
+            journal.note(f"Échéance de contrat {f.reference} préparée.")
+        for a in alertes:
+            journal.erreur(a)
+        genres.append(Facture.Genre.CONTRAT)
+    a_envoyer = Facture.objects.filter(genre__in=genres, statut=Facture.Statut.A_EMETTRE,
                                        date__lte=timezone.localdate()).select_related("echeancier", "client")
     for f in a_envoyer:
         try:
-            emettre_facture(api, f, finaliser=f.echeancier.finaliser_mensualites, creer_client=creer_client)
+            emettre_facture(api, f, finaliser=contrats.finaliser(f), creer_client=creer_client)
         except ErreurConnecteur as e:
             journal.erreur(f"{f.reference} : {e}")
             continue

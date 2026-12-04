@@ -1,0 +1,24 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Export comptable{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'pennylane_factures' %}">Pennylane</a></div><h1>Export comptable</h1>
+    <div class="sous">La comptabilité (partie double, TVA, journaux) est tenue dans Pennylane. Ici, le fichier des écritures comptables (FEC) d'une période, pour le cabinet ou l'administration.</div></div>
+</div>
+<section class="panneau" style="max-width:920px">
+  <div class="panneau-tete"><h2>Demander un FEC</h2></div>
+  <form class="panneau-corps" method="post" action="{% url 'pennylane_demander_fec' %}" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">{% csrf_token %}
+    <label>Du<br><input class="champ" type="date" name="debut" value="{{ debut|date:'Y-m-d' }}" required></label>
+    <label>Au<br><input class="champ" type="date" name="fin" value="{{ fin|date:'Y-m-d' }}" required></label>
+    <button class="bouton bouton--principal">Demander à Pennylane</button>
+  </form>
+</section>
+<section class="panneau" style="max-width:920px;margin-top:18px">
+  <div class="panneau-tete"><h2>Exports demandés <span class="compteur">{{ exports|length }}</span></h2></div>
+  {% if exports %}<ul class="liste">{% for e in exports %}<li><div class="corps"><span class="titre">FEC du {{ e.debut|date:"d/m/Y" }} au {{ e.fin|date:"d/m/Y" }}</span>
+    <div class="meta">demandé {{ e.demande_le|relatif }}{% if e.demande_par %} par {{ e.demande_par.get_full_name|default:e.demande_par.username }}{% endif %}</div></div>
+    <div class="droite" style="display:flex;gap:8px;align-items:center"><span class="pastille pastille--{{ e.statut_ton }}">{{ e.statut_lisible }}</span>
+      {% if e.statut != 'error' %}<a class="bouton bouton--petit" href="{% url 'pennylane_telecharger_fec' e.pk %}" title="Le lien est redemandé à Pennylane à chaque clic (valable 30 minutes)">Télécharger</a>{% endif %}</div></li>{% endfor %}</ul>
+  {% else %}<div class="vide">Aucun export pour l'instant.</div>{% endif %}
+</section>
+{% endblock %}

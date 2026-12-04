@@ -20,6 +20,7 @@ from clients.models import Client, Contact, Contrat, Note, Site, TrancheDeplacem
 from commercial.models import Activite, Etape, Opportunite, Piste, Proposition
 
 from clients import annuaire
+from installation.options import option_active
 from integrations.panneaux import panneaux_client
 
 from .forms import (ActiviteRapideForm, CalculDeplacementForm, ClientCreationForm, ClientForm,
@@ -71,6 +72,12 @@ def _mois_suivants(n=6):
 def tableau_de_bord(request):
     aujourdhui = timezone.localdate()
     contexte = {"aujourdhui": aujourdhui}
+    if request.user.is_superuser and settings.PSA_ASSISTANT:
+        from installation.models import Installation
+        installation = Installation.courante()
+        if installation is None:  # premier lancement : l'assistant d'installation
+            return redirect("installation_etape", "societe")
+        contexte["installation_a_reprendre"] = installation.termine_le is None
     if "relation_client" in request.modules:
         contexte.update({
             "nb_clients": Client.objects.filter(statut=Client.Statut.CLIENT).count(),
@@ -534,7 +541,8 @@ def contrats_liste(request):
     liste = Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
     return render(request, "espace/contrats/liste.html", {
-        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui})
+        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
+        "contrats_recurrents": option_active("contrats_recurrents")})
 
 
 @ecran

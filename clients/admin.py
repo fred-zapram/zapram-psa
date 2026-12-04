@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from langues.nombres import montant
+
 from .models import Client, Contact, Contrat, DomaineMail, Note, Site, TrancheDeplacement
 from django.utils.translation import gettext as _, gettext_lazy
 
@@ -19,7 +21,7 @@ class SiteInline(admin.StackedInline):
         prix = obj.prix_deplacement()
         if prix is None:
             return _("Sur devis (plus de 50 km aller-retour)")
-        return f"{prix} € {'TTC' if obj.client.est_particulier else 'HT'}"
+        return f"{montant(prix, 2)} {'TTC' if obj.client.est_particulier else 'HT'}"
 
 
 class ContactInline(admin.TabularInline):

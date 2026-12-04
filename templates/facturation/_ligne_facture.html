@@ -1,6 +1,6 @@
 {% load espace i18n %}<tr>
   <td><a class="lien-ligne" href="{% url 'facture' f.pk %}">{% if f.numero %}{{ f.numero }}{% else %}<span class="discret">{{ f.reference }}</span>{% endif %}</a>
-    <div class="sous-ligne">{{ f.get_genre_display }}{% if f.periode_debut %} · {{ f.periode_debut|date:_("m/Y") }}{% endif %}{% if f.echeancier %} · {% translate "devis" %} <a href="{% url 'proposition' f.echeancier.proposition.pk %}">{{ f.echeancier.proposition.numero }}</a>{% endif %}</div></td>
+    <div class="sous-ligne">{{ f.get_genre_display }}{% if f.periode_debut %} · {{ f.periode_debut|date:_("m/Y") }}{% endif %}{% if f.contrat_id %} · <a href="{% url 'facturation_contrat' f.contrat_id %}">{% translate "contrat" %}</a>{% endif %}{% if f.echeancier %} · {% translate "devis" %} <a href="{% url 'proposition' f.echeancier.proposition.pk %}">{{ f.echeancier.proposition.numero }}</a>{% endif %}</div></td>
   {% if avec_client %}<td class="masque-mobile"><a href="{% url 'client' f.client.pk %}">{{ f.client }}</a><div class="sous-ligne">{{ f.client.code_client }}</div></td>{% endif %}
   <td><span class="pastille pastille--{{ f.ton }}"{% if f.erreur and f.statut == 'erreur' %} title="{{ f.erreur }}"{% endif %}>{{ f.statut_lisible }}</span></td>
   <td class="masque-mobile">{{ f.date|date:"SHORT_DATE_FORMAT" }}</td>

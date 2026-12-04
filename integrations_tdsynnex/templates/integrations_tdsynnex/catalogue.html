@@ -18,8 +18,8 @@
         <td><b>{{ p.nom }}</b><div class="sous-ligne"><span class="code-client">{{ p.reference }}</span>{% if p.categorie %} · {{ p.categorie }}{% endif %}{% if p.stock is not None %} · {% blocktranslate with stock=p.stock %}Disponibilité : {{ stock }}{% endblocktranslate %}{% endif %}</div></td>
         <td class="masque-mobile">{{ p.editeur|default:"—" }}</td>
         <td class="masque-mobile">{{ p.facturation|default:"—" }}</td>
-        <td class="nombre">{% if p.achat is not None %}{{ p.achat|euros:2 }}{% if p.devise != 'EUR' %} {{ p.devise }}{% endif %}{% else %}<span class="discret">—</span>{% endif %}</td>
-        <td class="nombre">{% if p.vente is not None %}<b>{{ p.vente|euros:2 }}</b>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if p.achat is not None %}{{ p.achat|en_devise:p.devise }}{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if p.vente is not None %}<b>{{ p.vente|en_devise:p.devise }}</b>{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
       <tr><td colspan="5" class="vide">{% if q %}{% blocktranslate %}Aucun produit ne correspond à « {{ q }} ».{% endblocktranslate %}{% else %}{% translate "Le catalogue est vide pour ce compte." %}{% endif %}</td></tr>

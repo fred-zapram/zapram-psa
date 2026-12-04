@@ -6,6 +6,7 @@
     <div class="sous"><span>{% translate "Le PSA prépare les factures des devis acceptés ; Pennylane les numérote, les émet et les envoie." %}</span></div></div>
   <div class="boutons">
     {% if mensualites_dues %}<form method="post" action="{% url 'facturation_mensualites' %}" style="margin:0">{% csrf_token %}<button class="bouton">{% icone 'actualiser' 16 %} {% blocktranslate count n=mensualites_dues %}Préparer {{ n }} mensualité{% plural %}Préparer {{ n }} mensualités{% endblocktranslate %}</button></form>{% endif %}
+    {% if contrats_recurrents %}<a class="bouton" href="{% url 'facturation_contrats' %}">{% icone 'actualiser' 16 %} {% translate "Contrats récurrents" %}</a>{% endif %}
     <a class="bouton" href="{% url 'facturation_tickets' %}">{% icone 'horloge' 16 %} {% translate "Tickets à facturer" %}</a>
     {% if pennylane %}<a class="bouton" href="{% url 'pennylane_factures' %}">{% icone 'facture' 16 %} {% translate "Encaissements" %}</a>{% endif %}
   </div>

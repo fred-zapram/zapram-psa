@@ -64,3 +64,21 @@ class Correspondance(models.Model):
 
     def __str__(self):
         return f"{self.type} : {self.entete} → {self.champ or '(ignorée)'}"
+
+
+class ObjetRepris(models.Model):
+    """Trace d'une reprise depuis un autre logiciel (Dolibarr) : tel objet de l'ancien outil est
+    devenu tel objet du PSA. Relancer la reprise retrouve ainsi ses fiches au lieu de les doubler."""
+    source = models.CharField(max_length=20)
+    type = models.CharField(max_length=20, help_text="tiers, contact, contrat, produit")
+    id_externe = models.CharField("identifiant dans l'ancien outil", max_length=50)
+    objet_id = models.PositiveBigIntegerField("identifiant dans le PSA")
+    repris_le = models.DateTimeField("repris le", auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "type", "id_externe"], name="objet_repris_unique")]
+        verbose_name = "objet repris"
+        verbose_name_plural = "objets repris"
+
+    def __str__(self):
+        return f"{self.source} {self.type} {self.id_externe} → {self.objet_id}"

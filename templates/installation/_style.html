@@ -1,0 +1,26 @@
+<style>
+  .assistant-etapes { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; margin: 0 0 18px; padding: 0; counter-reset: etape; }
+  .assistant-etapes li { counter-increment: etape; }
+  .assistant-etapes a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--trait); color: var(--texte-2); font-size: 13px; text-decoration: none; }
+  .assistant-etapes a::before { content: counter(etape); font-weight: 600; }
+  .assistant-etapes .fait a { background: var(--ok-fond); color: var(--ok); border-color: transparent; }
+  .assistant-etapes .passe a { background: var(--attention-fond); color: var(--attention); border-color: transparent; }
+  .assistant-etapes .courante a { border-color: var(--klein); color: var(--texte); font-weight: 600; }
+  .assistant-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .assistant-choix label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--trait);
+    border-radius: 10px; cursor: pointer; background: var(--surface); }
+  .assistant-choix label:has(input:checked) { border-color: var(--klein); box-shadow: 0 0 0 1px var(--klein) inset; }
+  .assistant-choix .nom { font-weight: 600; color: var(--texte); }
+  .assistant-choix .meta { color: var(--texte-3); font-size: 12.5px; margin-top: 2px; }
+  .assistant-variables { margin: 6px 0 0; padding: 0; list-style: none; display: flex; gap: 4px; flex-wrap: wrap; font-size: 11px; }
+  .assistant-variables code { white-space: nowrap; }
+  .assistant-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .assistant-logo { border: 1px solid var(--trait); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .assistant-logo .apercu { height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 8px;
+    background: var(--survol); }
+  .assistant-logo .apercu--sombre { background: var(--nuit); }
+  .assistant-logo .apercu img { max-height: 52px; max-width: 90%; }
+  .installation-rappel { align-items: center; margin-bottom: 18px; }
+  .installation-rappel .a-droite { margin-left: auto; }
+</style>

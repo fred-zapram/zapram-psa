@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from commercial.models import Proposition
+from langues import nombres
 
 from .models import Echeancier, Facture, LigneFacture, arrondi
 from django.utils.formats import date_format
@@ -128,7 +129,8 @@ def preparer_acompte(echeancier, pourcentage=None, utilisateur=None):
 
 
 def _euros(montant):
-    return f"{montant:,.2f}".replace(",", " ").replace(".", ",") + " €"
+    """Montant en devise principale, au format de la langue active."""
+    return nombres.montant(montant, 2)
 
 
 @en_langue_documents
@@ -214,6 +216,7 @@ def preparer_avoir(facture, utilisateur=None):
         liberer(facture)  # le temps annulé redevient à facturer (facture corrigée à refaire)
     return _nouvelle_facture(
         facture.echeancier, Facture.Genre.AVOIR, "AV{n}", lignes, utilisateur, facture_origine=facture,
+        contrat=facture.contrat,
         client=facture.client, base=None if facture.echeancier_id else facture.reference,
         objet=(_("Avoir sur la facture n° %(numero)s") % {"numero": facture.numero}),
         mentions=(_("Avoir annulant la facture n° %(numero)s du %(date)s.") % {"numero": facture.numero, "date": _date(facture.date)}),

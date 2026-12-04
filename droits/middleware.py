@@ -1,7 +1,8 @@
+from django.http import Http404
 from django.shortcuts import render
 from django.utils.functional import SimpleLazyObject
 
-from .modules import ADRESSES_ADMIN, PAR_CODE, module_de, modules_de
+from .modules import ADRESSES_ADMIN, PAR_CODE, module_de, modules_de, option_active
 
 
 class ModulesMiddleware:
@@ -23,6 +24,8 @@ class ModulesMiddleware:
         if chemin.startswith(ADRESSES_ADMIN) and not user.is_superuser:
             return render(request, "droits/refus.html", {"module": None}, status=403)
         code = module_de(chemin)
+        if code and PAR_CODE[code].option and not option_active(PAR_CODE[code].option):
+            raise Http404("Option non activée sur cette installation.")
         if code and code not in request.modules:
             return render(request, "droits/refus.html", {"module": PAR_CODE[code]}, status=403)
         return self.get_response(request)
