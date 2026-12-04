@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Reprise des données d'un Dolibarr (`python manage.py importer_dolibarr`) : clients, contacts,
+  contrats et produits, par l'API REST ou depuis une copie JSON, simulation par défaut, sans
+  doublon si on la relance (voir `docs/exploitation.md`).
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté
