@@ -14,9 +14,11 @@ class LangueMiddleware:
 
     def __call__(self, request):
         code = langue_de(request)
-        translation.activate(code)
-        request.LANGUAGE_CODE = translation.get_language()
-        response = self.get_response(request)
+        # La langue n'est active que le temps de la requête : le fil d'exécution retrouve ensuite
+        # la sienne (sinon elle déborde sur le travail suivant du même fil, et sur les tests).
+        with translation.override(code):
+            request.LANGUAGE_CODE = translation.get_language()
+            response = self.get_response(request)
         response.headers.setdefault("Content-Language", request.LANGUAGE_CODE)
         patch_vary_headers(response, ("Cookie",))
         return response
