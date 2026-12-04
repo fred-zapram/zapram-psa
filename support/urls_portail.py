@@ -1,6 +1,6 @@
 """Adresses du portail client (nom d'hôte SUPPORT_HOTE_PORTAIL)."""
 from django.conf import settings
-from django.urls import path
+from django.urls import include, path
 
 from . import portail as p
 from . import public
@@ -28,6 +28,7 @@ urlpatterns = [
     path("tickets/<int:numero>/avis/", p.avis, name="portail_avis"),
     path("fichiers/<int:pk>/", p.fichier, name="portail_fichier"),
     path("aide/", p.aide, name="portail_aide"),
+    path("preferences/langue/", include("langues.urls")),
     path("aide/suggestions/", p.suggestions, name="portail_suggestions"),
     path("aide/<slug:slug>/", p.article, name="portail_article"),
 ]

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import dj_database_url
 
+from langues.catalogue import LANGUES
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -126,6 +128,7 @@ INSTALLED_APPS = [
     "parc",
     "prise_en_main",
     "visio",
+    "langues",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).
@@ -138,10 +141,10 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "langues.middleware.LangueMiddleware",
     "support.middleware.PortailMiddleware",
     "chrono.middleware.PauseEnQuittantMiddleware",
     "droits.middleware.ModulesMiddleware",
@@ -162,6 +165,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
+                "langues.context_processors.langues",
                 "comptes.context_processors.oidc",
                 "droits.context_processors.modules",
                 "espace.context_processors.navigation",
@@ -203,7 +208,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "fr-fr"
+# Langues : français (langue des textes du code), anglais britannique et américain. La langue
+# par défaut de l'installation se règle par PSA_LANGUE ; chacun peut choisir la sienne dans le menu.
+# Ajouter une langue : docs/langues.md.
+LANGUAGES = [(x.code, x.nom) for x in LANGUES]
+PSA_LANGUE = (os.environ.get("PSA_LANGUE") or "fr").strip().lower()
+LANGUAGE_CODE = PSA_LANGUE if PSA_LANGUE in dict(LANGUAGES) else "fr"
+LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = ["langues.formats"]
+LANGUAGE_COOKIE_NAME = "psa_langue"
 TIME_ZONE = "Europe/Paris"
 USE_I18N = True
 USE_TZ = True

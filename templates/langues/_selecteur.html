@@ -1,0 +1,8 @@
+{% load i18n %}<form class="langue-choix{% if classe %} {{ classe }}{% endif %}" method="post" action="{{ action|default:'/preferences/langue/' }}">{% csrf_token %}
+  <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+  <label class="visuel-masque" for="langue-{{ id|default:'choix' }}">{% translate "Langue" %}</label>
+  <select id="langue-{{ id|default:'choix' }}" name="langue" onchange="this.form.submit()" title="{% translate 'Langue' %}">
+    {% for l in langues_proposees %}<option value="{{ l.code }}" lang="{{ l.code }}"{% if l.code == langue_active.code %} selected{% endif %}>{{ l.drapeau }} {{ l.nom }}</option>{% endfor %}
+  </select>
+  <noscript><button>{% translate "Changer" %}</button></noscript>
+</form>

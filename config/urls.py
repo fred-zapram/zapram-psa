@@ -28,6 +28,7 @@ urlpatterns = [
     path("facturation/", include("facturation.urls")),
     path("facturation/", include("envois.urls_factures")),
     path("projets/", include("projets.urls")),
+    path("preferences/langue/", include("langues.urls")),
     path("preferences/menu/", droits_vues.menu_ordre, name="menu_ordre"),
     path("preferences/menu/replis/", droits_vues.menu_replis_enregistrer, name="menu_replis"),
     path("propositions/", include("annexes.urls")),

@@ -5,6 +5,12 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Interface multilingue : français, anglais britannique (`en-gb`) et anglais américain (`en-us`),
+  avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
+  par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion
+  ([docs/langues.md](docs/langues.md)). Premiers écrans traduits : menu et connexion.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté
