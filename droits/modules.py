@@ -17,6 +17,7 @@ class Definition:
     icone: str = "autre"
     tous: bool = False  # réglage de départ
     groupes: tuple = field(default=())  # réglage de départ (noms de groupes Authentik)
+    option: str = ""  # option d'installation requise (PSA_OPTIONS) ; vide = toujours présent
 
 
 CATALOGUE = (
@@ -40,11 +41,25 @@ CATALOGUE = (
                ("/projets/",), icone="projet", groupes=("IT",)),
     Definition("produits", "Produits et services", "Catalogue des produits et services, grille des déplacements.",
                ("/produits/", "/deplacements/"), icone="produits", groupes=("Office",)),
+    Definition("achats", "Achats et stock",
+               "Fournisseurs, commandes fournisseurs, réceptions, stock par entrepôt, numéros de série, "
+               "bons de livraison. Option d'installation « achats_stock ».",
+               ("/achats/",), icone="achats", groupes=("Office",), option="achats_stock"),
 )
 PAR_CODE = {d.code: d for d in CATALOGUE}
 TOUS_LES_CODES = frozenset(PAR_CODE)
 # Réservé aux administrateurs, quel que soit le réglage.
 ADRESSES_ADMIN = ("/admin/", "/reglages/")
+
+
+def option_active(code_option):
+    from django.conf import settings
+    return code_option in getattr(settings, "PSA_OPTIONS", frozenset())
+
+
+def disponibles():
+    """Modules présents sur cette installation : ceux sans option, et ceux dont l'option est activée."""
+    return [d for d in CATALOGUE if not d.option or option_active(d.option)]
 
 
 def module_de(chemin):
@@ -70,13 +85,14 @@ def modules_de(user):
     """Codes des modules que ce compte peut ouvrir."""
     if not (user and user.is_authenticated and user.is_active and user.is_staff):
         return frozenset()
+    presents = {d.code for d in disponibles()}
     if user.is_superuser:
-        return TOUS_LES_CODES
+        return frozenset(presents)
     from .models import Module
     siens = set(user.groupes_authentik.values_list("pk", flat=True))
     ouverts = set()
     for m in Module.objects.prefetch_related("groupes"):
-        if m.code in PAR_CODE and (m.tous or siens & {g.pk for g in m.groupes.all()}):
+        if m.code in presents and (m.tous or siens & {g.pk for g in m.groupes.all()}):
             ouverts.add(m.code)
     return frozenset(ouverts)
 

@@ -5,6 +5,14 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Options d'installation `PSA_OPTIONS` (liste séparée par des virgules, vide par défaut) : une option
+  absente masque ses écrans et son module de droits d'accès.
+- Option `achats_stock` : fournisseurs et prix d'achat par fournisseur, commandes fournisseurs
+  reliées à plusieurs bons de commande, achats en devises avec taux de change, réceptions partielles,
+  stock multi-entrepôts valorisé au coût moyen pondéré, numéros de série, inventaires et transferts,
+  bons de livraison.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

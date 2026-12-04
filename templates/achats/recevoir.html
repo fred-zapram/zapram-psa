@@ -1,0 +1,29 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Réceptionner {{ cf.numero }}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'achats_commandes' %}">Commandes fournisseurs</a> <span>›</span> <a href="{% url 'achats_commande' cf.pk %}">{{ cf.numero }}</a></div>
+  <h1>Réceptionner la commande {{ cf.numero }}</h1>
+  <div class="sous">{{ cf.fournisseur }}. Indiquez ce qui est arrivé ; le reste attendra une prochaine réception.</div>
+</div></div>
+<form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
+  <div class="form-section"><div class="rang">
+    <div class="zone"><label for="entrepot">Entrepôt</label><select class="champ" id="entrepot" name="entrepot">{% for e in entrepots %}<option value="{{ e.pk }}" {% if e.pk|stringformat:"s" == entrepot_choisi|stringformat:"s" %}selected{% endif %}>{{ e.nom }}</option>{% endfor %}</select></div>
+    <div class="zone"><label for="bl">N° du bon de livraison fournisseur <span class="discret" style="font-weight:400">(facultatif)</span></label><input class="champ" id="bl" name="bl" maxlength="60" value="{{ request.POST.bl|default:'' }}"></div>
+  </div></div>
+  <div class="tableau-cadre"><table class="tableau">
+    <thead><tr><th>Désignation</th><th class="nombre">Attendu</th><th>Reçu</th><th>N° de série <span class="discret" style="font-weight:400">(un par ligne)</span></th></tr></thead>
+    <tbody>{% for l in lignes %}<tr>
+      <td>{{ l.libelle }}<div class="sous-ligne">{% if l.reference %}réf. {{ l.reference }}{% endif %}{% if l.article.reglage_stock.suivi_serie %} · suivi par n° de série{% endif %}{% if not l.article %} · hors catalogue, n'entre pas en stock{% endif %}</div></td>
+      <td class="nombre">{{ l.reste|nombre }}</td>
+      <td><input class="champ champ--nombre" inputmode="decimal" name="q_{{ l.pk }}" value="{{ l.saisie_q }}" aria-label="Quantité reçue de {{ l.libelle }}" style="max-width:110px"></td>
+      <td>{% if l.article %}<textarea class="champ" rows="2" name="s_{{ l.pk }}" aria-label="N° de série de {{ l.libelle }}">{{ l.saisie_s }}</textarea>{% else %}<span class="discret">—</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="form-section"><div class="zone"><label for="notes">Notes <span class="discret" style="font-weight:400">(facultatif)</span></label><textarea class="champ" id="notes" name="notes" rows="2">{{ request.POST.notes|default:'' }}</textarea></div></div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">{% icone 'stock' 16 %} Enregistrer la réception</button>
+    <a class="bouton bouton--discret" href="{% url 'achats_commande' cf.pk %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

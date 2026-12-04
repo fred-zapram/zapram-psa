@@ -25,6 +25,7 @@ urlpatterns = [
     path("reglages/", include("droits.urls")),
     path("integrations/", include("integrations.urls")),
     path("commandes/", include("commandes.urls")),
+    path("achats/", include("achats.urls")),
     path("facturation/", include("facturation.urls")),
     path("facturation/", include("envois.urls_factures")),
     path("projets/", include("projets.urls")),

@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{% if bl %}Modifier {{ bl.numero }}{% else %}Nouveau bon de livraison{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'achats_livraisons' %}">Bons de livraison</a>{% if bl %} <span>›</span> <a href="{% url 'achats_livraison' bl.pk %}">{{ bl.numero }}</a>{% endif %}</div>
+  <h1>{% if bl %}Modifier le bon de livraison {{ bl.numero }}{% else %}Nouveau bon de livraison{% endif %}</h1>
+</div></div>
+<form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">Articles livrés</h2>
+    {{ lignes.management_form }}
+    {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>Article du catalogue</th><th>Désignation</th><th>Qté</th><th>N° de série</th><th>Retirer</th></tr></thead>
+      <tbody>{% for f in lignes %}<tr>
+        <td style="min-width:200px">{{ f.id }}{{ f.article }}</td>
+        <td style="min-width:220px">{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.quantite }}</td>
+        <td style="min-width:180px">{{ f.numeros_serie }}</td>
+        <td style="text-align:center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{% if bl %}{% url 'achats_livraison' bl.pk %}{% else %}{% url 'achats_livraisons' %}{% endif %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

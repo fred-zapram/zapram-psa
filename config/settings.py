@@ -89,6 +89,10 @@ PSA_PORTAIL_PIED = os.environ.get("PSA_PORTAIL_PIED", "").strip()
 # Adresse du code source, proposée aux utilisateurs sur la page de connexion et le portail
 # (AGPL, article 13). Une version modifiée doit indiquer ici l'adresse de son propre code.
 PSA_SOURCE_URL = os.environ.get("PSA_SOURCE_URL", "").strip() or "https://github.com/fred-zapram/zapram-psa"
+# Options activées à l'installation (liste séparée par des virgules, vide = aucune) :
+# achats_stock, contrats_recurrents, controle_parc, reprise_dolibarr, pennylane.
+# Les tables existent toujours ; une option absente masque ses écrans, menus et tâches.
+PSA_OPTIONS = frozenset(o.lower() for o in env_liste("PSA_OPTIONS", ""))
 
 # Noms publics de l'application (le premier est l'adresse de l'équipe), sans « https:// ».
 ALLOWED_HOSTS = env_liste("DJANGO_ALLOWED_HOSTS", "")
@@ -126,6 +130,7 @@ INSTALLED_APPS = [
     "parc",
     "prise_en_main",
     "visio",
+    "achats",
 ]
 # Connecteurs de la marketplace : chaque dossier integrations_<code>/ à la racine est une app Django,
 # ajoutée ici sans rien modifier (voir integrations/README.md).

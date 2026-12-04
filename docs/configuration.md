@@ -38,6 +38,21 @@ fichier illisible arrête le démarrage avec son chemin, jamais son contenu.
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
 
+## Options
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `PSA_OPTIONS` | vide | Fonctions à activer sur cette installation, séparées par des virgules. Vide : aucune. Une option absente masque ses écrans, son menu et ses tâches (adresses en 404) ; ses tables existent quand même et ses données restent en base si on la retire. |
+
+Options disponibles :
+
+- `achats_stock` : fournisseurs, commandes fournisseurs reliées aux bons de commande, réceptions,
+  stock par entrepôt, numéros de série, bons de livraison, achats en devises. Module « Achats et
+  stock » des droits d'accès (groupe de départ : Office). Voir [fonctionnalites.md](fonctionnalites.md#achats-et-stock-option-achats_stock).
+
+Dans le code : `"achats_stock" in settings.PSA_OPTIONS` ; un module du catalogue des droits déclare
+son option par `option="achats_stock"`.
+
 ## Application
 
 | Variable | Défaut | Rôle |

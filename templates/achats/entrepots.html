@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Entrepôts{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'achats_stock' %}">Stock</a></div><h1>Entrepôts</h1><div class="sous">Lieux de stockage : locaux, véhicule d'intervention, dépôt chez un client.</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'achats_entrepot_nouveau' %}">{% icone 'plus' 16 %} Nouvel entrepôt</a></div>
+</div>
+<div class="panneau tableau-cadre"><table class="tableau"><tbody>
+  {% for e in entrepots %}<tr><td><a class="lien-ligne" href="{% url 'achats_entrepot' e.pk %}">{{ e.nom }}</a>{% if e.defaut %} <span class="pastille pastille--info">Par défaut</span>{% endif %}{% if not e.actif %} <span class="pastille pastille--neutre">Inactif</span>{% endif %}<div class="sous-ligne">{{ e.adresse|linebreaksbr }}</div></td></tr>
+  {% empty %}<tr><td class="vide">Aucun entrepôt : « Stock principal » sera créé à la première réception.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

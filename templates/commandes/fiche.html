@@ -66,7 +66,8 @@
     <p>{% for l in a_commander %}{{ l.libelle }} × {{ l.quantite|nombre }}{% if l.fournisseur %} ({{ l.fournisseur }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     <div class="boutons">
       {% for nom, url in fournisseurs %}<a class="bouton bouton--petit" href="{{ url }}">{% icone 'recherche' 15 %} Prix et stock {{ nom }}</a>{% endfor %}
-      <a class="bouton bouton--petit{% if not fournisseurs %} bouton--principal{% endif %}" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 15 %} Noter les commandes passées</a>
+      {% if achats %}<a class="bouton bouton--petit bouton--principal" href="{% url 'achats_besoins' %}">{% icone 'achats' 15 %} Préparer la commande fournisseur</a>
+      {% else %}      <a class="bouton bouton--petit{% if not fournisseurs %} bouton--principal{% endif %}" href="{% url 'bon_commande_modifier' bc.pk %}">{% icone 'crayon' 15 %} Noter les commandes passées</a>{% endif %}
     </div>
     {% else %}<p>Aucun article à acheter, ou tout est commandé. Le suivi de chaque ligne est dans le tableau ci-dessous.</p>{% endif %}
   </section>
@@ -96,6 +97,16 @@
             <form method="post" action="{% url 'rdv_annuler' r.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit bouton--discret bouton--danger" data-confirmer="Annuler ce rendez-vous ?">Annuler</button></form>{% endif %}</td></tr>{% endfor %}
       </tbody></table></div>{% else %}<div class="vide">Aucun rendez-vous.</div>{% endif %}
     </section>
+    {% if achats %}
+    <section class="panneau pas-imprimer">
+      <div class="panneau-tete"><h2>Achats et livraisons</h2></div>
+      {% if achats.commandes or achats.livraisons %}<ul class="liste">
+        {% for cf in achats.commandes %}<li><div class="corps"><a class="titre" href="{% url 'achats_commande' cf.pk %}">Commande {{ cf.numero }}</a><div class="sous-ligne">{{ cf.fournisseur }} · <span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></div></div></li>{% endfor %}
+        {% for bl in achats.livraisons %}<li><div class="corps"><a class="titre" href="{% url 'achats_livraison' bl.pk %}">Livraison {{ bl.numero }}</a><div class="sous-ligne"><span class="pastille pastille--{{ bl.ton }}">{{ bl.get_statut_display }}</span>{% if bl.livre_le %} · {{ bl.livre_le|date:"d/m/Y" }}{% endif %}</div></div></li>{% endfor %}
+      </ul>{% endif %}
+      <div class="panneau-corps"><form method="post" action="{% url 'achats_livraison_depuis_bc' bc.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--petit">{% icone 'livraison' 15 %} Préparer un bon de livraison</button></form></div>
+    </section>
+    {% endif %}
     {% if 'projet' in modules %}
     <section class="panneau pas-imprimer">
       <div class="panneau-tete"><h2>Projet{% with n=bc.projets.count %}{% if n > 1 %}s <span class="compteur">{{ n }}</span>{% endif %}{% endwith %}</h2></div>

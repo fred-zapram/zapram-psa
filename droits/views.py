@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from support import authentik
 
 from .models import GroupeAuthentik, Module, PreferenceMenu, Synchronisation
-from .modules import PAR_CODE, REPLIABLES, menu_replis, modules_de, ordre_menu
+from .modules import PAR_CODE, REPLIABLES, disponibles, menu_replis, modules_de, ordre_menu
 from .synchro import ErreurAuthentik, synchroniser
 
 administrateur = user_passes_test(lambda u: u.is_active and u.is_superuser)
@@ -31,7 +31,8 @@ def _technique(nom):
 @administrateur
 def droits(request):
     groupes = [g for g in GroupeAuthentik.objects.prefetch_related("membres", "modules") if not _technique(g.nom)]
-    modules = [m for m in Module.objects.prefetch_related("groupes") if m.definition]
+    presents = {d.code for d in disponibles()}
+    modules = [m for m in Module.objects.prefetch_related("groupes") if m.definition and m.code in presents]
     if request.method == "POST":
         valides = {str(g.pk) for g in groupes}
         for m in modules:

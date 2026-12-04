@@ -1,0 +1,29 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}{% if f %}Modifier {{ f.nom }}{% else %}Nouveau fournisseur{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete"><div>
+  <div class="surtitre"><a href="{% url 'achats_fournisseurs' %}">Fournisseurs</a>{% if f %} <span>›</span> <a href="{% url 'achats_fournisseur' f.pk %}">{{ f.nom }}</a>{% endif %}</div>
+  <h1>{% if f %}Modifier {{ f.nom }}{% else %}Nouveau fournisseur{% endif %}</h1>
+</div></div>
+<form method="post" class="panneau formulaire" novalidate style="max-width:1080px">{% csrf_token %}
+  {% include "espace/_formulaire.html" %}
+  <div class="form-section" style="padding-left:0;padding-right:0">
+    <h2 style="padding:0 22px">Articles et prix d'achat</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">Un article peut avoir un prix chez plusieurs fournisseurs ; le prix sert à préremplir les commandes.</p>
+    {{ tarifs.management_form }}
+    {% if tarifs.non_form_errors %}<div class="form-erreurs">{{ tarifs.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="tableau-cadre"><table class="tableau">
+      <thead><tr><th>Article</th><th>Réf. fournisseur</th><th>Prix HT</th><th>Devise</th><th>Habituel</th><th>Retirer</th></tr></thead>
+      <tbody>{% for t in tarifs %}<tr>
+        <td style="min-width:220px">{{ t.id }}{{ t.article }}{% for e in t.article.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}{% for e in t.non_field_errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+        <td>{{ t.reference }}</td><td>{{ t.prix_achat }}{% for e in t.prix_achat.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td><td>{{ t.devise }}</td>
+        <td style="text-align:center">{{ t.principal }}</td><td style="text-align:center">{% if t.instance.pk %}{{ t.DELETE }}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="form-pied">
+    <button class="bouton bouton--principal">Enregistrer</button>
+    <a class="bouton bouton--discret" href="{% if f %}{% url 'achats_fournisseur' f.pk %}{% else %}{% url 'achats_fournisseurs' %}{% endif %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

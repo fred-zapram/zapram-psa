@@ -63,7 +63,19 @@ def fiche(request, pk):
         "agenda_configure": agenda.agenda_configure(),
         "maintenant": timezone.now(),
         "fournisseurs": fournisseurs_actifs(bc),
+        "achats": achats_du_bc(request, bc),
     })
+
+
+def achats_du_bc(request, bc):
+    """Commandes fournisseurs et bons de livraison du BC, si le module Achats et stock est ouvert."""
+    from droits.modules import peut
+    if not peut(request, "achats"):
+        return None
+    from achats.models import BonLivraison, CommandeFournisseur
+    return {"commandes": CommandeFournisseur.objects.filter(lignes__lignes_client__bon_commande=bc)
+                         .select_related("fournisseur").distinct(),
+            "livraisons": BonLivraison.objects.filter(bon_commande=bc)}
 
 
 def fournisseurs_actifs(bc):
