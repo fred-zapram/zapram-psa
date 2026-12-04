@@ -3,14 +3,14 @@
 Repris du modèle « Proposition commerciale.tex » (MODELES/LaTeX) et converti au Markdown
 réduit du PSA : ## Titre, listes « - », **gras**, [[à compléter]] (surligné en jaune).
 """
-from django.conf import settings
+from config.theme import societe_nom
 
 
 def texte_initial(devis):
     client = devis.opportunite.client
     nom = client.nom
     contexte = (
-        f"La société **{nom}**, [[activité, effectif, localisation]], a contacté {settings.PSA_SOCIETE_NOM} "
+        f"La société **{nom}**, [[activité, effectif, localisation]], a contacté {societe_nom()} "
         f"[[sur recommandation de ...]] afin d'améliorer la gestion de son système d'information.")
     si_existant = (
         "[[Gestion actuelle des terminaux (MDM ou non), outils de messagerie et de partage de fichiers, "
@@ -19,7 +19,7 @@ def texte_initial(devis):
         "- [[x]] PC\n- [[x]] Mac\n- [[x]] iPad\n- [[x]] iPhone\n\n"
         "## Réseau\n\n[[Accès internet, pare-feu, Wi-Fi, commutateurs.]]")
     besoins = (
-        f"{nom} a sollicité {settings.PSA_SOCIETE_NOM} afin de :\n\n"
+        f"{nom} a sollicité {societe_nom()} afin de :\n\n"
         "- [[simplifier la gestion de la flotte]]\n"
         "- [[uniformiser la configuration des terminaux]]\n"
         "- [[mieux intégrer les nouveaux collaborateurs]]")

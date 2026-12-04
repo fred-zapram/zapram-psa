@@ -9,6 +9,22 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
   (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
 - README bilingue français et anglais (US), avec des captures dans les deux langues.
+### Ajouté
+- Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
+  lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
+  d'identité, proxy, prise de rendez-vous et agenda, serveur de fichiers (Nextcloud, kDrive, Dropbox,
+  NAS Synology en SMB, Google Drive, OneDrive) et options. Chaque étape peut être passée et reprise
+  plus tard. Les choix sont rangés en base ; les secrets restent dans l'environnement. Une option est
+  active si elle est cochée dans l'assistant ou déclarée dans `PSA_OPTIONS`
+  (`installation.options.option_active`). `PSA_ASSISTANT=0` coupe l'ouverture au lancement.
+- Interface multilingue : français, anglais britannique (`en-gb`) et anglais américain (`en-us`),
+  avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
+  par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion
+  ([docs/langues.md](docs/langues.md)). Premiers écrans traduits : menu et connexion.
+- Devise principale de l'installation (EUR, USD, GBP, CHF, CAD), choisie dans l'assistant
+  d'installation (étape Société) ou par `PSA_DEVISE`, et modifiable ensuite dans
+  *Réglages › Installation*. Les montants s'écrivent selon la langue : `12 345,60 $` en français,
+  `$12,345.60` en anglais. Les prix des distributeurs (TD SYNNEX) s'affichent dans leur propre devise.
 
 ## [1.0.0] - 2026-12-02
 

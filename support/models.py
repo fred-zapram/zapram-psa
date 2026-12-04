@@ -16,6 +16,7 @@ from django.db.models import Max, Q, Sum
 from django.utils import timezone
 from django.utils.text import slugify
 
+from config.theme import societe_nom
 from clients.models import Client, Contact, Contrat, Site
 
 from . import heures_ouvrees
@@ -424,7 +425,7 @@ class Message(models.Model):
             return self.auteur.get_full_name() or self.auteur.get_username()
         if self.auteur_contact:
             return str(self.auteur_contact)
-        return self.auteur_email or settings.PSA_SOCIETE_NOM
+        return self.auteur_email or societe_nom()
 
 
 class PieceJointe(models.Model):

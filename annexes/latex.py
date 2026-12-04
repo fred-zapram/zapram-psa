@@ -12,12 +12,13 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from config.theme import dossier_latex, preambule_latex
 
 from documentation.rendu import tex as md_tex
 from documentation.rendu import tex_echappe
+from langues.nombres import montant
 
 DOSSIER_LATEX = Path(__file__).resolve().parent / "latex"
 AUTEUR = r"\societeRepresentant"  # défini par l'identité du thème
@@ -35,8 +36,10 @@ def compilateur():
 
 
 def _euros(valeur):
-    texte = f"{Decimal(valeur):,.2f}".replace(",", "~").replace(".", ",")
-    return f"{texte}~€"
+    """Montant en devise principale, à la française (le document est en français) : « 12~345,60~\\$ »."""
+    with translation.override("fr"):
+        texte = montant(Decimal(valeur), 2)
+    return tex_echappe(texte).replace("\u202f", "~").replace("\u00a0", "~")
 
 
 def _nombre(valeur):

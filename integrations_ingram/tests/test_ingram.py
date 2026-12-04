@@ -247,7 +247,7 @@ class EcransTests(TestCase):
         r = self.client.get("/integrations/ingram/", {"q": "macbook"})
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "MacBook Air 13 M3")
-        self.assertContains(r, "1\u00a0049,90")
+        self.assertContains(r, "1\u202f049,90")  # séparateur des milliers de langues/formats/fr
         self.assertContains(r, "17 en stock")
         self.assertContains(r, "Non autorisé à l'achat")
         self.assertContains(r, "Produit non autorisé")

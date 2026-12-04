@@ -1,0 +1,322 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 21:15+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Langues"
+msgstr ""
+
+msgid "Euro"
+msgstr ""
+
+msgid "Dollar américain"
+msgstr ""
+
+msgid "Livre sterling"
+msgstr ""
+
+msgid "Franc suisse"
+msgstr ""
+
+msgid "Dollar canadien"
+msgstr ""
+
+msgid "langue"
+msgstr ""
+
+msgid "langue préférée"
+msgstr ""
+
+msgid "langues préférées"
+msgstr ""
+
+msgid "aujourd'hui"
+msgstr ""
+
+msgid "hier"
+msgstr ""
+
+msgid "demain"
+msgstr ""
+
+#, python-format
+msgid "il y a %(n)s j"
+msgid_plural "il y a %(n)s j"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "dans %(n)s j"
+msgid_plural "dans %(n)s j"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Catalogue"
+msgstr "Catalogue"
+
+msgid "Tableau de bord"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Zapram PSA, tableau de bord"
+msgstr ""
+
+msgid "Navigation principale"
+msgstr ""
+
+msgid ""
+"Commerce : Entrée pour replier ou déplier, flèches haut et bas pour changer "
+"l'ordre"
+msgstr ""
+
+msgid "Commerce"
+msgstr ""
+
+msgid "Pipeline"
+msgstr ""
+
+msgid "Pistes"
+msgstr ""
+
+msgid "Devis"
+msgstr ""
+
+msgid "Bons de commande"
+msgstr ""
+
+msgid "Facturation"
+msgstr ""
+
+msgid "Contrats"
+msgstr ""
+
+msgid "Relances"
+msgstr ""
+
+msgid ""
+"Relation client : Entrée pour replier ou déplier, flèches haut et bas pour "
+"changer l'ordre"
+msgstr ""
+
+msgid "Relation client"
+msgstr ""
+
+msgid "Clients"
+msgstr ""
+
+msgid "Contacts"
+msgstr ""
+
+msgid "Documentation clients"
+msgstr ""
+
+msgid ""
+"Support : Entrée pour replier ou déplier, flèches haut et bas pour changer "
+"l'ordre"
+msgstr ""
+
+msgid "Support"
+msgstr ""
+
+msgid "Tickets"
+msgstr ""
+
+msgid "Problèmes"
+msgstr ""
+
+msgid "Base de connaissances"
+msgstr ""
+
+msgid "Rapports"
+msgstr ""
+
+msgid ""
+"Projet : Entrée pour replier ou déplier, flèches haut et bas pour changer "
+"l'ordre"
+msgstr ""
+
+msgid "Projet"
+msgstr ""
+
+msgid "Projets"
+msgstr ""
+
+msgid "Mes tâches"
+msgstr ""
+
+msgid "Modèles de tâches"
+msgstr ""
+
+msgid ""
+"Produits et services : Entrée pour replier ou déplier, flèches haut et bas "
+"pour changer l'ordre"
+msgstr ""
+
+msgid "Produits et services"
+msgstr ""
+
+msgid "Déplacements"
+msgstr ""
+
+msgid "Réglages : Entrée pour replier ou déplier"
+msgstr ""
+
+msgid "Réglages"
+msgstr ""
+
+msgid "Droits d'accès"
+msgstr ""
+
+msgid "Intégrations"
+msgstr ""
+
+msgid "Installation"
+msgstr ""
+
+msgid "Importation"
+msgstr ""
+
+msgid "Administration"
+msgstr ""
+
+msgid "Déplier le menu"
+msgstr ""
+
+msgid "Réduire ou déplier le menu ( [ )"
+msgstr ""
+
+msgid "Réduire le menu"
+msgstr ""
+
+msgid "Se déconnecter"
+msgstr ""
+
+msgid "Thème clair ou sombre"
+msgstr ""
+
+msgid "Changer de thème"
+msgstr ""
+
+msgid "Rechercher un client, un contact, une affaire…"
+msgstr ""
+
+msgid "Rechercher"
+msgstr ""
+
+msgid "Chrono en marche"
+msgstr ""
+
+msgid "Chrono en pause"
+msgstr ""
+
+msgid "Chronos"
+msgstr ""
+
+msgid "Nouveau"
+msgstr ""
+
+msgid "Ticket"
+msgstr ""
+
+msgid "Piste"
+msgstr ""
+
+msgid "Affaire"
+msgstr ""
+
+msgid "Relance"
+msgstr ""
+
+msgid "Contrat"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Navigation"
+msgstr ""
+
+msgid "Accueil"
+msgstr ""
+
+msgid "Plus"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+msgid "Connexion · Zapram PSA"
+msgstr ""
+
+#, python-format
+msgid "Le suivi commercial et client de %(societe)s."
+msgstr ""
+
+msgid ""
+"Zapram PSA réunit pistes, affaires, devis, relances, fiches clients et "
+"tickets de support."
+msgstr ""
+
+msgid "Connexion"
+msgstr ""
+
+#, python-format
+msgid "Réservé à l'équipe %(societe)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Ce compte n'a pas accès à Zapram PSA. Il doit faire partie du groupe « "
+"%(groupe_utilisateurs)s »."
+msgstr ""
+
+#, python-format
+msgid "Se connecter avec %(societe)s"
+msgstr ""
+
+msgid "ou compte de secours"
+msgstr ""
+
+msgid "Identifiant ou mot de passe incorrect."
+msgstr ""
+
+msgid "Identifiant"
+msgstr ""
+
+msgid "Mot de passe"
+msgstr ""
+
+msgid "Se connecter"
+msgstr ""
+
+#, python-format
+msgid ""
+"<a href=\"%(source_url)s\" rel=\"noopener\">Zapram PSA</a>, logiciel libre "
+"sous licence AGPL."
+msgstr ""
+
+msgid "Langue"
+msgstr ""
+
+msgid "Changer"
+msgstr ""

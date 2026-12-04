@@ -1,40 +1,43 @@
 """Petits outils de gabarit : montants, pastilles, icônes, dates relatives."""
-from decimal import Decimal, InvalidOperation
-
 from django import template
-from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+
+from langues import nombres
 
 register = template.Library()
 
 
 @register.filter
 def euros(valeur, decimales=0):
-    """12345.6 → « 12 346 € » (espaces insécables, à la française)."""
+    """Montant dans la devise principale de l'installation, au format de la langue active :
+    12345.6 → « 12 346 € » en français, « €12,346 » en anglais, « $12,346 » si la devise est l'USD.
+    Le nom est resté « euros » : les gabarits l'emploient partout."""
     if valeur in (None, ""):
         return "—"
-    try:
-        v = Decimal(valeur)
-    except (InvalidOperation, TypeError, ValueError):
-        return valeur
-    d = int(decimales)
-    texte = f"{v:,.{d}f}".replace(",", " ").replace(".", ",")
-    return f"{texte} €"
+    return nombres.montant(valeur, decimales)
+
+
+@register.filter
+def en_devise(valeur, devise):
+    """Montant dans une devise donnée (prix d'un fournisseur, commande en USD), deux décimales :
+    {{ prix|en_devise:offre.devise }} → « 1 234,50 $ » en français, « $1,234.50 » en anglais."""
+    if valeur in (None, ""):
+        return "—"
+    return nombres.montant(valeur, 2, devise or None)
 
 
 @register.filter
 def nombre(valeur):
     if valeur in (None, ""):
         return "—"
-    v = Decimal(valeur).normalize()
-    texte = f"{v:f}".replace(".", ",")
-    return texte
+    return nombres.nombre(valeur, grouper=False)
 
 
 @register.filter
 def pluriel(n, suffixe="s"):
-    """En français, le pluriel commence à 2 : « 0 affaire », « 1 affaire », « 2 affaires »."""
+    """En français, le pluriel commence à 2 : « 0 affaire », « 1 affaire », « 2 affaires ».
+    Gabarits traduits : préférer {% blocktranslate count %}, qui suit les règles de chaque langue."""
     try:
         return suffixe if float(n) >= 2 else ""
     except (TypeError, ValueError):
@@ -75,23 +78,10 @@ def pastille(code, libelle):
 
 @register.filter
 def relatif(d):
-    """Date → « aujourd'hui », « hier », « dans 3 j », « il y a 12 j » ou la date."""
+    """Date → « aujourd'hui », « hier », « dans 3 j », « il y a 12 j » ou la date (langue active)."""
     if not d:
         return "—"
-    if hasattr(d, "date") and callable(d.date):
-        d = timezone.localdate(d) if timezone.is_aware(d) else d.date()
-    ecart = (d - timezone.localdate()).days
-    if ecart == 0:
-        return "aujourd'hui"
-    if ecart == -1:
-        return "hier"
-    if ecart == 1:
-        return "demain"
-    if -30 < ecart < 0:
-        return f"il y a {-ecart} j"
-    if 0 < ecart < 30:
-        return f"dans {ecart} j"
-    return d.strftime("%d/%m/%Y")
+    return nombres.relatif(d)
 
 
 # Icônes au trait (24 × 24, contour 1,75), dessinées pour le CRM.

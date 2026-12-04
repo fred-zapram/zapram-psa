@@ -14,6 +14,8 @@ from django.db.models.functions import Cast, Substr
 from django.utils import timezone
 from django.utils.text import slugify
 
+from langues.nombres import montant
+
 FORMAT_CODE_CLIENT = "CUAAMM-XXXX"
 
 
@@ -193,7 +195,7 @@ class TrancheDeplacement(models.Model):
 
     def __str__(self):
         borne = f"moins de {self.jusqu_a_km} km A/R" if self.jusqu_a_km else "au-delà"
-        prix = "sur devis" if self.prix is None else f"{self.prix} €"
+        prix = "sur devis" if self.prix is None else montant(self.prix, 2)
         return f"{borne} : {prix}"
 
 
@@ -412,7 +414,8 @@ class DomaineMail(models.Model):
             raise ValidationError({"domaine": f"{self.domaine} est une messagerie grand public : "
                                               "elle ne peut pas désigner un client."})
         if self.domaine == domaine_de(settings.SUPPORT_EMAIL):
-            raise ValidationError({"domaine": f"Le domaine de {settings.PSA_SOCIETE_NOM} ne peut pas désigner un client."})
+            from config.theme import societe_nom
+            raise ValidationError({"domaine": f"Le domaine de {societe_nom()} ne peut pas désigner un client."})
 
     @classmethod
     def client_pour(cls, email):

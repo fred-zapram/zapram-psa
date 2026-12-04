@@ -1,0 +1,35 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Installation{% endblock %}
+{% block tete %}{% include "installation/_style.html" %}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre">Réglages</div>
+    <h1>Installation</h1>
+    <div class="sous">Les choix faits à l'installation de {{ societe_nom }} : chaque étape se modifie à tout moment.</div>
+  </div>
+  <div class="boutons">
+    <a class="bouton bouton--principal" href="{% url 'installation_etape' 'societe' %}">Reprendre l'assistant</a>
+  </div>
+</div>
+
+{% if passees %}
+<div class="reserve installation-rappel">{% icone 'alerte' %}<span><b>{{ passees|length }} étape{{ passees|length|pluriel }} à compléter :</b> {% for l in passees %}{{ l.e.titre }}{% if not forloop.last %}, {% endif %}{% endfor %}.</span></div>
+{% endif %}
+
+<section class="panneau">
+  <ul class="liste">
+    {% for l in lignes %}<li>
+      <div class="corps">
+        <div class="titre">{{ l.e.titre }}</div>
+        <div class="meta">{{ l.e.description }}</div>
+      </div>
+      <div class="droite boutons">
+        {% if l.etat == 'fait' %}<span class="pastille pastille--ok">Fait</span>{% elif l.etat == 'passe' %}<span class="pastille pastille--attention">Passé</span>{% else %}<span class="pastille pastille--neutre">À faire</span>{% endif %}
+        <a class="bouton bouton--petit" href="{% url 'installation_etape' l.e.code %}?retour=recap">{% icone 'crayon' 14 %} Modifier</a>
+      </div>
+    </li>{% endfor %}
+  </ul>
+  {% if installation.termine_le %}<div class="panneau-corps petit discret">Assistant terminé le {{ installation.termine_le|date:"d/m/Y" }}{% if installation.modifie_par %} · dernière modification par {{ installation.modifie_par|personne }} le {{ installation.modifie_le|date:"d/m/Y" }}{% endif %}.</div>{% endif %}
+</section>
+{% endblock %}
