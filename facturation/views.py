@@ -19,9 +19,11 @@ from espace.views import ecran
 from integrations.base import ErreurConnecteur
 from integrations.registre import actif
 
+from . import contrats as recurrents
 from . import services, tickets as cumul
-from .forms import EcheancierForm, FactureForm, LignesFactureFormSet
-from .models import Echeancier, Facture
+from .forms import (ConditionsContratForm, EcheancierForm, FactureForm, LignesContratFormSet,
+                    LignesFactureFormSet)
+from .models import Echeancier, Facture, option_active
 
 
 def _erreur(e):
@@ -79,6 +81,7 @@ def liste(request):
         .select_related("opportunite__client"),
         "pennylane": pennylane(),
         "tickets": _apercu_tickets(),
+        "contrats_recurrents": recurrents.contrats_actifs(),
     })
 
 
@@ -291,3 +294,95 @@ def facture_action(request, pk):
     except (ValidationError, ErreurConnecteur) as e:
         messages.error(request, _erreur(e))
     return redirect("facture", pk=f.pk)
+
+
+# --- Contrats récurrents (option « contrats_recurrents ») --------------------------------------
+
+def _option_contrats():
+    from django.http import Http404
+    if not recurrents.contrats_actifs():
+        raise Http404("Option contrats_recurrents non activée.")
+
+
+@ecran
+def contrats(request):
+    """Échéances de contrats dues, écarts avec le parc, contrats à résilier bientôt."""
+    _option_contrats()
+    dus = recurrents.a_facturer()
+    from .models import ConditionsContrat
+    return render(request, "facturation/contrats.html", {
+        "dus": dus, "nb_sans_ecart": sum(len(p) for _, p, e in dus if not e),
+        "nb_ecarts": sum(1 for _, _, e in dus if e),
+        "a_echeance": recurrents.a_echeance(),
+        "conditions": ConditionsContrat.objects.select_related("contrat__client").prefetch_related("lignes")
+                      .order_by("contrat__client__nom"),
+        "controle": option_active("controle_parc")})
+
+
+@ecran
+def contrat(request, pk):
+    """Conditions de facturation d'un contrat : périodicité, engagement, lignes, arrondis, parc."""
+    _option_contrats()
+    from clients.models import Contrat
+    c = get_object_or_404(Contrat.objects.select_related("client"), pk=pk)
+    conditions = recurrents.ouvrir_conditions(c)
+    controle = option_active("controle_parc")
+    form = ConditionsContratForm(request.POST or None, instance=conditions, controle_parc=controle)
+    lignes = LignesContratFormSet(request.POST or None, instance=conditions, prefix="lignes")
+    if request.method == "POST" and form.is_valid() and lignes.is_valid():
+        with transaction.atomic():
+            form.save()
+            lignes.save()
+        messages.success(request, "Conditions du contrat enregistrées.")
+        return redirect("facturation_contrat", pk=c.pk)
+    from commandes.models import BonCommande
+    bons = [b for b in BonCommande.objects.filter(client=c.client).prefetch_related("lignes").order_by("-cree_le")
+            if any(l.recurrent for l in b.lignes.all())]
+    return render(request, "facturation/contrat.html", {
+        "c": c, "conditions": conditions, "form": form, "lignes": lignes, "controle": controle,
+        "comparaison": recurrents.comparaison(conditions) if controle else [],
+        "ecarts": recurrents.ecarts(conditions), "dues": conditions.periodes_a_facturer(),
+        "echeance": conditions.echeance_engagement(), "limite": conditions.date_limite_resiliation(),
+        "factures": c.factures_psa.select_related("client").prefetch_related("lignes"), "bons": bons})
+
+
+@ecran
+@require_POST
+def contrat_action(request, pk):
+    _option_contrats()
+    from clients.models import Contrat
+    c = get_object_or_404(Contrat, pk=pk)
+    conditions = recurrents.ouvrir_conditions(c)
+    action = request.POST.get("action")
+    try:
+        if action in ("preparer", "forcer"):
+            with transaction.atomic():
+                creees = [recurrents.preparer_echeance(conditions, d, f, fr, request.user, forcer=action == "forcer")
+                          for d, f, fr in conditions.periodes_a_facturer()]
+            messages.success(request, f"{len(creees)} échéance(s) préparée(s) : relire puis émettre dans Pennylane."
+                             if creees else "Aucune échéance due pour l'instant.")
+        elif action == "aligner":
+            changees = recurrents.aligner_sur_parc(conditions)
+            messages.success(request, f"{len(changees)} ligne(s) alignée(s) sur le parc." if changees
+                             else "Les quantités correspondent déjà au parc.")
+        elif action == "commande":
+            from commandes.models import BonCommande
+            bon = get_object_or_404(BonCommande, pk=request.POST.get("bon"))
+            creees = recurrents.reprendre_commande(conditions, bon)
+            messages.success(request, f"{len(creees)} ligne(s) reprise(s) du bon de commande {bon.numero}.")
+    except ValidationError as e:
+        messages.error(request, _erreur(e))
+    return redirect("facturation_contrat", pk=c.pk)
+
+
+@ecran
+@require_POST
+def contrats_preparer(request):
+    """Prépare les échéances dues des contrats sans écart avec le parc."""
+    _option_contrats()
+    creees, alertes = recurrents.generer_echeances(utilisateur=request.user)
+    for a in alertes:
+        messages.warning(request, a)
+    messages.success(request, f"{len(creees)} échéance(s) de contrat préparée(s)." if creees
+                     else "Aucune échéance préparée.")
+    return redirect("facturation_contrats")

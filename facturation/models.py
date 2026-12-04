@@ -16,7 +16,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from clients.models import Client
+from clients.models import Client, Contrat
 from commercial.models import Proposition
 
 CENTIME = Decimal("0.01")
@@ -174,6 +174,7 @@ class Facture(models.Model):
         TOTALE = "totale", "Facture"
         MENSUELLE = "mensuelle", "Mensualité"
         TICKETS = "tickets", "Facture d'interventions"
+        CONTRAT = "contrat", "Échéance de contrat"
         AVOIR = "avoir", "Avoir"
 
     class Statut(models.TextChoices):
@@ -197,6 +198,9 @@ class Facture(models.Model):
                                       null=True, blank=True)
     periode_debut = models.DateField("période du", null=True, blank=True)
     periode_fin = models.DateField("période au", null=True, blank=True)
+    contrat = models.ForeignKey(Contrat, on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="factures_psa",
+                                help_text="Échéance d'un contrat récurrent (option contrats_recurrents).")
     facture_origine = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True,
                                         related_name="avoirs", verbose_name="facture corrigée")
     mentions = models.TextField("texte libre du PDF", blank=True,
@@ -265,8 +269,12 @@ class Facture(models.Model):
 
     @property
     def echeance(self):
-        delai = self.echeancier.delai_paiement if self.echeancier_id else \
-            getattr(settings, "FACTURATION_DELAI_PAIEMENT", 30)
+        if self.echeancier_id:
+            delai = self.echeancier.delai_paiement
+        elif self.contrat_id and hasattr(self.contrat, "conditions"):
+            delai = self.contrat.conditions.delai_paiement
+        else:
+            delai = getattr(settings, "FACTURATION_DELAI_PAIEMENT", 30)
         return self.date + timedelta(days=delai)
 
     @property
@@ -302,3 +310,219 @@ class LigneFacture(models.Model):
     @property
     def total(self):
         return arrondi(self.quantite * self.prix_unitaire)
+
+
+# --- Contrats récurrents (option « contrats_recurrents ») ----------------------------------------
+
+def option_active(code):
+    """Option activée à l'installation (variable PSA_OPTIONS)."""
+    return code in getattr(settings, "PSA_OPTIONS", ())
+
+
+class ConditionsContrat(models.Model):
+    """Conditions de facturation d'un contrat : périodicité, engagement, lignes, arrondis, contrôle du parc.
+
+    Un contrat sans conditions se comporte comme avant (pas d'échéance facturée, arrondis par défaut).
+    Les lignes (LigneContrat) ont un prix mensuel HT : une échéance trimestrielle facture 3 mois,
+    une échéance annuelle 12 mois. Toutes les lignes partagent les dates du contrat.
+    """
+
+    class Periodicite(models.IntegerChoices):
+        MENSUELLE = 1, "Mensuelle"
+        TRIMESTRIELLE = 3, "Trimestrielle"
+        SEMESTRIELLE = 6, "Semestrielle"
+        ANNUELLE = 12, "Annuelle"
+
+    Terme = Echeancier.Terme
+
+    contrat = models.OneToOneField(Contrat, on_delete=models.CASCADE, related_name="conditions")
+    # Facturation
+    facturer = models.BooleanField(
+        "facturer les échéances", default=True,
+        help_text="Décoché : le contrat garde ses lignes et ses arrondis, mais aucune échéance n'est préparée.")
+    periodicite = models.PositiveSmallIntegerField("périodicité de facturation", choices=Periodicite.choices,
+                                                   default=Periodicite.MENSUELLE)
+    terme = models.CharField(max_length=6, choices=Echeancier.Terme.choices, default=Echeancier.Terme.ECHOIR)
+    facturation_debut = models.DateField(
+        "début de la facturation", null=True, blank=True,
+        help_text="Premier jour facturé. Vide : début du contrat.")
+    prorata = models.BooleanField(
+        "prorata de la dernière période", default=True,
+        help_text="Une période coupée par la fin du contrat est facturée au prorata des jours.")
+    delai_paiement = models.PositiveSmallIntegerField("délai de paiement (jours)", default=30)
+    taux_tva = models.CharField("taux de TVA", max_length=8, choices=CHOIX_TVA, default="FR_200")
+    finaliser = models.BooleanField(
+        "émettre sans relecture", default=False,
+        help_text="Coché : l'échéance est créée finalisée dans Pennylane. Sinon, elle arrive en brouillon.")
+    # Engagement
+    engagement_mois = models.PositiveSmallIntegerField(
+        "durée d'engagement (mois)", default=0, help_text="0 : sans engagement.")
+    reconduction_tacite = models.BooleanField(
+        "reconduction tacite", default=True,
+        help_text="À la fin de l'engagement, le contrat repart pour la même durée (12 mois si sans engagement).")
+    preavis_mois = models.PositiveSmallIntegerField(
+        "préavis de résiliation (mois)", default=1,
+        help_text="Avant l'échéance de l'engagement en cours.")
+    # Arrondis du temps passé sur les tickets du contrat
+    arrondi_minutes = models.PositiveSmallIntegerField(
+        "arrondi du temps (min)", null=True, blank=True,
+        help_text="Le temps est arrondi à ce pas entamé (5, 10, 15…). Vide : quart d'heure.")
+    minimum_distance_minutes = models.PositiveSmallIntegerField(
+        "minimum à distance (min)", null=True, blank=True, help_text="Vide : pas de minimum.")
+    minimum_sur_place_minutes = models.PositiveSmallIntegerField(
+        "minimum sur place (min)", null=True, blank=True,
+        help_text="Première heure indivisible : 60. Vide : une heure.")
+    # Parc (option « controle_parc »)
+    controle_parc = models.BooleanField(
+        "contrôler les quantités avec le parc", default=False,
+        help_text="L'échéance n'est préparée que si les quantités facturées correspondent au parc remonté.")
+    detail_perimetre = models.BooleanField(
+        "détail du périmètre sur la facture", default=False,
+        help_text="Liste des appareils et utilisateurs couverts dans le texte libre de la facture.")
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "conditions de contrat"
+        verbose_name_plural = "conditions de contrat"
+
+    def __str__(self):
+        return f"Conditions · {self.contrat}"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.arrondi_minutes is not None and not 1 <= self.arrondi_minutes <= 240:
+            raise ValidationError({"arrondi_minutes": "Entre 1 et 240 minutes."})
+
+    # --- Dates ----------------------------------------------------------------------------------
+    @property
+    def debut(self):
+        return self.facturation_debut or self.contrat.debut
+
+    @property
+    def duree_cycle(self):
+        """Durée d'un cycle d'engagement (et de reconduction), en mois."""
+        return self.engagement_mois or 12
+
+    def echeance_engagement(self, jour=None):
+        """Fin de l'engagement en cours au jour donné (None si le contrat a une fin fixée avant)."""
+        jour = jour or timezone.localdate()
+        n = 1
+        while True:
+            fin = ajouter_mois(self.contrat.debut, n * self.duree_cycle) - timedelta(days=1)
+            if fin >= jour or not self.reconduction_tacite:
+                break
+            n += 1
+            if n > 100:
+                break
+        if self.contrat.fin and self.contrat.fin < fin:
+            return self.contrat.fin
+        return fin
+
+    def date_limite_resiliation(self, jour=None):
+        echeance = self.echeance_engagement(jour)
+        return ajouter_mois(echeance + timedelta(days=1), -self.preavis_mois)
+
+    @property
+    def fin_facturation(self):
+        """Dernier jour facturé : fin du contrat ; sans fin ni reconduction, fin du premier engagement."""
+        if self.contrat.fin:
+            return self.contrat.fin
+        if self.engagement_mois and not self.reconduction_tacite:
+            return ajouter_mois(self.contrat.debut, self.engagement_mois) - timedelta(days=1)
+        return None
+
+    def periodes(self, jusquau=None):
+        """Périodes (début, fin, fraction) dues au jour donné. fraction < 1 : période coupée au prorata."""
+        if not self.facturer:
+            return []
+        jusquau = jusquau or timezone.localdate()
+        derniere = self.fin_facturation
+        resultat, n = [], 0
+        while n <= 600:
+            debut = ajouter_mois(self.debut, n * self.periodicite)
+            if derniere and debut > derniere:
+                break
+            fin_pleine = ajouter_mois(self.debut, (n + 1) * self.periodicite) - timedelta(days=1)
+            fin = min(fin_pleine, derniere) if derniere else fin_pleine
+            due = debut <= jusquau if self.terme == Echeancier.Terme.ECHOIR else fin < jusquau
+            if not due:
+                break
+            fraction = Decimal("1")
+            if fin < fin_pleine and self.prorata:
+                fraction = Decimal((fin - debut).days + 1) / Decimal((fin_pleine - debut).days + 1)
+            resultat.append((debut, fin, fraction))
+            n += 1
+        return resultat
+
+    def periodes_a_facturer(self, jusquau=None):
+        faites = set(self.contrat.factures_psa.filter(genre=Facture.Genre.CONTRAT)
+                     .exclude(statut=Facture.Statut.ANNULEE).values_list("periode_debut", flat=True))
+        return [p for p in self.periodes(jusquau) if p[0] not in faites]
+
+    @property
+    def total_mensuel(self):
+        return sum((l.total_mensuel for l in self.lignes.all()), Decimal("0"))
+
+    @property
+    def total_periode(self):
+        return self.total_mensuel * self.periodicite
+
+    # --- Arrondis -------------------------------------------------------------------------------
+    def arrondir(self, minutes, sur_place):
+        """Durée décomptée selon les règles du contrat."""
+        import math
+        if minutes <= 0:
+            return 0
+        pas = self.arrondi_minutes or 15
+        arrondi_ = math.ceil(minutes / pas) * pas
+        minimum = (self.minimum_sur_place_minutes if self.minimum_sur_place_minutes is not None else 60) \
+            if sur_place else (self.minimum_distance_minutes or 0)
+        return max(minimum, arrondi_)
+
+    @property
+    def regle_arrondi_lisible(self):
+        pas = self.arrondi_minutes or 15
+        texte = "au quart d'heure entamé" if pas == 15 else f"par tranche de {pas} min entamée"
+        sur_place = self.minimum_sur_place_minutes if self.minimum_sur_place_minutes is not None else 60
+        if sur_place:
+            texte += f", {sur_place} min minimum sur place"
+        if self.minimum_distance_minutes:
+            texte += f", {self.minimum_distance_minutes} min minimum à distance"
+        return texte
+
+
+class LigneContrat(models.Model):
+    """Ligne d'un contrat récurrent (prestation, licences…). Prix mensuel HT, dates communes au contrat."""
+
+    class Compteur(models.TextChoices):
+        AUCUN = "", "Pas de contrôle"
+        APPAREILS = "appareils", "Appareils couverts (tous)"
+        ORDINATEURS = "ordinateur", "Ordinateurs couverts"
+        MOBILES = "mobile", "Téléphones couverts"
+        TABLETTES = "tablette", "Tablettes couvertes"
+        SERVEURS = "serveur", "Serveurs couverts"
+        RESEAU = "reseau", "Équipements réseau couverts"
+        UTILISATEURS = "utilisateurs", "Utilisateurs couverts"
+        SERVICES = "services", "Services couverts (quantités)"
+
+    conditions = models.ForeignKey(ConditionsContrat, on_delete=models.CASCADE, related_name="lignes")
+    libelle = models.CharField("libellé", max_length=250)
+    quantite = models.DecimalField("quantité", max_digits=10, decimal_places=2, default=1)
+    prix_mensuel = models.DecimalField("prix unitaire mensuel HT", max_digits=12, decimal_places=2)
+    unite = models.CharField("unité", max_length=30, blank=True)
+    compteur = models.CharField(
+        "contrôle avec le parc", max_length=12, choices=Compteur.choices, blank=True,
+        help_text="La quantité doit correspondre à ce compteur du périmètre du contrat.")
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "pk"]
+        verbose_name = "ligne de contrat"
+        verbose_name_plural = "lignes de contrat"
+
+    def __str__(self):
+        return self.libelle
+
+    @property
+    def total_mensuel(self):
+        return arrondi(self.quantite * self.prix_mensuel)

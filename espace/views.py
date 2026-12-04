@@ -533,7 +533,8 @@ def contrats_liste(request):
     liste = Contrat.objects.filter(filtres.get(vue, Q())).select_related("client")
     total = sum((c.montant_ht or 0 for c in liste), Decimal(0))
     return render(request, "espace/contrats/liste.html", {
-        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui})
+        "contrats": liste, "onglets": onglets, "vue": vue, "total": total, "aujourdhui": aujourdhui,
+        "contrats_recurrents": "contrats_recurrents" in settings.PSA_OPTIONS})
 
 
 @ecran

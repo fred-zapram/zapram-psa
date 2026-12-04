@@ -207,6 +207,7 @@ def preparer_avoir(facture, utilisateur=None):
         liberer(facture)  # le temps annulé redevient à facturer (facture corrigée à refaire)
     return _nouvelle_facture(
         facture.echeancier, Facture.Genre.AVOIR, "AV{n}", lignes, utilisateur, facture_origine=facture,
+        contrat=facture.contrat,
         client=facture.client, base=None if facture.echeancier_id else facture.reference,
         objet=f"Avoir sur la facture n° {facture.numero}",
         mentions=f"Avoir annulant la facture n° {facture.numero} du {_date(facture.date)}.",

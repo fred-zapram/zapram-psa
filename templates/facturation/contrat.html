@@ -1,0 +1,77 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Facturation du contrat {{ c.intitule|default:c.get_type_display }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a> <span>›</span> <a href="{% url 'facturation_contrats' %}">Contrats récurrents</a> <span>›</span> <a href="{% url 'client' c.client.pk %}">{{ c.client }}</a></div>
+    <h1>{{ c.intitule|default:c.get_type_display }}</h1>
+    <div class="sous"><span>{{ c.get_type_display }} · du {{ c.debut|date:"d/m/Y" }}{% if c.fin %} au {{ c.fin|date:"d/m/Y" }}{% else %}, sans date de fin{% endif %}</span> <a href="{% url 'contrat_modifier' c.pk %}?suivant={% url 'facturation_contrat' c.pk %}">Modifier le contrat</a></div>
+  </div>
+</div>
+<div class="indicateurs">
+  <div class="indicateur"><div class="libelle">Par mois</div><div class="valeur">{{ conditions.total_mensuel|euros }}</div><div class="detail">HT, {{ conditions.lignes.count }} ligne{{ conditions.lignes.count|pluralize }}</div></div>
+  <div class="indicateur"><div class="libelle">Par échéance</div><div class="valeur">{{ conditions.total_periode|euros }}</div><div class="detail">{{ conditions.get_periodicite_display|lower }}, {{ conditions.get_terme_display|lower }}</div></div>
+  <div class="indicateur"><div class="libelle">Engagement</div><div class="valeur">{% if conditions.engagement_mois %}{{ conditions.engagement_mois }} mois{% else %}Sans{% endif %}</div><div class="detail">échéance le {{ echeance|date:"d/m/Y" }}{% if conditions.reconduction_tacite %}, reconduction tacite{% endif %}</div></div>
+  <div class="indicateur"><div class="libelle">Résiliation</div><div class="valeur">{{ limite|date:"d/m/Y" }}</div><div class="detail">au plus tard ({{ conditions.preavis_mois }} mois de préavis)</div></div>
+  <div class="indicateur{% if ecarts %} indicateur--alerte{% endif %}"><div class="libelle">Échéances dues</div><div class="valeur">{{ dues|length }}</div><div class="detail">{% if ecarts %}écart avec le parc{% elif not conditions.facturer %}facturation arrêtée{% else %}pas encore préparées{% endif %}</div></div>
+</div>
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    {% if ecarts %}<div class="bandeau bandeau--attention">{% icone 'alerte' 18 %}<span>Les quantités ne correspondent pas au parc : l'échéance n'est pas préparée automatiquement. Aligner les lignes sur le parc, ou préparer quand même.</span></div>{% endif %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Actions</h2></div>
+      <div class="panneau-corps" style="display:flex;flex-direction:column;gap:10px">
+        {% if dues %}
+        <form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="margin:0">{% csrf_token %}
+          <button class="bouton bouton--principal" style="width:100%" name="action" value="{% if ecarts %}forcer{% else %}preparer{% endif %}"{% if ecarts %} data-confirmer="Préparer malgré l'écart avec le parc ?"{% endif %}>Préparer {{ dues|length }} échéance{{ dues|length|pluralize }}{% if ecarts %} malgré l'écart{% endif %}</button>
+          <div class="aide" style="margin-top:6px">Du {{ dues.0.0|date:"d/m/Y" }}{% with d=dues|last %} au {{ d.1|date:"d/m/Y" }}{% endwith %}. Elles se préparent aussi toutes seules si Pennylane est activé{% if controle %}, sauf en cas d'écart avec le parc{% endif %}.</div>
+        </form>{% else %}<div class="discret petit">{% icone 'coche' 15 %} Aucune échéance due pour l'instant.</div>{% endif %}
+        {% if ecarts %}<form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" style="width:100%" name="action" value="aligner">Aligner les quantités sur le parc</button></form>{% endif %}
+        {% if bons %}<form method="post" action="{% url 'facturation_contrat_action' c.pk %}" style="display:flex;gap:8px;align-items:end;margin:0">{% csrf_token %}
+          <input type="hidden" name="action" value="commande">
+          <div class="zone" style="flex:1;margin:0"><label for="bon">Reprendre les lignes mensuelles d'une commande</label>
+            <select id="bon" class="champ" name="bon">{% for b in bons %}<option value="{{ b.pk }}">{{ b.numero }}{% if b.objet %} · {{ b.objet }}{% endif %}</option>{% endfor %}</select></div>
+          <button class="bouton">Reprendre</button>
+        </form>{% endif %}
+      </div>
+    </section>
+    {% if comparaison %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Contrôle du parc</h2>{% if conditions.controle_parc %}<span class="pastille pastille--info">actif</span>{% else %}<span class="pastille pastille--neutre">informatif</span>{% endif %}</div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Ligne</th><th class="nombre">Facturé</th><th class="nombre">Parc</th><th class="nombre">Écart</th></tr></thead>
+        <tbody>{% for l, q, r, e in comparaison %}<tr><td>{{ l.libelle }}<div class="sous-ligne">{{ l.get_compteur_display }}</div></td><td class="nombre">{{ q|floatformat:"-2" }}</td><td class="nombre">{{ r|floatformat:"-2" }}</td><td class="nombre">{% if e %}<span class="pastille pastille--alerte">{{ e|floatformat:"-2" }}</span>{% else %}<span class="discret">—</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="panneau-corps"><a href="{% url 'contrat_perimetre' c.pk %}">Voir le périmètre du contrat</a></div>
+    </section>{% endif %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Échéances <span class="compteur">{{ factures|length }}</span></h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Facture</th><th>Statut</th><th class="masque-mobile">Date</th><th class="nombre">HT</th><th class="nombre masque-mobile">TTC</th></tr></thead>
+        <tbody>{% for f in factures %}{% include "facturation/_ligne_facture.html" %}
+        {% empty %}<tr><td colspan="5" class="vide">Aucune échéance pour ce contrat.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <form class="panneau" method="post" novalidate>{% csrf_token %}
+    <div class="panneau-tete"><h2>Conditions du contrat</h2></div>
+    <div class="form-section" style="padding-left:0;padding-right:0">
+      <h2 style="padding:0 22px">Lignes (prix mensuel HT)</h2>
+      {{ lignes.management_form }}
+      {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Libellé</th><th>Quantité</th><th>Prix mensuel HT</th><th>Unité</th>{% if controle %}<th>Contrôle parc</th>{% endif %}<th>Retirer</th></tr></thead>
+        <tbody>{% for l in lignes %}<tr>{% for h in l.hidden_fields %}{{ h }}{% endfor %}
+          <td>{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="width:90px">{{ l.quantite }}</td><td style="width:120px">{{ l.prix_mensuel }}{% for e in l.prix_mensuel.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
+          <td style="width:90px">{{ l.unite }}</td>{% if controle %}<td style="width:170px">{{ l.compteur }}</td>{% endif %}<td>{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="aide" style="padding:8px 22px 0">Toutes les lignes suivent les dates du contrat. Une échéance trimestrielle facture 3 mois, une annuelle 12 mois. Enregistrer avec la ligne vide remplie pour en ajouter une autre.</p>
+    </div>
+    {% include "espace/_formulaire.html" %}
+    <div class="form-pied"><button class="bouton bouton--principal">Enregistrer</button></div>
+  </form>
+</div>
+{% endblock %}

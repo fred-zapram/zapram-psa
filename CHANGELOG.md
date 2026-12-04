@@ -5,6 +5,20 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Options activées à l'installation par la variable `PSA_OPTIONS` (liste séparée par des
+  virgules, vide par défaut). Une option absente garde ses tables mais masque écrans et tâches.
+- Option `contrats_recurrents` : conditions de facturation par contrat (périodicité mensuelle,
+  trimestrielle, semestrielle ou annuelle, à échoir ou échu, prorata de la dernière période),
+  durée d'engagement, reconduction tacite et préavis, lignes multiples à prix mensuel et dates
+  communes, reprise des lignes mensuelles d'un bon de commande, règles d'arrondi du temps par
+  contrat (pas de 5 min, minimum à distance, première heure indivisible sur place). Les échéances
+  sont préparées et émises par la tâche planifiée Pennylane, comme les mensualités des devis.
+- Option `controle_parc` : une ligne de contrat peut être liée à un compteur du périmètre
+  (appareils, ordinateurs, utilisateurs, services…). Seuls les contrats sans écart avec le parc
+  remonté sont facturés automatiquement ; les autres sont signalés (alignement ou facturation
+  forcée à la main). Détail du périmètre en option dans le texte libre de la facture.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté
