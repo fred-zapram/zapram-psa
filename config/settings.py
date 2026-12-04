@@ -70,6 +70,11 @@ def env_liste(nom, defaut=""):
 
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
+
+# Options activées à l'installation (liste séparée par des virgules, vide = aucune) : chaque
+# fonctionnalité optionnelle ne montre son interface et ne lance ses tâches que si son code est listé.
+# Codes : pennylane, contrats_recurrents, controle_parc, achats_stock, reprise_dolibarr.
+PSA_OPTIONS = frozenset(env_liste("PSA_OPTIONS"))
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:

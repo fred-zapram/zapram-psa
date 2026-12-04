@@ -5,6 +5,15 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+- Options activables à l'installation par `PSA_OPTIONS` (liste de codes, vide par défaut).
+- Option `pennylane` : finance complète via Pennylane, en lecture seule (Pennylane fait foi) :
+  trésorerie (soldes des comptes, opérations des 4 derniers mois, opérations à justifier),
+  factures fournisseurs (reste à payer, échéance, statut de paiement), mandats de prélèvement
+  SEPA et GoCardless sur la fiche client avec demande de mandat envoyée par Pennylane, alerte
+  impayés sur les tickets et les propositions, export FEC pour le cabinet (administrateurs),
+  TVA intracommunautaire et contacts de facturation envoyés avec le client.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

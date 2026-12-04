@@ -5,6 +5,8 @@
   <div class="panneau-corps" style="padding-bottom:4px">
     {% if lien %}<div><span class="chiffre-grand">{{ reste|euros:2 }}</span> <span class="discret">reste à payer TTC</span>{% if retards %} <span class="pastille pastille--alerte">{{ retards }} en retard</span>{% endif %}</div>
     <div class="meta discret petit">Dans Pennylane : {{ lien.libelle }}</div>
+    {% if finance %}<div class="meta petit">{% if mandat %}Prélèvement : mandat {{ mandat.get_genre_display }} {{ mandat.statut_lisible|lower }}{% if mandat.reference %} ({{ mandat.reference }}){% endif %}{% if mandat.iban_fin %}, IBAN …{{ mandat.iban_fin }}{% endif %}
+      {% else %}Pas de mandat de prélèvement. <form method="post" action="{% url 'pennylane_demander_mandat' client.pk %}" style="display:inline;margin:0">{% csrf_token %}<input type="hidden" name="suivant" value="{{ request.path }}"><button class="bouton bouton--petit bouton--discret" title="Pennylane envoie au client l'e-mail de mise en place du prélèvement (GoCardless)">Demander un mandat</button></form>{% endif %}</div>{% endif %}
     {% else %}<div class="meta discret">Pas encore dans Pennylane. Le code client {{ client.code_client }} servira de référence.</div>{% endif %}
   </div>
   {% if factures or devis %}<ul class="liste">

@@ -2,7 +2,7 @@
 from integrations.base import Champ, Connecteur, Secret, Synchro
 from integrations.registre import enregistrer
 
-from . import services
+from . import finance, services
 from .api import URL_DEFAUT, Api
 
 TAUX_TVA = (
@@ -39,7 +39,7 @@ class Pennylane(Connecteur):
     )
     secrets = (Secret("jeton", "Jeton d'API",
                       aide="Jeton d'entreprise, droits « Read and write » sur l'API V2."),)
-    synchros = (
+    SYNCHROS_BASE = (
         Synchro("clients", "Clients", sens="entrant", intervalle=60,
                 description="Lit les clients Pennylane et les rattache aux fiches du PSA par code "
                             "client (référence externe), sinon par SIREN."),
@@ -50,9 +50,33 @@ class Pennylane(Connecteur):
                 description="Prépare les mensualités dues des devis acceptés et les crée dans Pennylane "
                             "(en brouillon, ou finalisées si l'échéancier le prévoit)."),
     )
+    # Option « pennylane » de PSA_OPTIONS : finance complète (lecture seule depuis Pennylane).
+    SYNCHROS_FINANCE = (
+        Synchro("banque", "Banque", sens="entrant", intervalle=60,
+                description="Lit les soldes des comptes bancaires et les opérations des 4 derniers mois."),
+        Synchro("fournisseurs", "Factures fournisseurs", sens="entrant", intervalle=60,
+                description="Copie les factures d'achat (reste à payer, échéance, statut de paiement)."),
+        Synchro("mandats", "Mandats de prélèvement", sens="entrant", intervalle=360,
+                description="Lit les mandats SEPA et GoCardless des clients."),
+    )
+
+    @property
+    def synchros(self):
+        return self.SYNCHROS_BASE + (self.SYNCHROS_FINANCE if finance.option_active() else ())
+
     urls = "integrations_pennylane.urls"
-    menu = (("Factures et devis", "pennylane_factures"), ("Clients à rattacher", "pennylane_clients"))
+    MENU_BASE = (("Factures et devis", "pennylane_factures"), ("Clients à rattacher", "pennylane_clients"))
+    MENU_FINANCE = (("Trésorerie", "pennylane_tresorerie"), ("Factures fournisseurs", "pennylane_achats"),
+                    ("Export comptable", "pennylane_comptabilite"))
     panneau_client = "integrations_pennylane/panneau.html"
+
+    @property
+    def menu(self):
+        return self.MENU_BASE + (self.MENU_FINANCE if finance.option_active() else ())
+
+    @property
+    def panneau_ticket(self):
+        return "integrations_pennylane/panneau_ticket.html" if finance.option_active() else None
 
     def api(self):
         return Api(self.secret("jeton"), self.reglage("url_api") or URL_DEFAUT)
@@ -74,6 +98,9 @@ class Pennylane(Connecteur):
             services.synchroniser_documents(api, journal)
         elif action == "mensualites":
             services.emettre_mensualites(api, journal, bool(self.reglage("envoi_auto_clients", True)))
+        elif action in ("banque", "fournisseurs", "mandats") and finance.option_active():
+            {"banque": finance.synchroniser_banque, "fournisseurs": finance.synchroniser_fournisseurs,
+             "mandats": finance.synchroniser_mandats}[action](api, journal)
 
     def contexte_client(self, client, request):
         from .models import Document
@@ -85,4 +112,11 @@ class Pennylane(Connecteur):
             "devis": [d for d in documents if d.genre == Document.Genre.DEVIS][:5],
             "reste": total,
             "retards": retards,
+            "finance": finance.option_active(),
+            "mandat": finance.mandat_actif(client) if finance.option_active() else None,
         }
+
+    def contexte_ticket(self, ticket, request):
+        """Option « pennylane » : bandeau d'impayés du client du ticket (rien s'il est à jour)."""
+        alerte = finance.alerte_impayes(getattr(ticket, "client", None))
+        return {"alerte": alerte} if alerte else None
