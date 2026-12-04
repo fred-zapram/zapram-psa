@@ -6,12 +6,22 @@ Zapram PSA parle français, anglais britannique (`en-gb`) et anglais américain 
 
 1. **Chaque personne** choisit la sienne en bas du menu (ou sur la page de connexion). Le choix
    est gardé sur son compte : il la suit d'un appareil à l'autre.
-2. Sans choix personnel, c'est **la langue de l'installation** : `PSA_LANGUE` (`fr` par défaut).
+2. Sans choix personnel, c'est **la langue de l'installation** : celle choisie à la première étape
+   de l'assistant (*Réglages › Installation*), sinon `PSA_LANGUE` (`fr` par défaut).
 3. La langue du navigateur n'est volontairement pas suivie : une équipe voit la même langue tant
    que chacun n'a rien choisi.
 
 Les **documents envoyés aux clients** (devis, factures, mails) suivent la langue de l'installation,
 pas celle de la personne qui les prépare.
+
+## Données de départ
+
+Les migrations créent en français les étapes du pipeline, les SLA, les catégories, la règle
+« piratage » et les réponses types du support, les modèles de projets et les deux articles du tarif
+horaire. Quand l'assistant change la langue de l'installation, `langues/donnees_depart.py` les
+passe dans la nouvelle langue, **seulement celles restées intactes** : un nom modifié à la main
+n'est jamais touché. Une donnée de départ ajoutée à une migration s'ajoute aussi à ce fichier (un
+test vérifie que les deux listes concordent).
 
 ## Formats
 

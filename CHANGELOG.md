@@ -17,6 +17,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
 
 ### Ajouté
+- Choix de la langue à la première étape de l'assistant d'installation (français, anglais UK ou
+  US) : langue par défaut de l'équipe et des documents aux clients. Les étapes du pipeline, SLA,
+  catégories et réponses types du support, modèles de projets et articles du tarif horaire créés
+  à l'installation passent dans cette langue, s'ils n'ont pas été modifiés. L'assistant lui-même
+  et les cartes des serveurs de fichiers sont traduits.
 - Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
   lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
   d'identité, proxy, prise de rendez-vous et agenda, serveur de fichiers (Nextcloud, kDrive, Dropbox,

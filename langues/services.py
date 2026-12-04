@@ -1,4 +1,6 @@
 """Quelle langue parler, à qui."""
+import time
+
 from django.conf import settings
 from django.utils import translation
 
@@ -7,10 +9,45 @@ from .catalogue import PAR_CODE
 CLE_SESSION = "langue"
 
 
-def langue_installation():
-    """Langue par défaut de l'installation : PSA_LANGUE (réglage), sinon le français."""
+def langue_environnement():
+    """Langue déclarée sur le serveur : PSA_LANGUE, sinon le français."""
     code = (getattr(settings, "PSA_LANGUE", "") or settings.LANGUAGE_CODE).lower()
     return code if code in PAR_CODE else "fr"
+
+
+# Lue à chaque page pour qui n'a pas choisi de langue : relue en base au plus une fois par requête
+# (request_started vide ce cache, comme celui de la devise), et au plus toutes les minutes hors requête.
+_cache = {}
+DUREE_CACHE = 60
+
+
+def vider_cache(**kwargs):
+    _cache.clear()
+
+
+def langue_installation():
+    """Langue par défaut de l'installation : celle choisie dans l'assistant d'installation, sinon
+    PSA_LANGUE, sinon le français."""
+    maintenant = time.monotonic()
+    if _cache and maintenant - _cache["lu_le"] < DUREE_CACHE:
+        return _cache["code"]
+    code = _langue_assistant() or langue_environnement()
+    _cache.update(code=code, lu_le=maintenant)
+    return code
+
+
+def _langue_assistant():
+    from django.apps import apps
+    from django.db import DatabaseError
+
+    if not apps.is_installed("installation"):
+        return ""
+    from installation.models import Installation
+    try:
+        code = Installation.objects.filter(pk=1).values_list("langue", flat=True).first()
+    except DatabaseError:  # base pas encore migrée
+        return ""
+    return code if code in PAR_CODE else ""
 
 
 def langue_documents():

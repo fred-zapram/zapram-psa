@@ -8,6 +8,7 @@ from urllib.request import Request, urlopen
 
 from django.core.files.base import File
 from django.core.files.storage import Storage
+from django.utils.translation import gettext as _
 
 
 class StockageWebDAV(Storage):
@@ -90,7 +91,7 @@ class StockageWebDAV(Storage):
             return int(r.headers.get("Content-Length") or 0)
 
     def url(self, nom):
-        raise NotImplementedError("Les fichiers se téléchargent par le PSA ou le portail (accès contrôlé).")
+        raise NotImplementedError(_("Les fichiers se téléchargent par le PSA ou le portail (accès contrôlé)."))
 
     # --- Ajouts du PSA ---------------------------------------------------------------------------
     def dossier_existe(self, nom):
@@ -107,12 +108,11 @@ class StockageWebDAV(Storage):
         try:
             self._requete("PROPFIND", "", en_tetes={"Depth": "0"}, deja_traduit=True).close()
             if dossier and not self.dossier_existe(dossier):
-                return f"Connecté à {hote} ({self.utilisateur}), mais le dossier « {self.traduire(dossier)} » n'existe pas encore."
+                return (_("Connecté à %(hote)s (%(utilisateur)s), mais le dossier « %(dossier)s » n'existe pas encore.") % {"hote": hote, "utilisateur": self.utilisateur, "dossier": self.traduire(dossier)})
         except HTTPError as e:
             if e.code in (401, 403):
-                raise ConnectionError(f"{self.nom_serveur} refuse l'accès ({e.code}) : identifiant ou mot de passe "
-                                      "d'application à vérifier.") from e
-            raise ConnectionError(f"{self.nom_serveur} a répondu {e.code}.") from e
+                raise ConnectionError((_("%(nom_serveur)s refuse l'accès (%(code)s) : identifiant ou mot de passe d'application à vérifier.") % {"nom_serveur": self.nom_serveur, "code": e.code})) from e
+            raise ConnectionError((_("%(nom_serveur)s a répondu %(code)s.") % {"nom_serveur": self.nom_serveur, "code": e.code})) from e
         except (URLError, TimeoutError, OSError) as e:
-            raise ConnectionError(f"{self.nom_serveur} ne répond pas ({getattr(e, 'reason', e)}).") from e
-        return f"Connecté à {hote} ({self.utilisateur})."
+            raise ConnectionError((_("%(nom_serveur)s ne répond pas (%(erreur)s).") % {"nom_serveur": self.nom_serveur, "erreur": getattr(e, 'reason', e)})) from e
+        return (_("Connecté à %(hote)s (%(utilisateur)s).") % {"hote": hote, "utilisateur": self.utilisateur})
