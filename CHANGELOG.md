@@ -68,6 +68,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   SEPA et GoCardless sur la fiche client avec demande de mandat envoyée par Pennylane, alerte
   impayés sur les tickets et les propositions, export FEC pour le cabinet (administrateurs),
   TVA intracommunautaire et contacts de facturation envoyés avec le client.
+### Ajouté
+- Options activées à l'installation par `PSA_OPTIONS` (aucune par défaut).
+- Option `reprise_dolibarr` : commande `dolibarr_reprendre` qui reprend d'un Dolibarr les produits,
+  clients (codes CUAAMM-XXXX gardés), contacts, contrats et le parc (CSV), avec essai à blanc,
+  rapport CSV, export JSON et relance sans doublon.
 
 ## [1.0.0] - 2026-12-02
 

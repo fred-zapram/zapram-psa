@@ -94,6 +94,16 @@ son option par `option="achats_stock"`.
 | `COMPOSE_PROFILES` | vide | Docker Compose : `https` lance Caddy (certificats, redirection HTTPS). |
 | `PSA_TACHES_DESACTIVEES` | vide | Tâches que `psa_planificateur` ne lance pas, séparées par des virgules (`support_relever_mails`, `integrations_synchroniser`, `support_automatismes`, `droits_synchroniser`). |
 
+## Options
+
+Les fonctions optionnelles sont désactivées tant que leur code ne figure pas dans `PSA_OPTIONS`.
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `PSA_OPTIONS` | vide | Options activées, séparées par des virgules. Vide : aucune. |
+| `PSA_DOLIBARR_URL` | vide | Option `reprise_dolibarr` : adresse du Dolibarr à reprendre ([guide](reprise-dolibarr.md)). |
+| `PSA_DOLIBARR_CLE_API` | — | **Secret.** Option `reprise_dolibarr` : clé d'API d'un utilisateur Dolibarr en lecture seule. |
+
 ## Base de données (PostgreSQL 14 ou plus)
 
 Sans aucune de ces variables, le PSA utilise SQLite : réservé au développement.
