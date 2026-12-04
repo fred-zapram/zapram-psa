@@ -8,7 +8,8 @@
 - Le stock est la somme des mouvements ; rien n'est stocké en double.
 
 Les prix d'achat sont saisis dans la devise du fournisseur ; le taux de change de la commande
-donne la valeur en euros, qui sert au coût moyen pondéré du stock.
+donne la valeur dans la devise principale de l'installation (langues/devises.py), qui sert au coût
+moyen pondéré du stock.
 """
 import re
 from decimal import Decimal
@@ -22,6 +23,7 @@ from django.utils import timezone
 from catalogue.models import Article
 from clients.models import Client, Site
 from commandes.models import BonCommande, LigneBonCommande
+from langues.devises import devise_principale
 
 CENTIME = Decimal("0.01")
 
@@ -31,6 +33,7 @@ class Devise(models.TextChoices):
     USD = "USD", "USD ($)"
     GBP = "GBP", "GBP (£)"
     CHF = "CHF", "CHF"
+    CAD = "CAD", "CAD (CA$)"
 
 
 def numeroter(objet, prefixe):
@@ -73,7 +76,7 @@ class Fournisseur(models.Model):
     telephone = models.CharField("téléphone", max_length=30, blank=True)
     site_web = models.URLField("site web", blank=True)
     adresse = models.TextField(blank=True)
-    devise = models.CharField(max_length=3, choices=Devise.choices, default=Devise.EUR,
+    devise = models.CharField(max_length=3, choices=Devise.choices, default=devise_principale,
                               help_text="Devise des prix d'achat et des commandes.")
     numero_client = models.CharField("notre n° de client", max_length=60, blank=True)
     delai_jours = models.PositiveSmallIntegerField("délai de livraison (jours)", null=True, blank=True)
@@ -99,7 +102,7 @@ class ArticleFournisseur(models.Model):
     fournisseur = models.ForeignKey(Fournisseur, on_delete=models.CASCADE, related_name="tarifs")
     reference = models.CharField("référence fournisseur", max_length=80, blank=True)
     prix_achat = models.DecimalField("prix d'achat HT", max_digits=12, decimal_places=2)
-    devise = models.CharField(max_length=3, choices=Devise.choices, default=Devise.EUR)
+    devise = models.CharField(max_length=3, choices=Devise.choices, default=devise_principale)
     principal = models.BooleanField("fournisseur habituel", default=False)
     mis_a_jour_le = models.DateField("prix du", default=timezone.localdate)
 
@@ -180,10 +183,11 @@ class CommandeFournisseur(models.Model):
     fournisseur = models.ForeignKey(Fournisseur, on_delete=models.PROTECT, related_name="commandes")
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.BROUILLON)
     reference_fournisseur = models.CharField("n° de commande chez le fournisseur", max_length=60, blank=True)
-    devise = models.CharField(max_length=3, choices=Devise.choices, default=Devise.EUR)
+    devise = models.CharField(max_length=3, choices=Devise.choices, default=devise_principale)
     taux_change = models.DecimalField(
         "taux de change", max_digits=12, decimal_places=6, default=Decimal("1"),
-        help_text="Valeur en euros d'une unité de la devise (1 USD = 0,92 € → 0,92).")
+        help_text="Valeur dans la devise principale d'une unité de la devise de la commande "
+                  "(principale en euros : 1 USD = 0,92 € → 0,92).")
     entrepot = models.ForeignKey(Entrepot, on_delete=models.PROTECT, null=True, blank=True,
                                  related_name="commandes", verbose_name="livrée à l'entrepôt")
     commandee_le = models.DateField("commandée le", null=True, blank=True)
@@ -225,7 +229,12 @@ class CommandeFournisseur(models.Model):
         return sum((l.total for l in self.lignes.all()), Decimal("0")) + self.frais_port
 
     @property
-    def total_eur(self):
+    def en_devise_principale(self):
+        return self.devise == devise_principale()
+
+    @property
+    def total_principal(self):
+        """Total ramené à la devise principale par le taux de la commande."""
         return (self.total * self.taux_change).quantize(CENTIME)
 
     def bons_commande(self):
@@ -340,7 +349,7 @@ class LigneCommandeFournisseur(models.Model):
         return (self.quantite * self.prix_unitaire).quantize(CENTIME)
 
     @property
-    def cout_unitaire_eur(self):
+    def cout_unitaire_principal(self):
         return (self.prix_unitaire * self.commande.taux_change).quantize(Decimal("0.0001"))
 
     @property
@@ -428,7 +437,7 @@ def receptionner(commande, quantites, *, entrepot, series=None, recue_le=None, b
             if ligne.article and ligne.article.type == Article.Type.PRODUIT:
                 MouvementStock.objects.create(
                     article=ligne.article, entrepot=entrepot, quantite=q, type=MouvementStock.Type.RECEPTION,
-                    cout_unitaire=ligne.cout_unitaire_eur, ligne_reception=lr, par=par,
+                    cout_unitaire=ligne.cout_unitaire_principal, ligne_reception=lr, par=par,
                     date=reception.recue_le, libelle=f"Réception {commande.numero}")
             for numero in s:
                 NumeroSerie.objects.create(article=ligne.article, numero=numero, entrepot=entrepot,
@@ -455,8 +464,8 @@ class MouvementStock(models.Model):
                                    help_text="Positive à l'entrée, négative à la sortie.")
     type = models.CharField(max_length=10, choices=Type.choices)
     date = models.DateField(default=timezone.localdate)
-    cout_unitaire = models.DecimalField("coût unitaire (€)", max_digits=12, decimal_places=4,
-                                        null=True, blank=True)
+    cout_unitaire = models.DecimalField("coût unitaire", max_digits=12, decimal_places=4,
+                                        null=True, blank=True, help_text="Dans la devise principale.")
     libelle = models.CharField("libellé", max_length=200, blank=True)
     ligne_reception = models.ForeignKey(LigneReception, on_delete=models.CASCADE, null=True, blank=True,
                                         related_name="mouvements")
@@ -484,7 +493,8 @@ def quantite_en_stock(article, entrepot=None):
 
 
 def cout_moyen(article):
-    """Coût moyen pondéré des entrées valorisées (réceptions, ajustements avec coût), en euros."""
+    """Coût moyen pondéré des entrées valorisées (réceptions, ajustements avec coût), dans la devise
+    principale."""
     total_q, total_v = Decimal("0"), Decimal("0")
     for q, c in (MouvementStock.objects.filter(article=article, quantite__gt=0, cout_unitaire__isnull=False)
                  .exclude(type=MouvementStock.Type.TRANSFERT).values_list("quantite", "cout_unitaire")):

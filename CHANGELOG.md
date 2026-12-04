@@ -15,6 +15,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Corrigé
 - La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
+- Achats et stock : la devise principale de l'installation remplace l'euro écrit en dur (devise
+  par défaut des fournisseurs et des commandes, taux de change, valeur du stock, totaux convertis).
+  Devise CAD ajoutée aux achats.
 
 ### Ajouté
 - Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier

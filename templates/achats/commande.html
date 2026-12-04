@@ -7,7 +7,7 @@
     <h1>Commande {{ cf.numero }} <span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></h1>
     <div class="sous">
       {% if cf.reference_fournisseur %}<span>n° {{ cf.reference_fournisseur }} chez {{ cf.fournisseur }}</span>{% endif %}
-      <span><b class="montant" style="color:var(--texte)">{{ cf.total|nombre }} {{ cf.devise }}</b> HT{% if cf.devise != 'EUR' %} · {{ cf.total_eur|euros:2 }} au taux {{ cf.taux_change|nombre }}{% endif %}</span>
+      <span><b class="montant" style="color:var(--texte)">{{ cf.total|en_devise:cf.devise }}</b> HT{% if not cf.en_devise_principale %} · {{ cf.total_principal|euros:2 }} au taux {{ cf.taux_change|nombre }}{% endif %}</span>
     </div>
   </div>
   <div class="boutons">
