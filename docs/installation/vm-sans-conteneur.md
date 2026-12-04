@@ -32,7 +32,7 @@ renouveler. PostgreSQL n'écoute que sur `localhost` par défaut : n'y changez r
 ## 3. Code
 
 ```sh
-sudo git clone --branch v1.0.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa
+sudo git clone --branch v1.1.0 https://github.com/fred-zapram/zapram-psa.git /opt/zapram-psa
 sudo chown -R psa: /opt/zapram-psa
 cd /opt/zapram-psa
 sudo -u psa python3.12 -m venv .venv

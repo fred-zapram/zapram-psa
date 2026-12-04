@@ -5,16 +5,13 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
-### Modifié
-- Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
-  (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
-- README bilingue français et anglais (US), avec des captures dans les deux langues.
-- Une seule lecture des options (`installation.options.option_active`) : une option cochée dans
-  l'assistant active aussi les contrats récurrents, le contrôle par le parc, les achats et le
-  stock, la finance Pennylane et la reprise Dolibarr.
+## [1.1.0] - 2026-12-04
 
-### Corrigé
-- La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
+**Mise à jour depuis 1.0.0** : les migrations s'appliquent au démarrage. Sur une installation déjà
+configurée par l'environnement, poser `PSA_ASSISTANT=0` pour que l'assistant d'installation ne
+s'ouvre pas. Les autres nouvelles variables ont un défaut qui garde le comportement actuel
+(`PSA_LANGUE=fr`, `PSA_DEVISE=EUR`, `SERVEUR_FICHIERS` vide = Nextcloud si `NEXTCLOUD_URL` est
+renseigné, `PSA_OPTIONS` vide).
 
 ### Ajouté
 - Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
@@ -70,6 +67,17 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   clients (codes CUAAMM-XXXX gardés), contacts, contrats et le parc (CSV), avec essai à blanc,
   rapport CSV, export JSON et relance sans doublon.
 
+### Modifié
+- Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
+  (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
+- README bilingue français et anglais (US), avec des captures dans les deux langues.
+- Une seule lecture des options (`installation.options.option_active`) : une option cochée dans
+  l'assistant active aussi les contrats récurrents, le contrôle par le parc, les achats et le
+  stock, la finance Pennylane et la reprise Dolibarr.
+
+### Corrigé
+- La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté
@@ -97,5 +105,6 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   respecter l'article 13 de l'AGPL, y compris avec une version modifiée.
 - Thèmes (couleurs, logos, identité des PDF) et réglages métier sans valeur propre à une société.
 
-[Non publié]: https://github.com/fred-zapram/zapram-psa/compare/v1.0.0...HEAD
+[Non publié]: https://github.com/fred-zapram/zapram-psa/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/fred-zapram/zapram-psa/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/fred-zapram/zapram-psa/releases/tag/v1.0.0

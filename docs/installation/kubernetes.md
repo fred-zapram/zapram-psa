@@ -57,7 +57,7 @@ spec:
       securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, runAsNonRoot: true}
       containers:
         - name: psa
-          image: ghcr.io/fred-zapram/zapram-psa:1.0.0     # une version précise
+          image: ghcr.io/fred-zapram/zapram-psa:1.1.0     # une version précise
           ports: [{containerPort: 8000}]
           envFrom: [{configMapRef: {name: psa-config}}]
           env:
@@ -74,7 +74,7 @@ spec:
             limits: {memory: 1Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
         - name: taches
-          image: ghcr.io/fred-zapram/zapram-psa:1.0.0
+          image: ghcr.io/fred-zapram/zapram-psa:1.1.0
           command: [python, manage.py, psa_planificateur]
           envFrom: [{configMapRef: {name: psa-config}}]
           env:
