@@ -106,6 +106,28 @@ class EtapesTests(Base):
         positions = [page.index(n) for n in noms]
         self.assertEqual(positions, sorted(positions))
 
+    def test_fournisseur_de_fichiers_disponible_quand_son_connecteur_est_livre(self):
+        import sys
+        import types
+
+        from installation.catalogue import FICHIERS
+        kdrive = FICHIERS.par_code("kdrive")
+        faux = types.ModuleType("fichiers")
+        faux.FOURNISSEURS = {"nextcloud": None, "kdrive": None}
+        avant = sys.modules.get("fichiers")
+        sys.modules["fichiers"] = faux
+        try:
+            self.assertFalse(kdrive.prevu)
+            self.assertTrue(FICHIERS.par_code("dropbox").prevu)
+            self.assertContains(self.client.get("/reglages/installation/fichiers/"), "KDRIVE_ID")
+        finally:
+            if avant is None:
+                del sys.modules["fichiers"]
+            else:
+                sys.modules["fichiers"] = avant
+        self.assertEqual(kdrive.prevu, not __import__("installation.catalogue", fromlist=["x"])
+                         ._fournisseur_fichiers("kdrive"))
+
     def test_ecrans_reserves_aux_administrateurs(self):
         self.client.logout()
         r = self.client.get("/reglages/installation/")

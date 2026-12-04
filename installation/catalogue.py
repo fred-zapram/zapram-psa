@@ -21,9 +21,12 @@ class Choix:
     statut: str = "disponible"  # disponible | prevu
     aide: str = ""
     variables: tuple = ()  # variables d'environnement à déclarer (secrets compris)
+    disponible_si: object = None  # fonction (code) -> bool : le connecteur est-il livré dans cette version ?
 
     @property
     def prevu(self):
+        if self.statut == "prevu" and self.disponible_si:
+            return not self.disponible_si(self.code)
         return self.statut == "prevu"
 
 
@@ -71,6 +74,15 @@ def _oidc():
     if "accounts.google.com" in autorisation:
         return "google"
     return "autre_oidc"
+
+
+def _fournisseur_fichiers(code):
+    """Le paquet `fichiers` (serveurs de fichiers) sait-il servir ce fournisseur ?"""
+    try:
+        from fichiers import FOURNISSEURS
+    except ImportError:
+        return False
+    return code in FOURNISSEURS
 
 
 def _fichiers():
@@ -154,11 +166,17 @@ FICHIERS = Question(
     (
         Choix("nextcloud", "Nextcloud", variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR", "NEXTCLOUD_MOT_DE_PASSE",
                                                   "NEXTCLOUD_RACINE_CLIENTS")),
-        Choix("kdrive", "Infomaniak kDrive", statut="prevu"),
-        Choix("dropbox", "Dropbox", statut="prevu"),
-        Choix("smb", "NAS Synology (SMB)", statut="prevu"),
-        Choix("google_drive", "Google Drive", statut="prevu"),
-        Choix("onedrive", "OneDrive / SharePoint", statut="prevu"),
+        Choix("kdrive", "Infomaniak kDrive", statut="prevu", disponible_si=_fournisseur_fichiers,
+              variables=("KDRIVE_ID", "KDRIVE_UTILISATEUR", "KDRIVE_MOT_DE_PASSE")),
+        Choix("dropbox", "Dropbox", statut="prevu", disponible_si=_fournisseur_fichiers,
+              variables=("DROPBOX_CLE_APP", "DROPBOX_SECRET_APP", "DROPBOX_JETON_RENOUVELLEMENT")),
+        Choix("smb", "NAS Synology (SMB)", statut="prevu", disponible_si=_fournisseur_fichiers,
+              variables=("SMB_SERVEUR", "SMB_PARTAGE", "SMB_UTILISATEUR", "SMB_MOT_DE_PASSE")),
+        Choix("google_drive", "Google Drive", statut="prevu", disponible_si=_fournisseur_fichiers,
+              variables=("GOOGLE_DRIVE_ID", "GOOGLE_DRIVE_CLE_JSON")),
+        Choix("onedrive", "OneDrive / SharePoint", statut="prevu", disponible_si=_fournisseur_fichiers,
+              aide="Plus ONEDRIVE_UTILISATEUR (OneDrive) ou ONEDRIVE_LECTEUR (SharePoint).",
+              variables=("ONEDRIVE_LOCATAIRE", "ONEDRIVE_CLIENT_ID", "ONEDRIVE_SECRET_CLIENT")),
         Choix("aucun", "Aucun"),
     ),
     detecter=_fichiers,

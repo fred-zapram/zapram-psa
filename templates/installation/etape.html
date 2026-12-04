@@ -76,7 +76,7 @@
           <span><span class="nom">{{ c.c.nom }}</span>{% if c.c.prevu %} <span class="pastille pastille--info">bientôt</span>{% endif %}
             {% if c.c.aide %}<div class="meta">{{ c.c.aide }}</div>{% endif %}
             {% if c.c.prevu %}<div class="meta">Choix enregistré ; le connecteur arrive dans une prochaine version.</div>{% endif %}
-            {% if c.c.variables %}<ul class="assistant-variables" aria-label="Variables du serveur">{% for v in c.c.variables %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}</span>
+            {% if c.c.variables and not c.c.prevu %}<ul class="assistant-variables" aria-label="Variables du serveur">{% for v in c.c.variables %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}</span>
         </label>
         {% endfor %}
       </div>
