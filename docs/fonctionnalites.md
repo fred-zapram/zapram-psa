@@ -82,9 +82,9 @@ Activé par `PSA_OPTIONS=achats_stock`. Module « Achats et stock » (`/achats/`
 - **Commande passée** : les lignes clients servies passent « Commandé » avec le n° de commande du
   fournisseur et le bon de commande passe « En cours ». Annuler une commande passée les remet « À commander ».
 - **Devises** : prix saisis dans la devise de la commande ; le taux de change de la commande
-  (valeur en euros d'une unité) donne le coût en euros des articles reçus.
+  (valeur d'une unité dans la devise principale de l'installation) donne le coût des articles reçus.
 - **Réception** : partielle ou complète, dans un entrepôt, avec le n° du BL fournisseur et les n° de
-  série. Les articles du catalogue de type produit entrent en stock à leur coût en euros. Une ligne
+  série. Les articles du catalogue de type produit entrent en stock à leur coût dans la devise principale. Une ligne
   entièrement reçue passe les lignes clients servies en « Reçu ». On ne reçoit pas plus que commandé.
 - **Stock** : somme des mouvements (réception, livraison, transfert, inventaire), par entrepôt.
   Valorisation au coût moyen pondéré des entrées valorisées. Par article : stock minimum (alerte),

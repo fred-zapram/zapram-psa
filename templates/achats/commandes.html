@@ -21,7 +21,7 @@
         <td><span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></td>
         <td class="masque-mobile">{{ cf.commandee_le|date:"d/m/Y"|default:"—" }}</td>
         <td class="masque-mobile">{{ cf.livraison_prevue|date:"d/m/Y"|default:"—" }}</td>
-        <td class="nombre">{{ cf.total|nombre }} {{ cf.devise }}{% if cf.devise != 'EUR' %}<div class="sous-ligne">{{ cf.total_eur|euros:2 }}</div>{% endif %}</td>
+        <td class="nombre">{{ cf.total|en_devise:cf.devise }}{% if not cf.en_devise_principale %}<div class="sous-ligne">{{ cf.total_principal|euros:2 }}</div>{% endif %}</td>
       </tr>
     {% empty %}
       <tr><td colspan="6" class="vide">Aucune commande fournisseur ici.</td></tr>

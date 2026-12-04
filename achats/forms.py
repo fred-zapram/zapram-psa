@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 
 from catalogue.models import Article
 from espace.forms import Disposition
+from langues.devises import devise_principale
 
 from .models import (ArticleFournisseur, BonLivraison, CommandeFournisseur, Entrepot, Fournisseur,
                      LigneCommandeFournisseur, LigneLivraison, ReglageStock)
@@ -57,7 +58,7 @@ class CommandeFournisseurForm(Disposition, forms.ModelForm):
 
     def clean(self):
         d = super().clean()
-        if d.get("devise") == "EUR":
+        if d.get("devise") == devise_principale():
             d["taux_change"] = 1
         elif d.get("taux_change") is not None and d["taux_change"] <= 0:
             self.add_error("taux_change", "Taux positif attendu.")
@@ -109,8 +110,8 @@ class ReglageStockForm(Disposition, forms.ModelForm):
 class AjustementForm(Disposition, forms.Form):
     entrepot = forms.ModelChoiceField(Entrepot.objects.filter(actif=True), label="entrepôt")
     quantite = forms.DecimalField(label="quantité comptée", min_value=0, max_digits=10, decimal_places=2)
-    cout_unitaire = forms.DecimalField(label="coût unitaire (€)", required=False, min_value=0, max_digits=12,
-                                       decimal_places=4, help_text="Pour valoriser une entrée hors commande.")
+    cout_unitaire = forms.DecimalField(label="coût unitaire", required=False, min_value=0, max_digits=12,
+                                       decimal_places=4, help_text="Dans la devise principale, pour valoriser une entrée hors commande.")
     motif = forms.CharField(max_length=200, required=False)
 
     rangs = [("entrepot", "quantite", "cout_unitaire"), "motif"]

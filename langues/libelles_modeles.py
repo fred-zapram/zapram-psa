@@ -73,7 +73,7 @@ LIBELLES = [
     _('correspondance'),
     _('correspondances'),
     _('couleurs'),
-    _('coût unitaire (€)'),
+    _('coût unitaire'),
     _('cree le'),
     _('cree par'),
     _('crees'),
