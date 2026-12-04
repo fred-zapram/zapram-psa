@@ -495,8 +495,27 @@ def fin_forfait_par_defaut(debut):
     return anniversaire - timedelta(days=1)
 
 
-def arrondir_duree(minutes, mode):
-    """Durée facturée : au quart d'heure entamé, et une heure au moins sur place."""
+def conditions_arrondi(contrat):
+    """Conditions du contrat qui fixent l'arrondi du temps (option contrats_recurrents), ou None."""
+    if contrat is None:
+        return None
+    from facturation.models import ConditionsContrat, option_active
+    if not option_active("contrats_recurrents"):
+        return None
+    try:
+        return contrat.conditions
+    except ConditionsContrat.DoesNotExist:
+        return None
+
+
+def arrondir_duree(minutes, mode, contrat=None):
+    """Durée facturée : au quart d'heure entamé, et une heure au moins sur place.
+
+    Avec l'option contrats_recurrents, un contrat peut fixer ses propres règles (pas de 5 min,
+    première heure indivisible…)."""
+    conditions = conditions_arrondi(contrat)
+    if conditions is not None:
+        return conditions.arrondir(minutes, mode == SaisieTemps.Mode.SUR_PLACE)
     if minutes <= 0:
         return 0
     quarts = math.ceil(minutes / 15) * 15
@@ -541,10 +560,10 @@ class SaisieTemps(models.Model):
         return (_("%(reference)s · %(duree_facturee_min)s min (%(date)s)") % {"reference": self.ticket.reference, "duree_facturee_min": self.duree_facturee_min, "date": date_format(self.date, "SHORT_DATE_FORMAT")})
 
     def save(self, *args, **kwargs):
-        self.duree_facturee_min = arrondir_duree(self.duree_reelle_min, self.mode)
+        if self._state.adding and not self.forfait_id:
+            self.forfait = self.forfait_pour()
+        self.duree_facturee_min = arrondir_duree(self.duree_reelle_min, self.mode, self.contrat_arrondi)
         if self._state.adding:
-            if not self.forfait_id:
-                self.forfait = self.forfait_pour()
             self.hors_forfait_min = self.calculer_hors_forfait()
             if self.mode == self.Mode.SUR_PLACE and self.frais_deplacement is None and self.ticket.site_id:
                 self.frais_deplacement = self.ticket.site.prix_deplacement()
@@ -553,6 +572,11 @@ class SaisieTemps(models.Model):
     @property
     def duree_texte(self):
         return duree_lisible(self.duree_facturee_min)
+
+    @property
+    def contrat_arrondi(self):
+        """Contrat dont les règles d'arrondi s'appliquent : celui du ticket, sinon le forfait décompté."""
+        return self.ticket.contrat if self.ticket.contrat_id else (self.forfait if self.forfait_id else None)
 
     def calculer_hors_forfait(self):
         if not self.forfait_id:

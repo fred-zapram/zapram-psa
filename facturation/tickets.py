@@ -187,7 +187,15 @@ def resume_du_mois(fin):
 def _mentions(client, debut, fin, saisies):
     from support.models import Contrat, duree_lisible, solde_forfait_minutes
     refs = ", ".join(dict.fromkeys(s.ticket.reference for s in saisies))
-    texte = ((_("Interventions de %(nom_du_mois)s : %(refs)s. Temps compté au quart d'heure entamé, une heure minimum sur place.") % {"nom_du_mois": nom_du_mois(debut), "refs": refs}))
+    from support.models import conditions_arrondi
+    regles = {c.regle_arrondi_lisible for c in (conditions_arrondi(s.contrat_arrondi) for s in saisies) if c}
+    if regles and all(conditions_arrondi(s.contrat_arrondi) for s in saisies) and len(regles) == 1:
+        regle = _("Temps compté %(regle)s.") % {"regle": regles.pop()}
+    elif regles:
+        regle = _("Temps compté selon les règles d'arrondi de chaque contrat.")
+    else:
+        regle = _("Temps compté au quart d'heure entamé, une heure minimum sur place.")
+    texte = _("Interventions de %(nom_du_mois)s : %(refs)s.") % {"nom_du_mois": nom_du_mois(debut), "refs": refs} + " " + regle
     if any(s.date < debut for s in saisies):
         texte += _(" Comprend des interventions antérieures pas encore facturées.")
     forfaits = [c for c in client.contrats.filter(type=Contrat.Type.HEURES) if c.en_cours(fin)]

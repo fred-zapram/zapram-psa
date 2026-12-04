@@ -3,7 +3,7 @@
 {% block contenu %}
 <div class="entete">
   <div><h1>{% translate "Contrats" %}</h1><div class="sous">{% translate "Maintenance, forfaits, régie et heures prépayées." %}</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contrat_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau contrat" %}</a></div>
+  <div class="boutons">{% if contrats_recurrents %}<a class="bouton" href="{% url 'facturation_contrats' %}">{% translate "Échéances" %}</a>{% endif %}<a class="bouton bouton--principal" href="{% url 'contrat_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau contrat" %}</a></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
 <div class="panneau tableau-cadre">
@@ -12,7 +12,7 @@
     <tbody>
     {% for c in contrats %}
       <tr>
-        <td><a class="lien-ligne" href="{% url 'contrat_modifier' c.pk %}">{{ c.intitule|default:c.get_type_display }}</a><div class="sous-ligne">{{ c.get_type_display }}</div></td>
+        <td><a class="lien-ligne" href="{% url 'contrat_modifier' c.pk %}">{{ c.intitule|default:c.get_type_display }}</a><div class="sous-ligne">{{ c.get_type_display }}{% if contrats_recurrents %} · <a href="{% url 'facturation_contrat' c.pk %}">facturation</a>{% endif %}</div></td>
         <td><a href="{% url 'client' c.client.pk %}">{{ c.client }}</a></td>
         <td class="masque-mobile">{{ c.debut|date:"SHORT_DATE_FORMAT" }}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"SHORT_DATE_FORMAT" %}au {{ fin_date }}{% endblocktranslate %}{% if c.fin < aujourdhui %} <span class="pastille pastille--neutre">{% translate "Terminé" %}</span>{% endif %}{% else %} <span class="discret">{% translate "sans fin" %}</span>{% endif %}</td>
         <td class="masque-mobile">{% perimetre_resume c as p %}{% if p %}<a href="{% url 'contrat_perimetre' c.pk %}">{% blocktranslate with utilisateurs=p.utilisateurs appareils=p.appareils %}{{ utilisateurs }} util. · {{ appareils }} app.{% endblocktranslate %}{% if p.services %} · {% blocktranslate with services=p.services %}{{ services }} serv.{% endblocktranslate %}{% endif %}</a>{% elif c.type == 'maintenance' %}<a class="discret" href="{% url 'contrat_perimetre' c.pk %}">{% translate "Définir" %}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
