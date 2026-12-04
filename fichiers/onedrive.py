@@ -11,6 +11,7 @@ from django.conf import settings
 from django.utils.deconstruct import deconstructible
 
 from .api import ErreurServeurFichiers, JetonEnCache, StockageAPI, http, http_json
+from django.utils.translation import gettext as _
 
 GRAPH = "https://graph.microsoft.com/v1.0"
 
@@ -103,4 +104,4 @@ class OneDriveStorage(StockageAPI):
     def tester_acces(self):
         r = self._appel("GET", self._racine())
         proprietaire = ((r.get("owner") or {}).get("user") or (r.get("owner") or {}).get("group") or {})
-        return f"Connecté au lecteur « {r.get('name', '?')} » ({proprietaire.get('displayName', '?')})."
+        return (_("Connecté au lecteur « %(nom)s » (%(proprietaire)s).") % {"nom": r.get('name', '?'), "proprietaire": proprietaire.get('displayName', '?')})

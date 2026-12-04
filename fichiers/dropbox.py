@@ -10,6 +10,7 @@ from django.conf import settings
 from django.utils.deconstruct import deconstructible
 
 from .api import ErreurServeurFichiers, JetonEnCache, StockageAPI, http, http_json
+from django.utils.translation import gettext as _
 
 API = "https://api.dropboxapi.com/2"
 CONTENU = "https://content.dropboxapi.com/2"
@@ -86,4 +87,4 @@ class DropboxStorage(StockageAPI):
 
     def tester_acces(self):
         compte = self._rpc("users/get_current_account", None)
-        return f"Connecté au Dropbox de {compte.get('email') or (compte.get('name') or {}).get('display_name', '?')}."
+        return (_("Connecté au Dropbox de %(compte)s.") % {"compte": compte.get('email') or (compte.get('name') or {}).get('display_name', '?')})

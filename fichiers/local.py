@@ -4,11 +4,12 @@ import shutil
 
 from django.core.files.storage import FileSystemStorage
 from django.utils.deconstruct import deconstructible
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 @deconstructible
 class StockageLocal(FileSystemStorage):
-    nom_serveur = "dossier local"
+    nom_serveur = gettext_lazy("dossier local")
 
     def dossier_existe(self, nom):
         return os.path.isdir(self.path(nom.strip("/") or "."))
@@ -23,4 +24,4 @@ class StockageLocal(FileSystemStorage):
 
     def tester(self):
         os.makedirs(self.location, exist_ok=True)
-        return f"Fichiers rangés sur ce serveur, dans {self.location}."
+        return (_("Fichiers rangés sur ce serveur, dans %(location)s.") % {"location": self.location})

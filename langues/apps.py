@@ -19,5 +19,11 @@ class LanguesConfig(AppConfig):
         request_started.connect(vider_cache, dispatch_uid="langues_devise_requete")
         setting_changed.connect(vider_cache, dispatch_uid="langues_devise_reglage")
         post_save.connect(vider_cache, sender="installation.Installation", dispatch_uid="langues_devise_installation")
+        from . import services
+        # Même chose pour la langue de l'installation choisie dans l'assistant.
+        request_started.connect(services.vider_cache, dispatch_uid="langues_langue_requete")
+        setting_changed.connect(services.vider_cache, dispatch_uid="langues_langue_reglage")
+        post_save.connect(services.vider_cache, sender="installation.Installation",
+                          dispatch_uid="langues_langue_installation")
         from .libelles import traduire_noms_des_modeles
         traduire_noms_des_modeles()
