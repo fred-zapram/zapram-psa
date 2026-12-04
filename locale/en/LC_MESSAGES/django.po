@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:07+0100\n"
+"POT-Creation-Date: 2026-12-04 20:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4771,6 +4771,9 @@ msgstr "Files"
 msgid "Autre chose à savoir ?"
 msgstr "Anything else we should know?"
 
+msgid "oui"
+msgstr "yes"
+
 #, python-format
 msgid "%(titre)s, demandée sur le portail par %(contact)s."
 msgstr "%(titre)s, requested on the portal by %(contact)s."
@@ -5862,6 +5865,34 @@ msgid "Close"
 msgstr "Closed"
 
 #, python-format
+msgid "Priorité %(priorite)s"
+msgstr "%(priorite)s priority"
+
+msgid "Le délai est suspendu"
+msgstr "The deadline is paused"
+
+msgid "en pause"
+msgstr "paused"
+
+#, python-format
+msgid "%(n)s min"
+msgid_plural "%(n)s min"
+msgstr[0] "%(n)s min"
+msgstr[1] "%(n)s min"
+
+#, python-format
+msgid "%(n)s h"
+msgid_plural "%(n)s h"
+msgstr[0] "%(n)s hr"
+msgstr[1] "%(n)s hrs"
+
+#, python-format
+msgid "%(n)s j"
+msgid_plural "%(n)s j"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"
+
+#, python-format
 msgid "en retard de %(texte)s"
 msgstr "%(texte)s overdue"
 
@@ -5869,8 +5900,13 @@ msgstr "%(texte)s overdue"
 msgid "dans %(texte)s"
 msgstr "in %(texte)s"
 
-msgid "1re réponse"
-msgstr "1st response"
+#, python-format
+msgid "1re réponse attendue le %(date)s"
+msgstr "First response due %(date)s"
+
+#, python-format
+msgid "Résolution attendue le %(date)s"
+msgstr "Resolution due %(date)s"
 
 msgid "À qualifier"
 msgstr "To qualify"
@@ -9915,6 +9951,9 @@ msgstr ""
 
 msgid "Échéances"
 msgstr "Deadlines"
+
+msgid "1re réponse"
+msgstr "1st response"
 
 #, python-format
 msgid "faite le %(premiere_reponse_le_date)s"

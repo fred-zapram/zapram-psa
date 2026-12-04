@@ -4,7 +4,8 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from ..models import Ticket, duree_lisible, forfait_actif, solde_forfait_minutes
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 
 register = template.Library()
 
@@ -24,8 +25,9 @@ def statut(t, portail=False):
 
 @register.simple_tag
 def priorite(t):
-    return format_html('<span class="prio prio--{}" title="Priorité {}"><i></i>{}</span>',
-                       TON_PRIORITE.get(t.priorite, "neutre"), t.get_priorite_display().lower(),
+    return format_html('<span class="prio prio--{}" title="{}"><i></i>{}</span>',
+                       TON_PRIORITE.get(t.priorite, "neutre"),
+                       _("Priorité %(priorite)s") % {"priorite": t.get_priorite_display().lower()},
                        t.get_priorite_display())
 
 
@@ -36,21 +38,23 @@ def echeance(t, etat=None):
     if not etat:
         return format_html('<span class="discret">—</span>')
     if etat == "pause":
-        return format_html('<span class="sla sla--pause" title="Le délai est suspendu">en pause</span>')
+        return format_html('<span class="sla sla--pause" title="{}">{}</span>',
+                           _("Le délai est suspendu"), _("en pause"))
     quand = t.prochaine_echeance
     ecart = quand - timezone.now()
     minutes = int(abs(ecart.total_seconds()) // 60)
     if minutes < 60:
-        texte = f"{minutes} min"
+        n, texte = minutes, ngettext("%(n)s min", "%(n)s min", minutes)
     elif minutes < 48 * 60:
-        texte = f"{minutes // 60} h"
+        n, texte = minutes // 60, ngettext("%(n)s h", "%(n)s h", minutes // 60)
     else:
-        texte = f"{minutes // 1440} j"
+        n, texte = minutes // 1440, ngettext("%(n)s j", "%(n)s j", minutes // 1440)
+    texte = texte % {"n": n}
     texte = (_("en retard de %(texte)s") % {"texte": texte}) if ecart.total_seconds() < 0 else (_("dans %(texte)s") % {"texte": texte})
-    quoi = _("1re réponse") if t.prochaine_echeance == t.premiere_reponse_due and not t.premiere_reponse_le \
-        else "résolution"
-    return format_html('<span class="sla sla--{}" title="{} attendue le {}">{}</span>', etat, quoi.capitalize(),
-                       timezone.localtime(quand).strftime("%d/%m à %Hh%M"), texte)
+    premiere = t.prochaine_echeance == t.premiere_reponse_due and not t.premiere_reponse_le
+    date = date_format(timezone.localtime(quand), "SHORT_DATETIME_FORMAT")
+    titre = (_("1re réponse attendue le %(date)s") if premiere else _("Résolution attendue le %(date)s")) % {"date": date}
+    return format_html('<span class="sla sla--{}" title="{}">{}</span>', etat, titre, texte)
 
 
 @register.filter
