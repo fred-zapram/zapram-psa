@@ -1,0 +1,20 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Numéros de série{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Numéros de série</h1><div class="sous">Où est chaque pièce : en stock, ou livrée à quel client, reçue de quelle commande.</div></div></div>
+{% include "achats/_onglets_achats.html" with section="series" %}
+<form class="filtres" method="get"><input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="N° de série, article, client…" aria-label="Chercher un numéro de série" autofocus></form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>N° de série</th><th>Article</th><th>Où</th><th class="masque-mobile">Reçu</th><th class="masque-mobile">Livré</th></tr></thead>
+    <tbody>{% for s in page %}<tr>
+      <td><b>{{ s.numero }}</b></td>
+      <td><a href="{% url 'achats_stock_article' s.article.pk %}">{{ s.article.libelle }}</a></td>
+      <td>{% if s.statut == 'en_stock' %}<span class="pastille pastille--ok">En stock</span> {{ s.entrepot }}{% else %}<span class="pastille pastille--info">Livré</span>{% if s.client %} <a href="{% url 'client' s.client.pk %}">{{ s.client }}</a>{% endif %}{% endif %}</td>
+      <td class="masque-mobile">{% with r=s.ligne_reception.reception %}{% if r %}<a href="{% url 'achats_commande' r.commande.pk %}">{{ r.commande.numero }}</a> · {{ r.commande.fournisseur }} · {{ r.recue_le|date:"d/m/Y" }}{% else %}—{% endif %}{% endwith %}</td>
+      <td class="masque-mobile">{% with bl=s.ligne_livraison.bon_livraison %}{% if bl %}<a href="{% url 'achats_livraison' bl.pk %}">{{ bl.numero }}</a> · {{ bl.livre_le|date:"d/m/Y" }}{% else %}—{% endif %}{% endwith %}</td>
+    </tr>{% empty %}<tr><td colspan="5" class="vide">Aucun numéro de série{% if q %} pour « {{ q }} »{% endif %}.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% with reste="&q="|add:q %}{% include "espace/_pagination.html" %}{% endwith %}
+{% endblock %}

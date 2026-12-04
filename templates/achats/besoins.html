@@ -1,0 +1,38 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}À commander{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>À commander</h1><div class="sous">Lignes « à commander » des bons de commande ouverts. Cochez celles d'un même fournisseur : elles deviennent une seule commande, les quantités d'un même article sont additionnées.</div></div>
+</div>
+{% include "achats/_onglets_achats.html" with section="besoins" %}
+<form method="post" class="panneau">{% csrf_token %}
+  <div class="tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th></th><th>Article</th><th>Bon de commande</th><th class="nombre">Qté</th><th class="nombre masque-mobile">En stock</th><th class="masque-mobile">Fournisseur indiqué</th></tr></thead>
+    <tbody>
+    {% for l in lignes %}
+      <tr>
+        <td><input type="checkbox" class="case" name="lignes" value="{{ l.pk }}" aria-label="Commander {{ l.libelle }}" data-fournisseur="{{ l.fournisseur_pk|default:'' }}"></td>
+        <td>{{ l.libelle }}{% if l.article %}<div class="sous-ligne">{{ l.article.reference }}{% if l.reference_fournisseur %} · {{ l.reference_fournisseur }}{% endif %}</div>{% endif %}</td>
+        <td><a href="{% url 'bon_commande' l.bon_commande.pk %}">{{ l.bon_commande.numero }}</a><div class="sous-ligne">{{ l.bon_commande.client }}</div></td>
+        <td class="nombre">{{ l.quantite|nombre }}</td>
+        <td class="nombre masque-mobile">{% if l.stock is None %}<span class="discret">—</span>{% elif l.stock >= l.quantite %}<span class="pastille pastille--ok">{{ l.stock|nombre }}</span>{% else %}{{ l.stock|nombre }}{% endif %}</td>
+        <td class="masque-mobile">{{ l.fournisseur|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vide">Rien à commander : toutes les lignes « à commander » des bons de commande sont dans une commande fournisseur.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if lignes %}
+  <div class="form-pied">
+    <label for="fournisseur">Fournisseur</label>
+    <select class="champ" name="fournisseur" id="fournisseur" style="max-width:280px"><option value="">—</option>{% for f in fournisseurs %}<option value="{{ f.pk }}">{{ f.nom }}</option>{% endfor %}</select>
+    <button class="bouton bouton--principal">{% icone 'achats' 16 %} Préparer la commande</button>
+    {% if not fournisseurs %}<a class="bouton bouton--discret" href="{% url 'achats_fournisseur_nouveau' %}">Créer un fournisseur</a>{% endif %}
+  </div>
+  {% endif %}
+</form>
+<p class="discret petit">Un article déjà en stock peut partir directement chez le client : préparez un bon de livraison depuis le bon de commande et passez sa ligne en « Rien à commander ».</p>
+{% endblock %}

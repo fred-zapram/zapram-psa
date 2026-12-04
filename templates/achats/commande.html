@@ -1,0 +1,80 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Commande fournisseur {{ cf.numero }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <div class="surtitre"><a href="{% url 'achats_commandes' %}">Commandes fournisseurs</a> <span>›</span> <a href="{% url 'achats_fournisseur' cf.fournisseur.pk %}">{{ cf.fournisseur }}</a></div>
+    <h1>Commande {{ cf.numero }} <span class="pastille pastille--{{ cf.ton }}">{{ cf.get_statut_display }}</span></h1>
+    <div class="sous">
+      {% if cf.reference_fournisseur %}<span>n° {{ cf.reference_fournisseur }} chez {{ cf.fournisseur }}</span>{% endif %}
+      <span><b class="montant" style="color:var(--texte)">{{ cf.total|nombre }} {{ cf.devise }}</b> HT{% if cf.devise != 'EUR' %} · {{ cf.total_eur|euros:2 }} au taux {{ cf.taux_change|nombre }}{% endif %}</span>
+    </div>
+  </div>
+  <div class="boutons">
+    <button class="bouton" type="button" onclick="window.print()">{% icone 'imprimer' 16 %} Imprimer</button>
+    {% if cf.modifiable %}<a class="bouton" href="{% url 'achats_commande_modifier' cf.pk %}">{% icone 'crayon' 16 %} Modifier</a>{% endif %}
+    {% if cf.a_recevoir %}<a class="bouton bouton--principal" href="{% url 'achats_recevoir' cf.pk %}">{% icone 'stock' 16 %} Réceptionner</a>{% endif %}
+    {% if cf.statut == 'brouillon' or cf.statut == 'envoyee' %}
+    <form method="post" action="{% url 'achats_commande_action' cf.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
+      {% if cf.modifiable %}<button class="bouton bouton--discret bouton--danger" name="action" value="supprimer" data-confirmer="Supprimer le brouillon {{ cf.numero }} ?">Supprimer</button>
+      {% else %}<button class="bouton bouton--discret bouton--danger" name="action" value="annuler" data-confirmer="Annuler la commande {{ cf.numero }} ? Les lignes clients repassent « à commander ».">Annuler</button>{% endif %}
+    </form>{% endif %}
+  </div>
+</div>
+
+{% if cf.modifiable %}
+<form method="post" action="{% url 'achats_commande_action' cf.pk %}" class="bandeau bandeau--attention pas-imprimer">{% csrf_token %}{% icone 'achats' 20 %}
+  <span>Brouillon. Passez la commande chez {{ cf.fournisseur }}, puis notez-la ici : les bons de commande servis passent en « Commandé ».</span>
+  <input class="champ" name="reference" placeholder="N° chez le fournisseur" aria-label="N° de commande chez le fournisseur" style="max-width:200px" value="{{ cf.reference_fournisseur }}">
+  <button class="bouton bouton--principal" name="action" value="envoyer">{% icone 'coche' 16 %} Commande passée</button>
+</form>
+{% endif %}
+
+<div class="grille grille--fiche">
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>La commande</h2></div>
+      <div class="panneau-corps"><dl class="donnees">
+        <dt>Fournisseur</dt><dd><a href="{% url 'achats_fournisseur' cf.fournisseur.pk %}">{{ cf.fournisseur }}</a>{% if cf.fournisseur.numero_client %}<br><span class="discret">notre n° client {{ cf.fournisseur.numero_client }}</span>{% endif %}</dd>
+        <dt>Livrée à</dt><dd>{{ cf.entrepot|default:"—" }}</dd>
+        <dt>Commandée le</dt><dd>{{ cf.commandee_le|date:"j F Y"|default:"—" }}</dd>
+        <dt>Livraison prévue</dt><dd>{{ cf.livraison_prevue|date:"j F Y"|default:"—" }}</dd>
+        <dt>Responsable</dt><dd>{{ cf.responsable|personne }}</dd>
+      </dl>
+      {% if cf.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ cf.notes }}</p>{% endif %}</div>
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Bons de commande servis <span class="compteur">{{ bons|length }}</span></h2></div>
+      {% if bons %}<ul class="liste">{% for bc in bons %}<li><div class="corps"><a class="titre" href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a><div class="sous-ligne">{{ bc.client }}{% if bc.objet %} · {{ bc.objet }}{% endif %}</div></div></li>{% endfor %}</ul>
+      {% else %}<div class="vide">Achat pour le stock, sans bon de commande client.</div>{% endif %}
+    </section>
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Réceptions <span class="compteur">{{ receptions|length }}</span></h2></div>
+      {% if receptions %}<ul class="liste">{% for r in receptions %}<li><div class="corps"><span class="titre">{{ r.recue_le|date:"j F Y" }} · {{ r.entrepot }}</span>
+        <div class="sous-ligne">{% for lr in r.lignes.all %}{{ lr.ligne_commande.libelle }} × {{ lr.quantite|nombre }}{% with s=lr.numeros_serie.all %}{% if s %} ({{ s|join:", " }}){% endif %}{% endwith %}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+        <div class="sous-ligne">{% if r.bon_livraison_fournisseur %}BL {{ r.bon_livraison_fournisseur }} · {% endif %}{{ r.par|personne }}</div></div></li>{% endfor %}</ul>
+      {% else %}<div class="vide">Rien de reçu pour l'instant.</div>{% endif %}
+    </section>
+  </div>
+  <div class="pile">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Lignes <span class="compteur">{{ lignes|length }}</span></h2></div>
+      <div class="tableau-cadre"><table class="tableau">
+        <thead><tr><th>Désignation</th><th class="nombre">Qté</th><th class="nombre">Reçu</th><th class="nombre masque-mobile">PU HT</th><th class="nombre">Total HT</th></tr></thead>
+        <tbody>
+        {% for l in lignes %}<tr>
+          <td>{{ l.libelle }}<div class="sous-ligne">{% if l.reference %}réf. {{ l.reference }}{% endif %}{% if l.article %}{% if l.reference %} · {% endif %}{{ l.article.reference }}{% endif %}</div>
+            {% with servies=l.lignes_client.all %}{% if servies %}<div class="sous-ligne">pour {% for lbc in servies %}<a href="{% url 'bon_commande' lbc.bon_commande.pk %}">{{ lbc.bon_commande.numero }}</a> ({{ lbc.bon_commande.client }}, {{ lbc.quantite|nombre }}){% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}{% endwith %}</td>
+          <td class="nombre">{{ l.quantite|nombre }}</td>
+          <td class="nombre">{% if l.reste <= 0 %}<span class="pastille pastille--ok">{{ l.quantite_recue|nombre }}</span>{% elif l.quantite_recue %}<span class="pastille pastille--attention">{{ l.quantite_recue|nombre }}</span>{% else %}<span class="discret">0</span>{% endif %}</td>
+          <td class="nombre masque-mobile">{{ l.prix_unitaire|nombre }}</td>
+          <td class="nombre">{{ l.total|nombre }}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="vide">Aucune ligne.</td></tr>{% endfor %}
+        {% if cf.frais_port %}<tr><td colspan="4">Frais de port</td><td class="nombre">{{ cf.frais_port|nombre }}</td></tr>{% endif %}
+        <tr class="total-ligne"><td colspan="4">Total HT ({{ cf.devise }})</td><td class="nombre">{{ cf.total|nombre }}</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

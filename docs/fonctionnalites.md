@@ -60,11 +60,42 @@ administrateur dans *Réglages › Droits d'accès* (`/reglages/droits/`), qui s
 et leurs membres depuis l'API d'Authentik (avec un autre fournisseur, les groupes sont relus à chaque connexion). Le menu, le bouton « Nouveau », le tableau de bord, la fiche
 client et la recherche n'affichent que les modules ouverts, et `droits.middleware` refuse (403) les adresses
 des autres. Dans un gabarit : `{% if 'commercial' in modules %}`. Un nouveau module = une ligne dans
-`CATALOGUE` (avec ses débuts d'adresse) ; sa ligne de réglage se crée au `migrate` suivant.
+`CATALOGUE` (avec ses débuts d'adresse) ; sa ligne de réglage se crée au `migrate` suivant. Un module
+qui dépend d'une option d'installation (`option=` dans `CATALOGUE`, voir `PSA_OPTIONS`) n'existe pour
+personne tant que l'option n'est pas activée : ses adresses répondent 404.
 
 Chacun range les modules de sa barre latérale comme il veut : glisser le titre du module (souris ou doigt),
 ou flèches haut et bas quand le titre a le focus. L'ordre est enregistré par personne (`PreferenceMenu`,
 `/preferences/menu/`), donc le même sur ordinateur et sur téléphone.
+
+## Achats et stock (option `achats_stock`)
+
+Activé par `PSA_OPTIONS=achats_stock`. Module « Achats et stock » (`/achats/`), application `achats`.
+
+- **Fournisseurs** : coordonnées, SIREN, TVA, devise, notre n° client, délai. Un article peut avoir un
+  prix et une référence chez plusieurs fournisseurs (`ArticleFournisseur`), dans la devise du fournisseur.
+- **À commander** (`/achats/besoins/`) : les lignes « à commander » des bons de commande ouverts qui ne
+  sont dans aucune commande fournisseur. On coche celles d'un fournisseur : une seule commande en
+  brouillon, les quantités d'un même article additionnées en une ligne reliée à toutes les lignes
+  clients qu'elle sert (une commande fournisseur peut donc servir plusieurs bons de commande). Le prix
+  vient du tarif du fournisseur, sinon du prix d'achat de l'article.
+- **Commande passée** : les lignes clients servies passent « Commandé » avec le n° de commande du
+  fournisseur et le bon de commande passe « En cours ». Annuler une commande passée les remet « À commander ».
+- **Devises** : prix saisis dans la devise de la commande ; le taux de change de la commande
+  (valeur en euros d'une unité) donne le coût en euros des articles reçus.
+- **Réception** : partielle ou complète, dans un entrepôt, avec le n° du BL fournisseur et les n° de
+  série. Les articles du catalogue de type produit entrent en stock à leur coût en euros. Une ligne
+  entièrement reçue passe les lignes clients servies en « Reçu ». On ne reçoit pas plus que commandé.
+- **Stock** : somme des mouvements (réception, livraison, transfert, inventaire), par entrepôt.
+  Valorisation au coût moyen pondéré des entrées valorisées. Par article : stock minimum (alerte),
+  emplacement, suivi par n° de série (obligatoire alors à chaque réception, livraison et transfert).
+  Inventaire = ramener le stock d'un entrepôt à la quantité comptée.
+- **Bons de livraison** : préparés depuis un bon de commande (ses lignes « produit ») ou à la main,
+  imprimables avec une zone de signature. La validation refuse une livraison sans stock suffisant ou
+  avec un n° de série absent de l'entrepôt ; elle sort les articles du stock et attribue les n° de
+  série au client (`/achats/stock/series/` dit où est chaque pièce).
+- **Bon de commande** : la fiche montre ses commandes fournisseurs et bons de livraison, et propose
+  « Préparer la commande fournisseur » et « Préparer un bon de livraison ».
 
 ## Support
 
