@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+- Thème par défaut (`neutre`) : nouvelle palette déclinée du Pantone 14-4812 Aqua Splash
+  (#85CED1), contrastes WCAG AA en mode clair et sombre (docs/configuration.md).
+- README bilingue français et anglais (US), avec des captures dans les deux langues.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ajouté

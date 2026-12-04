@@ -28,8 +28,8 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.utils.safestring import mark_safe
 
-COULEURS_NEUTRES = {"principale": "#1F5F6B", "nuit": "#16343B", "ciel": "#7FC4CF", "pale": "#E4F1F3",
-                    "accent_sombre": "#7FC4CF", "accent_fond_sombre": "#173238"}
+COULEURS_NEUTRES = {"principale": "#157175", "nuit": "#0C3031", "ciel": "#85CED1", "pale": "#E1F3F4",
+                    "accent_sombre": "#85CED1", "accent_fond_sombre": "#123436"}
 FICHIERS = ("logo", "logo_blanc", "symbole_blanc", "icone")
 ANIMES = ("symbole_anime", "logo_blanc_anime")
 

@@ -38,6 +38,22 @@ fichier illisible arrête le démarrage avec son chemin, jamais son contenu.
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
 
+### Thème par défaut (`neutre`)
+
+Ses couleurs déclinent le Pantone 14-4812 Aqua Splash (#85CED1). Chaque couple texte et fond
+respecte le niveau AA des WCAG (contraste d'au moins 4,5:1), en mode clair comme en mode sombre.
+
+| Clé de `theme.json` | Valeur | Usage | Contraste vérifié |
+| --- | --- | --- | --- |
+| `principale` | `#157175` | Boutons, liens et accents du mode clair | 5,75:1 sous du texte blanc, 5,33:1 sur le fond de page |
+| `nuit` | `#0C3031` | Barre latérale, en-tête du portail | 14,16:1 sous du texte blanc |
+| `ciel` | `#85CED1` | Aqua Splash : repères sur la barre, boutons du mode sombre | 7,92:1 sur `nuit`, 10,67:1 sous le texte sombre des boutons |
+| `pale` | `#E1F3F4` | Fonds teintés du mode clair | 5,02:1 sous `principale` |
+| `accent_sombre` | `#85CED1` | Liens et accents du mode sombre | 9,85:1 sur les cartes sombres |
+| `accent_fond_sombre` | `#123436` | Fonds teintés du mode sombre | 7,48:1 sous `accent_sombre` |
+
+Un thème maison qui ne donne pas toutes ses couleurs reprend celles-ci pour les clés manquantes.
+
 ## Application
 
 | Variable | Défaut | Rôle |
