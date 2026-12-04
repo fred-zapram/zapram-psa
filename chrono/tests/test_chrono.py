@@ -112,7 +112,8 @@ class ChronoEcransTests(TestCase):
         c.refresh_from_db()
         self.assertTrue(c.en_marche)
         self.assertFalse(self.t.saisies_temps.exists())
-        self.assertTrue(self.t.messages.filter(texte="Piste : pilote").exists())
+        # La note va dans la note privée unique du ticket, pas dans le fil.
+        self.assertIn("Piste : pilote", self.t.note_privee.texte)
 
     def test_resolu_sans_message_arrete_le_chrono(self):
         c = services.demarrer(self.camille, self.t, timezone.now() - timedelta(minutes=20))

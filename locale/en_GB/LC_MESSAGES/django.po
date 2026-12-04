@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:57+0100\n"
+"POT-Creation-Date: 2026-12-04 21:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9264,6 +9264,21 @@ msgstr ""
 msgid "%(reference)s · %(get_type_display)s du %(cree_le)s"
 msgstr ""
 
+msgid "modifiée par"
+msgstr ""
+
+msgid "notes privées"
+msgstr ""
+
+msgid "enregistrée le"
+msgstr ""
+
+msgid "version de la note privée"
+msgstr ""
+
+msgid "versions de la note privée"
+msgstr ""
+
 msgid "pièce jointe"
 msgstr ""
 
@@ -9655,6 +9670,9 @@ msgstr "cal.diy booking %(uid)s: cancelled or rescheduled."
 msgid "déjà enregistré"
 msgstr ""
 
+msgid "Fichiers joints à la note privée"
+msgstr ""
+
 #, python-format
 msgid "%(reference)s « %(sujet)s » fusionné dans ce ticket."
 msgstr ""
@@ -9987,7 +10005,7 @@ msgstr ""
 msgid "Ticket mis à jour"
 msgstr ""
 
-msgid "Note ajoutée"
+msgid "Ajouté à la note privée"
 msgstr ""
 
 msgid "Réponse envoyée au client"
@@ -9995,6 +10013,20 @@ msgstr ""
 
 #, python-format
 msgid ", chrono arrêté (%(duree_lisible)s décomptées)."
+msgstr ""
+
+msgid "La note privée n'a pas pu être enregistrée."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(nom)s vient de modifier la note privée. Votre texte n'a pas été "
+"enregistré : copiez-le, rechargez la page et ajoutez-le à la note à jour."
+msgstr ""
+
+msgid ""
+"La note privée vient d'être modifiée. Votre texte n'a pas été enregistré : "
+"copiez-le, rechargez la page et ajoutez-le à la note à jour."
 msgstr ""
 
 #, python-format
@@ -13444,6 +13476,81 @@ msgstr ""
 msgid "Aucun temps saisi sur cette tâche."
 msgstr ""
 
+msgid "Réduire ou déplier la note privée"
+msgstr ""
+
+#, python-format
+msgid "Enregistrée à %%(heure)s"
+msgstr ""
+
+msgid "Modifications non enregistrées"
+msgstr ""
+
+msgid "La note n'a pas pu être enregistrée. Réessayez."
+msgstr ""
+
+msgid "Insertions rapides"
+msgstr ""
+
+msgid "Action :"
+msgstr ""
+
+msgid "Ajoute à la fin une ligne datée et signée"
+msgstr ""
+
+#, python-format
+msgid "SAD avec %(nom)s :"
+msgstr ""
+
+msgid "Support à distance avec le demandeur"
+msgstr ""
+
+msgid "SAD"
+msgstr ""
+
+#, python-format
+msgid "Appel avec %(nom)s :"
+msgstr ""
+
+msgid "Appel téléphonique avec le demandeur"
+msgstr ""
+
+msgid "À rappeler le"
+msgstr ""
+
+msgid "Rappel à faire : complétez la date"
+msgstr ""
+
+msgid "Rappel"
+msgstr ""
+
+msgid ""
+"Synthèse du dossier, visible de l'équipe seulement. Les boutons ci-dessus "
+"ajoutent une ligne datée et signée."
+msgstr ""
+
+#, python-format
+msgid "%(quand)s · %(qui)s"
+msgstr ""
+
+msgid "Jamais visible du client"
+msgstr ""
+
+msgid "Ctrl + Entrée"
+msgstr ""
+
+#, python-format
+msgid "Historique (%(n)s version)"
+msgid_plural "Historique (%(n)s versions)"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "actuelle"
+msgstr ""
+
+msgid "(vide)"
+msgstr ""
+
 #, python-format
 msgid "%(n)s ouvert"
 msgid_plural "%(n)s ouverts"
@@ -14213,6 +14320,9 @@ msgstr ""
 msgid "Répondre au client"
 msgstr ""
 
+msgid "S'ajoute à la fin de la note privée, daté et signé"
+msgstr ""
+
 msgid "Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda"
 msgstr ""
 
@@ -14226,6 +14336,10 @@ msgid "Insérer une réponse type"
 msgstr ""
 
 msgid "Réponse type…"
+msgstr ""
+
+msgid ""
+"S'ajoute à la fin de la note privée, daté et signé. Jamais visible du client."
 msgstr ""
 
 msgid "Votre réponse partira par mail à"
@@ -14260,7 +14374,7 @@ msgstr ""
 msgid "Joindre des fichiers"
 msgstr ""
 
-msgid "Ajouter la note"
+msgid "Ajouter à la note privée"
 msgstr ""
 
 msgid ""

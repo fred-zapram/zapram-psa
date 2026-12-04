@@ -6,6 +6,14 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 ## [Non publié]
 
 ### Ajouté
+- Note privée du ticket : une seule par ticket, toujours visible en tête de la colonne de droite
+  (elle flotte en faisant défiler ; sur téléphone, un bouton de l'en-tête y mène). Insertions
+  rapides datées et signées (Action, SAD avec le demandeur, Appel, Rappel), enregistrement sans
+  recharger la page (Ctrl + Entrée), historique de toutes les versions et protection contre
+  l'écrasement quand deux techniciens l'écrivent en même temps. « Note privée » dans la zone de
+  réponse ajoute le texte à la fin de cette note au lieu de créer une note de plus dans le fil.
+  À la mise à jour, les notes internes déjà écrites sont reprises dans la note privée de leur
+  ticket (elles restent aussi dans le fil). Teinte « privée » tirée de la charte (aqua par défaut).
 - Interface multilingue : français, anglais britannique (`en-gb`) et anglais américain (`en-us`),
   avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
   par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion

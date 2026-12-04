@@ -1,0 +1,29 @@
+{% load espace i18n %}{# Note privée du ticket : une seule, toujours visible (flottante sur grand écran), jamais montrée au client. #}
+<section class="panneau note-ticket" id="note-privee" data-note-privee>
+  <div class="panneau-tete">
+    <h2>{% icone 'cadenas' 16 %} {% translate "Note privée" %}</h2>
+    <button type="button" class="bouton bouton--petit bouton--discret bouton--icone" data-note-reduire aria-expanded="true" aria-controls="note-privee-corps" title="{% translate 'Réduire ou déplier la note privée' %}" aria-label="{% translate 'Réduire ou déplier la note privée' %}"><span aria-hidden="true">–</span></button>
+  </div>
+  <form id="note-privee-corps" class="panneau-corps" method="post" action="{% url 'ticket_note_privee' t.numero %}"
+        data-signature="{{ note_signature }}" data-demandeur="{{ note_demandeur }}"
+        data-texte-enregistree="{% translate 'Enregistrée à %(heure)s' %}"
+        data-texte-modifiee="{% translate 'Modifications non enregistrées' %}"
+        data-texte-erreur="{% translate "La note n'a pas pu être enregistrée. Réessayez." %}">{% csrf_token %}
+    <input type="hidden" name="version" value="{{ note_version }}">
+    <div class="note-insertions" role="toolbar" aria-label="{% translate 'Insertions rapides' %}">
+      <button type="button" class="bouton bouton--petit" data-note-inserer="{% translate 'Action :' %} " title="{% translate 'Ajoute à la fin une ligne datée et signée' %}">{% icone 'crayon' 14 %} {% translate "Action" %}</button>
+      {% if note_demandeur %}<button type="button" class="bouton bouton--petit" data-note-inserer="{% blocktranslate with nom=note_demandeur %}SAD avec {{ nom }} :{% endblocktranslate %} " title="{% translate 'Support à distance avec le demandeur' %}">{% icone 'ordinateur' 14 %} {% translate "SAD" %}</button>
+      <button type="button" class="bouton bouton--petit" data-note-inserer="{% blocktranslate with nom=note_demandeur %}Appel avec {{ nom }} :{% endblocktranslate %} " title="{% translate 'Appel téléphonique avec le demandeur' %}">{% icone 'appel' 14 %} {% translate "Appel" %}</button>{% endif %}
+      <button type="button" class="bouton bouton--petit" data-note-inserer="{% translate 'À rappeler le' %} " title="{% translate 'Rappel à faire : complétez la date' %}">{% icone 'horloge' 14 %} {% translate "Rappel" %}</button>
+    </div>
+    <textarea class="champ" name="texte" rows="8" aria-label="{% translate 'Note privée' %}" placeholder="{% translate "Synthèse du dossier, visible de l'équipe seulement. Les boutons ci-dessus ajoutent une ligne datée et signée." %}">{{ note.texte }}</textarea>
+    <div class="note-pied">
+      <span class="discret petit" data-note-etat aria-live="polite">{% if note %}{% blocktranslate with quand=note.modifie_le|date:'SHORT_DATETIME_FORMAT' qui=note.modifie_par|personne %}{{ quand }} · {{ qui }}{% endblocktranslate %}{% else %}{% translate "Jamais visible du client" %}{% endif %}</span>
+      <button class="bouton bouton--petit bouton--principal" title="{% translate 'Ctrl + Entrée' %}">{% translate "Enregistrer" %}</button>
+    </div>
+    {% if note_versions|length > 1 %}<details class="note-historique">
+      <summary class="petit lien-action">{% blocktranslate count n=note_versions|length %}Historique ({{ n }} version){% plural %}Historique ({{ n }} versions){% endblocktranslate %}</summary>
+      <ol>{% for v in note_versions %}<li><details><summary class="petit">{{ v.cree_le|date:'SHORT_DATETIME_FORMAT' }} · {{ v.auteur|personne }}{% if forloop.first %} <span class="discret">({% translate "actuelle" %})</span>{% endif %}</summary><div class="note-version">{{ v.texte|default:_("(vide)") }}</div></details></li>{% endfor %}</ol>
+    </details>{% endif %}
+  </form>
+</section>

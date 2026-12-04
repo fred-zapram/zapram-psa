@@ -429,6 +429,54 @@ class Message(models.Model):
         return self.auteur_email or settings.PSA_SOCIETE_NOM
 
 
+def entete_note(auteur, quand=None):
+    """Ligne qui ouvre une entrée de la note privée : « ▸ 04/12/2026 14:05 · Prénom Nom »."""
+    quand = timezone.localtime(quand or timezone.now())
+    qui = (auteur.get_full_name() or auteur.get_username()) if auteur else settings.PSA_SOCIETE_NOM
+    return f"▸ {date_format(quand, 'SHORT_DATETIME_FORMAT')} · {qui}"
+
+
+class NotePrivee(models.Model):
+    """La note privée du ticket : une seule par ticket, jamais visible du client.
+
+    C'est la synthèse du dossier, tenue par les techniciens (actions faites, sessions à distance, rappels…).
+    Chaque enregistrement garde une version, pour savoir qui a écrit quoi et revenir en arrière."""
+    ticket = models.OneToOneField(Ticket, on_delete=models.CASCADE, related_name="note_privee")
+    texte = models.TextField(gettext_lazy("texte"), blank=True)
+    modifie_le = models.DateTimeField(gettext_lazy("modifiée le"), default=timezone.now)
+    modifie_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="+", verbose_name=gettext_lazy("modifiée par"))
+
+    class Meta:
+        verbose_name = gettext_lazy("note privée")
+        verbose_name_plural = gettext_lazy("notes privées")
+
+    def __str__(self):
+        return f"{self.ticket.reference} · {self._meta.verbose_name}"
+
+    @property
+    def derniere_version(self):
+        return self.versions.first()
+
+
+class VersionNotePrivee(models.Model):
+    """Historique de la note privée : le texte complet après chaque enregistrement."""
+    note = models.ForeignKey(NotePrivee, on_delete=models.CASCADE, related_name="versions",
+                             verbose_name=gettext_lazy("note privée"))
+    texte = models.TextField(gettext_lazy("texte"), blank=True)
+    auteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="+", verbose_name=gettext_lazy("auteur"))
+    cree_le = models.DateTimeField(gettext_lazy("enregistrée le"), default=timezone.now)
+
+    class Meta:
+        ordering = ["-cree_le", "-id"]
+        verbose_name = gettext_lazy("version de la note privée")
+        verbose_name_plural = gettext_lazy("versions de la note privée")
+
+    def __str__(self):
+        return f"{self.note} · {self.cree_le:%Y-%m-%d %H:%M}"
+
+
 class PieceJointe(models.Model):
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="pieces_jointes")
     fichier = models.FileField(upload_to=chemin_piece_jointe, storage=stockage_pieces_jointes, max_length=500)
