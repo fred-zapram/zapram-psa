@@ -1,6 +1,7 @@
 """Connecteur UniFi : sites et équipements réseau des clients, lus dans l'API Site Manager (api.ui.com)."""
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 
 from integrations.base import Champ, Connecteur, ErreurConnecteur, Secret, Synchro
 from integrations.models import LienExterne
@@ -100,8 +101,11 @@ class UniFi(Connecteur):
                         .exclude(id_externe__in=vus))
             for lien in disparus:
                 journal.ignore()
-                journal.note(f"« {lien.libelle} » n'apparaît plus dans UniFi"
-                             f"{' (vu le ' + timezone.localtime(lien.vu_le).strftime('%d/%m/%Y') + ')' if lien.vu_le else ''}.")
+                if lien.vu_le:
+                    journal.note(_("« %(site)s » n'apparaît plus dans UniFi (vu le %(date)s).") % {
+                        "site": lien.libelle, "date": date_format(timezone.localtime(lien.vu_le), "SHORT_DATE_FORMAT")})
+                else:
+                    journal.note(_("« %(site)s » n'apparaît plus dans UniFi.") % {"site": lien.libelle})
         a_rattacher = LienExterne.objects.filter(integration=self.code, genre=GENRE, client__isnull=True,
                                                  id_externe__in=vus).count()
         if a_rattacher:

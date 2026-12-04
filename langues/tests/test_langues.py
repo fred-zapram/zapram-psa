@@ -187,3 +187,29 @@ class NomsDesModelesTests(TestCase):
         from support.models import Ticket
         with translation.override("en"):
             self.assertEqual(str(Ticket._meta.get_field("devis").verbose_name), "quote")
+
+
+class EcheanceSlaTests(TestCase):
+    """L'échéance SLA des tickets (« dans 2 j ») suit la langue, unités comprises."""
+
+    def rendre(self, langue, delai):
+        from types import SimpleNamespace
+
+        from support.templatetags.support import echeance
+
+        quand = timezone.now() + delai
+        t = SimpleNamespace(prochaine_echeance=quand, premiere_reponse_due=quand, premiere_reponse_le=None)
+        with translation.override(langue):
+            return str(echeance(t, etat="ok"))
+
+    def test_francais(self):
+        html = self.rendre("fr", datetime.timedelta(days=3, minutes=5))
+        self.assertIn("dans 3 j", html)
+        self.assertIn("1re réponse attendue le", html)
+
+    def test_anglais(self):
+        html = self.rendre("en", datetime.timedelta(days=3, minutes=5))
+        self.assertIn("in 3 days", html)
+        self.assertIn("First response due", html)
+        self.assertNotIn(" j<", html)
+        self.assertIn("2 hrs overdue", self.rendre("en", -datetime.timedelta(hours=2, minutes=5)))

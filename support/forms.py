@@ -482,9 +482,9 @@ class ChangementForm(forms.Form):
             elif isinstance(champ, forms.ChoiceField):
                 v = dict(champ.choices).get(v, v)
             elif isinstance(champ, forms.BooleanField):
-                v = "oui"
+                v = _("oui")
             elif hasattr(v, "strftime"):
-                v = v.strftime("%d/%m/%Y")
+                v = date_format(v, "SHORT_DATE_FORMAT")
             yield champ.label, v
 
     def description(self, contact):
