@@ -52,7 +52,7 @@ class PremierLancementTests(Base):
 
 class EtapesTests(Base):
     def test_parcours_complet_avec_etapes_passees(self):
-        r = self.etape("societe", societe_nom="Spexi", sigle="SPX")
+        r = self.etape("societe", societe_nom="Exemple Conseil", sigle="EXC")
         self.assertRedirects(r, "/reglages/installation/charte/")
         r = self.etape("charte", passer="1")
         self.assertRedirects(r, "/reglages/installation/identite/")
@@ -137,11 +137,11 @@ class EtapesTests(Base):
 
 class SocieteEtCharteTests(Base):
     def test_nom_et_sigle_partout(self):
-        self.etape("societe", societe_nom="Spexi", sigle="SPX")
-        self.assertEqual(theme.societe_nom(), "Spexi")
+        self.etape("societe", societe_nom="Exemple Conseil", sigle="EXC")
+        self.assertEqual(theme.societe_nom(), "Exemple Conseil")
         self.client.logout()
         page = self.client.get("/connexion/").content.decode()
-        self.assertIn("Spexi", page)
+        self.assertIn("Exemple Conseil", page)
 
     def test_nom_vide_garde_l_environnement(self):
         Installation.obtenir()

@@ -103,7 +103,7 @@ class AssistantTests(Base):
         page = self.client.get("/reglages/installation/societe/")
         self.assertContains(page, "Devise principale")
         self.assertContains(page, '<option value="EUR" selected>')
-        r = self.client.post("/reglages/installation/societe/", {"societe_nom": "Spexi", "devise": "USD"})
+        r = self.client.post("/reglages/installation/societe/", {"societe_nom": "Exemple Conseil", "devise": "USD"})
         self.assertRedirects(r, "/reglages/installation/charte/")
         self.assertEqual(Installation.courante().devise, "USD")
         self.assertEqual(devises.devise_principale(), "USD")
@@ -111,7 +111,7 @@ class AssistantTests(Base):
         page = self.client.get("/reglages/installation/societe/?retour=recap")
         self.assertContains(page, '<option value="USD" selected>')
         r = self.client.post("/reglages/installation/societe/",
-                             {"societe_nom": "Spexi", "devise": "GBP", "retour": "recap"})
+                             {"societe_nom": "Exemple Conseil", "devise": "GBP", "retour": "recap"})
         self.assertRedirects(r, "/reglages/installation/")
         self.assertEqual(devises.devise_principale(), "GBP")
 
@@ -121,7 +121,7 @@ class AssistantTests(Base):
         self.assertContains(page, '<option value="CHF" selected>')
 
     def test_devise_inconnue_refusee(self):
-        r = self.client.post("/reglages/installation/societe/", {"societe_nom": "Spexi", "devise": "XYZ"})
+        r = self.client.post("/reglages/installation/societe/", {"societe_nom": "Exemple Conseil", "devise": "XYZ"})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Installation.courante().devise, "")
 
