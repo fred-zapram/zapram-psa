@@ -10,4 +10,8 @@
     --info-fond: {{ theme.couleurs.accent_fond_sombre }}; } }
   :root[data-theme="dark"] { --accent: {{ theme.couleurs.accent_sombre }};
     --accent-fond: {{ theme.couleurs.accent_fond_sombre }}; --info-fond: {{ theme.couleurs.accent_fond_sombre }}; }
-</style>
+{% if theme.code == "neutre" %}  /* Thème neutre : accents « ciel » (Aqua Splash) dans la barre, aussi en mode clair */
+  .nav-titre { color: var(--ciel); }
+  .nav a[aria-current="page"] { background: color-mix(in srgb, var(--ciel) 18%, transparent);
+    box-shadow: inset 3px 0 0 var(--ciel); }
+{% endif %}</style>
