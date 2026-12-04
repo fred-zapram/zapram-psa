@@ -1,0 +1,44 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Trésorerie{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'pennylane_factures' %}">Pennylane</a></div><h1>Trésorerie</h1>
+    <div class="sous"><span>Comptes synchronisés dans Pennylane, qui fait foi pour la banque et le rapprochement.</span>{% if connecteur.integration.synchro_le %}<span>dernière lecture {{ connecteur.integration.synchro_le|relatif }}</span>{% endif %}</div></div>
+  <div class="boutons">
+    <a class="bouton" href="{% url 'pennylane_achats' %}">{% icone 'facture' 16 %} Factures fournisseurs</a>
+    <a class="bouton" href="https://app.pennylane.com" target="_blank" rel="noopener">{% icone 'fleche' 16 %} Ouvrir Pennylane</a>
+  </div>
+</div>
+<div class="indicateurs">
+  <div class="indicateur"><div class="libelle">Solde des comptes</div><div class="valeur">{{ total|euros:2 }}</div><div class="detail">{{ comptes|length }} compte{{ comptes|length|pluralize }} en euros</div></div>
+  <a class="indicateur" href="{% url 'pennylane_factures' %}?vue=a_encaisser"><div class="libelle">À encaisser</div><div class="valeur">{{ a_encaisser|euros }}</div><div class="detail">factures clients émises non payées</div></a>
+  <a class="indicateur" href="{% url 'pennylane_achats' %}"><div class="libelle">À payer</div><div class="valeur">{{ a_payer|euros }}</div><div class="detail">factures fournisseurs non payées</div></a>
+  <a class="indicateur{% if nb_a_justifier %} indicateur--alerte{% endif %}" href="?vue=a_justifier"><div class="libelle">À justifier</div><div class="valeur">{{ nb_a_justifier }}</div><div class="detail">opérations sans justificatif (à rapprocher dans Pennylane)</div></a>
+</div>
+{% if comptes %}<section class="panneau" style="margin-bottom:18px">
+  <div class="panneau-tete"><h2>Comptes <span class="compteur">{{ comptes|length }}</span></h2></div>
+  <ul class="liste">{% for c in comptes %}<li><div class="corps"><a class="titre" href="?compte={{ c.pk }}">{{ c.nom }}</a><div class="meta">{{ c.devise }}{% if c.modifie_chez_pennylane %} · mis à jour {{ c.modifie_chez_pennylane|relatif }}{% endif %}</div></div>
+    <div class="droite"><span class="chiffre-grand">{% if c.devise == 'EUR' %}{{ c.solde|euros:2 }}{% else %}{{ c.solde }} {{ c.devise }}{% endif %}</span></div></li>{% endfor %}</ul>
+</section>{% endif %}
+<form class="filtres" method="get">
+  {% include "espace/_onglets.html" with param="vue" actif=vue reste=reste %}
+  <input type="hidden" name="vue" value="{{ vue }}">{% if compte %}<input type="hidden" name="compte" value="{{ compte }}">{% endif %}
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Libellé, client…" aria-label="Filtrer">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Date</th><th>Libellé</th><th class="masque-mobile">Compte</th><th class="masque-mobile">Client</th><th class="nombre">Montant</th></tr></thead>
+    <tbody>
+    {% for t in operations %}
+      <tr><td>{{ t.date|date:"d/m/Y" }}</td>
+        <td>{{ t.libelle|default:"—" }}{% if t.a_justifier %} <span class="pastille pastille--attention">À justifier</span>{% endif %}</td>
+        <td class="masque-mobile">{{ t.compte|default:"—" }}</td>
+        <td class="masque-mobile">{% if t.client %}<a href="{% url 'client' t.client.pk %}">{{ t.client }}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="nombre">{% if t.devise == 'EUR' %}{{ t.montant|euros:2 }}{% else %}{{ t.montant }} {{ t.devise }}{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" class="vide">{% if q %}Aucun résultat pour « {{ q }} ».{% else %}Aucune opération : la synchro « Banque » se fait toutes les heures, ou depuis les réglages du connecteur.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

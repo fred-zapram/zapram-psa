@@ -182,3 +182,44 @@ class Api:
     def finaliser_facture(self, pennylane_id):
         """Brouillon → facture finalisée et numérotée (ne se modifie plus ensuite)."""
         return self.appel("PUT", f"customer_invoices/{int(pennylane_id)}/finalize")
+
+    # --- Finance (option « pennylane » de PSA_OPTIONS) -----------------------------------------
+    # Portées du jeton : bank_accounts, transactions, suppliers, supplier_invoices, customer_mandates,
+    # exports:fec (lecture seule suffit, sauf customer_mandates:all pour demander un mandat GoCardless).
+    def comptes_bancaires(self):
+        return self.parcourir("bank_accounts")
+
+    def transactions(self, depuis=None):
+        """Transactions bancaires comptabilisées, éventuellement depuis une date (incluse)."""
+        filtres = filtre(("date", "gteq", depuis.isoformat())) if depuis else None
+        return self.parcourir("transactions", filtres=filtres)
+
+    def fournisseurs(self):
+        return self.parcourir("suppliers")
+
+    def factures_fournisseurs(self, depuis=None):
+        filtres = filtre(("date", "gteq", depuis.isoformat())) if depuis else None
+        return self.parcourir("supplier_invoices", filtres=filtres)
+
+    def une_facture_fournisseur(self, pennylane_id):
+        return self.appel("GET", f"supplier_invoices/{int(pennylane_id)}")
+
+    def mandats_sepa(self):
+        return self.parcourir("sepa_mandates")
+
+    def mandats_gocardless(self):
+        return self.parcourir("gocardless_mandates")
+
+    def demander_mandat_gocardless(self, client_id, destinataires, objet=None, texte=None):
+        """Pennylane envoie au client l'e-mail de mise en place du prélèvement GoCardless (réponse 204)."""
+        return self.appel("POST", "gocardless_mandates/mail_requests", corps={
+            "customer_id": int(client_id),
+            "email": {"subject": objet, "body": texte, "recipients": list(destinataires)}})
+
+    def demander_fec(self, debut, fin):
+        return self.appel("POST", "exports/fecs", corps={"period_start": debut.isoformat(),
+                                                         "period_end": fin.isoformat()})
+
+    def export_fec(self, pennylane_id):
+        """État de l'export ; « file_url » (valable 30 minutes) quand il est prêt."""
+        return self.appel("GET", f"exports/fecs/{int(pennylane_id)}")

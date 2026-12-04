@@ -1,0 +1,1 @@
+{% load espace %}{% if alerte %}<span class="pastille pastille--alerte" title="Reste dû {{ alerte.reste|euros:2 }} TTC">{{ alerte.retards }} facture{{ alerte.retards|pluralize }} impayée{{ alerte.retards|pluralize }} en retard</span>{% endif %}

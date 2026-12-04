@@ -130,7 +130,8 @@ def corps_client(client, creation):
         corps["phone"] = client.telephone
     if creation:
         corps["external_reference"] = client.code_client
-    return corps
+    from .finance import completer_corps_client  # option « pennylane » : TVA intracom, destinataires
+    return completer_corps_client(client, corps)
 
 
 def type_pennylane(client):

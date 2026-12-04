@@ -42,6 +42,7 @@ remplacent les valeurs ci-dessous. Voir [l'assistant d'installation](installatio
 | `PSA_DEVISE` | `EUR` | Devise principale : prix de vente, devis, factures, tableaux de bord. `EUR`, `USD`, `GBP`, `CHF` ou `CAD`. Le choix fait dans l'assistant d'installation (étape Société) la remplace. Le format suit la langue : `12 345,60 $` en français, `$12,345.60` en anglais (voir [langues.md](langues.md#devise-principale)). |
 | `PSA_THEMES_DOSSIER` | vide | Dossier des thèmes maison, hors de l'image (monté en lecture seule). |
 | `PSA_ASSISTANT` | `1` | Ouvre l'assistant d'installation aux administrateurs au premier lancement. `0` pour une installation entièrement décrite par l'environnement. |
+| `PSA_OPTIONS` | vide | Fonctionnalités optionnelles activées, séparées par des virgules (ex. `pennylane,contrats_recurrents`). Sans leur code, leurs écrans, menus et tâches restent masqués ; leurs tables existent quand même. `pennylane` : finance complète via Pennylane (voir `integrations_pennylane/README.md`). |
 | `PSA_PORTAIL_PIED` | nom de la société | Texte du bas de page du portail client. |
 | `PSA_SOURCE_URL` | dépôt du projet | Adresse du code source, proposée sur la page de connexion et au pied du portail (AGPL, article 13). Si vous modifiez le logiciel, indiquez l'adresse du code de votre version. |
 

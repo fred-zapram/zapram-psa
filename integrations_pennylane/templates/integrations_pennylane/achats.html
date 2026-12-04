@@ -1,0 +1,38 @@
+{% extends "espace/base.html" %}{% load espace %}
+{% block titre %}Factures fournisseurs{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="surtitre"><a href="{% url 'pennylane_factures' %}">Pennylane</a></div><h1>Factures fournisseurs</h1>
+    <div class="sous"><span>Saisies, validées et payées dans Pennylane ; le PSA en garde une copie de lecture sur 13 mois.</span></div></div>
+  <div class="boutons"><a class="bouton" href="{% url 'pennylane_tresorerie' %}">{% icone 'facture' 16 %} Trésorerie</a></div>
+</div>
+<div class="indicateurs">
+  <a class="indicateur" href="?vue=a_payer"><div class="libelle">À payer</div><div class="valeur">{{ a_payer|euros }}</div><div class="detail">reste à payer TTC</div></a>
+  <a class="indicateur{% if nb_retard %} indicateur--alerte{% endif %}" href="?vue=retard"><div class="libelle">En retard</div><div class="valeur">{{ en_retard|euros }}</div><div class="detail">{{ nb_retard }} facture{{ nb_retard|pluralize }} après échéance</div></a>
+</div>
+<form class="filtres" method="get">
+  {% include "espace/_onglets.html" with param="vue" actif=vue reste="&q="|add:q %}
+  <input type="hidden" name="vue" value="{{ vue }}">
+  <input class="champ cherche-liste" type="search" name="q" value="{{ q }}" placeholder="Fournisseur, numéro…" aria-label="Filtrer">
+</form>
+<div class="panneau tableau-cadre">
+  <table class="tableau">
+    <thead><tr><th>Fournisseur</th><th>Facture</th><th>Statut</th><th class="masque-mobile">Date</th><th class="masque-mobile">Échéance</th><th class="nombre">Montant TTC</th><th class="nombre">Reste dû</th></tr></thead>
+    <tbody>
+    {% for f in factures %}
+      <tr>
+        <td>{{ f.fournisseur|default:"—" }}{% if f.fiche_fournisseur %}<div class="sous-ligne">fiche : {{ f.fiche_fournisseur }}</div>{% elif f.siren %}<div class="sous-ligne">SIREN {{ f.siren }}</div>{% endif %}</td>
+        <td>{{ f.numero|default:"Sans numéro" }}<div class="sous-ligne">{{ f.libelle }}</div></td>
+        <td><span class="pastille pastille--{{ f.statut_ton }}">{% if f.en_retard %}En retard{% else %}{{ f.statut_lisible }}{% endif %}</span>{% if f.rapprochee %} <span class="pastille pastille--ok" title="Rapprochée d'une opération bancaire">Rapprochée</span>{% endif %}</td>
+        <td class="masque-mobile">{{ f.date|date:"d/m/Y" }}</td>
+        <td class="masque-mobile{% if f.en_retard %} echeance--retard{% endif %}">{{ f.echeance|date:"d/m/Y" }}</td>
+        <td class="nombre">{{ f.montant_ttc|euros:2 }}</td>
+        <td class="nombre">{% if f.payee %}<span class="discret">—</span>{% else %}{{ f.reste_ttc|euros:2 }}{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="vide">{% if q %}Aucun résultat pour « {{ q }} ».{% elif vue != 'toutes' %}Rien à payer.{% else %}Aucune facture : la synchro « Factures fournisseurs » se fait toutes les heures.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

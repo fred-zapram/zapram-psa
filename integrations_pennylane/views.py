@@ -16,7 +16,7 @@ from integrations.base import ErreurConnecteur
 from integrations.models import JournalSynchro
 from integrations.registre import connecteur as trouver
 
-from . import services
+from . import finance, services
 from .models import Document
 from django.utils.translation import gettext as _, gettext_lazy
 
@@ -76,6 +76,7 @@ def factures(request):
         "devis_attente": sum((d.montant_ht or Decimal("0") for d in devis_attente), Decimal("0")),
         "nb_devis_attente": len(devis_attente),
         "derniere": c.integration.synchro_le,
+        "finance": finance.option_active(),
     })
 
 
