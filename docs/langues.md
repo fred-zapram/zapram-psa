@@ -60,3 +60,36 @@ La CI refuse un texte sans traduction anglaise ou un `.mo` pas recompilé.
 4. Ajouter `es` aux boucles des tests de `langues/tests/test_langues.py` et de la CI.
 
 Rien d'autre : le sélecteur, l'assistant d'installation et `PSA_LANGUE` lisent `LANGUES`.
+
+## Glossaire anglais
+
+Les mêmes mots partout, dans l'interface comme dans les documents envoyés aux clients. Le
+catalogue `en` est en anglais américain ; `en_GB` n'en change que l'orthographe et quelques mots
+(*Postcode*, *Town*, *Cancelled*, *Catalogue*…).
+
+| Français | Anglais | Remarque |
+| --- | --- | --- |
+| Piste | Lead | demande entrante, pas encore qualifiée |
+| Affaire | Deal | opportunité dans le pipeline |
+| Devis | Quote | |
+| Proposition commerciale | Commercial proposal | document explicatif joint au devis |
+| Relance | Follow-up | |
+| Bon de commande | Sales order | créé à la signature du devis |
+| Commande fournisseur | Supplier order | |
+| Facture d'acompte / de solde | Deposit invoice / Final invoice | |
+| Mensualité | Monthly invoice (instalment) | |
+| Avoir | Credit note | |
+| Échéancier | Billing schedule | |
+| Facture d'interventions | Service invoice | temps et déplacements du mois |
+| Régie | Time and materials | |
+| Forfait d'heures | Block of hours | |
+| HT / TTC | excl. VAT / incl. VAT | la TVA reste la TVA, même en anglais américain |
+| Fiche | Record | |
+| Déplacement | Travel | |
+| Chrono | Timer | |
+| Réglages | Settings | |
+| Portail : couper l'accès | Revoke access | |
+
+Style : phrases courtes, impératif pour les actions (*Save*, *Send to the client*), guillemets
+typographiques “ ”, pas d'espace avant « : ? ! % ». Les noms propres (Pennylane, Nextcloud,
+Docuseal) et les codes (SIREN, D-U-N-S) ne se traduisent pas.

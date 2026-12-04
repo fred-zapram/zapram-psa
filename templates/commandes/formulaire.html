@@ -1,27 +1,27 @@
-{% extends "espace/base.html" %}{% load static espace %}
-{% block titre %}Modifier {{ bc.numero }}{% endblock %}
+{% extends "espace/base.html" %}{% load static espace i18n %}
+{% block titre %}{% blocktranslate with numero=bc.numero %}Modifier {{ numero }}{% endblocktranslate %}{% endblock %}
 {% block tete %}<link rel="stylesheet" href="{% static 'zapram/commandes.css' %}">{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
-  <div class="surtitre"><a href="{% url 'bons_commande' %}">Bons de commande</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
-  <h1>Modifier le bon de commande {{ bc.numero }}</h1>
+  <div class="surtitre"><a href="{% url 'bons_commande' %}">{% translate "Bons de commande" %}</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
+  <h1>{% blocktranslate with numero=bc.numero %}Modifier le bon de commande {{ numero }}{% endblocktranslate %}</h1>
   <div class="sous"><span>{{ bc.client }}</span></div>
 </div></div>
 <form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-left:0;padding-right:0">
-    <h2 style="padding:0 22px">Lignes</h2>
-    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">« Intervention sur place » déclenche la prise de rendez-vous ; « À commander » liste la ligne dans les commandes fournisseurs. Un n° de commande fournisseur passe la ligne en « Commandé ».</p>
+    <h2 style="padding:0 22px">{% translate "Lignes" %}</h2>
+    <p class="discret petit" style="padding:0 22px;margin:4px 0 10px">{% translate "« Intervention sur place » déclenche la prise de rendez-vous ; « À commander » liste la ligne dans les commandes fournisseurs. Un n° de commande fournisseur passe la ligne en « Commandé »." %}</p>
     {{ lignes.management_form }}
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre">
     <table class="tableau tableau-bc-saisie">
-      <thead><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>Remise %</th><th>Nature</th><th>Approvisionnement</th><th>Retirer</th></tr></thead>
+      <thead><tr><th>{% translate "Désignation" %}</th><th>{% translate "Qté" %}</th><th>{% translate "PU HT" %}</th><th>{% translate "Remise %" %}</th><th>{% translate "Nature" %}</th><th>{% translate "Approvisionnement" %}</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for f in lignes %}
         <tr>
           <td style="min-width:220px">{{ f.id }}{{ f.libelle }}{% for e in f.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
-            <div class="sous-champs" style="grid-template-columns:minmax(0,1fr)"><label class="petit discret">Article du catalogue {{ f.article }}</label>
-            <label class="petit">{{ f.recurrent }} Mensuel</label></div></td>
+            <div class="sous-champs" style="grid-template-columns:minmax(0,1fr)"><label class="petit discret">{% blocktranslate with article=f.article %}Article du catalogue {{ article }}{% endblocktranslate %}</label>
+            <label class="petit">{% blocktranslate with recurrent=f.recurrent %}{{ recurrent }} Mensuel{% endblocktranslate %}</label></div></td>
           <td>{{ f.quantite }}</td>
           <td>{{ f.prix_unitaire }}{% for e in f.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
           <td>{{ f.remise }}</td>
@@ -33,11 +33,11 @@
       </tbody>
     </table>
     </div>
-    <p class="discret petit" style="padding:8px 22px 0;margin:0">La dernière ligne vide sert à en ajouter une ; enregistrez pour en avoir une autre.</p>
+    <p class="discret petit" style="padding:8px 22px 0;margin:0">{% translate "La dernière ligne vide sert à en ajouter une ; enregistrez pour en avoir une autre." %}</p>
   </div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer</button>
-    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">Annuler</a>
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

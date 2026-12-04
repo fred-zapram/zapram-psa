@@ -1,13 +1,13 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Devis{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Devis" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Devis</h1><div class="sous">Les devis se créent depuis une affaire.</div></div>
+  <div><h1>{% translate "Devis" %}</h1><div class="sous">{% translate "Les devis se créent depuis une affaire." %}</div></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="statut" actif=statut %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Devis</th><th>Client</th><th>Statut</th><th class="masque-mobile">Validité</th><th class="nombre">Ponctuel HT</th><th class="nombre masque-mobile">Mensuel HT</th></tr></thead>
+    <thead><tr><th>{% translate "Devis" %}</th><th>{% translate "Client" %}</th><th>{% translate "Statut" %}</th><th class="masque-mobile">{% translate "Validité" %}</th><th class="nombre">{% translate "Ponctuel HT" %}</th><th class="nombre masque-mobile">{% translate "Mensuel HT" %}</th></tr></thead>
     <tbody>
     {% for p in propositions %}
       <tr>
@@ -19,7 +19,7 @@
         <td class="nombre masque-mobile">{% if p.total_mensuel %}{{ p.total_mensuel|euros }}{% else %}<span class="discret">—</span>{% endif %}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">Aucun devis. Ouvrez une affaire dans le <a href="{% url 'pipeline' %}">pipeline</a>, puis « Devis ».</td></tr>
+      <tr><td colspan="6" class="vide">{% translate "Aucun devis. Ouvrez une affaire dans le" %} <a href="{% url 'pipeline' %}">{% translate "pipeline" %}</a>{% translate ", puis « Devis »." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

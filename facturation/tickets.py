@@ -23,13 +23,16 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import TAUX_TVA, Facture, arrondi
+from django.utils.formats import date_format
+from django.utils.translation import gettext as _, get_language
+from langues.services import en_langue_documents
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
 
 
 def nom_du_mois(d):
-    return f"{MOIS[d.month - 1]} {d.year}"
+    return date_format(d, "YEAR_MONTH_FORMAT").lower() if get_language() == "fr" else date_format(d, "YEAR_MONTH_FORMAT")
 
 
 def bornes_du_mois(d):
@@ -137,22 +140,21 @@ def lignes(saisies, taux_tva):
     for (t, mode, taux), lot in groupes.items():
         minutes = sum(minutes_a_facturer(s) for s in lot)
         libelle = f"{t.reference} · {t.sujet} : " + (
-            "intervention sur place" if mode == SaisieTemps.Mode.SUR_PLACE else "assistance à distance")
+            _("intervention sur place") if mode == SaisieTemps.Mode.SUR_PLACE else _("assistance à distance"))
         libelle += f", {duree_lisible(minutes)} ({_jours(s.date for s in lot)})"
         if any(s.forfait_id for s in lot) or (t.contrat_id and t.contrat.type == Contrat.Type.HEURES):
-            libelle += ", hors forfait"
+            libelle += _(", hors forfait")
         if taux is None:
             ref = settings.FACTURATION_ARTICLE_HEURE_SUR_PLACE if mode == SaisieTemps.Mode.SUR_PLACE \
                 else settings.FACTURATION_ARTICLE_HEURE_DISTANCE
-            problemes.append(f"Tarif horaire manquant pour {t.reference} : renseigner le prix de vente de "
-                             f"l'article {ref} au catalogue, ou le taux horaire du contrat.")
+            problemes.append((_("Tarif horaire manquant pour %(reference)s : renseigner le prix de vente de l'article %(ref)s au catalogue, ou le taux horaire du contrat.") % {"reference": t.reference, "ref": ref}))
             taux = Decimal("0")
         quantite = (Decimal(minutes) / 60).quantize(Decimal("0.01"))
         resultat.append((libelle, quantite, taux, "heure", taux_tva))
     for s in deplacements:
         t = s.ticket
         lieu = f", {t.site.nom}" if t.site_id and t.site.nom else ""
-        resultat.append((f"Déplacement du {s.date:%d/%m/%Y}{lieu} ({t.reference})", Decimal("1"),
+        resultat.append(((_("Déplacement du %(date)s%(lieu)s (%(reference)s)") % {"date": date_format(s.date, "SHORT_DATE_FORMAT"), "lieu": lieu, "reference": t.reference}), Decimal("1"),
                          prix_deplacement_ht(s, taux_tva), "", taux_tva))
     return resultat, problemes
 
@@ -189,25 +191,26 @@ def resume_du_mois(fin):
 def _mentions(client, debut, fin, saisies):
     from support.models import Contrat, duree_lisible, solde_forfait_minutes
     refs = ", ".join(dict.fromkeys(s.ticket.reference for s in saisies))
-    texte = (f"Interventions de {nom_du_mois(debut)} : {refs}. Temps compté au quart d'heure entamé, "
-             "une heure minimum sur place.")
+    texte = ((_("Interventions de %(nom_du_mois)s : %(refs)s. Temps compté au quart d'heure entamé, une heure minimum sur place.") % {"nom_du_mois": nom_du_mois(debut), "refs": refs}))
     if any(s.date < debut for s in saisies):
-        texte += " Comprend des interventions antérieures pas encore facturées."
+        texte += _(" Comprend des interventions antérieures pas encore facturées.")
     forfaits = [c for c in client.contrats.filter(type=Contrat.Type.HEURES) if c.en_cours(fin)]
     for c in forfaits:
-        texte += (f"\nForfait d'heures en cours : {duree_lisible(max(solde_forfait_minutes(c), 0))} restantes"
-                  + (f" (valable jusqu'au {c.fin:%d/%m/%Y})." if c.fin else "."))
+        texte += ("\n" + _("Forfait d'heures en cours : %(duree)s restantes")
+                  % {"duree": duree_lisible(max(solde_forfait_minutes(c), 0))}
+                  + ((_(" (valable jusqu'au %(fin)s).") % {"fin": date_format(c.fin, "SHORT_DATE_FORMAT")}) if c.fin else "."))
     return texte
 
 
 @transaction.atomic
+@en_langue_documents
 def preparer_facture(client, fin, utilisateur=None):
     """Facture d'interventions du client pour le mois qui finit à `fin` (à émettre, sans appel à Pennylane)."""
     from .services import _nouvelle_facture, taux_tva_defaut
     debut, fin = bornes_du_mois(fin)
     saisies = saisies_a_facturer(fin, client)
     if not saisies:
-        raise ValidationError(f"Rien à facturer pour {client} en {nom_du_mois(debut)}.")
+        raise ValidationError((_("Rien à facturer pour %(client)s en %(nom_du_mois)s.") % {"client": client, "nom_du_mois": nom_du_mois(debut)}))
     taux_tva = taux_tva_defaut()
     lgn, problemes = lignes(saisies, taux_tva)
     if problemes:
@@ -216,7 +219,7 @@ def preparer_facture(client, fin, utilisateur=None):
     facture = _nouvelle_facture(
         None, Facture.Genre.TICKETS, f"T{fin:%Y%m}{{n}}", lgn, utilisateur, client=client, base=base,
         premier_sans_numero=True, periode_debut=debut, periode_fin=fin,
-        objet=f"Interventions de {nom_du_mois(debut)}", mentions=_mentions(client, debut, fin, saisies))
+        objet=(_("Interventions de %(nom_du_mois)s") % {"nom_du_mois": nom_du_mois(debut)}), mentions=_mentions(client, debut, fin, saisies))
     from support.models import SaisieTemps
     SaisieTemps.objects.filter(pk__in=[s.pk for s in saisies]).update(facture=facture)
     return facture

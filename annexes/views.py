@@ -14,6 +14,7 @@ from . import latex, services
 from .forms import AjoutForm, PropositionCommercialeForm
 from .modele import texte_initial
 from .models import PieceJointeDevis, PropositionCommerciale
+from django.utils.translation import gettext as _, ngettext
 
 
 def _modifiable(devis):
@@ -21,7 +22,7 @@ def _modifiable(devis):
 
 
 def _refus(request, devis):
-    messages.error(request, "Ce devis n'est plus un brouillon : créez une nouvelle version pour changer ses annexes.")
+    messages.error(request, _("Ce devis n'est plus un brouillon : créez une nouvelle version pour changer ses annexes."))
     return redirect("proposition", pk=devis.pk)
 
 
@@ -46,10 +47,10 @@ def ajouter(request, pk):
     except ValidationError as e:
         messages.error(request, " ".join(e.messages))
     except OSError:
-        messages.error(request, "Nextcloud n'a pas accepté le fichier. Réessayez dans un instant.")
+        messages.error(request, _("Nextcloud n'a pas accepté le fichier. Réessayez dans un instant."))
     else:
         n = len(pieces)
-        messages.success(request, f"{n} pièce{'s' if n > 1 else ''} jointe{'s' if n > 1 else ''} au devis.")
+        messages.success(request, (ngettext("%(n)s pièce jointe au devis.", "%(n)s pièces jointes au devis.", n) % {"n": n}))
     return redirect(_retour(devis))
 
 
@@ -78,7 +79,7 @@ def modifier(request, pk):
         if pj.origine == PieceJointeDevis.Origine.PROPOSITION:
             PropositionCommerciale.objects.filter(pdf=pj).update(generee_le=None)
         pj.supprimer()
-        messages.success(request, f"« {pj.nom} » retirée du devis.")
+        messages.success(request, (_("« %(nom)s » retirée du devis.") % {"nom": pj.nom}))
     elif action in ("joindre_signature", "dans_proposition"):
         valeur = request.POST.get("valeur") == "1"
         if action == "dans_proposition" and not pj.est_image:
@@ -114,7 +115,7 @@ def proposition_commerciale(request, pk):
             pc = form.save()
             if "generer" in request.POST:
                 return _generer(request, pc, finale=request.POST.get("finale") == "1")
-            messages.success(request, "Proposition commerciale enregistrée.")
+            messages.success(request, _("Proposition commerciale enregistrée."))
             return redirect("annexes_proposition", pk=devis.pk)
     else:
         form = PropositionCommercialeForm(instance=pc, initial=None if pc else texte_initial(devis))
@@ -136,10 +137,10 @@ def _generer(request, pc, finale):
         messages.error(request, f"{e} {e.journal[:600]}".strip())
         return redirect("annexes_proposition", pk=pc.devis_id)
     except OSError:
-        messages.error(request, "Le PDF est prêt mais Nextcloud ne l'a pas accepté. Réessayez dans un instant.")
+        messages.error(request, _("Le PDF est prêt mais Nextcloud ne l'a pas accepté. Réessayez dans un instant."))
         return redirect("annexes_proposition", pk=pc.devis_id)
-    messages.success(request, "Proposition commerciale générée et jointe au devis."
-                     + ("" if finale else " Version intermédiaire : elle porte un filigrane."))
+    messages.success(request, _("Proposition commerciale générée et jointe au devis.")
+                     + ("" if finale else _(" Version intermédiaire : elle porte un filigrane.")))
     return redirect(_retour(pc.devis))
 
 
@@ -170,5 +171,5 @@ def retirer(request, pk):
     if pc.pdf:
         pc.pdf.supprimer()
     pc.delete()
-    messages.success(request, "Proposition commerciale retirée du devis.")
+    messages.success(request, _("Proposition commerciale retirée du devis."))
     return redirect(_retour(pc.devis))

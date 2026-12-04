@@ -1,10 +1,11 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class FacturationConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "facturation"
-    verbose_name = "Facturation"
+    verbose_name = _("Facturation")
 
     def ready(self):
         from espace.templatetags.espace import ICONES

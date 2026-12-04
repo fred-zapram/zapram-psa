@@ -1,28 +1,28 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Modifier {{ f.reference }}{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% blocktranslate with reference=f.reference %}Modifier {{ reference }}{% endblocktranslate %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
-  <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a> <span>›</span> <a href="{% url 'facture' f.pk %}">{{ f.reference }}</a></div>
-  <h1>{{ f.get_genre_display }} à émettre</h1>
+  <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a> <span>›</span> <a href="{% url 'facture' f.pk %}">{{ f.reference }}</a></div>
+  <h1>{% blocktranslate with get_genre_display=f.get_genre_display %}{{ get_genre_display }} à émettre{% endblocktranslate %}</h1>
 </div></div>
 <form method="post" class="panneau" novalidate style="max-width:1040px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
   <div class="form-section" style="padding-left:0;padding-right:0">
-    <h2 style="padding:0 22px">Lignes</h2>
+    <h2 style="padding:0 22px">{% translate "Lignes" %}</h2>
     {{ lignes.management_form }}
     {% if lignes.non_form_errors %}<div class="form-erreurs">{{ lignes.non_form_errors|join:" " }}</div>{% endif %}
     <div class="tableau-cadre"><table class="tableau">
-      <thead><tr><th>Libellé</th><th>Quantité</th><th>Prix unitaire HT</th><th>Unité</th><th>TVA</th><th>Retirer</th></tr></thead>
+      <thead><tr><th>{% translate "Libellé" %}</th><th>{% translate "Quantité" %}</th><th>{% translate "Prix unitaire HT" %}</th><th>{% translate "Unité" %}</th><th>TVA</th><th>{% translate "Retirer" %}</th></tr></thead>
       <tbody>{% for l in lignes %}<tr>{% for h in l.hidden_fields %}{{ h }}{% endfor %}
         <td>{{ l.libelle }}{% for e in l.libelle.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
         <td style="width:90px">{{ l.quantite }}</td><td style="width:130px">{{ l.prix_unitaire }}{% for e in l.prix_unitaire.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}</td>
         <td style="width:100px">{{ l.unite }}</td><td style="width:120px">{{ l.taux_tva }}</td><td>{% if l.instance.pk %}{{ l.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody>
     </table></div>
-    <p class="aide" style="padding:8px 22px 0">Prix négatif pour une déduction. Enregistrer avec la ligne vide remplie pour en ajouter une autre.</p>
+    <p class="aide" style="padding:8px 22px 0">{% translate "Prix négatif pour une déduction. Enregistrer avec la ligne vide remplie pour en ajouter une autre." %}</p>
   </div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer</button>
-    <a class="bouton bouton--discret" href="{% url 'facture' f.pk %}">Annuler</a>
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'facture' f.pk %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

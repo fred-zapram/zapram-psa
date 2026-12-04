@@ -14,6 +14,7 @@ from django.utils import timezone
 from clients.models import Client, Contact, Contrat, Note, Site
 from commercial.models import (Activite, Etape, LigneProposition, Opportunite, Piste,
                                Proposition)
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 def nom_utilisateur(u):
@@ -66,19 +67,19 @@ class ClientForm(Disposition, forms.ModelForm):
                   "notes", "note_privee"]
         widgets = {"duns": forms.TextInput(attrs={"inputmode": "numeric", "placeholder": "123456789"})}
     sections = [
-        ("Identité", [("categorie", "statut"), ("nom", "code"), ("email", "telephone")]),
-        ("Portail support", ["domaines"]),
-        ("Entreprise", [("siren", "secteur", "effectif"), ("duns", "compte_apple")]),
-        ("Suivi commercial", [("source", "apporteur"), ("responsable", "reference_externe")]),
-        ("Notes", ["notes"]),
-        ("Note privée", ["note_privee"]),
+        (gettext_lazy("Identité"), [("categorie", "statut"), ("nom", "code"), ("email", "telephone")]),
+        (gettext_lazy("Portail support"), ["domaines"]),
+        (gettext_lazy("Entreprise"), [("siren", "secteur", "effectif"), ("duns", "compte_apple")]),
+        (gettext_lazy("Suivi commercial"), [("source", "apporteur"), ("responsable", "reference_externe")]),
+        (gettext_lazy("Notes"), ["notes"]),
+        (gettext_lazy("Note privée"), ["note_privee"]),
     ]
 
     domaines = forms.CharField(
-        label="Domaines mail", required=False, max_length=1000,
-        widget=forms.TextInput(attrs={"placeholder": "duval.fr, menuiserie-duval.com", "autocomplete": "off"}),
-        help_text="Séparés par des virgules. Une personne qui écrit depuis ces domaines est reconnue comme "
-                  "collaborateur du client et peut créer son compte sur le portail. Jamais gmail.com, orange.fr…")
+        label=gettext_lazy("Domaines mail"), required=False, max_length=1000,
+        widget=forms.TextInput(attrs={"placeholder": gettext_lazy("duval.fr, menuiserie-duval.com"), "autocomplete": "off"}),
+        help_text=gettext_lazy("Séparés par des virgules. Une personne qui écrit depuis ces domaines est reconnue comme "
+                  "collaborateur du client et peut créer son compte sur le portail. Jamais gmail.com, orange.fr…"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -90,7 +91,7 @@ class ClientForm(Disposition, forms.ModelForm):
         from droits.modules import utilisateurs_du_module
         champ = self.fields["responsable"]
         champ.label = "commercial"
-        champ.help_text = "Reçoit dans le pipeline les demandes de changement hors contrat de ce client."
+        champ.help_text = _("Reçoit dans le pipeline les demandes de changement hors contrat de ce client.")
         actuel = self.instance.responsable_id if self.instance.pk else None
         champ.queryset = User.objects.filter(
             Q(pk__in=utilisateurs_du_module("commercial").values("pk")) | Q(pk=actuel)).order_by(
@@ -113,7 +114,7 @@ class ClientForm(Disposition, forms.ModelForm):
             autre = DomaineMail.objects.filter(domaine=d).select_related("client").first()
             if autre and autre.client_id != self.instance.pk:
                 c = autre.client
-                erreurs.append(f"{d} est déjà le domaine de {c.nom} ({c.code_client}).")
+                erreurs.append(_("%(d)s est déjà le domaine de %(nom)s (%(code_client)s).") % {"d": d, "nom": c.nom, "code_client": c.code_client})
                 continue
             vus.append(d)
         if erreurs:
@@ -136,11 +137,11 @@ class ClientForm(Disposition, forms.ModelForm):
 
 class ClientCreationForm(ClientForm):
     """Nouveau client : l'adresse du siège (ou du domicile) crée le premier site."""
-    adresse = forms.CharField(label="Adresse", max_length=200, required=False)
-    code_postal = forms.CharField(label="Code postal", max_length=10, required=False)
-    commune = forms.CharField(label="Commune", max_length=100, required=False)
+    adresse = forms.CharField(label=gettext_lazy("Adresse"), max_length=200, required=False)
+    code_postal = forms.CharField(label=gettext_lazy("Code postal"), max_length=10, required=False)
+    commune = forms.CharField(label=gettext_lazy("Commune"), max_length=100, required=False)
     sections = ClientForm.sections[:2] + [
-        ("Adresse principale", [("adresse",), ("code_postal", "commune")]),
+        (gettext_lazy("Adresse principale"), [("adresse",), ("code_postal", "commune")]),
     ] + ClientForm.sections[2:]
 
 
@@ -150,8 +151,8 @@ class NotePriveeForm(forms.ModelForm):
         model = Client
         fields = ["note_privee"]
         widgets = {"note_privee": forms.Textarea(attrs={
-            "class": "champ", "rows": 5, "aria-label": "Note privée",
-            "placeholder": "Ce que l'équipe doit savoir sur ce client et qui ne sort jamais du PSA."})}
+            "class": "champ", "rows": 5, "aria-label": gettext_lazy("Note privée"),
+            "placeholder": gettext_lazy("Ce que l'équipe doit savoir sur ce client et qui ne sort jamais du PSA.")})}
 
 
 class SiteForm(Disposition, forms.ModelForm):
@@ -183,7 +184,7 @@ class NoteForm(Disposition, forms.ModelForm):
     class Meta:
         model = Note
         fields = ["type", "date", "texte"]
-        widgets = {"texte": forms.Textarea(attrs={"rows": 2, "placeholder": "Ce qui s'est dit, décidé, fait…"})}
+        widgets = {"texte": forms.Textarea(attrs={"rows": 2, "placeholder": gettext_lazy("Ce qui s'est dit, décidé, fait…")})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -197,9 +198,9 @@ class PisteForm(Disposition, forms.ModelForm):
                   "statut", "motif_ecart", "score", "besoin", "responsable"]
         widgets = {"score": forms.NumberInput(attrs={"min": 0, "max": 100, "step": 5})}
     sections = [
-        ("La demande", [("nom",), ("besoin",), ("source", "score")]),
-        ("Qui", [("societe", "client"), ("contact_nom",), ("email", "telephone")]),
-        ("Suivi", [("statut", "responsable"), ("motif_ecart",)]),
+        (gettext_lazy("La demande"), [("nom",), ("besoin",), ("source", "score")]),
+        (gettext_lazy("Qui"), [("societe", "client"), ("contact_nom",), ("email", "telephone")]),
+        (gettext_lazy("Suivi"), [("statut", "responsable"), ("motif_ecart",)]),
     ]
 
 
@@ -210,10 +211,10 @@ class OpportuniteForm(Disposition, forms.ModelForm):
                   "probabilite", "cloture_prevue", "concurrents", "motif_perte", "responsable",
                   "notes"]
     sections = [
-        ("L'affaire", [("intitule",), ("client", "contact"), ("etape", "probabilite"),
+        (gettext_lazy("L'affaire"), [("intitule",), ("client", "contact"), ("etape", "probabilite"),
                        ("cloture_prevue", "responsable")]),
-        ("Montants", [("montant_ht", "montant_mensuel")]),
-        ("Contexte", [("concurrents",), ("motif_perte",), ("notes",)]),
+        (gettext_lazy("Montants"), [("montant_ht", "montant_mensuel")]),
+        (gettext_lazy("Contexte"), [("concurrents",), ("motif_perte",), ("notes",)]),
     ]
 
     def __init__(self, *args, **kwargs):
@@ -225,14 +226,13 @@ class OpportuniteForm(Disposition, forms.ModelForm):
             for nom in ("montant_ht", "montant_mensuel"):
                 self.fields[nom].disabled = True
             self.fields["montant_ht"].help_text = (
-                f"Repris du devis {ref.numero} (v{ref.version}). Pour les changer, modifier "
-                "le devis ou en créer une nouvelle version.")
+                _("Repris du devis %(numero)s (v%(version)s). Pour les changer, modifier le devis ou en créer une nouvelle version.") % {"numero": ref.numero, "version": ref.version})
 
     def clean(self):
         donnees = super().clean()
         etape = donnees.get("etape")
         if etape and etape.nature == Etape.Nature.PERDUE and not donnees.get("motif_perte"):
-            self.add_error("motif_perte", "Indiquer pourquoi l'affaire est perdue.")
+            self.add_error("motif_perte", _("Indiquer pourquoi l'affaire est perdue."))
         return donnees
 
 
@@ -253,7 +253,7 @@ class LigneForm(Disposition, forms.ModelForm):
         self.fields["libelle"].required = False
         self.fields["prix_unitaire"].required = False
         self.fields["prestation"].queryset = self.fields["prestation"].queryset.filter(actif=True)
-        self.fields["prestation"].empty_label = "Saisie libre"
+        self.fields["prestation"].empty_label = _("Saisie libre")
         self.fields["prestation"].label_from_instance = lambda p: p.libelle
 
     def clean(self):
@@ -265,9 +265,9 @@ class LigneForm(Disposition, forms.ModelForm):
                 d["prix_unitaire"] = p.prix_unitaire
             d["recurrent"] = d.get("recurrent") or p.recurrent
         if not d.get("libelle"):
-            self.add_error("libelle", "Choisir une prestation ou saisir un libellé.")
+            self.add_error("libelle", _("Choisir une prestation ou saisir un libellé."))
         if d.get("prix_unitaire") in (None, ""):
-            self.add_error("prix_unitaire", "Indiquer un prix.")
+            self.add_error("prix_unitaire", _("Indiquer un prix."))
         return d
 
 
@@ -292,14 +292,14 @@ class ActiviteRapideForm(Disposition, forms.ModelForm):
     class Meta:
         model = Activite
         fields = ["type", "objet", "echeance"]
-        widgets = {"objet": forms.TextInput(attrs={"placeholder": "Rappeler pour…"})}
+        widgets = {"objet": forms.TextInput(attrs={"placeholder": gettext_lazy("Rappeler pour…")})}
 
 
 class CalculDeplacementForm(Disposition, forms.Form):
-    distance = forms.DecimalField(label="Distance aller-retour (km)", min_value=0,
+    distance = forms.DecimalField(label=gettext_lazy("Distance aller-retour (km)"), min_value=0,
                                   max_digits=6, decimal_places=1)
-    peage = forms.DecimalField(label="Péage aller-retour (€)", min_value=0, required=False,
+    peage = forms.DecimalField(label=gettext_lazy("Péage aller-retour (€)"), min_value=0, required=False,
                                max_digits=6, decimal_places=2)
-    montagne = forms.BooleanField(label="Commune en montagne (majoration)", required=False)
-    particulier = forms.BooleanField(label="Client particulier (prix TTC)", required=False)
+    montagne = forms.BooleanField(label=gettext_lazy("Commune en montagne (majoration)"), required=False)
+    particulier = forms.BooleanField(label=gettext_lazy("Client particulier (prix TTC)"), required=False)
     rangs = [("distance", "peage"), ("montagne",), ("particulier",)]

@@ -1,9 +1,9 @@
-{% load espace %}{# Ajout rapide d'une relance. cle/valeur = rattachement (client, opportunite, piste) #}
+{% load espace i18n %}{# Ajout rapide d'une relance. cle/valeur = rattachement (client, opportunite, piste) #}
 <form class="ajout-rapide ligne-saisie pas-imprimer" method="post" action="{% url 'action_ajouter' %}">{% csrf_token %}
   <input type="hidden" name="{{ cle }}" value="{{ valeur }}">
   <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
   {{ action_form.type }}
   <span class="grandit">{{ action_form.objet }}</span>
   {{ action_form.echeance }}
-  <button class="bouton">{% icone 'plus' 16 %} Relance</button>
+  <button class="bouton">{% icone 'plus' 16 %} {% translate "Relance" %}</button>
 </form>

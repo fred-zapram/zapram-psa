@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace %}
+{% extends "espace/base.html" %}{% load espace i18n %}
 {% block titre %}{{ titre }}{% endblock %}
 {% block contenu %}
 <div class="entete">
@@ -13,9 +13,9 @@
   {% include "espace/_formulaire.html" %}
   {% if aide %}<div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'autre' %}<span>{{ aide }}</span></div></div>{% endif %}
   <div class="form-pied">
-    <button class="bouton bouton--principal">Enregistrer</button>
-    <a class="bouton bouton--discret" href="{{ retour }}">Annuler</a>
-    {% if supprimable %}<button class="bouton bouton--discret bouton--danger a-droite" name="supprimer" value="1" formnovalidate data-confirmer="Supprimer définitivement ?">Supprimer</button>{% endif %}
+    <button class="bouton bouton--principal">{% translate "Enregistrer" %}</button>
+    <a class="bouton bouton--discret" href="{{ retour }}">{% translate "Annuler" %}</a>
+    {% if supprimable %}<button class="bouton bouton--discret bouton--danger a-droite" name="supprimer" value="1" formnovalidate data-confirmer="{% translate 'Supprimer définitivement ?' %}">{% translate "Supprimer" %}</button>{% endif %}
   </div>
 </form>
 {% endblock %}

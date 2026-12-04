@@ -7,6 +7,7 @@ from django.utils import timezone
 from espace.forms import Disposition
 
 from .models import BonCommande, LigneBonCommande
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class BonCommandeForm(Disposition, forms.ModelForm):
@@ -36,8 +37,8 @@ class LigneBonCommandeForm(Disposition, forms.ModelForm):
         self.fields["article"].queryset = self.fields["article"].queryset.filter(actif=True)
         for nom in ("quantite", "prix_unitaire", "remise"):
             self.fields[nom].widget.attrs["class"] = "champ champ--nombre"
-        for nom, texte in (("fournisseur", "Fournisseur"), ("reference_fournisseur", "Référence"),
-                           ("commande_fournisseur", "N° de commande"), ("commande_le", "Commandé le")):
+        for nom, texte in (("fournisseur", _("Fournisseur")), ("reference_fournisseur", _("Référence")),
+                           ("commande_fournisseur", _("N° de commande")), ("commande_le", _("Commandé le"))):
             self.fields[nom].widget.attrs["placeholder"] = texte
             self.fields[nom].widget.attrs["aria-label"] = texte
 
@@ -61,7 +62,7 @@ LignesBCFormSet = forms.inlineformset_factory(
 
 
 class PropositionRdvForm(Disposition, forms.Form):
-    destinataire = forms.EmailField(label="envoyer à")
+    destinataire = forms.EmailField(label=gettext_lazy("envoyer à"))
     message = forms.CharField(widget=forms.Textarea(attrs={"rows": 9}))
 
     rangs = ["destinataire", "message"]
@@ -76,9 +77,9 @@ def prochain_creneau():
 
 
 class PlanifierForm(Disposition, forms.Form):
-    debut = forms.DateTimeField(label="début", widget=forms.DateTimeInput(
+    debut = forms.DateTimeField(label=gettext_lazy("début"), widget=forms.DateTimeInput(
         attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"))
-    duree = forms.IntegerField(label="durée (minutes)", min_value=15, max_value=60 * 12)
+    duree = forms.IntegerField(label=gettext_lazy("durée (minutes)"), min_value=15, max_value=60 * 12)
     lieu = forms.CharField(max_length=300, required=False)
 
     rangs = [("debut", "duree"), "lieu"]

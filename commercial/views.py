@@ -18,6 +18,7 @@ from espace.views import ecran, suivant
 
 from .models import Activite, Etape, Opportunite, Piste, Prestation, Proposition
 from .services import marquer_acceptee, marquer_envoyee
+from django.utils.translation import gettext as _
 
 
 # --- Pipeline ----------------------------------------------------------------
@@ -70,10 +71,10 @@ def deplacer(request, pk):
     if o.etape_id != etape.pk:
         o.changer_etape(etape)
         if etape.nature == Etape.Nature.GAGNEE:
-            texte = "Affaire gagnée."
+            texte = _("Affaire gagnée.")
             if not deja_client:
-                texte += f" {o.client.nom} passe en client."
-            messages.success(request, texte + " Pensez à créer le contrat.")
+                texte += _(" %(nom)s passe en client.") % {"nom": o.client.nom}
+            messages.success(request, texte + _(" Pensez à créer le contrat."))
             url = f"/affaires/{o.pk}/"
             return JsonResponse({"aller": url}) if ajax else redirect(url)
     if ajax:
@@ -108,14 +109,14 @@ def affaire_commercial(request, pk):
     choix = request.POST.get("responsable", "")
     commercial = utilisateurs_du_module("commercial").filter(pk=choix).first() if choix.isdigit() else None
     if choix and not commercial:
-        messages.error(request, "Ce compte n'a pas accès au module Commerce.")
+        messages.error(request, _("Ce compte n'a pas accès au module Commerce."))
         return redirect("affaire", pk=pk)
     o.responsable = commercial
     o.save(update_fields=["responsable", "modifie_le"])
     # Les relances encore sans responsable suivent l'affaire.
     o.activites.filter(fait=False, responsable__isnull=True).update(responsable=commercial)
-    messages.success(request, f"Commercial : {commercial.get_full_name() or commercial.username}." if commercial
-                     else "Affaire sans commercial.")
+    messages.success(request, _("Commercial : %(valeur)s.") % {"valeur": commercial.get_full_name() or commercial.username} if commercial
+                     else _("Affaire sans commercial."))
     return redirect("affaire", pk=pk)
 
 
@@ -130,7 +131,7 @@ def affaire_formulaire(request, pk=None):
         if "supprimer" in request.POST and o:
             client = o.client_id
             o.delete()
-            messages.success(request, "Affaire supprimée.")
+            messages.success(request, _("Affaire supprimée."))
             return redirect("client", pk=client)
         if form.is_valid():
             etape = form.cleaned_data["etape"]
@@ -144,12 +145,12 @@ def affaire_formulaire(request, pk=None):
                 nouvelle.save()
                 if etape.est_close:
                     nouvelle.changer_etape(etape)
-            messages.success(request, "Affaire enregistrée.")
+            messages.success(request, _("Affaire enregistrée."))
             return redirect("affaire", pk=nouvelle.pk)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": f"Modifier « {o} »" if o else "Nouvelle affaire",
+        "form": form, "titre": _("Modifier « %(o)s »") % {"o": o} if o else _("Nouvelle affaire"),
         "retour": f"/affaires/{o.pk}/" if o else "/pipeline/", "supprimable": bool(o),
-        "fil": [("Pipeline", "/pipeline/")] + ([(o.intitule, f"/affaires/{o.pk}/")] if o else [])})
+        "fil": [(_("Pipeline"), "/pipeline/")] + ([(o.intitule, f"/affaires/{o.pk}/")] if o else [])})
 
 
 @ecran
@@ -161,9 +162,9 @@ def affaire_perdue(request, pk):
             o.motif_perte = motif
             o.save(update_fields=["motif_perte"])
             o.changer_etape(Etape.objects.filter(nature=Etape.Nature.PERDUE).first())
-            messages.success(request, "Affaire classée perdue.")
+            messages.success(request, _("Affaire classée perdue."))
             return redirect("pipeline")
-        messages.error(request, "Indiquer pourquoi l'affaire est perdue.")
+        messages.error(request, _("Indiquer pourquoi l'affaire est perdue."))
     return render(request, "commercial/perdue.html", {"o": o})
 
 
@@ -180,9 +181,9 @@ def action_ajouter(request):
             if ident:
                 setattr(a, champ, get_object_or_404(modele, pk=ident))
         a.save()
-        messages.success(request, "Relance ajoutée.")
+        messages.success(request, _("Relance ajoutée."))
     else:
-        messages.error(request, "La relance n'a pas été ajoutée : objet manquant.")
+        messages.error(request, _("La relance n'a pas été ajoutée : objet manquant."))
     return redirect(suivant(request, "/relances/"))
 
 
@@ -196,7 +197,7 @@ def action_basculer(request, pk):
     a.save()
     if request.headers.get("x-requested-with") == "fetch":
         return JsonResponse({"fait": a.fait})
-    messages.success(request, "C'est fait." if a.fait else "Remise à faire.")
+    messages.success(request, _("C'est fait.") if a.fait else _("Remise à faire."))
     return redirect(suivant(request, "/relances/"))
 
 
@@ -207,9 +208,9 @@ def relances(request):
     aujourdhui = timezone.localdate()
     a_faire = Activite.objects.filter(fait=False).select_related("client", "opportunite", "piste")
     groupes = [
-        ("En retard", "retard", a_faire.filter(echeance__lt=aujourdhui)),
-        ("Aujourd'hui", "jour", a_faire.filter(echeance=aujourdhui)),
-        ("À venir", "venir", a_faire.filter(echeance__gt=aujourdhui)),
+        (_("En retard"), "retard", a_faire.filter(echeance__lt=aujourdhui)),
+        (_("Aujourd'hui"), "jour", a_faire.filter(echeance=aujourdhui)),
+        (_("À venir"), "venir", a_faire.filter(echeance__gt=aujourdhui)),
     ]
     faites = (Activite.objects.filter(fait=True).select_related("client", "opportunite", "piste")
               .order_by("-fait_le")[:15])
@@ -229,18 +230,18 @@ def action_formulaire(request, pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and a:
             a.delete()
-            messages.success(request, "Relance supprimée.")
+            messages.success(request, _("Relance supprimée."))
             return redirect(retour)
         if form.is_valid():
             nouvelle = form.save(commit=False)
             if not nouvelle.responsable_id:
                 nouvelle.responsable = request.user
             nouvelle.save()
-            messages.success(request, "Relance enregistrée.")
+            messages.success(request, _("Relance enregistrée."))
             return redirect(retour)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": "Modifier la relance" if a else "Nouvelle relance",
-        "retour": retour, "supprimable": bool(a), "fil": [("Relances", "/relances/")]})
+        "form": form, "titre": _("Modifier la relance") if a else _("Nouvelle relance"),
+        "retour": retour, "supprimable": bool(a), "fil": [(_("Relances"), "/relances/")]})
 
 
 # --- Pistes ------------------------------------------------------------------
@@ -256,8 +257,8 @@ def pistes_liste(request):
         "ecartee": base.filter(statut=Piste.Statut.ECARTEE),
         "toutes": base,
     }
-    noms = {"ouvertes": "À traiter", "nouvelle": "Nouvelles", "converties": "Converties",
-            "ecartee": "Écartées", "toutes": "Toutes"}
+    noms = {"ouvertes": _("À traiter"), "nouvelle": _("Nouvelles"), "converties": _("Converties"),
+            "ecartee": _("Écartées"), "toutes": _("Toutes")}
     onglets = [(k, noms[k], q.count()) for k, q in filtres.items()]
     liste = filtres.get(statut, filtres["ouvertes"]).order_by("-score", "-cree_le")
     return render(request, "commercial/pistes.html", {
@@ -280,16 +281,16 @@ def piste_formulaire(request, pk=None):
     if request.method == "POST":
         if "supprimer" in request.POST and p:
             p.delete()
-            messages.success(request, "Piste supprimée.")
+            messages.success(request, _("Piste supprimée."))
             return redirect("pistes")
         if form.is_valid():
             p = form.save()
-            messages.success(request, "Piste enregistrée.")
+            messages.success(request, _("Piste enregistrée."))
             return redirect("piste", pk=p.pk)
     return render(request, "espace/formulaire.html", {
-        "form": form, "titre": f"Modifier « {p} »" if p else "Nouvelle piste",
+        "form": form, "titre": _("Modifier « %(p)s »") % {"p": p} if p else _("Nouvelle piste"),
         "retour": f"/pistes/{p.pk}/" if p else "/pistes/", "supprimable": bool(p),
-        "fil": [("Pistes", "/pistes/")]})
+        "fil": [(_("Pistes"), "/pistes/")]})
 
 
 @ecran
@@ -298,7 +299,7 @@ def piste_convertir(request, pk):
     p = get_object_or_404(Piste, pk=pk)
     with transaction.atomic():
         o = p.convertir(request.user)
-    messages.success(request, f"Piste convertie : affaire ouverte pour {o.client.nom}.")
+    messages.success(request, _("Piste convertie : affaire ouverte pour %(nom)s.") % {"nom": o.client.nom})
     return redirect("affaire", pk=o.pk)
 
 
@@ -308,7 +309,7 @@ def piste_convertir(request, pk):
 def propositions_liste(request):
     statut = request.GET.get("statut", "")
     base = Proposition.objects.select_related("opportunite__client").prefetch_related("lignes")
-    onglets = [("", "Toutes", base.count())] + [
+    onglets = [("", _("Toutes"), base.count())] + [
         (k, v, base.filter(statut=k).count()) for k, v in Proposition.Statut.choices]
     liste = base.filter(statut=statut) if statut else base
     return render(request, "commercial/propositions.html", {
@@ -321,7 +322,7 @@ def proposition_formulaire(request, affaire_pk=None, pk=None):
     prop = get_object_or_404(Proposition, pk=pk) if pk else None
     o = prop.opportunite if prop else get_object_or_404(Opportunite, pk=affaire_pk)
     if prop and prop.statut != Proposition.Statut.BROUILLON:
-        messages.error(request, "Un devis envoyé ne se modifie plus : créer une nouvelle version.")
+        messages.error(request, _("Un devis envoyé ne se modifie plus : créer une nouvelle version."))
         return redirect("proposition", pk=prop.pk)
     form = PropositionForm(request.POST or None, instance=prop,
                            initial=None if prop else {"objet": o.intitule})
@@ -334,7 +335,7 @@ def proposition_formulaire(request, affaire_pk=None, pk=None):
             nouvelle.save()
             lignes.instance = nouvelle
             lignes.save()
-        messages.success(request, "Devis enregistré.")
+        messages.success(request, _("Devis enregistré."))
         return redirect("proposition", pk=nouvelle.pk)
     catalogue = {p.pk: {"libelle": p.libelle, "prix": str(p.prix_unitaire), "recurrent": p.recurrent}
                  for p in Prestation.objects.filter(actif=True)}
@@ -358,7 +359,7 @@ def proposition_statut(request, pk):
     if statut not in Proposition.Statut.values:
         return redirect("proposition", pk=pk)
     if statut == Proposition.Statut.ENVOYEE and not prop.lignes.exists():
-        messages.error(request, "Ajouter au moins une ligne avant d'envoyer.")
+        messages.error(request, _("Ajouter au moins une ligne avant d'envoyer."))
         return redirect("proposition", pk=pk)
     o = prop.opportunite
     if statut == Proposition.Statut.ENVOYEE:
@@ -367,11 +368,11 @@ def proposition_statut(request, pk):
                                   f"{settings.RELANCE_PROPOSITION_JOURS} jours.")
     elif statut == Proposition.Statut.ACCEPTEE:
         marquer_acceptee(prop)
-        messages.success(request, "Devis accepté : affaire gagnée. Créez le contrat pré-rempli.")
+        messages.success(request, _("Devis accepté : affaire gagnée. Créez le contrat pré-rempli."))
         return redirect("affaire", pk=o.pk)
     else:
         prop.marquer(statut)
-        messages.success(request, f"Devis : {prop.get_statut_display().lower()}.")
+        messages.success(request, _("Devis : %(lower)s.") % {"lower": prop.get_statut_display().lower()})
     return redirect("proposition", pk=pk)
 
 
@@ -387,7 +388,7 @@ def proposition_dupliquer(request, pk):
             l.pk = None
             l.proposition = nouvelle
             l.save()
-    messages.success(request, f"Version {nouvelle.version} créée en brouillon.")
+    messages.success(request, _("Version %(version)s créée en brouillon.") % {"version": nouvelle.version})
     return redirect("proposition_modifier", pk=nouvelle.pk)
 
 

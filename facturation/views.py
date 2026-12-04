@@ -22,6 +22,7 @@ from integrations.registre import actif
 from . import services, tickets as cumul
 from .forms import EcheancierForm, FactureForm, LignesFactureFormSet
 from .models import Echeancier, Facture
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
 
 
 def _erreur(e):
@@ -33,11 +34,11 @@ def pennylane():
 
 
 ONGLETS = (
-    ("a_emettre", "À émettre"),
-    ("brouillons", "Brouillons Pennylane"),
-    ("emises", "Émises"),
-    ("avoirs", "Avoirs"),
-    ("toutes", "Toutes"),
+    ("a_emettre", gettext_lazy("À émettre")),
+    ("brouillons", gettext_lazy("Brouillons Pennylane")),
+    ("emises", gettext_lazy("Émises")),
+    ("avoirs", gettext_lazy("Avoirs")),
+    ("toutes", gettext_lazy("Toutes")),
 )
 
 
@@ -122,13 +123,14 @@ def tickets_preparer(request):
         except ValidationError as e:
             messages.error(request, _erreur(e))
             return retour
-        messages.success(request, f"Facture d'interventions de {client} préparée : relire puis émettre.")
+        messages.success(request, (_("Facture d'interventions de %(client)s préparée : relire puis émettre.") % {"client": client}))
         return redirect("facture", pk=f.pk)
     factures, erreurs = cumul.preparer_tout(fin, request.user)
     for e in erreurs:
         messages.error(request, e)
-    messages.success(request, f"{len(factures)} facture(s) d'interventions préparée(s)." if factures
-                     else "Aucune facture préparée.")
+    messages.success(request, (ngettext("%(n)s facture d'interventions préparée.", "%(n)s factures d'interventions préparées.",
+                                        len(factures)) % {"n": len(factures)}) if factures
+                     else _("Aucune facture préparée."))
     return retour
 
 
@@ -142,7 +144,7 @@ def ouvrir(request, prop_pk):
         messages.error(request, _erreur(e))
         return redirect("proposition", pk=prop.pk)
     if cree:
-        messages.success(request, f"Facturation du devis {prop.numero} ouverte.")
+        messages.success(request, (_("Facturation du devis %(numero)s ouverte.") % {"numero": prop.numero}))
     return redirect("echeancier", pk=echeancier.pk)
 
 
@@ -152,7 +154,7 @@ def echeancier(request, pk):
     form = EcheancierForm(request.POST or None, instance=e)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Échéancier enregistré.")
+        messages.success(request, _("Échéancier enregistré."))
         return redirect("echeancier", pk=e.pk)
     factures = e.factures.prefetch_related("lignes").select_related("facture_origine").order_by("date", "pk")
     return render(request, "facturation/echeancier.html", {
@@ -176,22 +178,22 @@ def preparer(request, pk):
             try:
                 pct = Decimal(request.POST.get("pourcentage", "").replace(",", ".") or e.acompte_pourcentage)
             except InvalidOperation:
-                raise ValidationError("Pourcentage illisible.")
+                raise ValidationError(_("Pourcentage illisible."))
             f = services.preparer_acompte(e, pct, request.user)
         elif quoi == "solde":
             f = services.preparer_solde(e, request.user)
         elif quoi == "mensualites":
             with transaction.atomic():
                 creees = [services.preparer_mensualite(e, d, fin, request.user) for d, fin in e.periodes_a_facturer()]
-            messages.success(request, f"{len(creees)} mensualité(s) préparée(s)." if creees
-                             else "Aucune mensualité due pour l'instant.")
+            messages.success(request, (ngettext("%(n)s mensualité préparée.", "%(n)s mensualités préparées.", len(creees)) % {"n": len(creees)}) if creees
+                             else _("Aucune mensualité due pour l'instant."))
             return redirect("echeancier", pk=e.pk)
         else:
             return redirect("echeancier", pk=e.pk)
     except ValidationError as err:
         messages.error(request, _erreur(err))
         return redirect("echeancier", pk=e.pk)
-    messages.success(request, f"{f.get_genre_display()} préparée : relire puis émettre dans Pennylane.")
+    messages.success(request, (_("%(get_genre_display)s préparée : relire puis émettre dans Pennylane.") % {"get_genre_display": f.get_genre_display()}))
     return redirect("facture", pk=f.pk)
 
 
@@ -204,8 +206,8 @@ def mensualites(request):
     except ValidationError as e:
         messages.error(request, _erreur(e))
         creees = []
-    messages.success(request, f"{len(creees)} mensualité(s) préparée(s)." if creees
-                     else "Aucune mensualité due pour l'instant.")
+    messages.success(request, (ngettext("%(n)s mensualité préparée.", "%(n)s mensualités préparées.", len(creees)) % {"n": len(creees)}) if creees
+                     else _("Aucune mensualité due pour l'instant."))
     return redirect("/facturation/?vue=a_emettre")
 
 
@@ -238,7 +240,7 @@ def _par_taux(f):
 def facture_modifier(request, pk):
     f = get_object_or_404(Facture, pk=pk)
     if not f.modifiable:
-        messages.error(request, "Facture déjà dans Pennylane : elle ne se modifie plus ici.")
+        messages.error(request, _("Facture déjà dans Pennylane : elle ne se modifie plus ici."))
         return redirect("facture", pk=f.pk)
     form = FactureForm(request.POST or None, instance=f)
     lignes = LignesFactureFormSet(request.POST or None, instance=f, prefix="lignes")
@@ -246,7 +248,7 @@ def facture_modifier(request, pk):
         with transaction.atomic():
             form.save()
             lignes.save()
-        messages.success(request, "Facture enregistrée.")
+        messages.success(request, _("Facture enregistrée."))
         return redirect("facture", pk=f.pk)
     return render(request, "facturation/facture_formulaire.html", {"f": f, "form": form, "lignes": lignes})
 
@@ -259,18 +261,18 @@ def facture_action(request, pk):
     try:
         if action == "annuler":
             services.annuler(f)
-            messages.success(request, "Facture abandonnée (elle n'était pas encore dans Pennylane).")
+            messages.success(request, _("Facture abandonnée (elle n'était pas encore dans Pennylane)."))
         elif action == "avoir":
             avoir = services.preparer_avoir(f, request.user)
-            messages.success(request, "Avoir préparé : relire puis émettre dans Pennylane.")
+            messages.success(request, _("Avoir préparé : relire puis émettre dans Pennylane."))
             return redirect("facture", pk=avoir.pk)
         elif action in ("brouillon", "emettre", "finaliser"):
             c = pennylane()
             if c is None:
-                raise ErreurConnecteur("Pennylane n'est pas activé (Réglages › Intégrations).")
+                raise ErreurConnecteur(_("Pennylane n'est pas activé (Réglages › Intégrations)."))
             from integrations_pennylane import services as pl
             from integrations_pennylane.views import _journaliser
-            libelle = f"Facture {f.reference}"
+            libelle = (_("Facture %(reference)s") % {"reference": f.reference})
             try:
                 if action == "finaliser":
                     pl.finaliser_facture(c.api(), f)
@@ -284,10 +286,9 @@ def facture_action(request, pk):
             _journaliser(c, "envoi_facture", libelle, request.user, True,
                          f"{f.get_statut_display()}{f' n° {f.numero}' if f.numero else ''}.")
             if f.statut == Facture.Statut.EMISE:
-                messages.success(request, f"Facture n° {f.numero or '…'} émise dans Pennylane. "
-                                          "« Envoyer au client » l'envoie depuis votre boîte, PDF joint.")
+                messages.success(request, (_("Facture n° %(valeur)s émise dans Pennylane. « Envoyer au client » l'envoie depuis votre boîte, PDF joint.") % {"valeur": f.numero or '…'}))
             else:
-                messages.success(request, "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser ».")
+                messages.success(request, _("Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."))
     except (ValidationError, ErreurConnecteur) as e:
         messages.error(request, _erreur(e))
     return redirect("facture", pk=f.pk)

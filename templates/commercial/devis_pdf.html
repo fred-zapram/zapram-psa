@@ -1,8 +1,8 @@
-{% load espace %}<!doctype html>
+{% load espace i18n %}<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Devis {{ prop.numero }} v{{ prop.version }}</title>
+<title>{% blocktranslate with numero=prop.numero version=prop.version %}Devis {{ numero }} v{{ version }}{% endblocktranslate %}</title>
 <meta name="author" content="{{ emetteur.nom }}">
 <style>
 /* Polices statiques (instances fixes d'Inter et Montserrat) : les polices variables s'affichent mal
@@ -70,77 +70,77 @@ tbody tr { page-break-inside: avoid; }
 <div class="entete">
   {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ emetteur.nom }}">{% else %}<div class="logo-texte">{{ emetteur.nom }}</div>{% endif %}
   <div class="titre">
-    <h1>Devis</h1>
-    <div class="numero">N° {{ prop.numero }} <span class="version">· version {{ prop.version }}</span></div>
+    <h1>{% translate "Devis" %}</h1>
+    <div class="numero">{% blocktranslate with numero=prop.numero %}N° {{ numero }}{% endblocktranslate %} <span class="version">· {% blocktranslate with version=prop.version %}version {{ version }}{% endblocktranslate %}</span></div>
   </div>
 </div>
 
 <div class="parties">
   <div class="partie">
-    <div class="etiquette">Émis par</div>
+    <div class="etiquette">{% translate "Émis par" %}</div>
     <div class="nom">{{ emetteur.nom }}</div>
     {% for l in emetteur.lignes %}<div>{{ l }}</div>{% endfor %}
   </div>
   <div class="partie client">
-    <div class="etiquette">Client · {{ client.code_client }}</div>
+    <div class="etiquette">{% blocktranslate with code_client=client.code_client %}Client · {{ code_client }}{% endblocktranslate %}</div>
     <div class="nom">{{ client.nom }}</div>
     {% if site %}{% if site.adresse %}<div>{{ site.adresse }}</div>{% endif %}{% if site.code_postal or site.commune %}<div>{{ site.code_postal }} {{ site.commune }}</div>{% endif %}{% endif %}
-    {% if client.siren %}<div class="discret">SIREN {{ client.siren }}</div>{% endif %}
-    {% if contact %}<div style="margin-top:2mm">À l'attention de {{ contact.prenom }} {{ contact.nom }}{% if contact.role %}, {{ contact.role }}{% endif %}</div>{% endif %}
+    {% if client.siren %}<div class="discret">{% blocktranslate with siren=client.siren %}SIREN {{ siren }}{% endblocktranslate %}</div>{% endif %}
+    {% if contact %}<div style="margin-top:2mm">{% blocktranslate with prenom=contact.prenom nom=contact.nom %}À l'attention de {{ prenom }} {{ nom }}{% endblocktranslate %}{% if contact.role %}, {{ contact.role }}{% endif %}</div>{% endif %}
   </div>
 </div>
 
 <div class="meta">
-  <div><div class="etiquette">Date</div><div class="valeur">{{ date|date:"j F Y" }}</div></div>
-  <div><div class="etiquette">Valable jusqu'au</div><div class="valeur">{{ prop.validite|date:"j F Y" }}</div></div>
-  <div><div class="etiquette">Affaire</div><div class="valeur">{{ o.intitule|truncatechars:40 }}</div></div>
+  <div><div class="etiquette">{% translate "Date" %}</div><div class="valeur">{{ date|date:"j F Y" }}</div></div>
+  <div><div class="etiquette">{% translate "Valable jusqu'au" %}</div><div class="valeur">{{ prop.validite|date:"j F Y" }}</div></div>
+  <div><div class="etiquette">{% translate "Affaire" %}</div><div class="valeur">{{ o.intitule|truncatechars:40 }}</div></div>
 </div>
 
 {% if prop.objet %}<div class="objet"><h2>{{ prop.objet }}</h2></div>{% else %}<div class="objet"></div>{% endif %}
 
 <table>
-  <thead><tr><th>Désignation</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire HT</th>{% if remises %}<th class="nombre">Remise</th>{% endif %}<th class="nombre">Total HT</th></tr></thead>
+  <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Qté" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th>{% if remises %}<th class="nombre">{% translate "Remise" %}</th>{% endif %}<th class="nombre">{% translate "Total HT" %}</th></tr></thead>
   <tbody>
   {% for l in lignes %}<tr>
-    <td>{{ l.libelle }}{% if l.recurrent %}<span class="mensuel">mensuel</span>{% endif %}</td>
+    <td>{{ l.libelle }}{% if l.recurrent %}<span class="mensuel">{% translate "mensuel" %}</span>{% endif %}</td>
     <td class="nombre">{{ l.quantite|nombre }}</td>
     <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td>
     {% if remises %}<td class="nombre">{% if l.remise %}− {{ l.remise|nombre }} %{% else %}<span class="discret">—</span>{% endif %}</td>{% endif %}
-    <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">/ mois</span>{% endif %}</td>
+    <td class="nombre">{{ l.total|euros:2 }}{% if l.recurrent %} <span class="discret">{% translate "/ mois" %}</span>{% endif %}</td>
   </tr>{% endfor %}
   </tbody>
 </table>
 
 <div class="totaux"><table>
   {% if t.ponctuel_ht or not t.mensuel_ht %}
-  {% if t.mensuel_ht %}<tr class="groupe"><td colspan="2">Prestations ponctuelles</td></tr>{% endif %}
-  <tr><td>Total HT</td><td class="nombre">{{ t.ponctuel_ht|euros:2 }}</td></tr>
-  {% if t.taux %}<tr><td>TVA {{ t.taux|nombre }} %</td><td class="nombre">{{ t.ponctuel_tva|euros:2 }}</td></tr>
-  <tr class="fort"><td>Total TTC</td><td class="nombre">{{ t.ponctuel_ttc|euros:2 }}</td></tr>{% endif %}
+  {% if t.mensuel_ht %}<tr class="groupe"><td colspan="2">{% translate "Prestations ponctuelles" %}</td></tr>{% endif %}
+  <tr><td>{% translate "Total HT" %}</td><td class="nombre">{{ t.ponctuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.ponctuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>{% translate "Total TTC" %}</td><td class="nombre">{{ t.ponctuel_ttc|euros:2 }}</td></tr>{% endif %}
   {% endif %}
   {% if t.mensuel_ht %}
-  <tr class="groupe"><td colspan="2">Abonnement mensuel</td></tr>
-  <tr><td>Total HT / mois</td><td class="nombre">{{ t.mensuel_ht|euros:2 }}</td></tr>
-  {% if t.taux %}<tr><td>TVA {{ t.taux|nombre }} %</td><td class="nombre">{{ t.mensuel_tva|euros:2 }}</td></tr>
-  <tr class="fort"><td>Total TTC / mois</td><td class="nombre">{{ t.mensuel_ttc|euros:2 }}</td></tr>{% endif %}
+  <tr class="groupe"><td colspan="2">{% translate "Abonnement mensuel" %}</td></tr>
+  <tr><td>{% translate "Total HT / mois" %}</td><td class="nombre">{{ t.mensuel_ht|euros:2 }}</td></tr>
+  {% if t.taux %}<tr><td>{% blocktranslate with taux_nombre=t.taux|nombre %}TVA {{ taux_nombre }} %{% endblocktranslate %}</td><td class="nombre">{{ t.mensuel_tva|euros:2 }}</td></tr>
+  <tr class="fort"><td>{% translate "Total TTC / mois" %}</td><td class="nombre">{{ t.mensuel_ttc|euros:2 }}</td></tr>{% endif %}
   {% endif %}
 </table></div>
-{% if not t.taux %}<p class="discret" style="text-align:right">TVA non applicable, article 293 B du CGI.</p>{% endif %}
+{% if not t.taux %}<p class="discret" style="text-align:right">{% translate "TVA non applicable, article 293 B du CGI." %}</p>{% endif %}
 
-{% if prop.conditions %}<div class="conditions"><h2>Conditions et remarques</h2>{{ prop.conditions }}</div>{% endif %}
+{% if prop.conditions %}<div class="conditions"><h2>{% translate "Conditions et remarques" %}</h2>{{ prop.conditions }}</div>{% endif %}
 
 <div class="accord">
-  <h2>Bon pour accord</h2>
-  <p>Je soussigné(e) accepte le présent devis n° {{ prop.numero }} (version {{ prop.version }}) et ses éventuelles annexes, et en approuve les conditions.</p>
+  <h2>{% translate "Bon pour accord" %}</h2>
+  <p>{% blocktranslate with numero=prop.numero version=prop.version %}Je soussigné(e) accepte le présent devis n° {{ numero }} (version {{ version }}) et ses éventuelles annexes, et en approuve les conditions.{% endblocktranslate %}</p>
   <div class="cases">
     <div>
-      <label>Nom et qualité du signataire</label>
+      <label>{% translate "Nom et qualité du signataire" %}</label>
       {% if pour_signature %}<input class="champ" type="text" name="{{ champs.nom }}" title="{{ champs.nom }}">{% else %}<span class="champ"></span>{% endif %}
-      <label style="margin-top:4mm">Date</label>
+      <label style="margin-top:4mm">{% translate "Date" %}</label>
       {% if pour_signature %}<input class="champ" type="text" name="{{ champs.date }}" title="{{ champs.date }}">{% else %}<span class="champ"></span>{% endif %}
     </div>
     <div>
-      <label>Signature</label>
+      <label>{% translate "Signature" %}</label>
       {% if pour_signature %}<input class="champ signature" type="text" name="{{ champs.signature }}" title="{{ champs.signature }}">{% else %}<span class="champ signature"></span>{% endif %}
     </div>
   </div>

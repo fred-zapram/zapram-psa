@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from clients.models import Client
 from commercial.models import Proposition
+from django.utils.translation import gettext as _, gettext_lazy
 
 CENTIME = Decimal("0.01")
 
@@ -26,7 +27,7 @@ TAUX_TVA = {
     "FR_200": (Decimal("0.20"), "20 %"),
     "FR_100": (Decimal("0.10"), "10 %"),
     "FR_55": (Decimal("0.055"), "5,5 %"),
-    "exempt": (Decimal("0"), "Exonéré"),
+    "exempt": (Decimal("0"), gettext_lazy("Exonéré")),
 }
 CHOIX_TVA = [(code, libelle) for code, (_, libelle) in TAUX_TVA.items()]
 
@@ -51,40 +52,40 @@ class Echeancier(models.Model):
     """Plan de facturation d'un devis accepté (un seul par devis)."""
 
     class Terme(models.TextChoices):
-        ECHOIR = "echoir", "À échoir (début de mois)"
-        ECHU = "echu", "Échu (mois passé)"
+        ECHOIR = "echoir", gettext_lazy("À échoir (début de mois)")
+        ECHU = "echu", gettext_lazy("Échu (mois passé)")
 
     proposition = models.OneToOneField(Proposition, on_delete=models.PROTECT, related_name="echeancier",
                                        verbose_name="devis")
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="echeanciers")
     acompte_pourcentage = models.DecimalField(
-        "acompte à la commande (%)", max_digits=5, decimal_places=2, default=Decimal("30"),
-        help_text="Part du montant ponctuel HT facturée en acompte. 0 : pas d'acompte.")
+        gettext_lazy("acompte à la commande (%)"), max_digits=5, decimal_places=2, default=Decimal("30"),
+        help_text=gettext_lazy("Part du montant ponctuel HT facturée en acompte. 0 : pas d'acompte."))
     mensuel_debut = models.DateField(
-        "début des mensualités", null=True, blank=True,
-        help_text="Premier jour facturé des lignes mensuelles. Vide : pas encore commencé.")
-    mensuel_fin = models.DateField("fin des mensualités", null=True, blank=True,
-                                   help_text="Vide : jusqu'à résiliation.")
+        gettext_lazy("début des mensualités"), null=True, blank=True,
+        help_text=gettext_lazy("Premier jour facturé des lignes mensuelles. Vide : pas encore commencé."))
+    mensuel_fin = models.DateField(gettext_lazy("fin des mensualités"), null=True, blank=True,
+                                   help_text=gettext_lazy("Vide : jusqu'à résiliation."))
     terme = models.CharField(max_length=6, choices=Terme.choices, default=Terme.ECHOIR)
     delai_paiement = models.PositiveSmallIntegerField(
-        "délai de paiement (jours)", default=30,
-        help_text="Échéance des factures. La loi plafonne à 60 jours (ou 45 jours fin de mois) entre pros.")
-    taux_tva = models.CharField("taux de TVA", max_length=8, choices=CHOIX_TVA, default="FR_200")
+        gettext_lazy("délai de paiement (jours)"), default=30,
+        help_text=gettext_lazy("Échéance des factures. La loi plafonne à 60 jours (ou 45 jours fin de mois) entre pros."))
+    taux_tva = models.CharField(gettext_lazy("taux de TVA"), max_length=8, choices=CHOIX_TVA, default="FR_200")
     finaliser_mensualites = models.BooleanField(
-        "émettre les mensualités sans relecture", default=False,
-        help_text="Coché : chaque mensualité est créée finalisée dans Pennylane. Sinon, elle arrive en "
-                  "brouillon à relire.")
-    actif = models.BooleanField("mensualités en cours", default=True)
+        gettext_lazy("émettre les mensualités sans relecture"), default=False,
+        help_text=gettext_lazy("Coché : chaque mensualité est créée finalisée dans Pennylane. Sinon, elle arrive en "
+                  "brouillon à relire."))
+    actif = models.BooleanField(gettext_lazy("mensualités en cours"), default=True)
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "échéancier de facturation"
-        verbose_name_plural = "échéanciers de facturation"
+        verbose_name = gettext_lazy("échéancier de facturation")
+        verbose_name_plural = gettext_lazy("échéanciers de facturation")
         ordering = ["-cree_le"]
 
     def __str__(self):
-        return f"Facturation du devis {self.proposition.numero}"
+        return (_("Facturation du devis %(numero)s") % {"numero": self.proposition.numero})
 
     # --- Montants du devis ----------------------------------------------------------------------
     @property
@@ -169,45 +170,45 @@ class Facture(models.Model):
     """Facture (ou avoir) préparée par le PSA, émise et numérotée par Pennylane."""
 
     class Genre(models.TextChoices):
-        ACOMPTE = "acompte", "Facture d'acompte"
-        SOLDE = "solde", "Facture de solde"
-        TOTALE = "totale", "Facture"
-        MENSUELLE = "mensuelle", "Mensualité"
-        TICKETS = "tickets", "Facture d'interventions"
-        AVOIR = "avoir", "Avoir"
+        ACOMPTE = "acompte", gettext_lazy("Facture d'acompte")
+        SOLDE = "solde", gettext_lazy("Facture de solde")
+        TOTALE = "totale", gettext_lazy("Facture")
+        MENSUELLE = "mensuelle", gettext_lazy("Mensualité")
+        TICKETS = "tickets", gettext_lazy("Facture d'interventions")
+        AVOIR = "avoir", gettext_lazy("Avoir")
 
     class Statut(models.TextChoices):
-        A_EMETTRE = "a_emettre", "À émettre"
-        BROUILLON = "brouillon", "Brouillon Pennylane"
-        EMISE = "emise", "Émise"
-        ERREUR = "erreur", "Erreur d'envoi"
-        ANNULEE = "annulee", "Annulée"
+        A_EMETTRE = "a_emettre", gettext_lazy("À émettre")
+        BROUILLON = "brouillon", gettext_lazy("Brouillon Pennylane")
+        EMISE = "emise", gettext_lazy("Émise")
+        ERREUR = "erreur", gettext_lazy("Erreur d'envoi")
+        ANNULEE = "annulee", gettext_lazy("Annulée")
 
     echeancier = models.ForeignKey(Echeancier, on_delete=models.PROTECT, related_name="factures", null=True,
-                                   blank=True, help_text="Vide pour une facture d'interventions (tickets du mois).")
+                                   blank=True, help_text=gettext_lazy("Vide pour une facture d'interventions (tickets du mois)."))
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="factures_psa")
     genre = models.CharField(max_length=10, choices=Genre.choices)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.A_EMETTRE)
     reference = models.CharField(
-        "référence PSA", max_length=60, unique=True,
-        help_text="Référence externe chez Pennylane. Ce n'est pas le numéro de facture.")
+        gettext_lazy("référence PSA"), max_length=60, unique=True,
+        help_text=gettext_lazy("Référence externe chez Pennylane. Ce n'est pas le numéro de facture."))
     objet = models.CharField(max_length=250, blank=True)
-    date = models.DateField("date de facture", default=timezone.localdate)
-    pourcentage = models.DecimalField("pourcentage d'acompte", max_digits=5, decimal_places=2,
+    date = models.DateField(gettext_lazy("date de facture"), default=timezone.localdate)
+    pourcentage = models.DecimalField(gettext_lazy("pourcentage d'acompte"), max_digits=5, decimal_places=2,
                                       null=True, blank=True)
-    periode_debut = models.DateField("période du", null=True, blank=True)
-    periode_fin = models.DateField("période au", null=True, blank=True)
+    periode_debut = models.DateField(gettext_lazy("période du"), null=True, blank=True)
+    periode_fin = models.DateField(gettext_lazy("période au"), null=True, blank=True)
     facture_origine = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True,
-                                        related_name="avoirs", verbose_name="facture corrigée")
-    mentions = models.TextField("texte libre du PDF", blank=True,
-                                help_text="Références des acomptes, de la facture corrigée, du devis.")
+                                        related_name="avoirs", verbose_name=gettext_lazy("facture corrigée"))
+    mentions = models.TextField(gettext_lazy("texte libre du PDF"), blank=True,
+                                help_text=gettext_lazy("Références des acomptes, de la facture corrigée, du devis."))
     # Retour de Pennylane
-    numero = models.CharField("numéro", max_length=60, blank=True)
-    pennylane_id = models.PositiveBigIntegerField("identifiant Pennylane", null=True, blank=True, unique=True)
+    numero = models.CharField(gettext_lazy("numéro"), max_length=60, blank=True)
+    pennylane_id = models.PositiveBigIntegerField(gettext_lazy("identifiant Pennylane"), null=True, blank=True, unique=True)
     statut_pennylane = models.CharField(max_length=30, blank=True)
-    payee = models.BooleanField("payée", default=False)
-    erreur = models.TextField("dernière erreur", blank=True)
-    emise_le = models.DateTimeField("envoyée à Pennylane le", null=True, blank=True)
+    payee = models.BooleanField(gettext_lazy("payée"), default=False)
+    erreur = models.TextField(gettext_lazy("dernière erreur"), blank=True)
+    emise_le = models.DateTimeField(gettext_lazy("envoyée à Pennylane le"), null=True, blank=True)
     cree_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="+")
     cree_le = models.DateTimeField(auto_now_add=True)
@@ -278,23 +279,23 @@ class Facture(models.Model):
     @property
     def statut_lisible(self):
         if self.statut == self.Statut.EMISE and self.payee and not self.est_avoir:
-            return "Payée"
+            return _("Payée")
         return self.get_statut_display()
 
 
 class LigneFacture(models.Model):
     facture = models.ForeignKey(Facture, on_delete=models.CASCADE, related_name="lignes")
-    libelle = models.CharField("libellé", max_length=250)
-    quantite = models.DecimalField("quantité", max_digits=10, decimal_places=2, default=1)
-    prix_unitaire = models.DecimalField("prix unitaire HT", max_digits=12, decimal_places=2,
-                                        help_text="Négatif pour une déduction ou un avoir.")
-    unite = models.CharField("unité", max_length=30, blank=True)
+    libelle = models.CharField(gettext_lazy("libellé"), max_length=250)
+    quantite = models.DecimalField(gettext_lazy("quantité"), max_digits=10, decimal_places=2, default=1)
+    prix_unitaire = models.DecimalField(gettext_lazy("prix unitaire HT"), max_digits=12, decimal_places=2,
+                                        help_text=gettext_lazy("Négatif pour une déduction ou un avoir."))
+    unite = models.CharField(gettext_lazy("unité"), max_length=30, blank=True)
     taux_tva = models.CharField("TVA", max_length=8, choices=CHOIX_TVA, default="FR_200")
     ordre = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["ordre", "pk"]
-        verbose_name = "ligne de facture"
+        verbose_name = gettext_lazy("ligne de facture")
 
     def __str__(self):
         return self.libelle

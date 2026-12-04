@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import Client, Contact, Contrat, DomaineMail, Note, Site, TrancheDeplacement
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class SiteInline(admin.StackedInline):
@@ -11,13 +12,13 @@ class SiteInline(admin.StackedInline):
               "deplacement", "notes_acces"]
     readonly_fields = ["deplacement"]
 
-    @admin.display(description="prix du déplacement")
+    @admin.display(description=_("prix du déplacement"))
     def deplacement(self, obj):
         if not obj.pk or obj.distance_ar_km is None:
-            return "Renseigner la distance aller-retour"
+            return _("Renseigner la distance aller-retour")
         prix = obj.prix_deplacement()
         if prix is None:
-            return "Sur devis (plus de 50 km aller-retour)"
+            return _("Sur devis (plus de 50 km aller-retour)")
         return f"{prix} € {'TTC' if obj.client.est_particulier else 'HT'}"
 
 
@@ -58,9 +59,9 @@ class ClientAdmin(admin.ModelAdmin):
     autocomplete_fields = []
     fieldsets = [
         (None, {"fields": [("code_client", "type"), ("categorie", "statut"), ("nom", "code"), ("email", "telephone")]}),
-        ("Entreprise", {"fields": [("siren", "secteur", "effectif"), ("duns", "compte_apple")], "classes": ["collapse"]}),
-        ("Commercial", {"fields": [("source", "apporteur"), "responsable"]}),
-        ("Dossier", {"fields": ["dossier_nextcloud", "notes", "note_privee", ("cree_le", "modifie_le")]}),
+        (gettext_lazy("Entreprise"), {"fields": [("siren", "secteur", "effectif"), ("duns", "compte_apple")], "classes": ["collapse"]}),
+        (gettext_lazy("Commercial"), {"fields": [("source", "apporteur"), "responsable"]}),
+        (gettext_lazy("Dossier"), {"fields": ["dossier_nextcloud", "notes", "note_privee", ("cree_le", "modifie_le")]}),
     ]
     inlines = [SiteInline, ContactInline, DomaineMailInline, ContratInline, NoteInline]
 

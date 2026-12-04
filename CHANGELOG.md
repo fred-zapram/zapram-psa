@@ -10,6 +10,9 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
   avec les formats de date, d'heure et de nombre de chacun. Langue par défaut de l'installation
   par `PSA_LANGUE`, choix personnel en bas du menu et sur la page de connexion
   ([docs/langues.md](docs/langues.md)). Premiers écrans traduits : menu et connexion.
+- Écrans Commerce et Relation client en anglais : clients, contacts, contrats, pipeline, pistes,
+  devis, relances, catalogue, bons de commande, facturation, envois et proposition commerciale.
+  Les documents et mails aux clients suivent la langue de l'installation.
 
 ## [1.0.0] - 2026-12-02
 

@@ -1,0 +1,80 @@
+"""Les écrans traduits s'affichent en anglais, sans erreur.
+
+Avec PSA_I18N_RAPPORT=1, le test liste aussi les mots français restés dans les pages (aide à la
+traduction ; il n'échoue pas pour autant)."""
+import os
+import re
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+
+from clients.models import Client, Contact, Contrat, Site, creer_grille_exemple
+from commercial.models import Activite, Etape, LigneProposition, Opportunite, Piste, Proposition
+from langues.models import PreferenceLangue
+
+MOTS_FRANCAIS = re.compile(
+    r"\b(le|la|les|des|du|une|est|sont|pour|avec|sans|dans|sur|aucun|aucune|modifier|enregistrer|"
+    r"supprimer|nouveau|nouvelle|retour|rechercher|affaire|devis|relance|facture)\b", re.I)
+
+
+def texte_visible(html):
+    html = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    return re.sub(r"<[^>]+>", " ", html)
+
+
+class EcransEnAnglaisTests(TestCase):
+    langue = "en-us"
+
+    def setUp(self):
+        self.camille = User.objects.create_user("camille", password="x", is_staff=True, is_superuser=True)
+        PreferenceLangue.objects.create(user=self.camille, langue=self.langue)
+        self.client.force_login(self.camille)
+        creer_grille_exemple()
+        self.c = Client.objects.create(nom="Duval Joinery", statut="client")
+        self.site = Site.objects.create(client=self.c, commune="Valence", distance_ar_km=34, montagne=True)
+        self.contact = Contact.objects.create(nom="Duval", prenom="Sophie")
+        self.contact.clients.add(self.c)
+        self.contrat = Contrat.objects.create(client=self.c, type="maintenance", debut="2026-01-01")
+        self.o = Opportunite.objects.create(client=self.c, intitule="Network",
+                                            etape=Etape.objects.filter(nature="en_cours").first(), montant_ht=1000)
+        self.prop = Proposition.objects.create(opportunite=self.o)
+        LigneProposition.objects.create(proposition=self.prop, libelle="Audit", quantite=1, prix_unitaire=650)
+        self.piste = Piste.objects.create(nom="Request")
+        self.action = Activite.objects.create(opportunite=self.o, objet="Call back")
+
+    def adresses(self):
+        c, o, p = self.c.pk, self.o.pk, self.prop.pk
+        return ["/", "/clients/", "/clients/nouveau/", f"/clients/{c}/", f"/clients/{c}/modifier/",
+                f"/clients/{c}/sites/nouveau/", f"/sites/{self.site.pk}/", "/contacts/", "/contacts/nouveau/",
+                f"/contacts/{self.contact.pk}/", "/contrats/", "/contrats/nouveau/", f"/contrats/{self.contrat.pk}/",
+                "/deplacements/", "/recherche/?q=duv", "/pipeline/", "/affaires/nouvelle/", f"/affaires/{o}/",
+                f"/affaires/{o}/modifier/", f"/affaires/{o}/perdue/", "/pistes/", "/pistes/nouvelle/",
+                f"/pistes/{self.piste.pk}/", "/propositions/", f"/propositions/{p}/",
+                f"/propositions/{p}/modifier/", "/relances/", "/relances/nouvelle/", f"/relances/{self.action.pk}/",
+                "/produits/", "/commandes/", "/facturation/"]
+
+    def test_pages_en_anglais(self):
+        rapport = []
+        for url in self.adresses():
+            with self.subTest(url=url):
+                r = self.client.get(url)
+                self.assertEqual(r.status_code, 200)
+                self.assertContains(r, f'<html lang="{self.langue}">')
+                self.assertContains(r, "Dashboard")
+                if os.environ.get("PSA_I18N_RAPPORT"):
+                    for ligne in texte_visible(r.content.decode()).splitlines():
+                        if MOTS_FRANCAIS.search(ligne):
+                            rapport.append(f"{url} : {ligne.strip()[:140]}")
+        if rapport:
+            print("\n".join(dict.fromkeys(rapport)))
+
+    def test_montants_et_dates_a_l_americaine(self):
+        r = self.client.get(f"/propositions/{self.prop.pk}/")
+        self.assertContains(r, "€650")
+
+
+class EcransEnAnglaisBritanniqueTests(EcransEnAnglaisTests):
+    langue = "en-gb"
+
+    def test_montants_et_dates_a_l_americaine(self):
+        self.assertContains(self.client.get("/produits/"), "Catalogue")

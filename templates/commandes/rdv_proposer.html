@@ -1,17 +1,17 @@
-{% extends "espace/base.html" %}{% load espace %}
-{% block titre %}Proposer un rendez-vous{% endblock %}
+{% extends "espace/base.html" %}{% load espace i18n %}
+{% block titre %}{% translate "Proposer un rendez-vous" %}{% endblock %}
 {% block contenu %}
 <div class="entete"><div>
-  <div class="surtitre"><a href="{% url 'bons_commande' %}">Bons de commande</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
-  <h1>Proposer un rendez-vous à {{ bc.client }}</h1>
-  <div class="sous"><span>Le client choisit son créneau sur la page de prise de rendez-vous ; le rendez-vous revient tout seul sur ce bon de commande.</span></div>
+  <div class="surtitre"><a href="{% url 'bons_commande' %}">{% translate "Bons de commande" %}</a> <span>›</span> <a href="{% url 'bon_commande' bc.pk %}">{{ bc.numero }}</a></div>
+  <h1>{% blocktranslate with client=bc.client %}Proposer un rendez-vous à {{ client }}{% endblocktranslate %}</h1>
+  <div class="sous"><span>{% translate "Le client choisit son créneau sur la page de prise de rendez-vous ; le rendez-vous revient tout seul sur ce bon de commande." %}</span></div>
 </div></div>
 <form method="post" class="panneau formulaire" novalidate style="max-width:760px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
-  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'lien' %}<span>Lien envoyé : <a href="{{ lien }}" target="_blank" rel="noopener">{{ lien|truncatechars:90 }}</a><br>Le nom, l'e-mail et le numéro {{ bc.numero }} sont déjà remplis pour le client.</span></div></div>
+  <div class="form-section" style="padding-bottom:16px"><div class="reserve">{% icone 'lien' %}<span>{% translate "Lien envoyé :" %} <a href="{{ lien }}" target="_blank" rel="noopener">{{ lien|truncatechars:90 }}</a><br>{% blocktranslate with numero=bc.numero %}Le nom, l'e-mail et le numéro {{ numero }} sont déjà remplis pour le client.{% endblocktranslate %}</span></div></div>
   <div class="form-pied">
-    <button class="bouton bouton--principal">{% icone 'mail' 16 %} Envoyer l'e-mail</button>
-    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">Annuler</a>
+    <button class="bouton bouton--principal">{% icone 'mail' 16 %} {% translate "Envoyer l'e-mail" %}</button>
+    <a class="bouton bouton--discret" href="{% url 'bon_commande' bc.pk %}">{% translate "Annuler" %}</a>
   </div>
 </form>
 {% endblock %}

@@ -1,4 +1,4 @@
-{# Affiche form.blocs() : sections, rangs, champs. #}
+{% load i18n %}{# Affiche form.blocs() : sections, rangs, champs. #}
 {% if form.non_field_errors %}<div class="form-erreurs" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 {% for titre, rangs in form.blocs %}
 <div class="form-section">
@@ -11,7 +11,7 @@
       <label>{{ champ }} {{ champ.label|capfirst }}</label>
     {% else %}
     <div class="zone{% if champ.errors %} erreur{% endif %}">
-      <label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">(facultatif)</span>{% endif %}</label>
+      <label for="{{ champ.id_for_label }}">{{ champ.label|capfirst }}{% if not champ.field.required %} <span class="discret" style="font-weight:400">{% translate "(facultatif)" %}</span>{% endif %}</label>
       {{ champ }}
     {% endif %}
       {% for e in champ.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}

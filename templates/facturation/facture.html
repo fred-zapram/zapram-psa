@@ -1,50 +1,50 @@
-{% extends "espace/base.html" %}{% load espace envois %}
+{% extends "espace/base.html" %}{% load espace envois i18n %}
 {% block titre %}{{ f.get_genre_display }} {{ f.numero|default:f.reference }}{% endblock %}
 {% block contenu %}
 <div class="entete">
   <div>
-    <div class="surtitre"><a href="{% url 'facturation' %}">Facturation</a> <span>›</span> <a href="{% url 'client' f.client.pk %}">{{ f.client }}</a> <span>›</span> {% if e %}<a href="{% url 'echeancier' e.pk %}">Devis {{ prop.numero }}</a>{% else %}<a href="{% url 'facturation_tickets' %}{% if f.periode_fin %}?mois={{ f.periode_fin|date:'Y-m' }}{% endif %}">Tickets à facturer</a>{% endif %}</div>
-    <h1>{{ f.get_genre_display }}{% if f.numero %} n° {{ f.numero }}{% endif %} <span class="pastille pastille--{{ f.ton }}">{{ f.statut_lisible }}</span></h1>
-    <div class="sous"><span>Référence {{ f.reference }}</span><span>du {{ f.date|date:"j F Y" }}</span>{% if f.statut != 'annulee' and not f.est_avoir %}<span>échéance {{ f.echeance|date:"j F Y" }}</span>{% endif %}{% if f.facture_origine %}<span>corrige <a href="{% url 'facture' f.facture_origine.pk %}">{{ f.facture_origine.numero }}</a></span>{% endif %}</div>
+    <div class="surtitre"><a href="{% url 'facturation' %}">{% translate "Facturation" %}</a> <span>›</span> <a href="{% url 'client' f.client.pk %}">{{ f.client }}</a> <span>›</span> {% if e %}<a href="{% url 'echeancier' e.pk %}">{% blocktranslate with numero=prop.numero %}Devis {{ numero }}{% endblocktranslate %}</a>{% else %}<a href="{% url 'facturation_tickets' %}{% if f.periode_fin %}?mois={{ f.periode_fin|date:'Y-m' }}{% endif %}">{% translate "Tickets à facturer" %}</a>{% endif %}</div>
+    <h1>{{ f.get_genre_display }}{% if f.numero %} {% blocktranslate with numero=f.numero %}n° {{ numero }}{% endblocktranslate %}{% endif %} <span class="pastille pastille--{{ f.ton }}">{{ f.statut_lisible }}</span></h1>
+    <div class="sous"><span>{% blocktranslate with reference=f.reference %}Référence {{ reference }}{% endblocktranslate %}</span><span>{% blocktranslate with date_date=f.date|date:"j F Y" %}du {{ date_date }}{% endblocktranslate %}</span>{% if f.statut != 'annulee' and not f.est_avoir %}<span>{% blocktranslate with echeance_date=f.echeance|date:"j F Y" %}échéance {{ echeance_date }}{% endblocktranslate %}</span>{% endif %}{% if f.facture_origine %}<span>{% translate "corrige" %} <a href="{% url 'facture' f.facture_origine.pk %}">{{ f.facture_origine.numero }}</a></span>{% endif %}</div>
   </div>
   <div class="boutons">
     {% if document %}<a class="bouton" href="{% url 'pennylane_pdf' document.pk %}?suivant={{ request.path|urlencode }}" target="_blank" rel="noopener">{% icone 'facture' 16 %} PDF</a>{% endif %}
-    {% if f.statut == 'emise' and document %}<a class="bouton bouton--principal" href="{% url 'facture_envoyer' f.pk %}">{% icone 'mail' 16 %} {% if f.envois.exists %}Renvoyer au client{% else %}Envoyer au client{% endif %}</a>{% endif %}
-    {% if f.modifiable %}<a class="bouton" href="{% url 'facture_modifier' f.pk %}">{% icone 'crayon' 16 %} Modifier</a>
-      <form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--discret" name="action" value="annuler">Abandonner</button></form>{% endif %}
-    {% if f.statut == 'emise' and not f.est_avoir and not avoirs %}<form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" name="action" value="avoir" title="Une facture émise ne se modifie pas : l'avoir l'annule, puis on refait une facture juste">Faire un avoir</button></form>{% endif %}
+    {% if f.statut == 'emise' and document %}<a class="bouton bouton--principal" href="{% url 'facture_envoyer' f.pk %}">{% icone 'mail' 16 %} {% if f.envois.exists %}{% translate "Renvoyer au client" %}{% else %}{% translate "Envoyer au client" %}{% endif %}</a>{% endif %}
+    {% if f.modifiable %}<a class="bouton" href="{% url 'facture_modifier' f.pk %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a>
+      <form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--discret" name="action" value="annuler">{% translate "Abandonner" %}</button></form>{% endif %}
+    {% if f.statut == 'emise' and not f.est_avoir and not avoirs %}<form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton" name="action" value="avoir" title="{% translate "Une facture émise ne se modifie pas : l'avoir l'annule, puis on refait une facture juste" %}">{% translate "Faire un avoir" %}</button></form>{% endif %}
     {% if pennylane %}
       {% if f.envoyable %}<form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0;display:flex;gap:8px">{% csrf_token %}
-        <button class="bouton" name="action" value="brouillon" title="Crée un brouillon dans Pennylane, à relire là-bas">Brouillon Pennylane</button>
-        <button class="bouton bouton--principal" name="action" value="emettre" title="Crée la facture finalisée et numérotée dans Pennylane : elle ne se modifiera plus">Émettre</button></form>
-      {% elif f.finalisable %}<form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal" name="action" value="finaliser">Finaliser dans Pennylane</button></form>{% endif %}
+        <button class="bouton" name="action" value="brouillon" title="{% translate 'Crée un brouillon dans Pennylane, à relire là-bas' %}">{% translate "Brouillon Pennylane" %}</button>
+        <button class="bouton bouton--principal" name="action" value="emettre" title="{% translate 'Crée la facture finalisée et numérotée dans Pennylane : elle ne se modifiera plus' %}">{% translate "Émettre" %}</button></form>
+      {% elif f.finalisable %}<form method="post" action="{% url 'facture_action' f.pk %}" style="margin:0">{% csrf_token %}<button class="bouton bouton--principal" name="action" value="finaliser">{% translate "Finaliser dans Pennylane" %}</button></form>{% endif %}
     {% endif %}
   </div>
 </div>
-{% if f.statut == 'erreur' %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>Pennylane a refusé l'envoi : {{ f.erreur }}</span></div>
-{% elif f.envoyable and not pennylane %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>Pennylane n'est pas encore activé : cette facture attend ici. Elle n'a pas de numéro tant qu'elle n'est pas émise.</span></div>{% endif %}
+{% if f.statut == 'erreur' %}<div class="bandeau bandeau--attention" style="margin-bottom:18px" role="alert">{% icone 'alerte' 18 %}<span>{% blocktranslate with erreur=f.erreur %}Pennylane a refusé l'envoi : {{ erreur }}{% endblocktranslate %}</span></div>
+{% elif f.envoyable and not pennylane %}<div class="bandeau bandeau--attention" style="margin-bottom:18px">{% icone 'alerte' 18 %}<span>{% translate "Pennylane n'est pas encore activé : cette facture attend ici. Elle n'a pas de numéro tant qu'elle n'est pas émise." %}</span></div>{% endif %}
 
 <section class="panneau" style="max-width:920px">
   {% if f.objet %}<div class="panneau-tete"><h2>{{ f.objet }}</h2></div>{% endif %}
   <div class="tableau-cadre"><table class="tableau">
-    <thead><tr><th>Désignation</th><th class="nombre">Quantité</th><th class="nombre">Prix unitaire HT</th><th class="nombre masque-mobile">TVA</th><th class="nombre">Total HT</th></tr></thead>
+    <thead><tr><th>{% translate "Désignation" %}</th><th class="nombre">{% translate "Quantité" %}</th><th class="nombre">{% translate "Prix unitaire HT" %}</th><th class="nombre masque-mobile">TVA</th><th class="nombre">{% translate "Total HT" %}</th></tr></thead>
     <tbody>
     {% for l in f.lignes.all %}<tr><td>{{ l.libelle }}</td><td class="nombre">{{ l.quantite|nombre }}{% if l.unite %} <span class="discret">{{ l.unite }}</span>{% endif %}</td>
       <td class="nombre">{{ l.prix_unitaire|euros:2 }}</td><td class="nombre masque-mobile">{{ l.get_taux_tva_display }}</td><td class="nombre">{{ l.total|euros:2 }}</td></tr>
-    {% empty %}<tr><td colspan="5" class="vide">Aucune ligne.</td></tr>{% endfor %}
-    <tr class="total-ligne"><td colspan="4">Total HT</td><td class="nombre">{{ f.total_ht|euros:2 }}</td></tr>
-    {% for libelle, base, tva in par_taux %}<tr class="total-ligne"><td colspan="4">TVA {{ libelle }} sur {{ base|euros:2 }}</td><td class="nombre">{{ tva|euros:2 }}</td></tr>{% endfor %}
-    <tr class="total-ligne"><td colspan="4">Total TTC</td><td class="nombre">{{ f.total_ttc|euros:2 }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="vide">{% translate "Aucune ligne." %}</td></tr>{% endfor %}
+    <tr class="total-ligne"><td colspan="4">{% translate "Total HT" %}</td><td class="nombre">{{ f.total_ht|euros:2 }}</td></tr>
+    {% for libelle, base, tva in par_taux %}<tr class="total-ligne"><td colspan="4">{% blocktranslate with base_euros=base|euros:2 %}TVA {{ libelle }} sur {{ base_euros }}{% endblocktranslate %}</td><td class="nombre">{{ tva|euros:2 }}</td></tr>{% endfor %}
+    <tr class="total-ligne"><td colspan="4">{% translate "Total TTC" %}</td><td class="nombre">{{ f.total_ttc|euros:2 }}</td></tr>
     </tbody>
   </table></div>
   {% if f.mentions %}<div class="panneau-corps" style="border-top:1px solid var(--trait);white-space:pre-line">{{ f.mentions }}</div>{% endif %}
 </section>
 {% if saisies %}<section class="panneau" style="max-width:920px;margin-top:18px">
-  <div class="panneau-tete"><h2>Temps repris <span class="compteur">{{ saisies|length }}</span></h2><span class="discret petit">Abandonner la facture ou faire un avoir les remet à facturer.</span></div>
+  <div class="panneau-tete"><h2>{% translate "Temps repris" %} <span class="compteur">{{ saisies|length }}</span></h2><span class="discret petit">{% translate "Abandonner la facture ou faire un avoir les remet à facturer." %}</span></div>
   <ul class="liste">{% for s in saisies %}<li><div class="corps"><a class="titre" href="{% url 'ticket' s.ticket.numero %}">{{ s.ticket.reference }}</a> <span class="discret">{{ s.ticket.sujet }}</span>
-    <div class="meta">{{ s.date|date:"d/m/Y" }} · {{ s.get_mode_display|lower }} · {{ s.duree_texte }}{% if s.forfait_id %} (forfait){% endif %}{% if s.frais_deplacement %} · déplacement {{ s.frais_deplacement|euros:2 }}{% endif %} · {{ s.intervenant|personne }}</div></div></li>{% endfor %}</ul>
+    <div class="meta">{{ s.date|date:"d/m/Y" }} · {{ s.get_mode_display|lower }} · {{ s.duree_texte }}{% if s.forfait_id %} {% translate "(forfait)" %}{% endif %}{% if s.frais_deplacement %} · {% blocktranslate with frais_deplacement_euros=s.frais_deplacement|euros:2 %}déplacement {{ frais_deplacement_euros }}{% endblocktranslate %}{% endif %} · {{ s.intervenant|personne }}</div></div></li>{% endfor %}</ul>
 </section>{% endif %}
-{% if avoirs %}<div class="reserve" style="max-width:920px;margin-top:18px">{% icone 'facture' %}<span>Corrigée par {% for a in avoirs %}<a href="{% url 'facture' a.pk %}">l'avoir {{ a.numero|default:a.reference }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</span></div>{% endif %}
+{% if avoirs %}<div class="reserve" style="max-width:920px;margin-top:18px">{% icone 'facture' %}<span>{% translate "Corrigée par" %} {% for a in avoirs %}<a href="{% url 'facture' a.pk %}">{% blocktranslate with numero_default=a.numero|default:a.reference %}l'avoir {{ numero_default }}{% endblocktranslate %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</span></div>{% endif %}
 {% envois_de f %}
-<div class="reserve pas-imprimer" style="max-width:920px;margin-top:18px">{% icone 'cadenas' %}<span>Le numéro, les mentions légales (pénalités de retard, indemnité de recouvrement, TVA) et le PDF sont ceux de Pennylane. Une facture émise ne se modifie plus : on la corrige par un avoir.</span></div>
+<div class="reserve pas-imprimer" style="max-width:920px;margin-top:18px">{% icone 'cadenas' %}<span>{% translate "Le numéro, les mentions légales (pénalités de retard, indemnité de recouvrement, TVA) et le PDF sont ceux de Pennylane. Une facture émise ne se modifie plus : on la corrige par un avoir." %}</span></div>
 {% endblock %}

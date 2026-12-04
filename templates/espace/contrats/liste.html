@@ -1,28 +1,28 @@
-{% extends "espace/base.html" %}{% load espace parc %}
-{% block titre %}Contrats{% endblock %}
+{% extends "espace/base.html" %}{% load espace parc i18n %}
+{% block titre %}{% translate "Contrats" %}{% endblock %}
 {% block contenu %}
 <div class="entete">
-  <div><h1>Contrats</h1><div class="sous">Maintenance, forfaits, régie et heures prépayées.</div></div>
-  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contrat_nouveau' %}">{% icone 'plus' 17 %} Nouveau contrat</a></div>
+  <div><h1>{% translate "Contrats" %}</h1><div class="sous">{% translate "Maintenance, forfaits, régie et heures prépayées." %}</div></div>
+  <div class="boutons"><a class="bouton bouton--principal" href="{% url 'contrat_nouveau' %}">{% icone 'plus' 17 %} {% translate "Nouveau contrat" %}</a></div>
 </div>
 <div class="filtres">{% include "espace/_onglets.html" with param="vue" actif=vue %}</div>
 <div class="panneau tableau-cadre">
   <table class="tableau">
-    <thead><tr><th>Contrat</th><th>Client</th><th class="masque-mobile">Période</th><th class="masque-mobile">Périmètre</th><th class="nombre masque-mobile">Heures</th><th class="nombre">Montant HT</th></tr></thead>
+    <thead><tr><th>{% translate "Contrat" %}</th><th>{% translate "Client" %}</th><th class="masque-mobile">{% translate "Période" %}</th><th class="masque-mobile">{% translate "Périmètre" %}</th><th class="nombre masque-mobile">{% translate "Heures" %}</th><th class="nombre">{% translate "Montant HT" %}</th></tr></thead>
     <tbody>
     {% for c in contrats %}
       <tr>
         <td><a class="lien-ligne" href="{% url 'contrat_modifier' c.pk %}">{{ c.intitule|default:c.get_type_display }}</a><div class="sous-ligne">{{ c.get_type_display }}</div></td>
         <td><a href="{% url 'client' c.client.pk %}">{{ c.client }}</a></td>
-        <td class="masque-mobile">{{ c.debut|date:"d/m/Y" }}{% if c.fin %} au {{ c.fin|date:"d/m/Y" }}{% if c.fin < aujourdhui %} <span class="pastille pastille--neutre">Terminé</span>{% endif %}{% else %} <span class="discret">sans fin</span>{% endif %}</td>
-        <td class="masque-mobile">{% perimetre_resume c as p %}{% if p %}<a href="{% url 'contrat_perimetre' c.pk %}">{{ p.utilisateurs }} util. · {{ p.appareils }} app.{% if p.services %} · {{ p.services }} serv.{% endif %}</a>{% elif c.type == 'maintenance' %}<a class="discret" href="{% url 'contrat_perimetre' c.pk %}">Définir</a>{% else %}<span class="discret">—</span>{% endif %}</td>
+        <td class="masque-mobile">{{ c.debut|date:"d/m/Y" }}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"d/m/Y" %}au {{ fin_date }}{% endblocktranslate %}{% if c.fin < aujourdhui %} <span class="pastille pastille--neutre">{% translate "Terminé" %}</span>{% endif %}{% else %} <span class="discret">{% translate "sans fin" %}</span>{% endif %}</td>
+        <td class="masque-mobile">{% perimetre_resume c as p %}{% if p %}<a href="{% url 'contrat_perimetre' c.pk %}">{% blocktranslate with utilisateurs=p.utilisateurs appareils=p.appareils %}{{ utilisateurs }} util. · {{ appareils }} app.{% endblocktranslate %}{% if p.services %} · {% blocktranslate with services=p.services %}{{ services }} serv.{% endblocktranslate %}{% endif %}</a>{% elif c.type == 'maintenance' %}<a class="discret" href="{% url 'contrat_perimetre' c.pk %}">{% translate "Définir" %}</a>{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="nombre masque-mobile">{% if c.heures_incluses %}{{ c.heures_incluses|nombre }} h{% else %}<span class="discret">—</span>{% endif %}</td>
         <td class="nombre">{{ c.montant_ht|euros }}</td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="vide">Aucun contrat dans cette vue.</td></tr>
+      <tr><td colspan="6" class="vide">{% translate "Aucun contrat dans cette vue." %}</td></tr>
     {% endfor %}
-    {% if contrats %}<tr class="total-ligne"><td colspan="2">Total</td><td class="masque-mobile"></td><td class="masque-mobile"></td><td class="masque-mobile"></td><td class="nombre">{{ total|euros }}</td></tr>{% endif %}
+    {% if contrats %}<tr class="total-ligne"><td colspan="2">{% translate "Total" %}</td><td class="masque-mobile"></td><td class="masque-mobile"></td><td class="masque-mobile"></td><td class="nombre">{{ total|euros }}</td></tr>{% endif %}
     </tbody>
   </table>
 </div>

@@ -5,6 +5,7 @@ from django.shortcuts import render
 from espace.views import ecran
 
 from .models import Article
+from django.utils.translation import gettext as _
 
 
 @ecran
@@ -17,7 +18,7 @@ def catalogue(request):
                            | Q(reference_fabricant__icontains=q) | Q(ean__icontains=q)
                            | Q(fournisseur__icontains=q))
     compteurs = dict(base.values_list("type").annotate(n=Count("id")))
-    onglets = [("", "Tous", sum(compteurs.values()))] + [
+    onglets = [("", _("Tous"), sum(compteurs.values()))] + [
         (k, f"{v}s", compteurs.get(k, 0)) for k, v in Article.Type.choices]
     liste = base.filter(type=type_) if type_ in Article.Type.values else base
     page = Paginator(liste, 50).get_page(request.GET.get("page"))

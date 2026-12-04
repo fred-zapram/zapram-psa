@@ -1,11 +1,11 @@
-{% load espace %}{% if envois %}
+{% load espace i18n %}{% if envois %}
 <section class="panneau pas-imprimer" style="max-width:920px;margin-top:18px">
-  <div class="panneau-tete"><h2>{% icone 'mail' 16 %} Envois par e-mail <span class="compteur">{{ envois|length }}</span></h2></div>
+  <div class="panneau-tete"><h2>{% icone 'mail' 16 %} {% translate "Envois par e-mail" %} <span class="compteur">{{ envois|length }}</span></h2></div>
   <ul class="liste">{% for e in envois %}
     <li><div class="corps"><span class="titre">{{ e.objet }}</span>
-      <div class="meta">à {{ e.destinataires }}{% if e.copie %} · copie {{ e.copie }}{% endif %}{% if e.pieces %} · {% for p in e.pieces %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+      <div class="meta">{% blocktranslate with destinataires=e.destinataires %}à {{ destinataires }}{% endblocktranslate %}{% if e.copie %} · {% blocktranslate with copie=e.copie %}copie {{ copie }}{% endblocktranslate %}{% endif %}{% if e.pieces %} · {% for p in e.pieces %}{{ p.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
       {% if e.erreur %}<div class="meta" style="color:var(--attention)">{{ e.erreur }}</div>{% endif %}</div>
-      <div class="droite">{% if e.reussi %}<span class="pastille pastille--ok">Envoyé</span>{% else %}<span class="pastille pastille--alerte">Échec</span>{% endif %}
+      <div class="droite">{% if e.reussi %}<span class="pastille pastille--ok">{% translate "Envoyé" %}</span>{% else %}<span class="pastille pastille--alerte">{% translate "Échec" %}</span>{% endif %}
         <div class="meta">{{ e.cree_le|date:"d/m/Y H:i" }}{% if e.par %} · {{ e.par.get_full_name|default:e.par.username }}{% endif %}</div></div></li>
   {% endfor %}</ul>
 </section>

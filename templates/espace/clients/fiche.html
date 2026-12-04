@@ -1,4 +1,4 @@
-{% extends "espace/base.html" %}{% load espace support documentation parc %}
+{% extends "espace/base.html" %}{% load espace support documentation parc i18n %}
 {% block titre %}{{ client.nom }}{% endblock %}
 {% block tete %}{% include "support/_tete.html" %}{% endblock %}
 {% block contenu %}
@@ -6,73 +6,73 @@
 <div class="grille grille--fiche">
   <div class="pile">
     <section class="panneau">
-      <div class="panneau-tete"><h2>Fiche</h2></div>
+      <div class="panneau-tete"><h2>{% translate "Fiche" %}</h2></div>
       <div class="panneau-corps"><dl class="donnees">
-        <dt>Code client</dt><dd><span class="code-client">{{ client.code_client }}</span>{% if client.reference_externe %} <span class="discret petit" title="Ancien numéro client">· ex {{ client.reference_externe }}</span>{% endif %}</dd>
-        <dt>Type de client</dt><dd>{% if client.categorie %}{{ client.get_categorie_display }}{% else %}<a href="{% url 'client_modifier' client.pk %}" class="discret">À préciser</a>{% endif %}</dd>
+        <dt>{% translate "Code client" %}</dt><dd><span class="code-client">{{ client.code_client }}</span>{% if client.reference_externe %} <span class="discret petit" title="{% translate 'Ancien numéro client' %}">· {% blocktranslate with reference_externe=client.reference_externe %}ex {{ reference_externe }}{% endblocktranslate %}</span>{% endif %}</dd>
+        <dt>{% translate "Type de client" %}</dt><dd>{% if client.categorie %}{{ client.get_categorie_display }}{% else %}<a href="{% url 'client_modifier' client.pk %}" class="discret">{% translate "À préciser" %}</a>{% endif %}</dd>
         {% if not client.est_particulier %}
-        <dt>SIREN</dt><dd class="chiffre">{{ client.siren|default:"—" }}</dd>
-        <dt>D-U-N-S</dt><dd class="chiffre">{{ client.duns|default:"—" }}</dd>
-        <dt>Effectif</dt><dd>{{ client.effectif|default:"—" }}</dd>
-        <dt>Domaines mail</dt><dd>{% for d in client.domaines_mail.all %}{{ d.domaine }}{% if not forloop.last %}, {% endif %}{% empty %}<a href="{% url 'client_modifier' client.pk %}" class="discret" title="Pour reconnaître ses collaborateurs sur le portail support">À renseigner</a>{% endfor %}</dd>
+        <dt>{% translate "SIREN" %}</dt><dd class="chiffre">{{ client.siren|default:"—" }}</dd>
+        <dt>{% translate "D-U-N-S" %}</dt><dd class="chiffre">{{ client.duns|default:"—" }}</dd>
+        <dt>{% translate "Effectif" %}</dt><dd>{{ client.effectif|default:"—" }}</dd>
+        <dt>{% translate "Domaines mail" %}</dt><dd>{% for d in client.domaines_mail.all %}{{ d.domaine }}{% if not forloop.last %}, {% endif %}{% empty %}<a href="{% url 'client_modifier' client.pk %}" class="discret" title="{% translate 'Pour reconnaître ses collaborateurs sur le portail support' %}">{% translate "À renseigner" %}</a>{% endfor %}</dd>
         {% endif %}
         {% if client.compte_apple or not client.est_particulier %}
-        <dt>Compte Apple (SAP)</dt><dd class="chiffre">{{ client.compte_apple|default:"—" }}</dd>
+        <dt>{% translate "Compte Apple (SAP)" %}</dt><dd class="chiffre">{{ client.compte_apple|default:"—" }}</dd>
         {% endif %}
-        <dt>Source</dt><dd>{{ client.get_source_display|default:"—" }}{% if client.apporteur %} · {{ client.apporteur }}{% endif %}</dd>
-        <dt>Commercial</dt><dd>{% if client.responsable %}{{ client.responsable|personne }}{% else %}<span class="discret">À choisir</span>{% endif %}</dd>
-        <dt>Créée le</dt><dd>{{ client.cree_le|date:"j F Y" }}</dd>
+        <dt>{% translate "Source" %}</dt><dd>{{ client.get_source_display|default:"—" }}{% if client.apporteur %} · {{ client.apporteur }}{% endif %}</dd>
+        <dt>{% translate "Commercial" %}</dt><dd>{% if client.responsable %}{{ client.responsable|personne }}{% else %}<span class="discret">{% translate "À choisir" %}</span>{% endif %}</dd>
+        <dt>{% translate "Créée le" %}</dt><dd>{{ client.cree_le|date:"j F Y" }}</dd>
       </dl>
       {% if client.notes %}<p style="margin:14px 0 0;white-space:pre-line">{{ client.notes }}</p>{% endif %}
       </div>
     </section>
 
     <section class="panneau note-privee" id="note-privee">
-      <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} Note privée</h2><span class="petit discret">jamais reprise dans la Documentation permanente</span></div>
+      <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Note privée" %}</h2><span class="petit discret">{% translate "jamais reprise dans la Documentation permanente" %}</span></div>
       <form class="panneau-corps pas-imprimer" method="post" action="{% url 'client_note_privee' client.pk %}">{% csrf_token %}
         {{ note_privee_form.note_privee }}
-        <div class="note-privee-pied"><button class="bouton bouton--petit">Enregistrer la note</button></div>
+        <div class="note-privee-pied"><button class="bouton bouton--petit">{% translate "Enregistrer la note" %}</button></div>
       </form>
     </section>
 
     {% include "espace/clients/_contacts_cles.html" %}
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Sites et déplacement</h2>
-        <a class="bouton bouton--petit bouton--discret" href="{% url 'site_nouveau' client.pk %}">{% icone 'plus' 15 %} Ajouter</a></div>
+      <div class="panneau-tete"><h2>{% translate "Sites et déplacement" %}</h2>
+        <a class="bouton bouton--petit bouton--discret" href="{% url 'site_nouveau' client.pk %}">{% icone 'plus' 15 %} {% translate "Ajouter" %}</a></div>
       {% if sites %}<ul class="liste">
         {% for s in sites %}<li><span class="avatar">{% icone 'lieu' 16 %}</span><div class="corps">
           <a class="titre" href="{% url 'site_modifier' s.pk %}">{{ s.nom }}</a>
           <div class="meta">{{ s.adresse }}{% if s.adresse %}, {% endif %}{{ s.code_postal }} {{ s.commune }}</div>
-          <div class="meta">{% if s.distance_ar_km is not None %}{{ s.distance_ar_km|nombre }} km aller-retour{% if s.montagne %} · montagne{% endif %}{% if s.peage_ar %} · péage {{ s.peage_ar|euros:2 }}{% endif %}{% else %}Distance à renseigner{% endif %}</div>
+          <div class="meta">{% if s.distance_ar_km is not None %}{% blocktranslate with distance_ar_km_nombre=s.distance_ar_km|nombre %}{{ distance_ar_km_nombre }} km aller-retour{% endblocktranslate %}{% if s.montagne %} · {% translate "montagne" %}{% endif %}{% if s.peage_ar %} · {% blocktranslate with peage_ar_euros=s.peage_ar|euros:2 %}péage {{ peage_ar_euros }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Distance à renseigner" %}{% endif %}</div>
           {% if s.notes_acces %}<div class="meta">{{ s.notes_acces }}</div>{% endif %}
         </div>
-        <div class="droite">{% if s.distance_ar_km is None %}<span class="discret">—</span>{% elif s.prix is None %}<span class="pastille pastille--attention">Sur devis</span>{% elif s.prix == 0 %}<span class="pastille pastille--ok">Gratuit</span>{% else %}<b class="montant">{{ s.prix|euros:2 }}</b><div class="meta" style="color:var(--texte-3);font-size:12px">{% if client.est_particulier %}TTC{% else %}HT{% endif %}</div>{% endif %}</div></li>{% endfor %}
-      </ul>{% else %}<div class="vide">Aucun site. Le prix du déplacement se calcule par site.</div>{% endif %}
+        <div class="droite">{% if s.distance_ar_km is None %}<span class="discret">—</span>{% elif s.prix is None %}<span class="pastille pastille--attention">{% translate "Sur devis" %}</span>{% elif s.prix == 0 %}<span class="pastille pastille--ok">{% translate "Gratuit" %}</span>{% else %}<b class="montant">{{ s.prix|euros:2 }}</b><div class="meta" style="color:var(--texte-3);font-size:12px">{% if client.est_particulier %}TTC{% else %}HT{% endif %}</div>{% endif %}</div></li>{% endfor %}
+      </ul>{% else %}<div class="vide">{% translate "Aucun site. Le prix du déplacement se calcule par site." %}</div>{% endif %}
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Contrats <span class="compteur">{{ contrats|length }}</span></h2>
-        {% if 'commercial' in modules %}<a class="bouton bouton--petit bouton--discret" href="{% url 'contrat_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">{% icone 'plus' 15 %} Ajouter</a>{% endif %}</div>
+      <div class="panneau-tete"><h2>{% translate "Contrats" %} <span class="compteur">{{ contrats|length }}</span></h2>
+        {% if 'commercial' in modules %}<a class="bouton bouton--petit bouton--discret" href="{% url 'contrat_nouveau' %}?client={{ client.pk }}&suivant={{ request.path|urlencode }}">{% icone 'plus' 15 %} {% translate "Ajouter" %}</a>{% endif %}</div>
       {% if contrats %}<ul class="liste">
         {% for c in contrats %}<li><div class="corps">
           {% if 'commercial' in modules %}<a class="titre" href="{% url 'contrat_modifier' c.pk %}?suivant={{ request.path|urlencode }}">{{ c.intitule|default:c.get_type_display }}</a>{% else %}<span class="titre">{{ c.intitule|default:c.get_type_display }}</span>{% endif %}
-          <div class="meta">{{ c.get_type_display }} · du {{ c.debut|date:"d/m/Y" }}{% if c.fin %} au {{ c.fin|date:"d/m/Y" }}{% endif %}{% if c.heures_incluses %} · {{ c.heures_incluses|nombre }} h{% endif %}</div>
-          {% perimetre_resume c as p %}{% if p %}<div class="meta">{% if 'commercial' in modules %}<a href="{% url 'contrat_perimetre' c.pk %}">MSP</a>{% else %}MSP{% endif %} · {{ p.utilisateurs }} utilisateur{{ p.utilisateurs|pluriel }} · {{ p.appareils }} appareil{{ p.appareils|pluriel }}{% if p.services %} · {{ p.services }} service{{ p.services|pluriel }}{% endif %}</div>{% endif %}
-        </div><div class="droite montant">{{ c.montant_ht|euros }}{% if c.fin and c.fin < aujourdhui %}<div><span class="pastille pastille--neutre">Terminé</span></div>{% endif %}</div></li>{% endfor %}
-      </ul>{% else %}<div class="vide">Aucun contrat.</div>{% endif %}
+          <div class="meta">{% blocktranslate with get_type_display=c.get_type_display debut_date=c.debut|date:"d/m/Y" %}{{ get_type_display }} · du {{ debut_date }}{% endblocktranslate %}{% if c.fin %} {% blocktranslate with fin_date=c.fin|date:"d/m/Y" %}au {{ fin_date }}{% endblocktranslate %}{% endif %}{% if c.heures_incluses %} · {{ c.heures_incluses|nombre }} h{% endif %}</div>
+          {% perimetre_resume c as p %}{% if p %}<div class="meta">{% if 'commercial' in modules %}<a href="{% url 'contrat_perimetre' c.pk %}">MSP</a>{% else %}MSP{% endif %} · {{ p.utilisateurs }} {% translate "utilisateur" %}{{ p.utilisateurs|pluriel }} · {{ p.appareils }} {% translate "appareil" %}{{ p.appareils|pluriel }}{% if p.services %} · {% blocktranslate count n=p.services %}{{ n }} service{% plural %}{{ n }} services{% endblocktranslate %}{% endif %}</div>{% endif %}
+        </div><div class="droite montant">{{ c.montant_ht|euros }}{% if c.fin and c.fin < aujourdhui %}<div><span class="pastille pastille--neutre">{% translate "Terminé" %}</span></div>{% endif %}</div></li>{% endfor %}
+      </ul>{% else %}<div class="vide">{% translate "Aucun contrat." %}</div>{% endif %}
     </section>
 
     {% parc_panneau client %}
 
     {% if 'documentation' in modules %}{% documentation_client client %}{% endif %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Dossier</h2></div>
-      <div class="panneau-corps"><div class="reserve">{% icone 'dossier' %}<span><b style="overflow-wrap:anywhere">{{ client.dossier_nextcloud }}</b><br>La liste des fichiers Nextcloud s'affichera ici avec le lot 3.</span></div></div>
+      <div class="panneau-tete"><h2>{% translate "Dossier" %}</h2></div>
+      <div class="panneau-corps"><div class="reserve">{% icone 'dossier' %}<span><b style="overflow-wrap:anywhere">{{ client.dossier_nextcloud }}</b><br>{% translate "La liste des fichiers Nextcloud s'affichera ici avec le lot 3." %}</span></div></div>
     </section>
     {% for p in panneaux_integrations %}{% if p.erreur %}<section class="panneau">
       <div class="panneau-tete"><h2>{% icone p.connecteur.icone 16 %} {{ p.connecteur.nom }}</h2></div>
-      <div class="panneau-corps"><div class="reserve">{% icone 'alerte' %}<span>Ce panneau n'a pas pu s'afficher. Voir l'état du connecteur dans les réglages.</span></div></div>
+      <div class="panneau-corps"><div class="reserve">{% icone 'alerte' %}<span>{% translate "Ce panneau n'a pas pu s'afficher. Voir l'état du connecteur dans les réglages." %}</span></div></div>
     </section>{% else %}{{ p.html }}{% endif %}{% endfor %}
   </div>
 
@@ -80,35 +80,35 @@
     {% if 'support' in modules %}{% support_client client %}{% endif %}
     {% if 'commercial' in modules %}
     <section class="panneau">
-      <div class="panneau-tete"><h2>Affaires <span class="compteur">{{ affaires|length }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Affaires" %} <span class="compteur">{{ affaires|length }}</span></h2></div>
       {% if affaires %}<div class="tableau-cadre"><table class="tableau"><tbody>
         {% for o in affaires %}<tr><td><a class="lien-ligne" href="{% url 'affaire' o.pk %}">{{ o.intitule }}</a>
-          <div class="sous-ligne">{% if o.cloture_prevue and not o.etape.est_close %}clôture prévue {{ o.cloture_prevue|relatif }}{% elif o.close_le %}close le {{ o.close_le|date:"d/m/Y" }}{% else %}ouverte {{ o.cree_le|relatif }}{% endif %}</div></td>
+          <div class="sous-ligne">{% if o.cloture_prevue and not o.etape.est_close %}{% blocktranslate with cloture_prevue_relatif=o.cloture_prevue|relatif %}clôture prévue {{ cloture_prevue_relatif }}{% endblocktranslate %}{% elif o.close_le %}{% blocktranslate with close_le_date=o.close_le|date:"d/m/Y" %}close le {{ close_le_date }}{% endblocktranslate %}{% else %}{% blocktranslate with cree_le_relatif=o.cree_le|relatif %}ouverte {{ cree_le_relatif }}{% endblocktranslate %}{% endif %}</div></td>
           <td>{% pastille o.etape.nature o.etape.nom %}</td><td class="nombre">{{ o.valeur|euros }}</td></tr>{% endfor %}
-      </tbody></table></div>{% else %}<div class="vide">Aucune affaire. <a href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">Ouvrir une affaire</a></div>{% endif %}
+      </tbody></table></div>{% else %}<div class="vide">{% translate "Aucune affaire." %} <a href="{% url 'affaire_nouvelle' %}?client={{ client.pk }}">{% translate "Ouvrir une affaire" %}</a></div>{% endif %}
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Relances <span class="compteur">{{ actions|length }}</span></h2></div>
+      <div class="panneau-tete"><h2>{% translate "Relances" %} <span class="compteur">{{ actions|length }}</span></h2></div>
       <div class="panneau-corps--plein">
-        {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">Aucune relance prévue.</div>{% endfor %}
+        {% for a in actions %}{% include "espace/_action.html" with contexte=1 %}{% empty %}<div class="vide">{% translate "Aucune relance prévue." %}</div>{% endfor %}
       </div>
       {% include "espace/_ajout_action.html" with cle="client" valeur=client.pk %}
     </section>
     {% endif %}
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Historique</h2><span class="petit discret">échanges{% if 'commercial' in modules %}, affaires, devis{% endif %}, contrats</span></div>
+      <div class="panneau-tete"><h2>{% translate "Historique" %}</h2><span class="petit discret">{% translate "échanges" %}{% if 'commercial' in modules %}{% translate ", affaires, devis" %}{% endif %}{% translate ", contrats" %}</span></div>
       <form class="panneau-corps ligne-saisie pas-imprimer" method="post" action="{% url 'client_note' client.pk %}" style="padding-bottom:6px">{% csrf_token %}
         {{ note_form.type }} {{ note_form.date }}
         <span class="grandit" style="flex-basis:100%">{{ note_form.texte }}</span>
-        <button class="bouton bouton--principal">Noter l'échange</button>
+        <button class="bouton bouton--principal">{% translate "Noter l'échange" %}</button>
       </form>
       {% if frise %}<ul class="frise">
         {% for e in frise %}<li><span class="puce puce--{{ e.genre }}">{% icone e.genre 15 %}</span>
           <div><div class="quoi"><b>{{ e.libelle }}</b> · {{ e.date|date:"j F Y" }}{% if e.auteur %} · {{ e.auteur|personne }}{% endif %}</div>
           <div class="texte">{% if e.lien %}<a href="{% if e.genre == 'proposition' %}{% url 'proposition' e.lien.pk %}{% else %}{% url 'affaire' e.lien.pk %}{% endif %}">{{ e.texte }}</a>{% else %}{{ e.texte }}{% endif %}</div></div></li>{% endfor %}
-      </ul>{% else %}<div class="vide">Rien encore. Notez le premier échange ci-dessus.</div>{% endif %}
+      </ul>{% else %}<div class="vide">{% translate "Rien encore. Notez le premier échange ci-dessus." %}</div>{% endif %}
     </section>
   </div>
 </div>
