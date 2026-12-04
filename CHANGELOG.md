@@ -5,6 +5,11 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+
+- Thème neutre : l'Aqua Splash (couleur « ciel ») se voit aussi en mode clair, avec des titres de menu,
+  un liseré et un fond sur l'entrée active et le symbole du logo en Aqua. Captures FR et EN refaites.
+
 ## [1.1.0] - 2026-12-04
 
 **Mise à jour depuis 1.0.0** : les migrations s'appliquent au démarrage. Sur une installation déjà
