@@ -17,6 +17,14 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 - La langue choisie ne déborde plus d'une requête sur la suivante (tests parallèles bloqués).
 
 ### Ajouté
+- Note privée du ticket : une seule par ticket, toujours visible en tête de la colonne de droite
+  (elle flotte en faisant défiler ; sur téléphone, un bouton de l'en-tête y mène). Insertions
+  rapides datées et signées (Action, SAD avec le demandeur, Appel, Rappel), enregistrement sans
+  recharger la page (Ctrl + Entrée), historique de toutes les versions et protection contre
+  l'écrasement quand deux techniciens l'écrivent en même temps. « Note privée » dans la zone de
+  réponse ajoute le texte à la fin de cette note au lieu de créer une note de plus dans le fil.
+  À la mise à jour, les notes internes déjà écrites sont reprises dans la note privée de leur
+  ticket (elles restent aussi dans le fil). Teinte « privée » tirée de la charte (aqua par défaut).
 - Assistant d'installation (*Réglages › Installation*), ouvert aux administrateurs au premier
   lancement : nom et sigle de la société, charte graphique (couleurs, import des logos), fournisseur
   d'identité, proxy, prise de rendez-vous et agenda, serveur de fichiers (Nextcloud, kDrive, Dropbox,
