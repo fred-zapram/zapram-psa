@@ -25,14 +25,17 @@ class UniFi(Connecteur):
                    "avec leur état en ligne, sur la fiche client."))
     icone = "reseau"
     site = "https://unifi.ui.com"
-    aide = (gettext_lazy("Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le compte UI qui administre "
-            "les consoles des clients : elle voit toutes les consoles dont ce compte est propriétaire ou "
-            "super-administrateur, en lecture seule. Pour rattacher un site tout seul, écrivez le code client "
+    aide = (gettext_lazy("Clé d'API à créer sur unifi.ui.com › Paramètres › Clés API (« Créer une clé API »), avec le "
+            "compte UI propriétaire des consoles des clients. Une clé ne voit que l'organisation (Fabric) où elle "
+            "a été créée, ou les « Sites indépendants » : créez-en une par organisation et rangez-les toutes dans "
+            "le même secret, séparées par des espaces, des virgules ou des retours à la ligne. Pour rattacher un site tout seul, écrivez le code client "
             "(CUAAMM-XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites UniFi »."))
     module = "support"
     champs = (Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://api.ui.com",
                     aide=gettext_lazy("API Site Manager d'Ubiquiti. Ne changer que pour un essai.")),)
-    secrets = (Secret("cle", gettext_lazy("Clé d'API"), aide=gettext_lazy("Envoyée dans l'en-tête X-API-Key.")),)
+    secrets = (Secret("cle", gettext_lazy("Clé d'API"), aide=gettext_lazy("Envoyée dans l'en-tête X-API-Key. Plusieurs clés (une par organisation "
+                                             "UniFi) : les séparer par des espaces, des virgules ou des "
+                                             "retours à la ligne.")),)
     synchros = (Synchro("sites", gettext_lazy("Sites et équipements"), sens="entrant", intervalle=15,
                         description=_("Relit les sites, leurs compteurs et l'état des équipements.")),)
     urls = "integrations_unifi.urls"
@@ -40,27 +43,46 @@ class UniFi(Connecteur):
     panneau_client = "integrations_unifi/panneau.html"
 
     # --- API ----------------------------------------------------------------------------------
-    def _lire(self, chemin, params=None):
+    def cles(self):
+        """Clés d'API du secret, sans doublon : une par organisation UniFi (Fabric) ou pour les sites indépendants."""
+        return api.cles(self.secret("cle"))
+
+    def _lire(self, cle, chemin, params=None):
         url = str(self.reglage("url_api")).rstrip("/") + chemin
-        return self.requete("GET", url, entetes={"X-API-Key": self.secret("cle")}, params=params)
+        return self.requete("GET", url, entetes={"X-API-Key": cle}, params=params)
 
     def _liste(self, chemin):
-        return api.liste(lambda url, params: self._lire(url, params), chemin)
+        """Liste lue avec chaque clé, dans l'ordre du secret. Une clé refusée arrête tout, en disant laquelle."""
+        cles = self.cles()
+        resultats = []
+        for numero, cle in enumerate(cles, 1):
+            try:
+                resultats.extend(api.liste(lambda url, params, cle=cle: self._lire(cle, url, params), chemin))
+            except ErreurConnecteur as e:
+                if len(cles) == 1:
+                    raise
+                raise ErreurConnecteur(_("Clé n° %(n)s sur %(total)s : %(erreur)s") % {
+                    "n": numero, "total": len(cles), "erreur": e}) from e
+        return resultats
 
     def lire_sites(self):
-        return api.assembler(self._liste("/v1/sites"), self._liste("/v1/devices"))
+        return api.assembler(api.sans_doublon(self._liste("/v1/sites"), api.cle_brute),
+                             api.sans_doublon(self._liste("/v1/devices"), lambda g: str(g.get("hostId") or "")))
 
     # --- Contrat du socle -----------------------------------------------------------------------
     def tester_connexion(self):
-        consoles = self._liste("/v1/hosts")
-        sites = self._liste("/v1/sites")
+        consoles = api.sans_doublon(self._liste("/v1/hosts"), lambda h: str(h.get("id") or ""))
+        sites = api.sans_doublon(self._liste("/v1/sites"), api.cle_brute)
         if not consoles:
             raise ErreurConnecteur(_("Clé acceptée, mais aucune console UniFi n'est visible avec ce compte."))
-        n_consoles, n_sites = len(consoles), len(sites)
-        return _("Connecté à UniFi : %(consoles)s, %(sites)s.") % {
+        n_consoles, n_sites, n_cles = len(consoles), len(sites), len(self.cles())
+        message = _("Connecté à UniFi : %(consoles)s, %(sites)s.") % {
             "consoles": ngettext("%(n)s console", "%(n)s consoles", n_consoles) % {"n": n_consoles},
             "sites": ngettext("%(n)s site", "%(n)s sites", n_sites) % {"n": n_sites},
         }
+        if n_cles > 1:
+            message = message[:-1] + " " + (_("(%(n)s clés).") % {"n": n_cles})
+        return message
 
     def synchroniser(self, action, journal):
         if action != "sites":

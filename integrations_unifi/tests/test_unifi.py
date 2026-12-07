@@ -330,3 +330,58 @@ class NomsConsoleTests(TestCase):
     def test_sans_nom_de_console(self):
         s = api.assembler([site_api("S1", "H1", "Default")], [])[0]
         self.assertEqual(s["nom"], "Default")
+
+
+class APIParCle:
+    """Simule api.ui.com avec une clé par organisation UniFi : chaque clé voit ses propres consoles."""
+
+    def __init__(self, par_cle):
+        self.par_cle = par_cle  # {clé: FausseAPI ou HTTPError}
+        self.cles = []
+
+    def __call__(self, demande, timeout=None):
+        cle = demande.get_header("X-api-key")
+        self.cles.append(cle)
+        cible = self.par_cle[cle]
+        if isinstance(cible, Exception):
+            raise cible
+        return cible(demande, timeout)
+
+
+@mock.patch.dict(os.environ, {"INTEGRATION_UNIFI_CLE": "cle-org-a, cle-org-b\ncle-org-a"})
+class PlusieursClesTests(Base):
+    def fausse(self, b=None):
+        return APIParCle({
+            "cle-org-a": FausseAPI(sites=[site_api("S1", "H1", "Siège A")], hotes=[{"id": "H1"}],
+                                   appareils=[{"hostId": "H1", "devices": [appareil("Borne A")]}]),
+            "cle-org-b": b or FausseAPI(sites=[site_api("S1", "H2", "Siège B"), site_api("S2", "H2", "Annexe B"),
+                                               site_api("S1", "H1", "Siège A")],
+                                        hotes=[{"id": "H2"}, {"id": "H1"}],
+                                        appareils=[{"hostId": "H2", "devices": [appareil("Borne B")]}]),
+        })
+
+    def test_cles_lues_sans_doublon(self):
+        self.assertEqual(api.cles(" a, b;c\n\na  "), ["a", "b", "c"])
+        self.assertEqual(self.c.cles(), ["cle-org-a", "cle-org-b"])
+
+    def test_test_de_connexion_cumule_les_organisations(self):
+        fausse = self.fausse()
+        with mock.patch("urllib.request.urlopen", side_effect=fausse):
+            ok, message = tester(self.c)
+        self.assertTrue(ok, message)
+        self.assertEqual(message, "Connecté à UniFi : 2 consoles, 3 sites (2 clés).")
+        self.assertEqual(set(fausse.cles), {"cle-org-a", "cle-org-b"})
+
+    def test_synchro_cumule_les_organisations(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.fausse()):
+            journal = lancer(self.c, "sites")
+        self.assertEqual(journal.statut, "ok", journal.message)
+        ids = set(LienExterne.objects.filter(integration="unifi").values_list("id_externe", flat=True))
+        self.assertEqual(ids, {"H1/S1", "H2/S1", "H2/S2"})
+
+    def test_cle_refusee_nommee_par_son_numero(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.fausse(b=erreur_http(403))):
+            ok, message = tester(self.c)
+        self.assertFalse(ok)
+        self.assertIn("Clé n° 2 sur 2", message)
+        self.assertNotIn("cle-org-b", message)

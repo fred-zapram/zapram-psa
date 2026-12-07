@@ -5,6 +5,13 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+
+- UniFi : plusieurs clés d'API dans `INTEGRATION_UNIFI_CLE`, séparées par des espaces, des virgules ou
+  des retours à la ligne. Une clé UniFi ne voit que l'organisation (Fabric) où elle a été créée : avec
+  une clé par organisation, le PSA lit toutes les consoles des clients. Consoles et sites vus par deux
+  clés ne comptent qu'une fois ; une clé refusée est signalée par son numéro, jamais par sa valeur.
+
 ### Modifié
 
 - Thème neutre : l'Aqua Splash (couleur « ciel ») se voit aussi en mode clair, avec des titres de menu,
