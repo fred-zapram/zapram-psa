@@ -34,6 +34,8 @@
       </div>
     </section>
 
+    {% if c.bloc_reglages %}{% include c.bloc_reglages %}{% endif %}
+
     {% if secrets %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés et secrets" %}</h2><span class="petit discret">{% translate "jamais affichés" %}</span></div>

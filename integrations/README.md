@@ -84,6 +84,11 @@ class Mosyle(Connecteur):
   le gabarit reçoit `t` (le ticket). Exemple : `prise_en_main.outils.ConnecteurDistance`, base commune
   de RustDesk, TeamViewer et AnyDesk (un logiciel de prise en main de plus = une classe de 20 lignes).
 - La configuration (`/reglages/integrations/<code>/`) reste réservée aux administrateurs.
+- Bloc de la fiche de configuration (`bloc_reglages` + `contexte_reglages(request)`) : gabarit inclus
+  dans la colonne de gauche, qui reçoit `c` et `bloc`. Ses écrans d'administration se déclarent dans
+  `urls_reglages`, montés sous `/reglages/integrations/<code>/` (protégez-les avec
+  `integrations.views.administrateur`). Exemple : le tableau « Clés API UniFi » (`integrations_unifi`),
+  dont les clés sont chiffrées par `integrations.chiffrement`.
 
 ## 5. Tâche planifiée
 

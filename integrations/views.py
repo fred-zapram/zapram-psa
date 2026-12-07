@@ -119,7 +119,8 @@ def fiche(request, code):
         "secrets": secrets, "synchros": synchros, "journal": journal,
         "liens": LienExterne.objects.filter(integration=code).count(),
         "liens_rattaches": LienExterne.objects.filter(integration=code, client__isnull=False).count(),
-        "en_cours": any(s["en_cours"] for s in synchros)})
+        "en_cours": any(s["en_cours"] for s in synchros),
+        "bloc": c.contexte_reglages(request) if c.bloc_reglages else None})
 
 
 @administrateur

@@ -116,6 +116,8 @@ class Connecteur:
     menu = ()              # ((libellé, nom d'URL), …) : liens affichés sur l'écran du connecteur
     panneau_client = None  # gabarit inclus sur la fiche client quand le connecteur est actif
     panneau_ticket = None  # gabarit inclus dans la colonne de droite de la fiche ticket
+    bloc_reglages = None   # gabarit inclus dans Réglages › Intégrations › <connecteur> (contexte : bloc)
+    urls_reglages = None   # module d'URL réservé aux admins, monté sous /reglages/integrations/<code>/
 
     def __init__(self, integration=None):
         self._integration = integration
@@ -161,6 +163,10 @@ class Connecteur:
             raise ErreurConfiguration(
                 (_("%(libelle)s absent : variable %(variable_secret)s à déclarer dans les secrets du serveur (valeur dans %(fichier_coffre)s du coffre), puis redémarrer.") % {"libelle": s.libelle, "variable_secret": self.variable_secret(s), "fichier_coffre": self.fichier_coffre(s)}))
         return valeur
+
+    def contexte_reglages(self, request):
+        """Contexte du gabarit bloc_reglages (variable « bloc »)."""
+        return {}
 
     def secret_present(self, code):
         s = next(s for s in self.secrets if s.code == code)
