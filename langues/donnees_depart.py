@@ -61,13 +61,13 @@ REGLE_PIRATAGE = {
 
 REPONSES = [
     (_('Accusé de prise en charge'),
-     _('Bonjour {prenom},\n\nJe prends en charge votre demande {ticket} et reviens vers vous très vite.\n\nBien cordialement,\nFred')),
+     _('Bonjour {prenom},\n\nJe prends en charge votre demande {ticket} et reviens vers vous très vite.\n\nBien cordialement,\nL\'équipe support')),
     (_('Prise de main à distance'),
-     _('Bonjour {prenom},\n\nPour regarder cela ensemble, je vous propose une prise de main à distance. Pouvez-vous me donner un créneau qui vous arrange ?\n\nBien cordialement,\nFred')),
+     _('Bonjour {prenom},\n\nPour regarder cela ensemble, je vous propose une prise de main à distance. Pouvez-vous me donner un créneau qui vous arrange ?\n\nBien cordialement,\nL\'équipe support')),
     (_('Demande de précisions'),
-     _("Bonjour {prenom},\n\nPour avancer, pourriez-vous m'indiquer :\n- depuis quand le problème se produit ;\n- sur quel appareil ;\n- le message d'erreur exact (une capture d'écran est idéale).\n\nBien cordialement,\nFred")),
+     _("Bonjour {prenom},\n\nPour avancer, pourriez-vous m'indiquer :\n- depuis quand le problème se produit ;\n- sur quel appareil ;\n- le message d'erreur exact (une capture d'écran est idéale).\n\nBien cordialement,\nL'équipe support")),
     (_('Résolu, à confirmer'),
-     _('Bonjour {prenom},\n\nLe problème devrait être réglé. Pouvez-vous me confirmer que tout fonctionne de votre côté ?\n\nVous pouvez suivre et noter cette demande sur {portail}.\n\nBien cordialement,\nFred')),
+     _('Bonjour {prenom},\n\nLe problème devrait être réglé. Pouvez-vous me confirmer que tout fonctionne de votre côté ?\n\nVous pouvez suivre et noter cette demande sur {portail}.\n\nBien cordialement,\nL\'équipe support')),
 ]
 
 MODELES_PROJETS = [

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:11+0100\n"
+"POT-Creation-Date: 2026-12-09 15:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2005,7 +2005,7 @@ msgid "Ponctuel"
 msgstr ""
 
 msgid "Mensualités"
-msgstr ""
+msgstr "Monthly instalments"
 
 msgid "De 0 à 100 %."
 msgstr ""
@@ -2199,6 +2199,7 @@ msgstr ""
 msgid ""
 "Le devis n'a pas de ligne ponctuelle : seules les mensualités se facturent."
 msgstr ""
+"The quote has no one-off line: only the monthly instalments can be invoiced."
 
 #, python-format
 msgid ""
@@ -2405,6 +2406,146 @@ msgstr ""
 
 msgid "Brouillon créé dans Pennylane : le relire là-bas, puis « Finaliser »."
 msgstr "Draft created in Pennylane: review it there, then “Finalise”."
+
+msgid ""
+"Compte de service Nextcloud avec un mot de passe d'application (Paramètres "
+"personnels › Sécurité). Si le dossier des clients est partagé avec ce "
+"compte, NEXTCLOUD_RACINE_COMPTE dit sous quel nom il le voit."
+msgstr ""
+
+msgid ""
+"Accès WebDAV de kDrive (pas disponible avec kSuite Free, kSuite Standard ni "
+"my kSuite). KDRIVE_ID : le nombre qui suit « /drive/ » dans l'adresse de "
+"kDrive. KDRIVE_UTILISATEUR : l'adresse e-mail du compte Infomaniak. "
+"KDRIVE_MOT_DE_PASSE : un mot de passe d'application (obligatoire si la "
+"double authentification est active). KDRIVE_DOSSIER : dossier du kDrive où "
+"se trouve la racine des clients (par ex. « Common documents »), vide pour la "
+"racine."
+msgstr ""
+
+msgid ""
+"Créez une application sur dropbox.com/developers (accès « App folder » "
+"conseillé, permissions files.metadata.read/write, files.content.read/write, "
+"account_info.read). DROPBOX_CLE_APP : App key ; DROPBOX_SECRET_APP : App "
+"secret ; DROPBOX_JETON_RENOUVELLEMENT : refresh token obtenu une fois avec "
+"le compte de service (autorisation avec token_access_type=offline). "
+"DROPBOX_DOSSIER : dossier qui contient la racine des clients, vide pour la "
+"racine."
+msgstr ""
+"Create an app on dropbox.com/developers (“App folder” access recommended, "
+"permissions files.metadata.read/write, files.content.read/write, "
+"account_info.read). DROPBOX_CLE_APP: App key; DROPBOX_SECRET_APP: App "
+"secret; DROPBOX_JETON_RENOUVELLEMENT: refresh token obtained once with the "
+"service account (authorisation with token_access_type=offline). "
+"DROPBOX_DOSSIER: folder that holds the clients root, empty for the root."
+
+msgid "NAS (partage SMB)"
+msgstr ""
+
+msgid ""
+"Sur le Synology : Panneau de configuration › Services de fichiers › SMB "
+"activé (SMB 3 minimum conseillé), un compte dédié avec lecture/écriture sur "
+"le dossier partagé. Le PSA doit joindre le NAS sur le port 445 (réseau "
+"local, VPN ou tunnel). SMB_SERVEUR : nom ou adresse du NAS ; SMB_PARTAGE : "
+"nom du dossier partagé ; SMB_DOSSIER : sous-dossier qui contient la racine "
+"des clients. Chiffrement SMB 3 exigé (SMB_CHIFFREMENT=0 pour l'autoriser en "
+"clair sur un réseau de confiance)."
+msgstr ""
+
+msgid ""
+"Dans Google Cloud : un projet avec l'API Google Drive, un compte de service "
+"et sa clé JSON (GOOGLE_DRIVE_CLE_JSON, le contenu du fichier). Un compte de "
+"service n'a pas d'espace : créez un drive partagé (Google Workspace), "
+"ajoutez-y l'adresse du compte de service comme « Gestionnaire de contenu », "
+"et mettez son ID (fin de l'adresse du drive) dans GOOGLE_DRIVE_ID. Les "
+"fichiers supprimés vont dans la corbeille du drive partagé."
+msgstr ""
+
+msgid ""
+"Dans Entra ID : inscrivez une application, donnez-lui la permission "
+"d'application Microsoft Graph Files.ReadWrite.All (consentement "
+"administrateur) et créez un secret client. ONEDRIVE_LOCATAIRE : ID du "
+"locataire ; ONEDRIVE_CLIENT_ID : ID de l'application ; "
+"ONEDRIVE_SECRET_CLIENT : le secret. Lecteur : le OneDrive d'un compte "
+"(ONEDRIVE_UTILISATEUR, ex. psa@exemple.fr) ou une bibliothèque SharePoint "
+"(ONEDRIVE_LECTEUR, son ID de lecteur). ONEDRIVE_DOSSIER : dossier qui "
+"contient la racine des clients."
+msgstr ""
+
+msgid "le serveur"
+msgstr ""
+
+#, python-format
+msgid "SERVEUR_FICHIERS=%(code)s inconnu. Valeurs possibles : %(valeurs)s."
+msgstr ""
+
+msgid "Serveur de fichiers"
+msgstr ""
+
+msgid "Les fichiers se téléchargent par le PSA ou le portail (accès contrôlé)."
+msgstr ""
+
+#, python-format
+msgid " Le dossier « %(dossier)s » n'existe pas encore."
+msgstr ""
+
+#, python-format
+msgid "réponse %(code)s de %(netloc)s. %(detail)s"
+msgstr ""
+
+#, python-format
+msgid "%(netloc)s ne répond pas (%(erreur)s)."
+msgstr ""
+
+#, python-format
+msgid "Connecté au Dropbox de %(compte)s."
+msgstr ""
+
+#, python-format
+msgid "Connecté au drive partagé « %(nom)s »."
+msgstr ""
+
+msgid "dossier local"
+msgstr ""
+
+#, python-format
+msgid "Fichiers rangés sur ce serveur, dans %(location)s."
+msgstr ""
+
+#, python-format
+msgid "Connecté au lecteur « %(nom)s » (%(proprietaire)s)."
+msgstr ""
+
+msgid "Partage SMB"
+msgstr ""
+
+#, python-format
+msgid "Connecté au partage %(unc)s (%(utilisateur)s)."
+msgstr ""
+
+#, python-format
+msgid ""
+"Connecté à %(hote)s (%(utilisateur)s), mais le dossier « %(dossier)s » "
+"n'existe pas encore."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(nom_serveur)s refuse l'accès (%(code)s) : identifiant ou mot de passe "
+"d'application à vérifier."
+msgstr ""
+
+#, python-format
+msgid "%(nom_serveur)s a répondu %(code)s."
+msgstr ""
+
+#, python-format
+msgid "%(nom_serveur)s ne répond pas (%(erreur)s)."
+msgstr ""
+
+#, python-format
+msgid "Connecté à %(hote)s (%(utilisateur)s)."
+msgstr ""
 
 msgid "Importation"
 msgstr ""
@@ -2725,6 +2866,273 @@ msgstr ""
 msgid "Import abandonné : rien n'a été écrit."
 msgstr "Import cancelled: nothing was written."
 
+msgid "Fournisseur d'identité"
+msgstr ""
+
+msgid ""
+"Qui authentifie l'équipe (connexion unique et groupes) ? Sans fournisseur, "
+"les comptes sont créés dans l'administration du PSA."
+msgstr ""
+
+msgid "Application OAuth2/OpenID du PSA dans Authentik."
+msgstr ""
+
+msgid "Client OpenID Connect confidentiel dans le royaume de l'équipe."
+msgstr ""
+
+msgid "Inscription d'application avec revendication « groups »."
+msgstr ""
+
+msgid "Autre fournisseur OpenID Connect"
+msgstr ""
+
+msgid "Aucun : comptes locaux du PSA"
+msgstr ""
+
+msgid "Proxy inverse"
+msgstr ""
+
+msgid ""
+"Ce qui reçoit le HTTPS devant le PSA. Il doit transmettre X-Forwarded-Proto "
+"et le nom d'hôte d'origine."
+msgstr ""
+
+msgid "Caddy (fourni avec le PSA)"
+msgstr ""
+
+msgid "conteneur/Caddyfile : certificats automatiques."
+msgstr ""
+
+msgid "Nginx Proxy Manager"
+msgstr ""
+
+msgid "Autre (Coolify, pare-feu, répartiteur…)"
+msgstr ""
+
+msgid "Prise de rendez-vous"
+msgstr ""
+
+msgid ""
+"Les clients réservent un créneau d'intervention ou un rendez-vous commercial."
+msgstr ""
+
+msgid "Aucune"
+msgstr ""
+
+msgid "Agenda de l'équipe"
+msgstr ""
+
+msgid "Où le PSA inscrit les interventions et rendez-vous."
+msgstr ""
+
+msgid "Nextcloud Agenda"
+msgstr ""
+
+msgid "Google Agenda"
+msgstr ""
+
+msgid "Aucun"
+msgstr ""
+
+msgid ""
+"Où sont rangés les dossiers des clients (documents, rapports, devis signés)."
+msgstr ""
+
+msgid "Plus ONEDRIVE_UTILISATEUR (OneDrive) ou ONEDRIVE_LECTEUR (SharePoint)."
+msgstr ""
+
+msgid "Contrats récurrents"
+msgstr ""
+
+msgid ""
+"Périodicités, engagement, lignes et arrondis par contrat, échéances "
+"facturées."
+msgstr ""
+"Billing frequencies, commitment, lines and rounding per contract, invoiced "
+"instalments."
+
+msgid "Facturation contrôlée par le parc"
+msgstr ""
+
+msgid ""
+"Ne facture que les contrats dont les quantités correspondent au parc remonté "
+"(Datto, Mosyle…) et alerte sur les écarts."
+msgstr ""
+
+msgid "Achats et stock"
+msgstr ""
+
+msgid "Commandes fournisseurs, réceptions et stock."
+msgstr ""
+
+msgid "Finance Pennylane"
+msgstr ""
+
+msgid ""
+"Trésorerie, factures fournisseurs, mandats de prélèvement, alerte impayés et "
+"export FEC (le connecteur Pennylane de base n'en a pas besoin)."
+msgstr ""
+
+msgid "Reprise d'un Dolibarr"
+msgstr ""
+
+msgid ""
+"Commande dolibarr_reprendre : articles, clients, contacts, contrats et parc "
+"d'un Dolibarr."
+msgstr ""
+
+msgid "Société"
+msgstr ""
+
+msgid ""
+"La langue de l'interface et des documents, le nom affiché dans l'interface, "
+"les e-mails, les devis et le portail client, et la devise des prix."
+msgstr ""
+
+msgid "Charte graphique"
+msgstr ""
+
+msgid "Couleurs et logos de la société."
+msgstr "Company colours and logos."
+
+msgid "Connexion de l'équipe."
+msgstr ""
+
+msgid "Proxy"
+msgstr ""
+
+msgid "Accès HTTPS au PSA."
+msgstr ""
+
+msgid "Agenda et rendez-vous"
+msgstr ""
+
+msgid "Prise de rendez-vous des clients et agenda de l'équipe."
+msgstr ""
+
+msgid "Fichiers"
+msgstr ""
+
+msgid "Dossiers des clients."
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Modules facultatifs à activer pour cette installation."
+msgstr ""
+
+msgid "Couleur principale"
+msgstr "Primary colour"
+
+msgid "Couleur sombre (menu)"
+msgstr "Dark colour (menu)"
+
+msgid "Couleur claire"
+msgstr "Light colour"
+
+msgid "Fond pâle"
+msgstr ""
+
+msgid "Accent en mode sombre"
+msgstr ""
+
+msgid "Fond d'accent en mode sombre"
+msgstr ""
+
+msgid ""
+"Langue de l'interface pour qui n'en a pas choisi (chacun peut choisir la "
+"sienne en bas du menu), des documents et des mails aux clients. Les étapes "
+"du pipeline, catégories du support, réponses types et modèles de départ "
+"encore intacts passent dans cette langue."
+msgstr ""
+
+msgid ""
+"Prix de vente, devis, factures et tableaux de bord, au format de la langue "
+"(« 12 345,60 $ », « $12,345.60 »). Changer de devise ne convertit pas les "
+"montants déjà saisis. Les achats en devises gardent leur taux par commande."
+msgstr ""
+
+msgid "Couleur au format #RRVVBB."
+msgstr "Colour in #RRGGBB format."
+
+msgid "Retirer"
+msgstr ""
+
+msgid "Fichier trop lourd (2 Mo au plus)."
+msgstr ""
+
+msgid "Format non reconnu : SVG, PNG, JPEG ou WebP."
+msgstr "Format not recognised: SVG, PNG, JPEG or WebP."
+
+msgid ""
+"Ce SVG contient du script ou des liens externes : exportez-le sans "
+"(Inkscape : « SVG simple »)."
+msgstr ""
+
+msgid "Choisissez une réponse, ou passez l'étape."
+msgstr ""
+
+msgid "Fait"
+msgstr ""
+
+msgid "Passé"
+msgstr ""
+
+msgid "nom de la société"
+msgstr ""
+
+msgid "Affiché en haut du menu. Vide : le nom en majuscules."
+msgstr ""
+
+msgid "langue"
+msgstr ""
+
+msgid ""
+"Langue de l'interface pour qui n'en a pas choisi, et des documents envoyés "
+"aux clients. Vide : PSA_LANGUE, sinon le français."
+msgstr ""
+
+msgid "devise principale"
+msgstr ""
+
+msgid ""
+"Prix de vente, devis, factures et tableaux de bord. Vide : PSA_DEVISE, sinon "
+"l'euro."
+msgstr ""
+
+msgid "étapes"
+msgstr ""
+
+msgid "assistant terminé le"
+msgstr ""
+
+msgid "Logo"
+msgstr ""
+
+msgid "Logo blanc (fonds sombres)"
+msgstr ""
+
+msgid "Symbole blanc (menu)"
+msgstr ""
+
+msgid "Icône (onglet, écran d'accueil)"
+msgstr ""
+
+#, python-format
+msgid "%(titre)s : enregistré."
+msgstr ""
+
+msgid ""
+"Installation terminée. Vous pouvez revenir sur chaque étape depuis Réglages "
+"› Installation."
+msgstr ""
+
+msgid ""
+"Assistant mis de côté : reprenez-le quand vous voulez depuis Réglages › "
+"Installation."
+msgstr ""
+
 msgid "Intégrations"
 msgstr ""
 
@@ -2942,9 +3350,6 @@ msgid ""
 msgstr ""
 
 msgid "Signature des devis, facturation et comptabilité."
-msgstr ""
-
-msgid "Serveur de fichiers"
 msgstr ""
 
 msgid ""
@@ -4506,6 +4911,83 @@ msgstr ""
 msgid "Erreur inattendue : %(name)s."
 msgstr ""
 
+msgid "Mot de passe d'application"
+msgstr ""
+
+msgid "Secret de l'application"
+msgstr ""
+
+msgid "Jeton de renouvellement"
+msgstr ""
+
+msgid "Mot de passe du compte"
+msgstr ""
+
+msgid "Clé JSON du compte de service"
+msgstr ""
+
+msgid "Secret client"
+msgstr ""
+
+#, python-format
+msgid "le choix de %(nom)s à l'installation (SERVEUR_FICHIERS=%(code)s)"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(nom)s n'est pas le serveur de fichiers de cette installation "
+"(SERVEUR_FICHIERS=%(code)s)."
+msgstr ""
+
+#, python-brace-format
+msgid "{a} ou {b}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Dossiers des clients (pièces jointes, annexes des devis, PDF signés, "
+"documentation) rangés sur {nom}."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Option choisie à l'installation : SERVEUR_FICHIERS={code}, puis redémarrage. "
+"Accès : {variables}. {aide} L'interrupteur suit ce choix à chaque mise à "
+"jour (migrate) : il ne change pas le serveur utilisé."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Option choisie à l'installation : SERVEUR_FICHIERS={code}, puis redémarrage. "
+"Accès : {variables} ; facultatif : {facultatives}. {aide} L'interrupteur "
+"suit ce choix à chaque mise à jour (migrate) : il ne change pas le serveur "
+"utilisé."
+msgstr ""
+
+msgid ""
+"Aucun serveur de fichiers : les fichiers des clients restent sur ce serveur "
+"(MEDIA_ROOT)."
+msgstr ""
+
+#, python-format
+msgid "Choisir SERVEUR_FICHIERS=%(valeurs)s (ou local pour confirmer)."
+msgstr ""
+
+#, python-format
+msgid "SERVEUR_FICHIERS=%(code)s inconnu."
+msgstr ""
+
+#, python-format
+msgid "Valeurs possibles : %(valeurs)s."
+msgstr ""
+
+#, python-format
+msgid "Serveur de fichiers %(nom)s : variable(s) manquante(s) %(variables)s."
+msgstr ""
+
+msgid "Voir docs/configuration.md, section « Serveur de fichiers »."
+msgstr ""
+
 msgid "Intégration Infomaniak"
 msgstr ""
 
@@ -4938,9 +5420,6 @@ msgstr "d/m/Y H:i"
 msgid "(retenu pour les prochaines commandes de « %(client_final)s »)"
 msgstr ""
 
-msgid "Aucun"
-msgstr ""
-
 msgid "Rattacher"
 msgstr ""
 
@@ -5180,9 +5659,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Pas encore lu"
-msgstr ""
-
-msgid "Retirer"
 msgstr ""
 
 msgid "Aucun locataire pour l'instant."
@@ -6758,13 +7234,20 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le "
-"compte UI qui administre les consoles des clients : elle voit toutes les "
-"consoles dont ce compte est propriétaire ou super-administrateur, en lecture "
-"seule. Pour rattacher un site tout seul, écrivez le code client (CUAAMM-"
-"XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le "
-"dans « Sites UniFi »."
+"Clé d'API à créer sur unifi.ui.com › Paramètres › Clés API (« Créer une clé "
+"API »), avec le compte UI propriétaire des consoles des clients. Une clé ne "
+"voit que l'organisation (Fabric) où elle a été créée, ou les « Sites "
+"indépendants » : ajoutez-en une par organisation dans « Clés API UniFi ». "
+"Pour rattacher un site tout seul, écrivez le code client (CUAAMM-XXXX) dans "
+"le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites "
+"UniFi »."
 msgstr ""
+"Create the API key on unifi.ui.com › Settings › API Keys (“Create API Key”), "
+"with the UI account that owns the clients' consoles. A key only sees the "
+"organisation (Fabric) it was created in, or the “Independent Sites”: add one "
+"per organisation in “UniFi API keys”. To link a site automatically, write "
+"the client code (CUAAMM-XXXX) in the console or site name in UniFi; "
+"otherwise link it in “UniFi sites”."
 
 msgid "API Site Manager d'Ubiquiti. Ne changer que pour un essai."
 msgstr ""
@@ -6772,7 +7255,10 @@ msgstr ""
 msgid "Clé d'API"
 msgstr ""
 
-msgid "Envoyée dans l'en-tête X-API-Key."
+msgid ""
+"Facultatif : les clés se saisissent dans « Clés API UniFi ». Ici, une ou "
+"plusieurs clés séparées par des espaces, des virgules ou des retours à la "
+"ligne, ajoutées à celles de l'écran."
 msgstr ""
 
 msgid "Sites et équipements"
@@ -6782,6 +7268,23 @@ msgid "Relit les sites, leurs compteurs et l'état des équipements."
 msgstr ""
 
 msgid "Sites UniFi"
+msgstr ""
+
+msgid "secret du serveur"
+msgstr ""
+
+#, python-format
+msgid "secret du serveur n° %(n)s"
+msgstr ""
+
+msgid "Clé d'API (au moins une, dans « Clés API UniFi »)"
+msgstr ""
+
+msgid "Aucune clé d'API UniFi : en ajouter une dans « Clés API UniFi »."
+msgstr ""
+
+#, python-format
+msgid "Clé « %(nom)s » : %(erreur)s"
 msgstr ""
 
 msgid "Clé acceptée, mais aucune console UniFi n'est visible avec ce compte."
@@ -6804,6 +7307,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "(%(n)s clés)."
+msgstr ""
+
+#, python-format
 msgid "« %(site)s » n'apparaît plus dans UniFi (vu le %(date)s)."
 msgstr ""
 
@@ -6816,6 +7323,100 @@ msgstr ""
 
 msgid "Plus vu dans UniFi"
 msgstr ""
+
+msgid "Jamais vérifiée"
+msgstr ""
+
+msgid "Acceptée"
+msgstr ""
+
+msgid "organisation"
+msgstr "organisation"
+
+msgid "clé chiffrée"
+msgstr ""
+
+msgid "fin de la clé"
+msgstr ""
+
+msgid "vérification"
+msgstr ""
+
+msgid "consoles"
+msgstr ""
+
+msgid "sites"
+msgstr ""
+
+msgid "vérifiée le"
+msgstr ""
+
+msgid "ajoutée le"
+msgstr ""
+
+msgid "ajoutée par"
+msgstr ""
+
+msgid "clé d'API UniFi"
+msgstr ""
+
+msgid "clés d'API UniFi"
+msgstr ""
+
+msgid "Clés API UniFi"
+msgstr ""
+
+msgid "une par organisation · chiffrées, jamais réaffichées"
+msgstr "one per organisation · encrypted, never shown again"
+
+msgid "Organisation"
+msgstr "Organisation"
+
+msgid "Clé"
+msgstr ""
+
+msgid "Vérification"
+msgstr ""
+
+#, python-format
+msgid "Ajoutée le %(quand)s"
+msgstr ""
+
+msgid "Vérifier auprès d’UniFi"
+msgstr ""
+
+msgid "Vérifier"
+msgstr ""
+
+msgid "Retirer cette clé du PSA"
+msgstr ""
+
+msgid "Aucune clé saisie ici pour l'instant."
+msgstr ""
+
+#, python-format
+msgid "%(n)s clé lue dans le secret du serveur."
+msgid_plural "%(n)s clés lues dans le secret du serveur."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "ex. APIA"
+msgstr ""
+
+msgid "coller la clé"
+msgstr ""
+
+msgid "Vérifier et ajouter"
+msgstr ""
+
+msgid ""
+"Sur unifi.ui.com, choisissez l'organisation en haut à gauche, puis "
+"Paramètres › Clés API › « Créer une clé API », avec le compte propriétaire "
+"des consoles. La clé est essayée auprès d'UniFi avant d'être gardée."
+msgstr ""
+"On unifi.ui.com, pick the organisation at the top left, then Settings › API "
+"Keys › “Create API Key”, with the account that owns the consoles. The key is "
+"tried with UniFi before it is kept."
 
 msgid "Réseau UniFi"
 msgstr ""
@@ -6900,6 +7501,31 @@ msgstr ""
 
 #, python-format
 msgid "Sites UniFi relus : %(message)s"
+msgstr ""
+
+#, python-format
+msgid "%(consoles)s console(s), %(sites)s site(s)."
+msgstr ""
+
+msgid "Indiquez l'organisation et collez la clé."
+msgstr "Enter the organisation and paste the key."
+
+msgid "Cette clé est déjà enregistrée."
+msgstr ""
+
+#, python-format
+msgid "Clé non enregistrée : %(message)s"
+msgstr ""
+
+#, python-format
+msgid "Clé « %(nom)s » ajoutée : %(message)s"
+msgstr ""
+
+msgid "Clé illisible : la supprimer puis la saisir à nouveau."
+msgstr ""
+
+#, python-format
+msgid "Clé « %(nom)s » retirée du PSA. Pensez à la révoquer aussi dans UniFi."
 msgstr ""
 
 msgid "Intégration Zoom"
@@ -7016,6 +7642,253 @@ msgstr ""
 msgid "Dollar canadien"
 msgstr ""
 
+msgid "Découverte"
+msgstr ""
+
+msgid "Qualification"
+msgstr ""
+
+msgid "Proposition envoyée"
+msgstr ""
+
+msgid "Négociation"
+msgstr ""
+
+msgid "Urgente : 1 h / 4 h"
+msgstr ""
+
+msgid "Haute : 2 h / 1 jour"
+msgstr ""
+
+msgid "Normale : 4 h / 2 jours"
+msgstr ""
+
+msgid "Basse : 1 jour / 5 jours"
+msgstr ""
+
+msgid "Postes de travail"
+msgstr ""
+
+msgid "Ordinateur lent"
+msgstr ""
+
+msgid "Panne matérielle"
+msgstr ""
+
+msgid "Installation"
+msgstr ""
+
+msgid "Comptes et mots de passe"
+msgstr ""
+
+msgid "Envoi et réception"
+msgstr ""
+
+msgid "Agenda et contacts"
+msgstr ""
+
+msgid "Internet et réseau"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "Box et routeur"
+msgstr ""
+
+msgid "Imprimantes et scanners"
+msgstr ""
+
+msgid "Sauvegarde et fichiers"
+msgstr ""
+
+msgid "Nextcloud"
+msgstr ""
+
+msgid "Restauration"
+msgstr ""
+
+msgid "Sécurité"
+msgstr ""
+
+msgid "Virus, piratage"
+msgstr ""
+
+msgid "Mail suspect"
+msgstr ""
+
+msgid "Logiciels"
+msgstr ""
+
+msgid "Téléphones et tablettes"
+msgstr ""
+
+msgid "Conseil et achat"
+msgstr ""
+
+msgid "Piratage ou rançongiciel : urgent"
+msgstr ""
+
+msgid ""
+"virus, rançon, ranson, piraté, pirate, hacké, chiffré, cryptolocker, arnaque"
+msgstr ""
+
+msgid "sécurité"
+msgstr ""
+
+msgid "Accusé de prise en charge"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Bonjour {prenom},\n"
+"\n"
+"Je prends en charge votre demande {ticket} et reviens vers vous très vite.\n"
+"\n"
+"Bien cordialement,\n"
+"L'équipe support"
+msgstr ""
+
+msgid "Prise de main à distance"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Bonjour {prenom},\n"
+"\n"
+"Pour regarder cela ensemble, je vous propose une prise de main à distance. "
+"Pouvez-vous me donner un créneau qui vous arrange ?\n"
+"\n"
+"Bien cordialement,\n"
+"L'équipe support"
+msgstr ""
+
+msgid "Demande de précisions"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Bonjour {prenom},\n"
+"\n"
+"Pour avancer, pourriez-vous m'indiquer :\n"
+"- depuis quand le problème se produit ;\n"
+"- sur quel appareil ;\n"
+"- le message d'erreur exact (une capture d'écran est idéale).\n"
+"\n"
+"Bien cordialement,\n"
+"L'équipe support"
+msgstr ""
+
+msgid "Résolu, à confirmer"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Bonjour {prenom},\n"
+"\n"
+"Le problème devrait être réglé. Pouvez-vous me confirmer que tout fonctionne "
+"de votre côté ?\n"
+"\n"
+"Vous pouvez suivre et noter cette demande sur {portail}.\n"
+"\n"
+"Bien cordialement,\n"
+"L'équipe support"
+msgstr ""
+
+msgid "Installation réseau UniFi"
+msgstr ""
+
+msgid "Du relevé sur site à la recette : passerelle, switchs, bornes Wi-Fi."
+msgstr ""
+
+msgid "Arrivée d'un utilisateur"
+msgstr ""
+
+msgid "Onboarding : compte, poste, accès, prise en main."
+msgstr ""
+
+msgid "Départ d'un utilisateur"
+msgstr ""
+
+msgid "Offboarding : accès coupés, données récupérées, matériel rendu."
+msgstr ""
+
+msgid "Préparation"
+msgstr ""
+
+msgid "Recette"
+msgstr ""
+
+msgid "Poste"
+msgstr ""
+
+msgid "Relevé du site et plan d'implantation"
+msgstr ""
+
+msgid "Commander et réceptionner le matériel"
+msgstr ""
+
+msgid "Préconfigurer la console UniFi (réseaux, VLAN, Wi-Fi)"
+msgstr ""
+
+msgid "Poser et brasser les équipements"
+msgstr ""
+
+msgid "Mettre à jour les firmwares, adopter les équipements"
+msgstr ""
+
+msgid "Tester la couverture Wi-Fi et les débits"
+msgstr ""
+
+msgid "Mettre à jour la Documentation permanente du client"
+msgstr ""
+
+msgid "Faire signer le procès-verbal de recette"
+msgstr ""
+
+msgid "Créer le compte (messagerie, Authentik, annuaire)"
+msgstr ""
+
+msgid "Ouvrir les accès aux applications et dossiers partagés"
+msgstr ""
+
+msgid "Préparer le poste (inscription MDM, applications)"
+msgstr "Prepare the computer (MDM enrolment, applications)"
+
+msgid "Remettre le poste et configurer la MFA"
+msgstr ""
+
+msgid "Point de prise en main après une semaine"
+msgstr ""
+
+msgid "Désactiver le compte et révoquer les sessions"
+msgstr ""
+
+msgid "Transférer la messagerie et les fichiers au responsable"
+msgstr ""
+
+msgid "Récupérer le matériel et l'effacer (MDM)"
+msgstr ""
+
+msgid "Mettre à jour l'inventaire et la Documentation permanente"
+msgstr ""
+
+msgid "Assistance informatique à distance"
+msgstr ""
+
+msgid ""
+"Temps passé sur les tickets, au quart d'heure entamé. Tarif des tickets "
+"facturés au mois."
+msgstr ""
+
+msgid "Intervention informatique sur place"
+msgstr ""
+
+msgid ""
+"Temps passé sur place, une heure minimum, déplacement en plus. Tarif des "
+"tickets facturés au mois."
+msgstr ""
+
 msgid "actif"
 msgstr ""
 
@@ -7065,9 +7938,6 @@ msgid "arrondi du temps (min)"
 msgstr ""
 
 msgid "article"
-msgstr ""
-
-msgid "assistant terminé le"
 msgstr ""
 
 msgid "au"
@@ -7262,9 +8132,6 @@ msgstr ""
 msgid "devise"
 msgstr ""
 
-msgid "devise principale"
-msgstr ""
-
 msgid "diagnostic"
 msgstr ""
 
@@ -7389,7 +8256,7 @@ msgid "facture fournisseur Pennylane"
 msgstr ""
 
 msgid "facturer les échéances"
-msgstr ""
+msgstr "invoice the instalments"
 
 msgid "factures"
 msgstr ""
@@ -7646,9 +8513,6 @@ msgstr ""
 msgid "nom"
 msgstr ""
 
-msgid "nom de la société"
-msgstr ""
-
 msgid "nom fichier"
 msgstr ""
 
@@ -7895,9 +8759,6 @@ msgstr ""
 msgid "site web"
 msgstr ""
 
-msgid "sites"
-msgstr ""
-
 msgid "situation"
 msgstr ""
 
@@ -8031,12 +8892,6 @@ msgid "vues"
 msgstr ""
 
 msgid "émettre sans relecture"
-msgstr ""
-
-msgid "étapes"
-msgstr ""
-
-msgid "langue"
 msgstr ""
 
 msgid "langue préférée"
@@ -8814,9 +9669,6 @@ msgstr ""
 msgid "Chercher un poste"
 msgstr ""
 
-msgid "Poste"
-msgstr ""
-
 msgid "Utilisé par"
 msgstr ""
 
@@ -8975,15 +9827,6 @@ msgstr ""
 
 #, python-format
 msgid "%(tache)s · %(duree_min)s min (%(date)s)"
-msgstr ""
-
-msgid "Préparation"
-msgstr ""
-
-msgid "Installation"
-msgstr ""
-
-msgid "Recette"
 msgstr ""
 
 msgid "Formation"
@@ -9272,9 +10115,6 @@ msgid "Nom"
 msgstr ""
 
 msgid "Votre message"
-msgstr ""
-
-msgid "Fichiers"
 msgstr ""
 
 msgid "Autre chose à savoir ?"
@@ -9653,6 +10493,21 @@ msgstr ""
 
 #, python-format
 msgid "%(reference)s · %(get_type_display)s du %(cree_le)s"
+msgstr ""
+
+msgid "modifiée par"
+msgstr ""
+
+msgid "notes privées"
+msgstr ""
+
+msgid "enregistrée le"
+msgstr ""
+
+msgid "version de la note privée"
+msgstr ""
+
+msgid "versions de la note privée"
 msgstr ""
 
 msgid "pièce jointe"
@@ -10046,6 +10901,9 @@ msgstr "cal.diy booking %(uid)s: cancelled or rescheduled."
 msgid "déjà enregistré"
 msgstr ""
 
+msgid "Fichiers joints à la note privée"
+msgstr ""
+
 #, python-format
 msgid "%(reference)s « %(sujet)s » fusionné dans ce ticket."
 msgstr ""
@@ -10374,7 +11232,7 @@ msgstr ""
 msgid "Ticket mis à jour"
 msgstr ""
 
-msgid "Note ajoutée"
+msgid "Ajouté à la note privée"
 msgstr ""
 
 msgid "Réponse envoyée au client"
@@ -10382,6 +11240,20 @@ msgstr ""
 
 #, python-format
 msgid ", chrono arrêté (%(duree_lisible)s décomptées)."
+msgstr ""
+
+msgid "La note privée n'a pas pu être enregistrée."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(nom)s vient de modifier la note privée. Votre texte n'a pas été "
+"enregistré : copiez-le, rechargez la page et ajoutez-le à la note à jour."
+msgstr ""
+
+msgid ""
+"La note privée vient d'être modifiée. Votre texte n'a pas été enregistré : "
+"copiez-le, rechargez la page et ajoutez-le à la note à jour."
 msgstr ""
 
 #, python-format
@@ -10953,9 +11825,6 @@ msgstr ""
 msgid "Rendez-vous pris"
 msgstr ""
 
-msgid "Fait"
-msgstr ""
-
 msgid "l j F"
 msgstr "l j F"
 
@@ -11016,9 +11885,6 @@ msgid "dans l'agenda Nextcloud"
 msgstr ""
 
 msgid "absent de l'agenda Nextcloud"
-msgstr ""
-
-msgid "Passé"
 msgstr ""
 
 msgid "Annuler ce rendez-vous ?"
@@ -11399,9 +12265,6 @@ msgstr ""
 msgid "Convertie en affaire :"
 msgstr ""
 
-msgid "Société"
-msgstr ""
-
 msgid ""
 "La conversion crée la fiche client (prospect), le contact et l'affaire à la "
 "première étape du pipeline."
@@ -11722,9 +12585,6 @@ msgstr ""
 msgid ""
 "Chaque affichage ou copie d'un secret depuis le CRM. Les valeurs ne sont "
 "jamais enregistrées."
-msgstr ""
-
-msgid "Clé"
 msgstr ""
 
 msgid "Action"
@@ -12064,9 +12924,6 @@ msgstr ""
 msgid ""
 "Achats et stock : Entrée pour replier ou déplier, flèches haut et bas pour "
 "changer l'ordre"
-msgstr ""
-
-msgid "Achats et stock"
 msgstr ""
 
 msgid "Achats"
@@ -12753,6 +13610,8 @@ msgid ""
 "Devis accepté : acomptes, mensualités et solde se préparent ici, puis "
 "partent dans Pennylane."
 msgstr ""
+"Quote accepted: deposits, monthly instalments and the final invoice are "
+"prepared here, then sent to Pennylane."
 
 msgid "Préparer la facturation"
 msgstr ""
@@ -12938,9 +13797,6 @@ msgid ""
 "émet et les envoie."
 msgstr ""
 
-msgid "Contrats récurrents"
-msgstr ""
-
 msgid "Encaissements"
 msgstr ""
 
@@ -12969,7 +13825,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Mensualités dues"
-msgstr ""
+msgstr "Monthly instalments due"
 
 msgid "pas encore préparées"
 msgstr ""
@@ -13121,9 +13977,6 @@ msgid "Fichier"
 msgstr ""
 
 msgid "Correspondances"
-msgstr ""
-
-msgid "Vérification"
 msgstr ""
 
 msgid "Résultat"
@@ -13410,6 +14263,144 @@ msgid "Ignoré"
 msgstr ""
 
 msgid "Rien dans cette catégorie."
+msgstr ""
+
+msgid "Étapes de l'installation"
+msgstr ""
+
+msgid "(fait)"
+msgstr ""
+
+msgid "(passé)"
+msgstr ""
+
+#, python-format
+msgid "%(titre)s · Installation"
+msgstr ""
+
+#, python-format
+msgid "étape %(index)s sur %(total)s"
+msgstr ""
+
+msgid ""
+"L'assistant ne s'ouvrira plus au lancement ; reprenez-le depuis Réglages › "
+"Installation"
+msgstr ""
+
+msgid "Terminer plus tard"
+msgstr ""
+
+msgid ""
+"Laissé vide, le PSA garde le nom déclaré sur le serveur (PSA_SOCIETE_NOM)."
+msgstr ""
+
+msgid "Logos"
+msgstr ""
+
+msgid ""
+"SVG (de préférence), PNG, JPEG ou WebP, 2 Mo au plus. Un logo absent est "
+"remplacé par celui du thème, ou par le nom de la société."
+msgstr ""
+
+#, python-format
+msgid "%(libelle)s actuel"
+msgstr ""
+
+#, python-format
+msgid "%(libelle)s du thème"
+msgstr ""
+
+#, python-format
+msgid "Retirer %(nom_fichier)s"
+msgstr ""
+
+msgid ""
+"Cochez les modules à activer. Vous pourrez les changer plus tard depuis "
+"Réglages › Installation."
+msgstr ""
+
+msgid "imposée par PSA_OPTIONS"
+msgstr ""
+
+#, python-format
+msgid "Active aussi : %(requiert_join)s."
+msgstr ""
+
+msgid ""
+"Les options déclarées dans la variable PSA_OPTIONS du serveur restent "
+"actives : retirez-les de l'environnement pour les gérer ici."
+msgstr ""
+
+#, python-format
+msgid "Détecté sur le serveur : <b>%(detecte)s</b>."
+msgstr ""
+
+msgid "bientôt"
+msgstr ""
+
+msgid "Choix enregistré ; le connecteur arrive dans une prochaine version."
+msgstr ""
+
+msgid "Variables du serveur"
+msgstr ""
+
+msgid ""
+"Les adresses, identifiants et secrets restent sur le serveur : déclarez les "
+"variables indiquées (ou leurs fichiers <code>*_FILE</code> du coffre), puis "
+"redémarrez le PSA."
+msgstr ""
+
+msgid "Enregistrer et continuer"
+msgstr ""
+
+msgid "Vous pourrez y revenir depuis Réglages › Installation"
+msgstr ""
+
+msgid "Passer"
+msgstr ""
+
+msgid "Fin · Installation"
+msgstr ""
+
+msgid "C'est prêt"
+msgstr ""
+
+msgid ""
+"Il reste des étapes passées : complétez-les quand vous aurez les éléments, "
+"depuis Réglages › Installation."
+msgstr ""
+
+msgid "Toutes les étapes sont faites."
+msgstr ""
+
+msgid "Passé · compléter"
+msgstr ""
+
+msgid "Ouvrir le PSA"
+msgstr ""
+
+#, python-format
+msgid ""
+"Les choix faits à l'installation de %(societe_nom)s : chaque étape se "
+"modifie à tout moment."
+msgstr ""
+
+msgid "Reprendre l'assistant"
+msgstr ""
+
+#, python-format
+msgid "%(n)s étape à compléter :"
+msgid_plural "%(n)s étapes à compléter :"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Assistant terminé le %(termine_le_date)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"dernière modification par %(modifie_par_personne)s le %(modifie_le_date)s"
 msgstr ""
 
 msgid "activé, cliquer pour désactiver"
@@ -13801,9 +14792,6 @@ msgid ""
 "continuer »."
 msgstr ""
 
-msgid "Enregistrer et continuer"
-msgstr ""
-
 msgid ""
 "Des listes de tâches types (installation réseau, arrivée d'un utilisateur, "
 "migration de messagerie…) à appliquer en un clic à un projet."
@@ -13857,6 +14845,81 @@ msgid "×"
 msgstr ""
 
 msgid "Aucun temps saisi sur cette tâche."
+msgstr ""
+
+msgid "Réduire ou déplier la note privée"
+msgstr ""
+
+#, python-format
+msgid "Enregistrée à %%(heure)s"
+msgstr ""
+
+msgid "Modifications non enregistrées"
+msgstr ""
+
+msgid "La note n'a pas pu être enregistrée. Réessayez."
+msgstr ""
+
+msgid "Insertions rapides"
+msgstr ""
+
+msgid "Action :"
+msgstr ""
+
+msgid "Ajoute à la fin une ligne datée et signée"
+msgstr ""
+
+#, python-format
+msgid "SAD avec %(nom)s :"
+msgstr ""
+
+msgid "Support à distance avec le demandeur"
+msgstr ""
+
+msgid "SAD"
+msgstr ""
+
+#, python-format
+msgid "Appel avec %(nom)s :"
+msgstr ""
+
+msgid "Appel téléphonique avec le demandeur"
+msgstr ""
+
+msgid "À rappeler le"
+msgstr ""
+
+msgid "Rappel à faire : complétez la date"
+msgstr ""
+
+msgid "Rappel"
+msgstr ""
+
+msgid ""
+"Synthèse du dossier, visible de l'équipe seulement. Les boutons ci-dessus "
+"ajoutent une ligne datée et signée."
+msgstr ""
+
+#, python-format
+msgid "%(quand)s · %(qui)s"
+msgstr ""
+
+msgid "Jamais visible du client"
+msgstr ""
+
+msgid "Ctrl + Entrée"
+msgstr ""
+
+#, python-format
+msgid "Historique (%(n)s version)"
+msgid_plural "Historique (%(n)s versions)"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "actuelle"
+msgstr ""
+
+msgid "(vide)"
 msgstr ""
 
 #, python-format
@@ -14628,6 +15691,9 @@ msgstr ""
 msgid "Répondre au client"
 msgstr ""
 
+msgid "S'ajoute à la fin de la note privée, daté et signé"
+msgstr ""
+
 msgid "Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda"
 msgstr ""
 
@@ -14641,6 +15707,10 @@ msgid "Insérer une réponse type"
 msgstr ""
 
 msgid "Réponse type…"
+msgstr ""
+
+msgid ""
+"S'ajoute à la fin de la note privée, daté et signé. Jamais visible du client."
 msgstr ""
 
 msgid "Votre réponse partira par mail à"
@@ -14675,7 +15745,7 @@ msgstr ""
 msgid "Joindre des fichiers"
 msgstr ""
 
-msgid "Ajouter la note"
+msgid "Ajouter à la note privée"
 msgstr ""
 
 msgid ""
