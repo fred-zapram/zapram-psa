@@ -3,6 +3,7 @@ from django.conf import settings
 from django.core import checks
 
 import fichiers
+from django.utils.translation import gettext as _
 
 
 def verifier_serveur_fichiers(app_configs=None, **kwargs):
@@ -11,16 +12,18 @@ def verifier_serveur_fichiers(app_configs=None, **kwargs):
         if getattr(settings, "SERVEUR_FICHIERS", "") == fichiers.LOCAL or settings.DEBUG:
             return []
         return [checks.Warning(
-            "Aucun serveur de fichiers : les fichiers des clients restent sur ce serveur (MEDIA_ROOT).",
-            hint="Choisir SERVEUR_FICHIERS=" + "|".join(fichiers.FOURNISSEURS) + " (ou local pour confirmer).",
+            _("Aucun serveur de fichiers : les fichiers des clients restent sur ce serveur (MEDIA_ROOT)."),
+            hint=_("Choisir SERVEUR_FICHIERS=%(valeurs)s (ou local pour confirmer).")
+            % {"valeurs": "|".join(fichiers.FOURNISSEURS)},
             id="fichiers.W001")]
     f = fichiers.FOURNISSEURS.get(code)
     if f is None:
-        return [checks.Error(f"SERVEUR_FICHIERS={code} inconnu.",
-                             hint="Valeurs possibles : " + ", ".join([*fichiers.FOURNISSEURS, fichiers.LOCAL]) + ".",
+        return [checks.Error((_("SERVEUR_FICHIERS=%(code)s inconnu.") % {"code": code}),
+                             hint=_("Valeurs possibles : %(valeurs)s.") % {"valeurs": ", ".join([*fichiers.FOURNISSEURS, fichiers.LOCAL])},
                              id="fichiers.E001")]
     manquent = fichiers.variables_manquantes(f)
     if manquent:
-        return [checks.Error(f"Serveur de fichiers {f.nom} : variable(s) manquante(s) " + ", ".join(manquent) + ".",
-                             hint="Voir docs/configuration.md, section « Serveur de fichiers ».", id="fichiers.E002")]
+        return [checks.Error(_("Serveur de fichiers %(nom)s : variable(s) manquante(s) %(variables)s.")
+                             % {"nom": f.nom, "variables": ", ".join(manquent)},
+                             hint=_("Voir docs/configuration.md, section « Serveur de fichiers »."), id="fichiers.E002")]
     return []

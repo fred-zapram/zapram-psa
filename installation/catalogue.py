@@ -12,6 +12,7 @@ ligne `Choix` à la question concernée ; ajouter une option = une ligne `Option
 from dataclasses import dataclass, field
 
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 
 
 @dataclass(frozen=True)
@@ -103,66 +104,66 @@ _OIDC_OP = _OIDC + ("OIDC_OP_AUTHORIZATION_ENDPOINT", "OIDC_OP_TOKEN_ENDPOINT", 
 _HOTES = ("DJANGO_ALLOWED_HOSTS",)
 
 IDENTITE = Question(
-    "identite", "Fournisseur d'identité",
-    "Qui authentifie l'équipe (connexion unique et groupes) ? Sans fournisseur, les comptes sont créés "
-    "dans l'administration du PSA.",
+    "identite", _("Fournisseur d'identité"),
+    _("Qui authentifie l'équipe (connexion unique et groupes) ? Sans fournisseur, les comptes sont créés "
+    "dans l'administration du PSA."),
     (
-        Choix("authentik", "Authentik", aide="Application OAuth2/OpenID du PSA dans Authentik.",
+        Choix("authentik", "Authentik", aide=_("Application OAuth2/OpenID du PSA dans Authentik."),
               variables=_OIDC + ("OIDC_AUTHENTIK_URL",)),
-        Choix("keycloak", "Keycloak", aide="Client OpenID Connect confidentiel dans le royaume de l'équipe.",
+        Choix("keycloak", "Keycloak", aide=_("Client OpenID Connect confidentiel dans le royaume de l'équipe."),
               variables=_OIDC_OP),
-        Choix("entra_id", "Microsoft Entra ID", aide="Inscription d'application avec revendication « groups ».",
+        Choix("entra_id", "Microsoft Entra ID", aide=_("Inscription d'application avec revendication « groups »."),
               variables=_OIDC_OP),
         Choix("google", "Google Workspace", variables=_OIDC_OP),
-        Choix("autre_oidc", "Autre fournisseur OpenID Connect", variables=_OIDC_OP),
-        Choix("aucun", "Aucun : comptes locaux du PSA"),
+        Choix("autre_oidc", _("Autre fournisseur OpenID Connect"), variables=_OIDC_OP),
+        Choix("aucun", _("Aucun : comptes locaux du PSA")),
     ),
     detecter=_oidc,
 )
 
 PROXY = Question(
-    "proxy", "Proxy inverse",
-    "Ce qui reçoit le HTTPS devant le PSA. Il doit transmettre X-Forwarded-Proto et le nom d'hôte d'origine.",
+    "proxy", _("Proxy inverse"),
+    _("Ce qui reçoit le HTTPS devant le PSA. Il doit transmettre X-Forwarded-Proto et le nom d'hôte d'origine."),
     (
-        Choix("caddy", "Caddy (fourni avec le PSA)", aide="conteneur/Caddyfile : certificats automatiques.",
+        Choix("caddy", _("Caddy (fourni avec le PSA)"), aide=_("conteneur/Caddyfile : certificats automatiques."),
               variables=_HOTES),
         Choix("traefik", "Traefik", variables=_HOTES),
         Choix("nginx", "Nginx", variables=_HOTES),
-        Choix("nginx_proxy_manager", "Nginx Proxy Manager", variables=_HOTES),
+        Choix("nginx_proxy_manager", _("Nginx Proxy Manager"), variables=_HOTES),
         Choix("haproxy", "HAProxy", variables=_HOTES),
-        Choix("autre", "Autre (Coolify, pare-feu, répartiteur…)", variables=_HOTES),
+        Choix("autre", _("Autre (Coolify, pare-feu, répartiteur…)"), variables=_HOTES),
     ),
 )
 
 RDV = Question(
-    "rdv", "Prise de rendez-vous",
-    "Les clients réservent un créneau d'intervention ou un rendez-vous commercial.",
+    "rdv", _("Prise de rendez-vous"),
+    _("Les clients réservent un créneau d'intervention ou un rendez-vous commercial."),
     (
         Choix("caldiy", "Cal.diy", variables=("CALDIY_URL", "CALDIY_TYPE_RDV", "CALDIY_WEBHOOK_SECRET")),
         Choix("calendly", "Calendly", statut="prevu"),
         Choix("microsoft_bookings", "Microsoft Bookings", statut="prevu"),
-        Choix("aucun", "Aucune"),
+        Choix("aucun", _("Aucune")),
     ),
     detecter=_rdv,
 )
 
 AGENDA = Question(
-    "agenda", "Agenda de l'équipe",
-    "Où le PSA inscrit les interventions et rendez-vous.",
+    "agenda", _("Agenda de l'équipe"),
+    _("Où le PSA inscrit les interventions et rendez-vous."),
     (
-        Choix("nextcloud", "Nextcloud Agenda", variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR",
+        Choix("nextcloud", _("Nextcloud Agenda"), variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR",
                                                          "NEXTCLOUD_MOT_DE_PASSE", "NEXTCLOUD_AGENDA")),
         Choix("infomaniak", "Infomaniak Calendar", statut="prevu"),
-        Choix("google", "Google Agenda", statut="prevu"),
+        Choix("google", _("Google Agenda"), statut="prevu"),
         Choix("microsoft365", "Microsoft 365 (Outlook)", statut="prevu"),
-        Choix("aucun", "Aucun"),
+        Choix("aucun", _("Aucun")),
     ),
     detecter=_agenda,
 )
 
 FICHIERS = Question(
-    "fichiers", "Serveur de fichiers",
-    "Où sont rangés les dossiers des clients (documents, rapports, devis signés).",
+    "fichiers", _("Serveur de fichiers"),
+    _("Où sont rangés les dossiers des clients (documents, rapports, devis signés)."),
     (
         Choix("nextcloud", "Nextcloud", variables=("NEXTCLOUD_URL", "NEXTCLOUD_UTILISATEUR", "NEXTCLOUD_MOT_DE_PASSE",
                                                   "NEXTCLOUD_RACINE_CLIENTS")),
@@ -175,9 +176,9 @@ FICHIERS = Question(
         Choix("google_drive", "Google Drive", statut="prevu", disponible_si=_fournisseur_fichiers,
               variables=("GOOGLE_DRIVE_ID", "GOOGLE_DRIVE_CLE_JSON")),
         Choix("onedrive", "OneDrive / SharePoint", statut="prevu", disponible_si=_fournisseur_fichiers,
-              aide="Plus ONEDRIVE_UTILISATEUR (OneDrive) ou ONEDRIVE_LECTEUR (SharePoint).",
+              aide=_("Plus ONEDRIVE_UTILISATEUR (OneDrive) ou ONEDRIVE_LECTEUR (SharePoint)."),
               variables=("ONEDRIVE_LOCATAIRE", "ONEDRIVE_CLIENT_ID", "ONEDRIVE_SECRET_CLIENT")),
-        Choix("aucun", "Aucun"),
+        Choix("aucun", _("Aucun")),
     ),
     detecter=_fichiers,
 )
@@ -185,29 +186,29 @@ FICHIERS = Question(
 QUESTIONS = {q.code: q for q in (IDENTITE, PROXY, RDV, AGENDA, FICHIERS)}
 
 OPTIONS = (
-    Option("contrats_recurrents", "Contrats récurrents",
-           "Périodicités, engagement, lignes et arrondis par contrat, échéances facturées."),
-    Option("controle_parc", "Facturation contrôlée par le parc",
-           "Ne facture que les contrats dont les quantités correspondent au parc remonté (Datto, Mosyle…) "
-           "et alerte sur les écarts.", requiert=("contrats_recurrents",)),
-    Option("achats_stock", "Achats et stock", "Commandes fournisseurs, réceptions et stock."),
-    Option("pennylane", "Finance Pennylane",
-           "Trésorerie, factures fournisseurs, mandats de prélèvement, alerte impayés et export FEC "
-           "(le connecteur Pennylane de base n'en a pas besoin)."),
-    Option("reprise_dolibarr", "Reprise d'un Dolibarr",
-           "Commande dolibarr_reprendre : articles, clients, contacts, contrats et parc d'un Dolibarr."),
+    Option("contrats_recurrents", _("Contrats récurrents"),
+           _("Périodicités, engagement, lignes et arrondis par contrat, échéances facturées.")),
+    Option("controle_parc", _("Facturation contrôlée par le parc"),
+           _("Ne facture que les contrats dont les quantités correspondent au parc remonté (Datto, Mosyle…) "
+           "et alerte sur les écarts."), requiert=("contrats_recurrents",)),
+    Option("achats_stock", _("Achats et stock"), _("Commandes fournisseurs, réceptions et stock.")),
+    Option("pennylane", _("Finance Pennylane"),
+           _("Trésorerie, factures fournisseurs, mandats de prélèvement, alerte impayés et export FEC "
+           "(le connecteur Pennylane de base n'en a pas besoin).")),
+    Option("reprise_dolibarr", _("Reprise d'un Dolibarr"),
+           _("Commande dolibarr_reprendre : articles, clients, contacts, contrats et parc d'un Dolibarr.")),
 )
 OPTIONS_PAR_CODE = {o.code: o for o in OPTIONS}
 
 ETAPES = (
-    Etape("societe", "Société", "Le nom affiché dans l'interface, les e-mails, les devis et le portail client, "
-                                "et la devise des prix."),
-    Etape("charte", "Charte graphique", "Couleurs et logos de la société."),
-    Etape("identite", "Identité", "Connexion de l'équipe.", (IDENTITE,)),
-    Etape("proxy", "Proxy", "Accès HTTPS au PSA.", (PROXY,)),
-    Etape("agenda", "Agenda et rendez-vous", "Prise de rendez-vous des clients et agenda de l'équipe.", (RDV, AGENDA)),
-    Etape("fichiers", "Fichiers", "Dossiers des clients.", (FICHIERS,)),
-    Etape("options", "Options", "Modules facultatifs à activer pour cette installation."),
+    Etape("societe", _("Société"), _("La langue de l'interface et des documents, le nom affiché dans l'interface, "
+                                "les e-mails, les devis et le portail client, et la devise des prix.")),
+    Etape("charte", _("Charte graphique"), _("Couleurs et logos de la société.")),
+    Etape("identite", _("Identité"), _("Connexion de l'équipe."), (IDENTITE,)),
+    Etape("proxy", _("Proxy"), _("Accès HTTPS au PSA."), (PROXY,)),
+    Etape("agenda", _("Agenda et rendez-vous"), _("Prise de rendez-vous des clients et agenda de l'équipe."), (RDV, AGENDA)),
+    Etape("fichiers", _("Fichiers"), _("Dossiers des clients."), (FICHIERS,)),
+    Etape("options", _("Options"), _("Modules facultatifs à activer pour cette installation.")),
 )
 ETAPES_PAR_CODE = {e.code: e for e in ETAPES}
 

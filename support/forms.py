@@ -215,6 +215,13 @@ class RetourNiveau1Form(forms.Form):
         self.fields["vers"].label_from_instance = lambda u: u.get_full_name() or u.username
 
 
+class NotePriveeForm(forms.Form):
+    """Note privée du ticket, avec la version d'après laquelle elle a été écrite."""
+    texte = forms.CharField(required=False, max_length=100_000, strip=False,
+                            widget=forms.Textarea(attrs={"class": "champ", "rows": 8}))
+    version = forms.IntegerField(min_value=0, required=False)
+
+
 class ReponseForm(forms.Form):
     texte = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 7, "class": "champ"}))
     interne = forms.BooleanField(required=False)

@@ -15,6 +15,7 @@ from io import BytesIO
 
 from django.core.files.base import File
 from django.core.files.storage import Storage
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 class ErreurServeurFichiers(OSError):
@@ -24,7 +25,7 @@ class ErreurServeurFichiers(OSError):
 
 
 class StockageAPI(Storage):
-    nom_serveur = "Serveur de fichiers"
+    nom_serveur = gettext_lazy("Serveur de fichiers")
     cree_les_parents = False  # vrai si ecrire() crée lui-même les dossiers manquants
 
     def __init__(self, dossier="", timeout=60):
@@ -97,7 +98,7 @@ class StockageAPI(Storage):
         return infos["taille"]
 
     def url(self, nom):
-        raise NotImplementedError("Les fichiers se téléchargent par le PSA ou le portail (accès contrôlé).")
+        raise NotImplementedError(_("Les fichiers se téléchargent par le PSA ou le portail (accès contrôlé)."))
 
     # --- Ajouts du PSA -----------------------------------------------------------------------------
     def dossier_existe(self, nom):
@@ -116,7 +117,7 @@ class StockageAPI(Storage):
         try:
             message = self.tester_acces()
             if dossier and not self.dossier_existe(dossier):
-                message += f" Le dossier « {self.traduire(dossier)} » n'existe pas encore."
+                message += (_(" Le dossier « %(dossier)s » n'existe pas encore.") % {"dossier": self.traduire(dossier)})
         except OSError as e:
             raise ConnectionError(f"{self.nom_serveur} : {e}") from e
         return message
@@ -140,11 +141,10 @@ def http(methode, url, *, jeton=None, corps=None, json_corps=None, formulaire=No
             return r.status, r.headers, r.read()
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:300] if e.fp else ""
-        raise ErreurServeurFichiers(f"réponse {e.code} de {urllib.parse.urlsplit(url).netloc}. {detail}".strip(),
+        raise ErreurServeurFichiers((_("réponse %(code)s de %(netloc)s. %(detail)s") % {"code": e.code, "netloc": urllib.parse.urlsplit(url).netloc, "detail": detail}).strip(),
                                     code=e.code) from e
     except (urllib.error.URLError, TimeoutError) as e:
-        raise ErreurServeurFichiers(f"{urllib.parse.urlsplit(url).netloc} ne répond pas "
-                                    f"({getattr(e, 'reason', e)}).") from e
+        raise ErreurServeurFichiers((_("%(netloc)s ne répond pas (%(erreur)s).") % {"netloc": urllib.parse.urlsplit(url).netloc, "erreur": getattr(e, 'reason', e)})) from e
 
 
 def http_json(*args, **kwargs):

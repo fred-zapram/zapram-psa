@@ -1,0 +1,30 @@
+{% load espace i18n %}<section class="panneau" id="cles-unifi">
+  <div class="panneau-tete"><h2>{% icone 'cadenas' 16 %} {% translate "Clés API UniFi" %}</h2><span class="petit discret">{% translate "une par organisation · chiffrées, jamais réaffichées" %}</span></div>
+  {% if bloc.cles %}<div class="tableau-cadre"><table class="tableau unifi-cles">
+    <thead><tr><th>{% translate "Organisation" %}</th><th>{% translate "Clé" %}</th><th>{% translate "Vérification" %}</th><th></th></tr></thead>
+    <tbody>{% for k in bloc.cles %}<tr>
+      <td><b>{{ k.libelle }}</b><div class="sous-ligne">{% blocktranslate with quand=k.ajoutee_le|date:"SHORT_DATE_FORMAT" %}Ajoutée le {{ quand }}{% endblocktranslate %}{% if k.ajoutee_par %} · {{ k.ajoutee_par|personne }}{% endif %}</div></td>
+      <td><code>••••{{ k.fin }}</code></td>
+      <td><span class="pastille pastille--{% if k.statut == 'ok' %}ok{% elif k.statut == 'erreur' %}alerte{% else %}neutre{% endif %}">{{ k.get_statut_display }}</span>
+        {% if k.message %}<div class="sous-ligne">{{ k.message|truncatechars:110 }}</div>{% endif %}</td>
+      <td class="unifi-cles-actions">
+        <form method="post" action="{% url 'unifi_cle_verifier' k.pk %}">{% csrf_token %}<button class="bouton bouton--petit" title="{% translate 'Vérifier auprès d’UniFi' %}">{% icone 'actualiser' 15 %}<span class="sr">{% translate "Vérifier" %}</span></button></form>
+        <form method="post" action="{% url 'unifi_cle_supprimer' k.pk %}">{% csrf_token %}<button class="bouton bouton--petit bouton--discret" title="{% translate 'Retirer cette clé du PSA' %}">{% translate "Retirer" %}</button></form>
+      </td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="panneau-corps discret">{% translate "Aucune clé saisie ici pour l'instant." %}{% if bloc.serveur %} {% blocktranslate count n=bloc.serveur %}{{ n }} clé lue dans le secret du serveur.{% plural %}{{ n }} clés lues dans le secret du serveur.{% endblocktranslate %}{% endif %}</div>{% endif %}
+  <form method="post" action="{% url 'unifi_cle_ajouter' %}" class="panneau-corps unifi-cle-ajout" autocomplete="off">{% csrf_token %}
+    <label>{% translate "Organisation" %}<input class="champ" name="libelle" maxlength="120" required placeholder="{% translate 'ex. APIA' %}"></label>
+    <label>{% translate "Clé d'API" %}<input class="champ" name="cle" type="password" required autocomplete="new-password" spellcheck="false" placeholder="{% translate 'coller la clé' %}"></label>
+    <button class="bouton bouton--principal">{% icone 'plus' 16 %} {% translate "Vérifier et ajouter" %}</button>
+  </form>
+  <div class="panneau-corps petit discret">{% translate "Sur unifi.ui.com, choisissez l'organisation en haut à gauche, puis Paramètres › Clés API › « Créer une clé API », avec le compte propriétaire des consoles. La clé est essayée auprès d'UniFi avant d'être gardée." %}</div>
+</section>
+<style>
+.unifi-cles-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.unifi-cles-actions form { margin: 0; }
+.unifi-cle-ajout { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; }
+.unifi-cle-ajout label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+@media (max-width: 820px) { .unifi-cle-ajout { grid-template-columns: 1fr; } }
+</style>

@@ -14,10 +14,13 @@ from django.views.decorators.http import require_POST
 
 from config.theme import societe_nom, theme_actif
 
+from langues import donnees_depart
+
 from .catalogue import ETAPES, ETAPES_PAR_CODE, etape_suivante
 from .forms import CharteForm, OptionsForm, SocieteForm, TechnosForm
 from .models import Installation, Logo
 from .options import options_environnement
+from django.utils.translation import gettext as _
 
 administrateur = user_passes_test(lambda u: u.is_active and u.is_superuser)
 
@@ -67,7 +70,7 @@ def etape(request, code):
     if request.method == "POST" and form.is_valid():
         _enregistrer(e, i, form)
         _marquer(i, code, "fait", request.user)
-        messages.success(request, f"{e.titre} : enregistré.")
+        messages.success(request, (_("%(titre)s : enregistré.") % {"titre": e.titre}))
         return _apres(request, e)
 
     index = [x.code for x in ETAPES].index(code)
@@ -97,7 +100,10 @@ def _formulaire(e, i, donnees):
 
 def _enregistrer(e, i, form):
     if e.code == "societe":
+        avant = Installation.objects.filter(pk=i.pk).values_list("langue", flat=True).first() or ""
         form.save()
+        if i.langue and i.langue != avant:
+            donnees_depart.adapter(i.langue)
     elif e.code == "charte":
         form.enregistrer()
     elif e.code == "options":
@@ -114,8 +120,8 @@ def fin(request):
         i.termine_le = i.termine_le or timezone.now()
         i.modifie_par = request.user
         i.save()
-        messages.success(request, "Installation terminée. Vous pouvez revenir sur chaque étape depuis "
-                                  "Réglages › Installation.")
+        messages.success(request, _("Installation terminée. Vous pouvez revenir sur chaque étape depuis "
+                                  "Réglages › Installation."))
         return redirect("accueil")
     lignes = [{"e": e, "etat": (i.etapes or {}).get(e.code, "")} for e in ETAPES]
     return render(request, "installation/fin.html", {
@@ -130,7 +136,7 @@ def plus_tard(request):
     i.termine_le = i.termine_le or timezone.now()
     i.modifie_par = request.user
     i.save()
-    messages.info(request, "Assistant mis de côté : reprenez-le quand vous voulez depuis Réglages › Installation.")
+    messages.info(request, _("Assistant mis de côté : reprenez-le quand vous voulez depuis Réglages › Installation."))
     return redirect("accueil")
 
 

@@ -15,6 +15,7 @@ from integrations.execution import lancer, tester
 from integrations.models import Integration, LienExterne
 from integrations.registre import classe, connecteur
 from integrations_unifi import api
+from integrations_unifi.models import CleUniFi
 
 User = get_user_model()
 CLE = "cle-de-test-unifi"
@@ -330,3 +331,141 @@ class NomsConsoleTests(TestCase):
     def test_sans_nom_de_console(self):
         s = api.assembler([site_api("S1", "H1", "Default")], [])[0]
         self.assertEqual(s["nom"], "Default")
+
+
+class APIParCle:
+    """Simule api.ui.com avec une clé par organisation UniFi : chaque clé voit ses propres consoles."""
+
+    def __init__(self, par_cle):
+        self.par_cle = par_cle  # {clé: FausseAPI ou HTTPError}
+        self.cles = []
+
+    def __call__(self, demande, timeout=None):
+        cle = demande.get_header("X-api-key")
+        self.cles.append(cle)
+        cible = self.par_cle[cle]
+        if isinstance(cible, Exception):
+            raise cible
+        return cible(demande, timeout)
+
+
+@mock.patch.dict(os.environ, {"INTEGRATION_UNIFI_CLE": "cle-org-a, cle-org-b\ncle-org-a"})
+class PlusieursClesTests(Base):
+    def fausse(self, b=None):
+        return APIParCle({
+            "cle-org-a": FausseAPI(sites=[site_api("S1", "H1", "Siège A")], hotes=[{"id": "H1"}],
+                                   appareils=[{"hostId": "H1", "devices": [appareil("Borne A")]}]),
+            "cle-org-b": b or FausseAPI(sites=[site_api("S1", "H2", "Siège B"), site_api("S2", "H2", "Annexe B"),
+                                               site_api("S1", "H1", "Siège A")],
+                                        hotes=[{"id": "H2"}, {"id": "H1"}],
+                                        appareils=[{"hostId": "H2", "devices": [appareil("Borne B")]}]),
+        })
+
+    def test_cles_lues_sans_doublon(self):
+        self.assertEqual(api.cles(" a, b;c\n\na  "), ["a", "b", "c"])
+        self.assertEqual([v for _n, v in self.c.cles()], ["cle-org-a", "cle-org-b"])
+
+    def test_test_de_connexion_cumule_les_organisations(self):
+        fausse = self.fausse()
+        with mock.patch("urllib.request.urlopen", side_effect=fausse):
+            ok, message = tester(self.c)
+        self.assertTrue(ok, message)
+        self.assertEqual(message, "Connecté à UniFi : 2 consoles, 3 sites (2 clés).")
+        self.assertEqual(set(fausse.cles), {"cle-org-a", "cle-org-b"})
+
+    def test_synchro_cumule_les_organisations(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.fausse()):
+            journal = lancer(self.c, "sites")
+        self.assertEqual(journal.statut, "ok", journal.message)
+        ids = set(LienExterne.objects.filter(integration="unifi").values_list("id_externe", flat=True))
+        self.assertEqual(ids, {"H1/S1", "H2/S1", "H2/S2"})
+
+    def test_cle_refusee_nommee_par_son_numero(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.fausse(b=erreur_http(403))):
+            ok, message = tester(self.c)
+        self.assertFalse(ok)
+        self.assertIn("Clé « secret du serveur n° 2 »", message)
+        self.assertNotIn("cle-org-b", message)
+
+
+@mock.patch.dict(os.environ, {"INTEGRATION_UNIFI_CLE": ""})
+class ClesAEcranTests(Base):
+    """Réglages › Intégrations › UniFi : clés collées à l'écran, vérifiées, chiffrées, jamais réaffichées."""
+
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_user("camille", password="x", is_staff=True, is_superuser=True)
+        self.client.force_login(self.admin)
+
+    def ajouter(self, libelle, cle, fausse):
+        with mock.patch("urllib.request.urlopen", side_effect=fausse):
+            return self.client.post("/reglages/integrations/unifi/cles/ajouter/", {"libelle": libelle, "cle": cle},
+                                    follow=True)
+
+    def test_sans_aucune_cle_a_configurer(self):
+        self.assertTrue(any("Clés API UniFi" in str(m) for m in self.c.manquants()))
+        self.assertContains(self.client.get("/reglages/integrations/unifi/"), "Aucune clé saisie ici")
+
+    def test_ajout_verifie_chiffre_et_masque(self):
+        valeur = "cle-apia-1234567890-wxyz"
+        r = self.ajouter("APIA", valeur, APIParCle({valeur: FausseAPI(sites=[site_api("S1", "H1", "APIA")])}))
+        self.assertContains(r, "Clé « APIA » ajoutée")
+        self.assertContains(r, "••••wxyz")
+        self.assertNotContains(r, valeur)
+        cle = CleUniFi.objects.get()
+        self.assertNotIn(valeur, cle.chiffree)
+        self.assertEqual(cle.valeur, valeur)
+        self.assertEqual((cle.statut, cle.consoles, cle.sites, cle.ajoutee_par), ("ok", 1, 1, self.admin))
+        self.assertEqual(self.c.manquants(), [])
+        self.assertEqual(self.c.cles(), [("APIA", valeur)])
+
+    def test_cle_refusee_pas_enregistree(self):
+        r = self.ajouter("BD", "mauvaise", APIParCle({"mauvaise": erreur_http(401)}))
+        self.assertContains(r, "Clé non enregistrée")
+        self.assertFalse(CleUniFi.objects.exists())
+
+    def test_doublon_refuse(self):
+        fausse = APIParCle({"k1": FausseAPI()})
+        self.ajouter("APIA", "k1", fausse)
+        r = self.ajouter("Autre", "k1", fausse)
+        self.assertContains(r, "déjà enregistrée")
+        self.assertEqual(CleUniFi.objects.count(), 1)
+
+    def test_synchro_lit_toutes_les_cles_de_l_ecran(self):
+        for nom, valeur in (("A", "ka"), ("B", "kb")):
+            cle = CleUniFi(libelle=nom)
+            cle.valeur = valeur
+            cle.save()
+        fausse = APIParCle({"ka": FausseAPI(sites=[site_api("S1", "H1", "A")]),
+                            "kb": FausseAPI(sites=[site_api("S1", "H2", "B")], hotes=[{"id": "H2"}])})
+        with mock.patch("urllib.request.urlopen", side_effect=fausse):
+            journal = lancer(self.c, "sites")
+        self.assertEqual(journal.statut, "ok", journal.message)
+        self.assertEqual(LienExterne.objects.filter(integration="unifi").count(), 2)
+
+    def test_verifier_puis_retirer(self):
+        cle = CleUniFi(libelle="APIA")
+        cle.valeur = "ka"
+        cle.save()
+        with mock.patch("urllib.request.urlopen", side_effect=APIParCle({"ka": erreur_http(403)})):
+            r = self.client.post(f"/reglages/integrations/unifi/cles/{cle.pk}/verifier/", follow=True)
+        self.assertContains(r, "(403)")
+        cle.refresh_from_db()
+        self.assertEqual(cle.statut, "erreur")
+        r = self.client.post(f"/reglages/integrations/unifi/cles/{cle.pk}/supprimer/", follow=True)
+        self.assertContains(r, "retirée du PSA")
+        self.assertFalse(CleUniFi.objects.exists())
+
+    def test_reserve_aux_administrateurs(self):
+        self.client.force_login(User.objects.create_user("jp", password="x", is_staff=True))
+        r = self.client.post("/reglages/integrations/unifi/cles/ajouter/", {"libelle": "A", "cle": "k"})
+        self.assertNotEqual(r.status_code, 200)
+        self.assertFalse(CleUniFi.objects.exists())
+
+    def test_cle_illisible_apres_changement_de_secret_key(self):
+        cle = CleUniFi(libelle="APIA")
+        cle.valeur = "ka"
+        cle.save()
+        with self.settings(SECRET_KEY="autre", SECRET_KEY_FALLBACKS=[]):
+            self.assertEqual(CleUniFi.objects.get().valeur, "")
+            self.assertEqual(self.c.cles(), [])

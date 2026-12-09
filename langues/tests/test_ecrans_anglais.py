@@ -158,9 +158,13 @@ class EcransReglagesEnAnglaisTests(TestCase):
     def adresses(self):
         from integrations.registre import classes
 
+        from installation.catalogue import ETAPES
+
         codes = [c.code for c in classes()]
         return (["/reglages/droits/", "/reglages/integrations/", "/reglages/integrations/?onglet=actifs",
-                 "/reglages/importation/"] + [f"/reglages/integrations/{code}/" for code in codes])
+                 "/reglages/importation/", "/reglages/installation/", "/reglages/installation/fin/"]
+                + [f"/reglages/integrations/{code}/" for code in codes]
+                + [f"/reglages/installation/{e.code}/" for e in ETAPES])
 
     def test_pages_en_anglais(self):
         rapport = []

@@ -16,6 +16,7 @@ from django.conf import settings
 from django.utils.deconstruct import deconstructible
 
 from .api import ErreurServeurFichiers, JetonEnCache, StockageAPI, http, http_json
+from django.utils.translation import gettext as _, gettext_lazy
 
 API = "https://www.googleapis.com/drive/v3"
 ENVOI = "https://www.googleapis.com/upload/drive/v3/files"
@@ -140,4 +141,4 @@ class GoogleDriveStorage(StockageAPI):
 
     def tester_acces(self):
         r = self._get(f"{API}/drives/{self.id_drive}", fields="name")
-        return f"Connecté au drive partagé « {r.get('name', '?')} »."
+        return (_("Connecté au drive partagé « %(nom)s ».") % {"nom": r.get('name', '?')})

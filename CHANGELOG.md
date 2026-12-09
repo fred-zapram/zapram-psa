@@ -5,10 +5,42 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+
+- Note privée du ticket : une seule par ticket, toujours visible en tête de la colonne de droite
+  (elle flotte en faisant défiler ; sur téléphone, un bouton de l'en-tête y mène). Insertions
+  rapides datées et signées (Action, SAD avec le demandeur, Appel, Rappel), enregistrement sans
+  recharger la page (Ctrl + Entrée), historique de toutes les versions et protection contre
+  l'écrasement quand deux techniciens l'écrivent en même temps. « Note privée » dans la zone de
+  réponse ajoute le texte à la fin de cette note au lieu de créer une note de plus dans le fil.
+  À la mise à jour, les notes internes déjà écrites sont reprises dans la note privée de leur
+  ticket (elles restent aussi dans le fil). Teinte « privée » tirée de la charte (aqua par défaut).
+- Choix de la langue à la première étape de l'assistant d'installation (français, anglais UK ou
+  US) : langue par défaut de l'équipe et des documents aux clients. Les étapes du pipeline, SLA,
+  catégories et réponses types du support, modèles de projets et articles du tarif horaire créés
+  à l'installation passent dans cette langue, s'ils n'ont pas été modifiés. L'assistant lui-même
+  et les cartes des serveurs de fichiers sont traduits.
+- UniFi : tableau « Clés API UniFi » dans Réglages › Intégrations › UniFi. On colle une clé par
+  organisation UniFi (Fabric) : elle est essayée auprès d'UniFi, puis gardée chiffrée en base (clé
+  dérivée de `DJANGO_SECRET_KEY`) et n'est plus affichée que par ses 4 derniers caractères. Une clé UniFi
+  ne voit que l'organisation où elle a été créée : avec une clé par organisation, le PSA lit toutes les
+  consoles des clients. `INTEGRATION_UNIFI_CLE` devient facultatif et accepte aussi plusieurs clés.
+- Connecteurs : `bloc_reglages` et `urls_reglages` pour ajouter un bloc et des écrans d'administration à
+  la fiche d'un connecteur.
+
 ### Modifié
 
 - Thème neutre : l'Aqua Splash (couleur « ciel ») se voit aussi en mode clair, avec des titres de menu,
   un liseré et un fond sur l'entrée active et le symbole du logo en Aqua. Captures FR et EN refaites.
+- Réponses types de départ du support signées « L'équipe support » au lieu d'un prénom (nouvelles
+  installations ; les réponses déjà créées ne changent pas).
+
+### Corrigé
+
+- Achats et stock : la devise principale de l'installation remplace l'euro écrit en dur (devise
+  par défaut des fournisseurs et des commandes, taux de change, valeur du stock, totaux convertis).
+  Devise CAD ajoutée aux achats.
+- Bandeau du chrono : « ce ticket », « ce problème », « cette tâche » suivent la langue de la page.
 
 ## [1.1.0] - 2026-12-04
 
