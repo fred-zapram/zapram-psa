@@ -17,6 +17,16 @@
 .sla--pause { color: var(--texte-3); font-style: italic; }
 .ref { font: 600 12px/1 Inter, sans-serif; color: var(--texte-3); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 
+/* Tout ce qui est privé (note privée, notes internes du fil) a sa teinte, tirée de la couleur de la charte :
+   l'aqua d'Aqua Splash par défaut, la couleur principale du thème choisi sinon. Une installation peut la
+   changer ici sans toucher au reste. */
+:root {
+  --prive: var(--accent);
+  --prive-fond: color-mix(in srgb, var(--prive) 9%, var(--surface));
+  --prive-trait: color-mix(in srgb, var(--prive) 38%, var(--trait));
+  --prive-texte: color-mix(in srgb, var(--prive) 70%, var(--texte));
+}
+
 /* Fiche ticket : la conversation à gauche, les propriétés à droite */
 .grille--ticket { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: start; }
 .fil { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -27,11 +37,11 @@
 .bulle-corps { padding: 8px 16px 14px; white-space: pre-line; overflow-wrap: anywhere; }
 .bulle--client { border-left: 3px solid var(--ciel); }
 .bulle--reponse { border-left: 3px solid var(--klein); }
-.bulle--note { background: color-mix(in srgb, #FFD166 14%, var(--surface)); border-color: color-mix(in srgb, #E0A800 35%, var(--trait)); }
+.bulle--note { background: var(--prive-fond); border-color: var(--prive-trait); border-style: dashed; }
 .bulle--systeme { background: none; border: 0; box-shadow: none; color: var(--texte-3); font-size: 13px;
   display: flex; gap: 8px; align-items: center; padding: 0 4px; }
 .etiquette-type { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texte-3); }
-.bulle--note .etiquette-type { color: #8A5300; }
+.bulle--note .etiquette-type { color: var(--prive-texte); }
 .pj { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 14px; }
 .pj a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--trait);
   border-radius: 7px; font-size: 13px; color: var(--texte-2); background: var(--surface-2); max-width: 100%; }
@@ -46,7 +56,7 @@
 .reponse .bascule input { position: absolute; opacity: 0; pointer-events: none; }
 .reponse .bascule input:checked + span { color: var(--texte); }
 .reponse .bascule label:has(input:checked) { background: var(--survol); color: var(--texte); }
-.reponse.est-note .bulle-zone { background: color-mix(in srgb, #FFD166 12%, var(--surface)); }
+.reponse.est-note .bulle-zone { background: var(--prive-fond); }
 .reponse .bulle-zone { padding: 10px 16px; }
 .reponse textarea { min-height: 120px; }
 .reponse .outils { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 0 16px 14px; }
@@ -54,6 +64,35 @@
 .reponse .outils .temps { width: 82px; }
 .reponse .outils .envoyer { margin-left: auto; }
 .reponse input[type=file] { font-size: 13px; color: var(--texte-2); max-width: 220px; }
+
+/* Note privée du ticket : une seule, en tête de la colonne de droite. Sur grand écran elle flotte
+   (reste visible en faisant défiler) ; sur petit écran elle vient après la conversation, et un bouton
+   de l'en-tête y mène. */
+.note-ticket { scroll-margin-top: 90px; background: var(--prive-fond); border-color: var(--prive-trait); border-top: 3px solid var(--prive); }
+.note-ticket .panneau-tete h2 .icone { color: var(--prive-texte); }
+.note-ticket textarea { width: 100%; min-height: 150px; max-height: 46vh; resize: vertical; background: var(--surface);
+  font-size: 13.5px; line-height: 1.5; }
+.note-insertions { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.note-insertions .bouton { flex: 1 1 auto; justify-content: center; height: 28px; padding: 0 7px; gap: 4px;
+  font-size: 12.5px; background: var(--surface);
+  border-color: var(--prive-trait); }
+.note-insertions .bouton:hover { border-color: var(--prive); color: var(--prive-texte); }
+.note-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.note-ticket--modifiee [data-note-etat] { color: var(--attention); font-weight: 550; }
+.note-ticket--erreur [data-note-etat] { color: var(--alerte); font-weight: 550; }
+.note-ticket--reduite .panneau-corps { display: none; }
+.note-ticket--reduite .panneau-tete { padding-bottom: 12px; }
+.note-historique { margin-top: 10px; border-top: 1px solid var(--prive-trait); padding-top: 8px; }
+.note-historique ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.note-historique summary { cursor: pointer; }
+.note-version { white-space: pre-line; overflow-wrap: anywhere; font-size: 12.5px; color: var(--texte-2);
+  background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-petit); padding: 8px 10px;
+  margin: 4px 0 6px; max-height: 240px; overflow: auto; }
+.aller-note { display: none; }
+@media (min-width: 981px) {
+  .pile--laterale .note-ticket { position: sticky; top: 76px; z-index: 5; max-height: calc(100vh - 92px);
+    overflow: auto; box-shadow: var(--ombre-haute); }
+}
 
 /* Panneau latéral compact */
 .proprietes .rang { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
@@ -72,6 +111,7 @@
 
 @media (max-width: 980px) {
   .grille--ticket { grid-template-columns: minmax(0, 1fr); }
+  .aller-note { display: inline-flex; }
 
 }
 

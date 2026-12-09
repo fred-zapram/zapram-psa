@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Q, Sum
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -15,12 +15,13 @@ from espace.views import ecran
 from integrations.panneaux import panneaux_ticket
 
 from . import authentik, notifications, rendezvous, services
-from .forms import (ArticleForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, ProfilAgentForm, ProprietesForm, ReponseForm,
+from .forms import (ArticleForm, NotePriveeForm, AssignationForm, CommercialForm, EscaladeForm, IntervenantForm, ProfilAgentForm, ProprietesForm, ReponseForm,
                     RetourNiveau1Form, TempsForm, TicketForm, equipe)
 from .models import (AccesPortail, Article, InvitationPortail, Niveau, ProfilAgent, Categorie, PieceJointe, Priorite,
                      ReponseType, SaisieTemps, Ticket,
                      numero_de_reference,
                      arrondir_duree, consommation_forfait_minutes, duree_lisible, solde_forfait_minutes)
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 S = Ticket.Statut
@@ -140,7 +141,7 @@ def ticket(request, numero):
                 chrono_services.abandonner(chrono)
             sans_texte = not (d["texte"] or "").strip() and not d["fichiers"]
             messages.success(request, (_("Ticket mis à jour") if sans_texte else
-                                       _("Note ajoutée") if interne else _("Réponse envoyée au client"))
+                                       _("Ajouté à la note privée") if interne else _("Réponse envoyée au client"))
                              + ((_(", chrono arrêté (%(duree_lisible)s décomptées).") % {"duree_lisible": duree_lisible(arrondir_duree(temps_min, d['mode'], t.contrat))})
                                 if par_chrono else "."))
             return redirect("ticket", numero=numero)
@@ -167,7 +168,50 @@ def ticket(request, numero):
         "retour_form": RetourNiveau1Form(ticket=t),
         "commercial_form": CommercialForm(),
         "proposition_rdv": rendezvous.texte_proposition(t, request.user),
+        **_contexte_note(t, request.user),
         "panneaux_integrations": panneaux_ticket(t, request)})
+
+
+def _contexte_note(t, user):
+    """Panneau « Note privée » : texte, version lue (contre l'écrasement), historique et insertions rapides."""
+    note = services.note_privee(t)
+    versions = list(note.versions.select_related("auteur")[:20]) if note else []
+    demandeur = str(t.demandeur) if t.demandeur_id else ""
+    return {"note": note, "note_versions": versions, "note_version": versions[0].pk if versions else 0,
+            "note_signature": user.get_full_name() or user.get_username(), "note_demandeur": demandeur}
+
+
+@ecran
+@require_POST
+def ticket_note_privee(request, numero):
+    """Enregistre la note privée du ticket. Répond en JSON au panneau (enregistrement sans recharger la page)."""
+    t = get_object_or_404(Ticket, numero=numero)
+    en_json = request.headers.get("Accept", "").startswith("application/json")
+    form = NotePriveeForm(request.POST)
+    if not form.is_valid():
+        if en_json:
+            return JsonResponse({"erreur": " ".join(e for l in form.errors.values() for e in l)}, status=400)
+        messages.error(request, _("La note privée n'a pas pu être enregistrée."))
+        return redirect("ticket", numero=numero)
+    d = form.cleaned_data
+    try:
+        note = services.enregistrer_note_privee(t, d["texte"], request.user, version_lue=d["version"])
+    except services.NoteModifiee as e:
+        qui = e.note.modifie_par.get_full_name() or e.note.modifie_par.get_username() if e.note.modifie_par else ""
+        texte = (_("%(nom)s vient de modifier la note privée. Votre texte n'a pas été enregistré : "
+                   "copiez-le, rechargez la page et ajoutez-le à la note à jour.") % {"nom": qui} if qui else
+                 _("La note privée vient d'être modifiée. Votre texte n'a pas été enregistré : "
+                   "copiez-le, rechargez la page et ajoutez-le à la note à jour."))
+        if en_json:
+            return JsonResponse({"erreur": texte, "conflit": True}, status=409)
+        messages.error(request, texte)
+        return redirect("ticket", numero=numero)
+    version = note.versions.values_list("pk", flat=True).first() or 0
+    if en_json:
+        return JsonResponse({"version": version, "modifie_le": date_format(timezone.localtime(note.modifie_le),
+                                                                          "SHORT_DATETIME_FORMAT")})
+    messages.success(request, _("Note privée enregistrée."))
+    return redirect("ticket", numero=numero)
 
 
 def _contexte_probleme(t):

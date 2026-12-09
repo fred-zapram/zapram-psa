@@ -15,7 +15,7 @@
       {% if t.fusionne_dans %}<span>{% icone 'lien' 15 %}{% translate "Fusionné dans" %} <a href="{% url 'ticket' t.fusionne_dans.numero %}">{{ t.fusionne_dans.reference }}</a></span>{% endif %}
     </div>
   </div>
-  <div class="boutons"><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
+  <div class="boutons"><a class="bouton aller-note" href="#note-privee">{% icone 'cadenas' 16 %} {% translate "Note privée" %}</a><a class="bouton" href="{% url 'ticket_modifier' t.numero %}">{% icone 'crayon' 16 %} {% translate "Modifier" %}</a></div>
 </div>
 
 <div class="grille grille--ticket">
@@ -44,7 +44,7 @@
     <form class="bulle reponse" method="post" enctype="multipart/form-data" data-reponse>{% csrf_token %}
       <div class="bascule" role="radiogroup" aria-label="{% translate 'Type de message' %}">
         <label><input type="radio" name="interne" value="" checked><span>{% translate "Répondre au client" %}</span></label>
-        <label><input type="radio" name="interne" value="1"><span>{% translate "Note interne" %}</span></label>
+        <label title="{% translate "S'ajoute à la fin de la note privée, daté et signé" %}"><input type="radio" name="interne" value="1"><span>{% translate "Note privée" %}</span></label>
         {% if proposition_rdv %}<button type="button" class="bouton bouton--discret bouton--petit" data-rdv="{{ proposition_rdv }}" title="{% translate 'Ajoute à la réponse un lien pour réserver 15 minutes dans votre agenda' %}" style="margin-left:auto">{% icone 'horloge' 14 %} {% translate "Proposer un créneau de 15 min" %}</button>
         {% else %}<a class="discret petit" href="{% url 'mon_agenda' %}?suivant={{ request.path|urlencode }}" style="margin-left:auto;align-self:center">{% translate "Régler mon créneau de support" %}</a>{% endif %}
         {% if reponses_types %}<select class="champ" data-reponse-type aria-label="{% translate 'Insérer une réponse type' %}" style="width:auto;min-height:30px;height:30px;padding-top:2px;padding-bottom:2px;font-size:13px">
@@ -53,7 +53,7 @@
         </select>{% endif %}
       </div>
       <div class="bulle-zone">
-        <textarea class="champ" name="texte" rows="6" placeholder="{% if t.email_contact %}{% translate 'Votre réponse partira par mail à' %} {{ t.email_contact }}{% else %}{% translate "Pas d'adresse mail : la réponse restera visible sur le portail" %}{% endif %}" aria-label="{% translate 'Message' %}">{{ form.texte.value|default:'' }}</textarea>
+        <textarea class="champ" name="texte" rows="6" data-placeholder-note="{% translate "S'ajoute à la fin de la note privée, daté et signé. Jamais visible du client." %}" placeholder="{% if t.email_contact %}{% translate 'Votre réponse partira par mail à' %} {{ t.email_contact }}{% else %}{% translate "Pas d'adresse mail : la réponse restera visible sur le portail" %}{% endif %}" aria-label="{% translate 'Message' %}">{{ form.texte.value|default:'' }}</textarea>
         {% for e in form.texte.errors %}<div class="message-erreur">{{ e }}</div>{% endfor %}
       </div>
       <div class="outils">
@@ -62,7 +62,7 @@
         {% if chrono %}<span style="display:inline-flex;gap:6px;align-items:center"><label class="case-chrono" title="{% translate "Coché : la réponse arrête le chrono et décompte son temps, au quart d'heure (1 h minimum sur place). Décoché : le chrono continue." %}"><input type="checkbox" name="chrono" value="1" data-arret-chrono> {% icone 'chrono' 16 %} {% translate "Arrêter le chrono et compter" %}</label> {{ form.mode }}</span>
         {% else %}<span title="{% translate "Temps passé, arrondi au quart d'heure (1 h minimum sur place)" %}" style="display:inline-flex;gap:6px;align-items:center">{% icone 'horloge' 16 %}<input class="champ temps" type="number" name="temps_min" min="0" max="1440" placeholder="{% translate 'min' %}" inputmode="numeric" aria-label="{% translate 'Temps passé en minutes' %}"> {{ form.mode }}</span>{% endif %}
         <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" title="{% translate 'Joindre des fichiers' %}">{% icone 'trombone' 16 %}<input type="file" name="fichiers" multiple></label>
-        <button class="bouton bouton--principal envoyer" data-libelle-note="{% translate 'Ajouter la note' %}">{% icone 'envoyer' 16 %} <span>{% translate "Envoyer" %}</span></button>
+        <button class="bouton bouton--principal envoyer" data-libelle-note="{% translate 'Ajouter à la note privée' %}">{% icone 'envoyer' 16 %} <span>{% translate "Envoyer" %}</span></button>
       </div>
     </form>
     {% else %}
@@ -70,7 +70,8 @@
     {% endif %}
   </div>
 
-  <div class="pile">
+  <div class="pile pile--laterale">
+    {% include "support/_note_privee.html" %}
     {% if probleme or repetitions %}{% include "support/_panneau_probleme.html" %}{% endif %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{% translate "Échéances" %}</h2>{% if t.sla %}<span class="discret petit">{{ t.sla.nom }}</span>{% endif %}</div>
@@ -201,11 +202,14 @@
   var f = document.querySelector("[data-reponse]");
   if (!f) return;
   var zone = f.querySelector("textarea"), bouton = f.querySelector(".envoyer span");
+  var libelle = bouton.textContent, libelleNote = f.querySelector(".envoyer").dataset.libelleNote;
+  var indication = zone.placeholder;
   f.querySelectorAll("input[name=interne]").forEach(function (r) {
     r.addEventListener("change", function () {
       var note = f.querySelector("input[name=interne]:checked").value === "1";
       f.classList.toggle("est-note", note);
-      bouton.textContent = note ? "Ajouter la note" : "Envoyer";
+      bouton.textContent = note ? libelleNote : libelle;
+      zone.placeholder = note ? zone.dataset.placeholderNote : indication;
       f.querySelector("[name=statut]").value = note ? "" : "attente_client";
     });
   });
@@ -247,6 +251,69 @@
       zone.value = zone.value ? zone.value.replace(/\s*$/, "\n\n") + txt : txt;
       zone.focus();
     });
+  });
+})();
+/* Note privée : insertions rapides datées et signées, enregistrement sans recharger la page. */
+(function () {
+  var panneau = document.querySelector("[data-note-privee]");
+  if (!panneau) return;
+  var f = panneau.querySelector("form"), zone = f.querySelector("textarea"), etat = f.querySelector("[data-note-etat]");
+  var version = f.querySelector("[name=version]"), reduire = panneau.querySelector("[data-note-reduire]");
+  var langue = document.documentElement.lang || "fr", modifiee = false;
+  function maintenant(options) {
+    try { return new Date().toLocaleString(langue, options); } catch (e) { return new Date().toLocaleString(); }
+  }
+  function marquer(oui) {
+    modifiee = oui;
+    panneau.classList.toggle("note-ticket--modifiee", oui);
+    if (oui) etat.textContent = f.dataset.texteModifiee;
+  }
+  zone.scrollTop = zone.scrollHeight;  // les dernières entrées d'abord
+  zone.addEventListener("input", function () { marquer(true); });
+  panneau.querySelectorAll("[data-note-inserer]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      // Toujours à la fin : la note se lit de haut en bas, dans l'ordre des actions.
+      var ligne = "\u25B8 " + maintenant({dateStyle: "short", timeStyle: "short"}) + " \u00B7 " + f.dataset.signature
+        + "\n" + b.dataset.noteInserer;
+      zone.value = zone.value.replace(/\s*$/, "") ? zone.value.replace(/\s*$/, "\n\n") + ligne : ligne;
+      zone.focus();
+      zone.setSelectionRange(zone.value.length, zone.value.length);
+      zone.scrollTop = zone.scrollHeight;
+      marquer(true);
+    });
+  });
+  function enregistrer(ev) {
+    if (ev) ev.preventDefault();
+    if (!window.fetch) return f.submit();
+    var donnees = new FormData(f);
+    fetch(f.action, {method: "POST", body: donnees, credentials: "same-origin",
+                     headers: {"Accept": "application/json"}})
+      .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+      .then(function (r) {
+        if (!r.ok) { etat.textContent = r.j.erreur || f.dataset.texteErreur; panneau.classList.add("note-ticket--erreur"); return; }
+        version.value = r.j.version;
+        panneau.classList.remove("note-ticket--erreur");
+        marquer(false);
+        etat.textContent = f.dataset.texteEnregistree.replace("%(heure)s", maintenant({hour: "2-digit", minute: "2-digit"}));
+      })
+      .catch(function () { etat.textContent = f.dataset.texteErreur; panneau.classList.add("note-ticket--erreur"); });
+  }
+  f.addEventListener("submit", enregistrer);
+  zone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) enregistrer(e);
+  });
+  window.addEventListener("beforeunload", function (e) { if (modifiee) { e.preventDefault(); e.returnValue = ""; } });
+  // Réduite ou dépliée : le choix suit la personne d'un ticket à l'autre.
+  function plier(oui) {
+    panneau.classList.toggle("note-ticket--reduite", oui);
+    reduire.setAttribute("aria-expanded", oui ? "false" : "true");
+    reduire.querySelector("span").textContent = oui ? "+" : "\u2013";
+  }
+  try { plier(localStorage.getItem("psa-note-reduite") === "1"); } catch (e) {}
+  reduire.addEventListener("click", function () {
+    var oui = !panneau.classList.contains("note-ticket--reduite");
+    plier(oui);
+    try { localStorage.setItem("psa-note-reduite", oui ? "1" : "0"); } catch (e) {}
   });
 })();
 </script>{% endblock %}

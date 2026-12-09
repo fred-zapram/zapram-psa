@@ -8,7 +8,8 @@ from django.utils import timezone
 from integrations import evenements
 
 from . import notifications
-from .models import Message, Niveau, PieceJointe, RegleAutomatique, SaisieTemps, Ticket
+from .models import (Message, Niveau, NotePrivee, PieceJointe, RegleAutomatique, SaisieTemps, Ticket,
+                     VersionNotePrivee, entete_note)
 from django.utils.translation import gettext as _
 
 TAILLE_MAX_PJ = 20 * 1024 * 1024
@@ -73,8 +74,18 @@ def repondre(ticket, *, texte, auteur, interne=False, statut=None, fichiers=(), 
     if not (texte or "").strip() and not fichiers:
         # Rien à écrire : seulement le statut et le temps (ex. « Résolu » en arrêtant le chrono).
         message, interne = None, True
+    elif interne:
+        # Une seule note privée par ticket : le texte s'y ajoute en entrée datée et signée.
+        # Les fichiers joints, eux, restent dans le fil (une note privée n'a pas de pièces jointes).
+        message = None
+        if (texte or "").strip():
+            ajouter_a_note_privee(ticket, texte, auteur, maintenant=maintenant)
+        if fichiers:
+            message = Message.objects.create(ticket=ticket, type=Message.Type.NOTE, auteur=auteur, cree_le=maintenant,
+                                             texte=_("Fichiers joints à la note privée"))
+            joindre(message, fichiers)
     else:
-        message = Message.objects.create(ticket=ticket, type=Message.Type.NOTE if interne else Message.Type.REPONSE,
+        message = Message.objects.create(ticket=ticket, type=Message.Type.REPONSE,
                                          texte=texte, auteur=auteur, cree_le=maintenant)
         joindre(message, fichiers)
     if not interne and not ticket.premiere_reponse_le:
@@ -129,6 +140,52 @@ def message_client(ticket, *, texte, contact=None, email="", fichiers=(), messag
     if notifier:
         transaction.on_commit(lambda: notifications.message_client_equipe(message))
     return message
+
+
+class NoteModifiee(Exception):
+    """Un collègue a enregistré la note privée depuis qu'on l'a ouverte."""
+
+    def __init__(self, note):
+        super().__init__(note.texte)
+        self.note = note
+
+
+def note_privee(ticket):
+    """La note privée du ticket, ou None si personne n'en a encore écrit."""
+    try:
+        return ticket.note_privee
+    except NotePrivee.DoesNotExist:
+        return None
+
+
+@transaction.atomic
+def enregistrer_note_privee(ticket, texte, auteur, *, version_lue=None, maintenant=None):
+    """Remplace le texte de la note privée et garde la version.
+
+    `version_lue` : version d'après laquelle le texte a été écrit (0 : note encore vide). Si un collègue a
+    enregistré entre-temps, rien n'est écrasé : NoteModifiee porte la note à jour."""
+    maintenant = maintenant or timezone.now()
+    texte = (texte or "").replace("\r\n", "\n").rstrip()
+    note, _cree = NotePrivee.objects.select_for_update().get_or_create(ticket=ticket)
+    derniere = note.versions.values_list("pk", flat=True).first() or 0
+    if version_lue is not None and int(version_lue) != derniere:
+        raise NoteModifiee(note)
+    if texte == note.texte and derniere:
+        return note
+    note.texte, note.modifie_le, note.modifie_par = texte, maintenant, auteur
+    note.save()
+    VersionNotePrivee.objects.create(note=note, texte=texte, auteur=auteur, cree_le=maintenant)
+    return note
+
+
+def ajouter_a_note_privee(ticket, texte, auteur, *, maintenant=None):
+    """Ajoute à la fin de la note privée une entrée « ▸ date · auteur » suivie du texte."""
+    maintenant = maintenant or timezone.now()
+    entree = f"{entete_note(auteur, maintenant)}\n{(texte or '').strip()}"
+    note = note_privee(ticket)
+    actuel = note.texte.rstrip() if note else ""
+    return enregistrer_note_privee(ticket, f"{actuel}\n\n{entree}" if actuel else entree, auteur,
+                                   maintenant=maintenant)
 
 
 def evenement(ticket, texte, auteur=None):
