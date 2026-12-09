@@ -12,11 +12,12 @@ from django.conf import settings
 from django.utils.deconstruct import deconstructible
 
 from .api import StockageAPI
+from django.utils.translation import gettext as _, gettext_lazy
 
 
 @deconstructible
 class SMBStorage(StockageAPI):
-    nom_serveur = "Partage SMB"
+    nom_serveur = gettext_lazy("Partage SMB")
 
     def __init__(self, serveur=None, partage=None, utilisateur=None, mot_de_passe=None, dossier=None, port=None,
                  chiffrement=None, timeout=60):
@@ -72,4 +73,4 @@ class SMBStorage(StockageAPI):
 
     def tester_acces(self):
         self.smbclient.listdir(self.unc(""))
-        return f"Connecté au partage {self.unc('')} ({self.utilisateur})."
+        return (_("Connecté au partage %(unc)s (%(utilisateur)s).") % {"unc": self.unc(''), "utilisateur": self.utilisateur})

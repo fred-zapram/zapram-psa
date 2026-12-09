@@ -6,18 +6,21 @@ from django import forms
 
 from config.theme import COULEURS_NEUTRES
 from espace.forms import Disposition
+from langues.catalogue import LANGUES
 from langues.devises import choix as choix_devises, devise_principale
+from langues.services import langue_installation
 
 from .catalogue import OPTIONS
 from .models import Installation, Logo
 from .options import completer
+from django.utils.translation import gettext as _, gettext_lazy
 
 TAILLE_MAX_LOGO = 2 * 1024 * 1024
 TYPES_LOGO = {"image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 SIGNATURES = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"))
 LIBELLES_COULEURS = {
-    "principale": "Couleur principale", "nuit": "Couleur sombre (menu)", "ciel": "Couleur claire",
-    "pale": "Fond pâle", "accent_sombre": "Accent en mode sombre", "accent_fond_sombre": "Fond d'accent en mode sombre",
+    "principale": gettext_lazy("Couleur principale"), "nuit": gettext_lazy("Couleur sombre (menu)"), "ciel": gettext_lazy("Couleur claire"),
+    "pale": gettext_lazy("Fond pâle"), "accent_sombre": gettext_lazy("Accent en mode sombre"), "accent_fond_sombre": gettext_lazy("Fond d'accent en mode sombre"),
 }
 
 
@@ -43,21 +46,30 @@ def svg_sur(contenu):
 
 
 class SocieteForm(Disposition, forms.ModelForm):
-    rangs = [("societe_nom", "sigle"), ("devise",)]
+    rangs = [("langue",), ("societe_nom", "sigle"), ("devise",)]
 
     class Meta:
         model = Installation
-        fields = ["societe_nom", "sigle", "devise"]
+        fields = ["langue", "societe_nom", "sigle", "devise"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["societe_nom"].required = True
+        langue = self.fields["langue"]
+        langue.required = False  # sans réponse : PSA_LANGUE, sinon le français
+        langue.choices = [(x.code, f"{x.drapeau} {x.nom}") for x in LANGUES]
+        langue.help_text = _("Langue de l'interface pour qui n'en a pas choisi (chacun peut choisir la "
+                             "sienne en bas du menu), des documents et des mails aux clients. Les étapes du "
+                             "pipeline, catégories du support, réponses types et modèles de départ encore "
+                             "intacts passent dans cette langue.")
+        if not self.instance.langue:
+            self.initial["langue"] = langue_installation()
         devise = self.fields["devise"]
         devise.required = False  # sans réponse : PSA_DEVISE, sinon l'euro
         devise.choices = choix_devises()
-        devise.help_text = ("Prix de vente, devis, factures et tableaux de bord, au format de la langue "
-                            "(« 12 345,60 $ », « $12,345.60 »). Changer de devise ne convertit pas les "
-                            "montants déjà saisis. Les achats en devises gardent leur taux par commande.")
+        devise.help_text = _("Prix de vente, devis, factures et tableaux de bord, au format de la langue "
+                             "(« 12 345,60 $ », « $12,345.60 »). Changer de devise ne convertit pas les "
+                             "montants déjà saisis. Les achats en devises gardent leur taux par commande.")
         if not self.instance.devise:
             self.initial["devise"] = devise_principale()
 
@@ -72,13 +84,13 @@ class CharteForm(Disposition, forms.Form):
             self.fields[f"couleur_{cle}"] = forms.RegexField(
                 label=libelle, regex=r"^#[0-9A-Fa-f]{6}$", required=False,
                 initial=(installation.couleurs or {}).get(cle) or couleurs_theme[cle],
-                error_messages={"invalid": "Couleur au format #RRVVBB."},
+                error_messages={"invalid": _("Couleur au format #RRVVBB.")},
                 widget=forms.TextInput(attrs={"type": "color"}))
         for cle, libelle in Logo.CLES:
             self.fields[f"logo_{cle}"] = forms.FileField(
                 label=libelle, required=False,
                 widget=forms.ClearableFileInput(attrs={"accept": ".svg,.png,.jpg,.jpeg,.webp"}))
-            self.fields[f"retirer_{cle}"] = forms.BooleanField(label="Retirer", required=False)
+            self.fields[f"retirer_{cle}"] = forms.BooleanField(label=_("Retirer"), required=False)
 
     def blocs(self):
         couleurs = [tuple(f"couleur_{c}" for c in list(LIBELLES_COULEURS)[i:i + 2])
@@ -91,20 +103,20 @@ class CharteForm(Disposition, forms.Form):
 
     def clean(self):
         donnees = super().clean()
-        for cle, _ in Logo.CLES:
+        for cle, _x in Logo.CLES:
             fichier = donnees.get(f"logo_{cle}")
             if not fichier:
                 continue
             if fichier.size > TAILLE_MAX_LOGO:
-                self.add_error(f"logo_{cle}", "Fichier trop lourd (2 Mo au plus).")
+                self.add_error(f"logo_{cle}", _("Fichier trop lourd (2 Mo au plus)."))
                 continue
             contenu = fichier.read()
             mime = type_logo(contenu)
             if mime is None:
-                self.add_error(f"logo_{cle}", "Format non reconnu : SVG, PNG, JPEG ou WebP.")
+                self.add_error(f"logo_{cle}", _("Format non reconnu : SVG, PNG, JPEG ou WebP."))
             elif mime == "image/svg+xml" and not svg_sur(contenu):
-                self.add_error(f"logo_{cle}", "Ce SVG contient du script ou des liens externes : "
-                                              "exportez-le sans (Inkscape : « SVG simple »).")
+                self.add_error(f"logo_{cle}", _("Ce SVG contient du script ou des liens externes : "
+                                              "exportez-le sans (Inkscape : « SVG simple »)."))
             else:
                 donnees[f"_logo_{cle}"] = (fichier.name, mime, contenu)
         return donnees
@@ -113,7 +125,7 @@ class CharteForm(Disposition, forms.Form):
         d = self.cleaned_data
         couleurs = {cle: d[f"couleur_{cle}"].upper() for cle in COULEURS_NEUTRES if d.get(f"couleur_{cle}")}
         self.installation.couleurs = couleurs
-        for cle, _ in Logo.CLES:
+        for cle, _x in Logo.CLES:
             if f"_logo_{cle}" in d:
                 nom, mime, contenu = d[f"_logo_{cle}"]
                 Logo.objects.update_or_create(cle=cle, defaults={
@@ -134,7 +146,7 @@ class TechnosForm(forms.Form):
             self.fields[q.code] = forms.ChoiceField(
                 label=q.titre, choices=[(c.code, c.nom) for c in q.choix], initial=initial or None,
                 widget=forms.RadioSelect, required=True,
-                error_messages={"required": "Choisissez une réponse, ou passez l'étape."})
+                error_messages={"required": _("Choisissez une réponse, ou passez l'étape.")})
 
     def groupes(self):
         """Pour le gabarit : question, champ et choix (avec la case cochée)."""
