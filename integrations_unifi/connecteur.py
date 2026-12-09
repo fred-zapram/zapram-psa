@@ -25,42 +25,102 @@ class UniFi(Connecteur):
                    "avec leur état en ligne, sur la fiche client."))
     icone = "reseau"
     site = "https://unifi.ui.com"
-    aide = (gettext_lazy("Clé d'API à créer sur unifi.ui.com › API (« Create API Key »), avec le compte UI qui administre "
-            "les consoles des clients : elle voit toutes les consoles dont ce compte est propriétaire ou "
-            "super-administrateur, en lecture seule. Pour rattacher un site tout seul, écrivez le code client "
+    aide = (gettext_lazy("Clé d'API à créer sur unifi.ui.com › Paramètres › Clés API (« Créer une clé API »), avec le "
+            "compte UI propriétaire des consoles des clients. Une clé ne voit que l'organisation (Fabric) où elle "
+            "a été créée, ou les « Sites indépendants » : ajoutez-en une par organisation dans « Clés API UniFi ». "
+            "Pour rattacher un site tout seul, écrivez le code client "
             "(CUAAMM-XXXX) dans le nom de la console ou du site sur UniFi ; sinon rattachez-le dans « Sites UniFi »."))
     module = "support"
     champs = (Champ("url_api", gettext_lazy("Adresse de l'API"), type="url", obligatoire=True, defaut="https://api.ui.com",
                     aide=gettext_lazy("API Site Manager d'Ubiquiti. Ne changer que pour un essai.")),)
-    secrets = (Secret("cle", gettext_lazy("Clé d'API"), aide=gettext_lazy("Envoyée dans l'en-tête X-API-Key.")),)
+    secrets = (Secret("cle", gettext_lazy("Clé d'API"), obligatoire=False,
+                      aide=gettext_lazy("Facultatif : les clés se saisissent dans « Clés API UniFi ». Ici, une ou "
+                                        "plusieurs clés séparées par des espaces, des virgules ou des retours à la "
+                                        "ligne, ajoutées à celles de l'écran.")),)
     synchros = (Synchro("sites", gettext_lazy("Sites et équipements"), sens="entrant", intervalle=15,
                         description=_("Relit les sites, leurs compteurs et l'état des équipements.")),)
     urls = "integrations_unifi.urls"
     menu = ((gettext_lazy("Sites UniFi"), "unifi_sites"),)
     panneau_client = "integrations_unifi/panneau.html"
+    bloc_reglages = "integrations_unifi/cles.html"
+    urls_reglages = "integrations_unifi.urls_reglages"
 
     # --- API ----------------------------------------------------------------------------------
-    def _lire(self, chemin, params=None):
+    def cles(self):
+        """(nom, valeur) de chaque clé : celles de l'écran « Clés API UniFi », puis celles du secret du serveur.
+
+        Une clé ne voit que l'organisation UniFi (Fabric) où elle a été créée. Doublons ignorés.
+        """
+        from .models import CleUniFi
+        resultat, vues = [], set()
+        for c in CleUniFi.objects.all():
+            valeur = c.valeur
+            if valeur and valeur not in vues:
+                vues.add(valeur)
+                resultat.append((c.libelle, valeur))
+        serveur = [v for v in api.cles(self.secret("cle")) if v not in vues]
+        for numero, valeur in enumerate(serveur, 1):
+            nom = _("secret du serveur") if len(serveur) == 1 else _("secret du serveur n° %(n)s") % {"n": numero}
+            resultat.append((str(nom), valeur))
+        return resultat
+
+    def manquants(self):
+        manque = super().manquants()
+        if not self.cles():
+            manque.append(_("Clé d'API (au moins une, dans « Clés API UniFi »)"))
+        return manque
+
+    def _lire(self, cle, chemin, params=None):
         url = str(self.reglage("url_api")).rstrip("/") + chemin
-        return self.requete("GET", url, entetes={"X-API-Key": self.secret("cle")}, params=params)
+        return self.requete("GET", url, entetes={"X-API-Key": cle}, params=params)
+
+    def lire_avec(self, cle, chemin):
+        return api.liste(lambda url, params: self._lire(cle, url, params), chemin)
 
     def _liste(self, chemin):
-        return api.liste(lambda url, params: self._lire(url, params), chemin)
+        """Liste lue avec chaque clé. Une clé refusée arrête tout, en la nommant (jamais sa valeur)."""
+        cles = self.cles()
+        if not cles:
+            raise ErreurConnecteur(_("Aucune clé d'API UniFi : en ajouter une dans « Clés API UniFi »."))
+        resultats = []
+        for nom, cle in cles:
+            try:
+                resultats.extend(self.lire_avec(cle, chemin))
+            except ErreurConnecteur as e:
+                if len(cles) == 1:
+                    raise
+                raise ErreurConnecteur(_("Clé « %(nom)s » : %(erreur)s") % {"nom": nom, "erreur": e}) from e
+        return resultats
+
+    def verifier(self, cle):
+        """Essaie une clé seule. Renvoie (nb de consoles, nb de sites) ; lève ErreurConnecteur si refusée."""
+        consoles = self.lire_avec(cle, "/v1/hosts")
+        sites = self.lire_avec(cle, "/v1/sites")
+        return len(consoles), len(sites)
+
+    def contexte_reglages(self, request):
+        from .models import CleUniFi
+        return {"cles": CleUniFi.objects.select_related("ajoutee_par"),
+                "serveur": len(api.cles(self.secret("cle")))}
 
     def lire_sites(self):
-        return api.assembler(self._liste("/v1/sites"), self._liste("/v1/devices"))
+        return api.assembler(api.sans_doublon(self._liste("/v1/sites"), api.cle_brute),
+                             api.sans_doublon(self._liste("/v1/devices"), lambda g: str(g.get("hostId") or "")))
 
     # --- Contrat du socle -----------------------------------------------------------------------
     def tester_connexion(self):
-        consoles = self._liste("/v1/hosts")
-        sites = self._liste("/v1/sites")
+        consoles = api.sans_doublon(self._liste("/v1/hosts"), lambda h: str(h.get("id") or ""))
+        sites = api.sans_doublon(self._liste("/v1/sites"), api.cle_brute)
         if not consoles:
             raise ErreurConnecteur(_("Clé acceptée, mais aucune console UniFi n'est visible avec ce compte."))
-        n_consoles, n_sites = len(consoles), len(sites)
-        return _("Connecté à UniFi : %(consoles)s, %(sites)s.") % {
+        n_consoles, n_sites, n_cles = len(consoles), len(sites), len(self.cles())
+        message = _("Connecté à UniFi : %(consoles)s, %(sites)s.") % {
             "consoles": ngettext("%(n)s console", "%(n)s consoles", n_consoles) % {"n": n_consoles},
             "sites": ngettext("%(n)s site", "%(n)s sites", n_sites) % {"n": n_sites},
         }
+        if n_cles > 1:
+            message = message[:-1] + " " + (_("(%(n)s clés).") % {"n": n_cles})
+        return message
 
     def synchroniser(self, action, journal):
         if action != "sites":

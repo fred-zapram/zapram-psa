@@ -1,8 +1,9 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views as v
+from .registre import classes
 
-urlpatterns = [
+urlpatterns = [path(f"{c.code}/", include(c.urls_reglages)) for c in classes() if c.urls_reglages] + [
     path("", v.liste, name="integrations"),
     path("<slug:code>/", v.fiche, name="integration"),
     path("<slug:code>/interrupteur/", v.interrupteur, name="integration_interrupteur"),

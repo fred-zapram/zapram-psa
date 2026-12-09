@@ -13,6 +13,35 @@ PAGES_MAX = 50  # garde-fou contre un jeton de pagination qui boucle
 CODE_CLIENT = re.compile(r"\bCU\d{4}-\d{4}\b", re.I)
 
 
+SEPARATEURS_CLES = re.compile(r"[\s,;]+")
+
+
+def cles(valeur):
+    """Clés d'API d'un secret : séparées par des espaces, virgules, points-virgules ou retours à la ligne."""
+    vues = []
+    for c in SEPARATEURS_CLES.split(valeur or ""):
+        if c and c not in vues:
+            vues.append(c)
+    return vues
+
+
+def sans_doublon(elements, cle_de):
+    """Garde le premier de chaque élément vu par plusieurs clés (même console ou même site)."""
+    vus, resultat = set(), []
+    for e in elements:
+        k = cle_de(e)
+        if k and k in vus:
+            continue
+        vus.add(k)
+        resultat.append(e)
+    return resultat
+
+
+def cle_brute(s):
+    """Identifiant d'un site tel que renvoyé par l'API (avant mise en forme), comme cle()."""
+    return f"{s.get('hostId') or ''}/{s.get('siteId') or ''}"
+
+
 def liste(requete, url, params=None):
     """Toutes les pages d'une liste. `requete(url, params)` renvoie le JSON décodé."""
     params = dict(params or {}, pageSize=str(TAILLE_PAGE))

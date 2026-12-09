@@ -5,6 +5,16 @@ version suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+
+- UniFi : tableau « Clés API UniFi » dans Réglages › Intégrations › UniFi. On colle une clé par
+  organisation UniFi (Fabric) : elle est essayée auprès d'UniFi, puis gardée chiffrée en base (clé
+  dérivée de `DJANGO_SECRET_KEY`) et n'est plus affichée que par ses 4 derniers caractères. Une clé UniFi
+  ne voit que l'organisation où elle a été créée : avec une clé par organisation, le PSA lit toutes les
+  consoles des clients. `INTEGRATION_UNIFI_CLE` devient facultatif et accepte aussi plusieurs clés.
+- Connecteurs : `bloc_reglages` et `urls_reglages` pour ajouter un bloc et des écrans d'administration à
+  la fiche d'un connecteur.
+
 ### Modifié
 
 - Thème neutre : l'Aqua Splash (couleur « ciel ») se voit aussi en mode clair, avec des titres de menu,
