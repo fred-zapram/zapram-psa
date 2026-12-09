@@ -213,3 +213,18 @@ class EcheanceSlaTests(TestCase):
         self.assertIn("First response due", html)
         self.assertNotIn(" j<", html)
         self.assertIn("2 hrs overdue", self.rendre("en", -datetime.timedelta(hours=2, minutes=5)))
+
+
+class TextesEnregistresAuDemarrageTests(TestCase):
+    """Les textes posés au démarrage (cibles du chrono…) restent paresseux : ils suivent la langue de la
+    page, pas celle du lancement (« Working on ce ticket? »)."""
+
+    def test_designations_du_chrono(self):
+        from chrono import cibles
+        from projets.models import Tache
+        from support.models import Probleme, Ticket
+
+        attendu = {Ticket: "this ticket", Probleme: "this problem", Tache: "this task"}
+        for modele, texte in attendu.items():
+            with self.subTest(modele=modele.__name__), translation.override("en"):
+                self.assertEqual(str(cibles.pour(modele).designation), texte)

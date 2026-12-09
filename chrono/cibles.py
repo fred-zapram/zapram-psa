@@ -42,7 +42,7 @@ def _cle(modele):
 
 def enregistrer(modele, *, libelle, url, consigner, invitation=None, formulaire=None, designation=None):
     _REGISTRE[_cle(modele)] = Cible(modele, libelle, url, consigner, invitation or (lambda objet: True), formulaire,
-                                    designation or _("cette fiche"))
+                                    designation or gettext_lazy("cette fiche"))
 
 
 def pour(objet_ou_modele):
