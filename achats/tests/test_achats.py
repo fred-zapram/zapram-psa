@@ -101,7 +101,7 @@ class CommandeFournisseurTests(Donnees):
         cf.envoyer()
         receptionner(cf, {ligne.pk: 10}, entrepot=self.entrepot)
         self.assertEqual(MouvementStock.objects.get().cout_unitaire, Decimal("2.7"))
-        self.assertEqual(cf.total_eur, Decimal("27.00"))
+        self.assertEqual(cf.total_principal, Decimal("27.00"))
         self.assertEqual(cout_moyen(self.cable), Decimal("2.7"))
 
     def test_series_obligatoires_et_uniques(self):
@@ -257,7 +257,7 @@ class OptionTests(Donnees):
         cf = CommandeFournisseur.objects.get(fournisseur=f)
         self.assertRedirects(r, f"/achats/{cf.pk}/")
         self.assertEqual(cf.lignes.get().libelle, self.cable.libelle)
-        self.assertEqual(cf.total_eur, Decimal("138.00"))
+        self.assertEqual(cf.total_principal, Decimal("138.00"))
 
     @AVEC
     def test_siren_invalide_refuse(self):
@@ -266,3 +266,55 @@ class OptionTests(Donnees):
             "tarifs-TOTAL_FORMS": "0", "tarifs-INITIAL_FORMS": "0"})
         self.assertEqual(r.status_code, 200)
         self.assertFalse(Fournisseur.objects.filter(nom="Mauvais").exists())
+
+
+class DevisePrincipaleTests(Donnees):
+    """Les achats se ramènent à la devise principale de l'installation, pas à l'euro en dur."""
+
+    def setUp(self):
+        super().setUp()
+        from installation.models import Installation
+        from langues import devises
+        devises.vider_cache()
+        self.addCleanup(devises.vider_cache)
+        i = Installation.obtenir()
+        i.devise = "USD"
+        i.save()
+
+    def test_devise_par_defaut_des_fournisseurs_et_commandes(self):
+        f = Fournisseur.objects.create(nom="Grossiste US")
+        self.assertEqual(f.devise, "USD")
+        self.assertEqual(CommandeFournisseur.objects.create(fournisseur=f).devise, "USD")
+
+    def test_achat_en_euros_valorise_le_stock_en_dollars(self):
+        cf = CommandeFournisseur.objects.create(fournisseur=self.fournisseur, devise="EUR",
+                                                taux_change=Decimal("1.1"))
+        ligne = cf.lignes.create(article=self.cable, libelle="Câble", quantite=10, prix_unitaire=Decimal("2"))
+        self.assertFalse(cf.en_devise_principale)
+        cf.envoyer()
+        receptionner(cf, {ligne.pk: 10}, entrepot=self.entrepot)
+        self.assertEqual(cf.total_principal, Decimal("22.00"))
+        self.assertEqual(cout_moyen(self.cable), Decimal("2.2"))
+
+    def test_taux_force_a_1_dans_la_devise_principale_seulement(self):
+        from achats.forms import CommandeFournisseurForm
+        donnees = {"fournisseur": self.fournisseur.pk, "frais_port": "0", "entrepot": self.entrepot.pk}
+        form = CommandeFournisseurForm({**donnees, "devise": "USD", "taux_change": "0.5"})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["taux_change"], 1)
+        form = CommandeFournisseurForm({**donnees, "devise": "EUR", "taux_change": "1.1"})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["taux_change"], Decimal("1.1"))
+
+    @AVEC
+    def test_ecrans_en_dollars(self):
+        admin = User.objects.create_superuser("admin", "admin@exemple.fr", "x")
+        self.client.force_login(admin)
+        cf = CommandeFournisseur.objects.create(fournisseur=self.fournisseur, devise="EUR",
+                                                taux_change=Decimal("1.1"))
+        cf.lignes.create(article=self.cable, libelle="Câble", quantite=10, prix_unitaire=Decimal("2"))
+        page = self.client.get(f"/achats/{cf.pk}/").content.decode()
+        self.assertIn("20,00 €", page)   # total dans la devise de la commande
+        self.assertIn("22,00 $", page)   # ramené à la devise principale
+        liste = self.client.get("/achats/").content.decode()
+        self.assertIn("22,00 $", liste)

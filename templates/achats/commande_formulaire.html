@@ -4,7 +4,7 @@
 <div class="entete"><div>
   <div class="surtitre"><a href="{% url 'achats_commandes' %}">Commandes fournisseurs</a>{% if cf %} <span>›</span> <a href="{% url 'achats_commande' cf.pk %}">{{ cf.numero }}</a>{% endif %}</div>
   <h1>{% if cf %}Modifier la commande {{ cf.numero }}{% else %}Nouvelle commande fournisseur{% endif %}</h1>
-  <div class="sous">Prix dans la devise de la commande. Hors euro, le taux de change donne la valeur en euros du stock reçu.</div>
+  <div class="sous">Prix dans la devise de la commande. Dans une autre devise que la devise principale, le taux de change donne la valeur du stock reçu.</div>
 </div></div>
 <form method="post" class="panneau" novalidate style="max-width:1180px">{% csrf_token %}
   {% include "espace/_formulaire.html" %}
